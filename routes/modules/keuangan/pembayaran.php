@@ -1,12 +1,17 @@
 <?php
 
-// routes/modules/keuangan/pembayaran.php
 use App\Http\Controllers\Keuangan\DashboardController;
+use App\Http\Controllers\Keuangan\TagihanController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+// Dashboard
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
 Route::get('/', [DashboardController::class, 'index']);
 
-Route::view('/pembayaran-siswa', 'keuangan.pembayaran-siswa')->name('pembayaran.index');
-Route::view('/pembayaran-siswa/detail', 'keuangan.detail-pembayaran')->name('pembayaran.detail');
+Route::get('/pembayaran-siswa', [TagihanController::class, 'index'])->name('pembayaran.index');
+
+Route::redirect('/pembayaran', '/keuangan/pembayaran-siswa');
+
+Route::get('/tagihan', fn (Request $request) => redirect()->route('keuangan.pembayaran.index', $request->query()))
+    ->name('tagihan.index');
