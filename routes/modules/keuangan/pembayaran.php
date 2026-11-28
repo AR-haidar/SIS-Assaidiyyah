@@ -13,5 +13,7 @@ Route::get('/pembayaran-siswa', [TagihanController::class, 'index'])->name('pemb
 
 Route::redirect('/pembayaran', '/keuangan/pembayaran-siswa');
 
-Route::get('/tagihan', fn (Request $request) => redirect()->route('keuangan.pembayaran.index', $request->query()))
-    ->name('tagihan.index');
+Route::get('/tagihan', function (Request $request) {
+    $request->session()->reflash(); // pesan "status" dari buatMassal ikut terbawa ke halaman rekap
+    return redirect()->route('keuangan.pembayaran.index', $request->query());
+})->name('tagihan.index');
