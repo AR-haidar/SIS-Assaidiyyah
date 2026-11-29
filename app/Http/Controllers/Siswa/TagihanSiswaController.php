@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Illuminate\Validation\ValidationException;
 
 class TagihanSiswaController extends Controller
 {
@@ -112,12 +113,26 @@ class TagihanSiswaController extends Controller
 
         $bukti = $request->file('bukti_berkas');
 
+        // Pengajuan siswa wajib melampirkan bukti.
+        if (! $bukti instanceof UploadedFile) {
+            throw ValidationException::withMessages([
+                'bukti_berkas' => ['Bukti pembayaran wajib diunggah.'],
+            ]);
+        }
+
+        // Tidak ada cicilan: nominal harus sama dengan nominal tagihan.
+        if (round((float) $request->validated('nominal'), 2) !== round((float) $tagihan->nominal, 2)) {
+            throw ValidationException::withMessages([
+                'nominal' => ['Nominal pembayaran harus sama dengan nominal tagihan (tidak ada cicilan).'],
+            ]);
+        }
+
         $catatPembayaran->handle(
             tagihan: $tagihan,
             data: $request->validated(),
             sumber: SumberPembayaran::PengajuanWali,
             pelaku: $pengguna,
-            buktiBerkas: $bukti instanceof UploadedFile ? $bukti : null,
+            buktiBerkas: $bukti,
             langsungSetujui: false,
         );
 
