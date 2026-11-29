@@ -1,5 +1,7 @@
 <?php
 
+// routes/modules/keuangan/pembayaran.php
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Keuangan\DashboardController;
 use App\Http\Controllers\Keuangan\TagihanController;
 use Illuminate\Http\Request;
