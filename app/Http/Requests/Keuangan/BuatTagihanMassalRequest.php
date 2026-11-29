@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Keuangan;
 
 use App\Models\JenisTagihan;
+use App\Models\Rombel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -16,11 +17,26 @@ class BuatTagihanMassalRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $data = [];
+
         $periode = $this->input('periode_bulan');
         if (is_string($periode) && preg_match('/^\d{4}-\d{2}$/', trim($periode)) === 1) {
-            $this->merge([
-                'periode_bulan' => trim($periode).'-01',
-            ]);
+            $data['periode_bulan'] = trim($periode).'-01';
+        }
+
+        // Dropdown "— Pilih satu siswa —" selalu mengirim siswa_ids[] kosong; middleware
+        // ConvertEmptyStringsToNull mengubahnya menjadi [null] dan gagal di aturan "integer".
+        // Buang entri kosong supaya memilih satu rombel penuh bisa dipakai.
+        $siswaIds = $this->input('siswa_ids');
+        if (is_array($siswaIds)) {
+            $data['siswa_ids'] = array_values(array_filter(
+                $siswaIds,
+                fn ($id): bool => $id !== null && $id !== '',
+            ));
+        }
+
+        if ($data !== []) {
+            $this->merge($data);
         }
     }
 
@@ -65,6 +81,20 @@ class BuatTagihanMassalRequest extends FormRequest
                     'siswa_ids',
                     'Pilih minimal satu siswa atau satu rombel tujuan tagihan.',
                 );
+            }
+
+            if ($punyaRombel && is_numeric($this->input('tahun_ajaran_id'))) {
+                $cocok = Rombel::query()
+                    ->whereKey((int) $rombelId)
+                    ->where('tahun_ajaran_id', (int) $this->input('tahun_ajaran_id'))
+                    ->exists();
+
+                if (! $cocok) {
+                    $validator->errors()->add(
+                        'rombel_id',
+                        'Rombel yang dipilih tidak berada pada tahun ajaran tersebut.',
+                    );
+                }
             }
 
             $jenisId = $this->input('jenis_tagihan_id');
