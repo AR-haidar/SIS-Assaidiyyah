@@ -17,6 +17,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 class PembayaranController extends Controller
@@ -51,7 +53,7 @@ class PembayaranController extends Controller
     public function show(Pembayaran $pembayaran): View
     {
         $pembayaran->loadMissing([
-            'tagihan.siswa',
+            'tagihan.siswa.keanggotaanRombel.rombel',
             'tagihan.jenisTagihan',
             'tagihan.tahunAjaran',
             'metodePembayaran',
@@ -95,13 +97,24 @@ class PembayaranController extends Controller
         $pengguna = $request->user();
         $validated = $request->validated();
 
-        $verifikasiPembayaran->handle(
-            pembayaran: $pembayaran,
-            statusBaru: StatusVerifikasi::from((string) $validated['status_verifikasi']),
-            verifikator: $pengguna,
-            tanggalPembayaran: $validated['tanggal_pembayaran'] ?? null,
-            alasanPenolakan: $validated['alasan_penolakan'] ?? null,
-        );
+        DB::transaction(function () use ($pembayaran, $validated, $pengguna, $verifikasiPembayaran): void {
+            // Kunci baris dulu supaya dua petugas tidak memproses pembayaran yang sama bersamaan.
+            $terkunci = Pembayaran::query()->lockForUpdate()->findOrFail($pembayaran->getKey());
+
+            if ($terkunci->status_verifikasi !== StatusVerifikasi::Menunggu) {
+                throw ValidationException::withMessages([
+                    'status_verifikasi' => ['Pembayaran ini sudah diproses dan tidak bisa diubah lagi.'],
+                ]);
+            }
+
+            $verifikasiPembayaran->handle(
+                pembayaran: $terkunci,
+                statusBaru: StatusVerifikasi::from((string) $validated['status_verifikasi']),
+                verifikator: $pengguna,
+                tanggalPembayaran: $validated['tanggal_pembayaran'] ?? null,
+                alasanPenolakan: $validated['alasan_penolakan'] ?? null,
+            );
+        });
 
         return back()->with('status', 'Status verifikasi pembayaran berhasil diperbarui.');
     }

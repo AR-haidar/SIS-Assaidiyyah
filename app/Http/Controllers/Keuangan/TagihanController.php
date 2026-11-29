@@ -49,7 +49,7 @@ class TagihanController extends Controller
             })
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->whereHas('siswa', function ($sub) use ($cari): void {
-                    $sub->where('nama_lengkap', 'like', '%'.$cari.'%')
+                    $sub->where('nama_lengkap', 'ilike', '%'.$cari.'%')
                         ->orWhere('nisn', 'like', '%'.$cari.'%');
                 });
             })
