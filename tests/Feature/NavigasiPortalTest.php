@@ -41,7 +41,7 @@ class NavigasiPortalTest extends TestCase
         }
 
         if ($peran === 'operator') {
-            $this->get('/operator/data-siswa/'.$siswa->id.'/edit')->assertOk()->assertViewHas('siswa', fn (Siswa $hasil) => $hasil->is($siswa));
+            $this->get('/operator/data-siswa/' . $siswa->id . '/edit')->assertOk()->assertViewHas('siswa', fn(Siswa $hasil) => $hasil->is($siswa));
         }
 
         if ($peran === 'keuangan') {
@@ -79,7 +79,7 @@ class NavigasiPortalTest extends TestCase
             Siswa::create(['nama_lengkap' => 'Siswa di luar kelas']);
 
             $this->get('/wali-kelas/presensi-absensi?bulan=11&tahun=2026')->assertOk()
-                ->assertViewHas('rekapSiswa', fn ($rekap) => $rekap->pluck('nama_lengkap')->all() === [$siswa->nama_lengkap]
+                ->assertViewHas('rekapSiswa', fn($rekap) => $rekap->pluck('nama_lengkap')->all() === [$siswa->nama_lengkap]
                     && $rekap->first()['hadir'] === 1);
         }
 
