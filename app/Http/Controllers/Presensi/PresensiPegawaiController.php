@@ -55,9 +55,25 @@ class PresensiPegawaiController extends Controller
         $pengguna = $request->user();
         $validated = $request->validated();
 
+        $peranAktif = (string) ($request->session()->get('peran_aktif') ?? '');
+        $bolehPilihPegawaiLain = in_array($peranAktif, ['operator', 'kepala'], true)
+            || $pengguna->punyaPeran('operator');
+
         $pegawai = null;
         if (isset($validated['pegawai_id']) && is_numeric($validated['pegawai_id'])) {
-            $pegawai = Pegawai::query()->find((int) $validated['pegawai_id']);
+            $targetPegawai = Pegawai::query()->find((int) $validated['pegawai_id']);
+            $pegawaiMilikSendiri = Pegawai::query()->where('pengguna_id', $pengguna->getKey())->first();
+
+            if (! $bolehPilihPegawaiLain && $targetPegawai instanceof Pegawai) {
+                $apakahMilikSendiri = $pegawaiMilikSendiri instanceof Pegawai
+                    && (int) $targetPegawai->getKey() === (int) $pegawaiMilikSendiri->getKey();
+
+                if (! $apakahMilikSendiri) {
+                    abort(403, 'Anda tidak berwenang mencatat presensi untuk pegawai lain.');
+                }
+            }
+
+            $pegawai = $targetPegawai;
         }
 
         if (! ($pegawai instanceof Pegawai)) {

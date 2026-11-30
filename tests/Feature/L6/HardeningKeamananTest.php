@@ -3,7 +3,9 @@
 namespace Tests\Feature\L6;
 
 use App\Enums\JenisAkun;
+use App\Enums\StatusPresensiPegawai;
 use App\Models\LogAktivitas;
+use App\Models\Pegawai;
 use App\Models\Pengguna;
 use App\Models\Peran;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -98,5 +100,54 @@ class HardeningKeamananTest extends TestCase
         ]);
 
         $this->assertGreaterThan(0, LogAktivitas::query()->count());
+    }
+
+    public function test_pegawai_biasa_ditolak_mencatat_presensi_untuk_pegawai_lain(): void
+    {
+        $peranGuru = Peran::query()->firstOrCreate(['kode' => 'guru'], ['nama' => 'Guru']);
+
+        $guruPengirim = Pengguna::query()->create([
+            'username' => 'guru_scope_a',
+            'password_hash' => Hash::make('password123'),
+            'jenis_akun' => JenisAkun::Staf,
+            'nama_lengkap' => 'Guru Scope A',
+            'aktif' => true,
+        ]);
+        $guruPengirim->peran()->syncWithoutDetaching([$peranGuru->getKey()]);
+
+        $guruTarget = Pengguna::query()->create([
+            'username' => 'guru_scope_b',
+            'password_hash' => Hash::make('password123'),
+            'jenis_akun' => JenisAkun::Staf,
+            'nama_lengkap' => 'Guru Scope B',
+            'aktif' => true,
+        ]);
+        $guruTarget->peran()->syncWithoutDetaching([$peranGuru->getKey()]);
+
+        Pegawai::query()->create([
+            'pengguna_id' => $guruPengirim->getKey(),
+            'nik' => '3203011010101001',
+            'nama_lengkap' => 'Pegawai Scope A',
+        ]);
+
+        $pegawaiLain = Pegawai::query()->create([
+            'pengguna_id' => $guruTarget->getKey(),
+            'nik' => '3203011010101002',
+            'nama_lengkap' => 'Pegawai Scope B',
+        ]);
+
+        $this->actingAs($guruPengirim)
+            ->withSession(['peran_aktif' => 'guru'])
+            ->post(route('guru.presensi.pegawai.store'), [
+                'pegawai_id' => $pegawaiLain->getKey(),
+                'tanggal' => '2026-11-30',
+                'status' => StatusPresensiPegawai::Hadir->value,
+            ])
+            ->assertStatus(403);
+
+        $this->assertDatabaseMissing('presensi_pegawai', [
+            'pegawai_id' => $pegawaiLain->getKey(),
+            'tanggal' => '2026-11-30',
+        ]);
     }
 }
