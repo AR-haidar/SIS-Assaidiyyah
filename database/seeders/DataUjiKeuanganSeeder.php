@@ -22,11 +22,11 @@ use Illuminate\Support\Facades\Storage;
  */
 class DataUjiKeuanganSeeder extends Seeder
 {
-  
     public function run(): void
     {
         if (! app()->environment('local')) {
             $this->command->warn('Seeder ini hanya untuk lingkungan local.');
+
             return;
         }
 
@@ -38,16 +38,17 @@ class DataUjiKeuanganSeeder extends Seeder
 
         if (! $petugas || ! $aktif || ! $transfer || ! $spp || ! $daftarUlang) {
             $this->command->error('Data dasar belum ada. Jalankan dulu: php artisan db:seed');
+
             return;
         }
 
         $tahun = TahunAjaran::aktif()->first()
             ?? TahunAjaran::query()->first()
             ?? TahunAjaran::create([
-                'kode'            => '2026/2027',
-                'tanggal_mulai'   => '2026-07-13',
+                'kode' => '2026/2027',
+                'tanggal_mulai' => '2026-07-13',
                 'tanggal_selesai' => '2027-06-30',
-                'aktif'           => true,
+                'aktif' => true,
             ]);
 
         $rombel = Rombel::firstOrCreate(
@@ -65,9 +66,9 @@ class DataUjiKeuanganSeeder extends Seeder
             $s = Siswa::firstOrCreate(
                 ['nisn' => $nisn],
                 [
-                    'nis'                 => 'DEMO-' . substr($nisn, -4),
-                    'nama_lengkap'        => $nama,
-                    'status_data'         => StatusDataSiswa::Terverifikasi,
+                    'nis' => 'DEMO-'.substr($nisn, -4),
+                    'nama_lengkap' => $nama,
+                    'status_data' => StatusDataSiswa::Terverifikasi,
                     'status_kesiswaan_id' => $aktif->id,
                 ],
             );
@@ -81,9 +82,9 @@ class DataUjiKeuanganSeeder extends Seeder
         $bukti = Berkas::firstOrCreate(
             ['path' => $pathBukti],
             [
-                'nama_asli'     => 'demo-bukti.png',
-                'mime'          => 'image/png',
-                'ukuran_byte'   => Storage::disk('local')->size($pathBukti),
+                'nama_asli' => 'demo-bukti.png',
+                'mime' => 'image/png',
+                'ukuran_byte' => Storage::disk('local')->size($pathBukti),
                 'diunggah_oleh' => $petugas->id,
             ],
         );
@@ -94,10 +95,10 @@ class DataUjiKeuanganSeeder extends Seeder
         foreach ($siswa as $i => $s) {
             $tagihanSpp[$i] = Tagihan::firstOrCreate(
                 [
-                    'siswa_id'         => $s->id,
+                    'siswa_id' => $s->id,
                     'jenis_tagihan_id' => $spp->id,
-                    'tahun_ajaran_id'  => $tahun->id,
-                    'periode_bulan'    => $bulan->toDateString(),
+                    'tahun_ajaran_id' => $tahun->id,
+                    'periode_bulan' => $bulan->toDateString(),
                 ],
                 ['nominal' => 150000, 'jatuh_tempo' => $bulan->copy()->addDays(9)->toDateString()],
             );
@@ -105,10 +106,10 @@ class DataUjiKeuanganSeeder extends Seeder
 
         $tagihanDaftarUlang = Tagihan::firstOrCreate(
             [
-                'siswa_id'         => $siswa[0]->id,
+                'siswa_id' => $siswa[0]->id,
                 'jenis_tagihan_id' => $daftarUlang->id,
-                'tahun_ajaran_id'  => $tahun->id,
-                'periode_bulan'    => null,
+                'tahun_ajaran_id' => $tahun->id,
+                'periode_bulan' => null,
             ],
             ['nominal' => 500000, 'jatuh_tempo' => $bulan->copy()->addMonth()->toDateString()],
         );
@@ -119,12 +120,12 @@ class DataUjiKeuanganSeeder extends Seeder
             }
 
             $t->pembayaran()->create(array_merge([
-                'nominal'              => $t->nominal,
+                'nominal' => $t->nominal,
                 'metode_pembayaran_id' => $transfer->id,
-                'tanggal_pembayaran'   => now()->toDateString(),
-                'sumber'               => $sumber,
-                'bukti_berkas_id'      => $bukti->id,
-                'status_verifikasi'    => $status,
+                'tanggal_pembayaran' => now()->toDateString(),
+                'sumber' => $sumber,
+                'bukti_berkas_id' => $bukti->id,
+                'status_verifikasi' => $status,
             ], $ekstra));
         };
 
@@ -142,7 +143,7 @@ class DataUjiKeuanganSeeder extends Seeder
         $buat($tagihanSpp[2], StatusVerifikasi::Ditolak, SumberPembayaran::PengajuanWali, [
             'diverifikasi_oleh' => $petugas->id,
             'diverifikasi_pada' => now(),
-            'alasan_penolakan'  => 'Bukti transfer tidak terbaca.',
+            'alasan_penolakan' => 'Bukti transfer tidak terbaca.',
         ]);
 
         // Siswa 4: belum membayar (tidak ada pembayaran).
