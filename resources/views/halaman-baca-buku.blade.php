@@ -1,41 +1,53 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Baca Buku - Perpustakaan Digital MI Assaidiyyah</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/css/halaman-baca-buku.css', 'resources/js/app.js'])
-</head>
-<body class="digital-reader-page">
-    <header class="digital-reader-topbar">
-        <a href="{{ url('/perpustakaan-digital/buku/' . $bookId) }}" class="digital-reader-back"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M20 12H9"/></svg>Kembali ke Detail Buku</a>
-        <span class="digital-reader-page-status">Halaman <b id="readerCurrentTop">12</b> dari <b>84</b></span>
-    </header>
-    <main class="digital-reader-main">
-        <article class="digital-reader-paper" aria-label="Halaman buku digital"></article>
+@php($pdf = $buku->naskah->mime === 'application/pdf')
+<x-public-library-layout :title="'Baca '.$buku->judul" stylesheet="resources/css/halaman-baca-buku.css" :reader="$pdf" class="digital-reader-page">
+    <main id="konten-perpustakaan" class="digital-reader-shell" tabindex="-1" aria-label="Pembaca {{ $buku->judul }}"
+        @if ($pdf) data-pdf-url="{{ route('publik.perpustakaan.buku.naskah', $buku->id) }}" @endif>
+        <div class="digital-reader-topbar">
+            <div class="landing-wrap digital-reader-bar">
+                <a href="{{ route('publik.perpustakaan.buku.detail', $buku->id) }}" class="dlib-back"><x-landing-icon name="arrow-left" :size="17" /> Kembali ke Detail Buku</a>
+                @if ($pdf)
+                    <span class="digital-reader-page-status" data-pdf-page aria-live="polite">Halaman —</span>
+                @endif
+            </div>
+        </div>
+
+        <div class="digital-reader-pdf-page" @if ($pdf) tabindex="0" aria-label="Area naskah PDF" @endif>
+            @if ($pdf)
+                <p class="digital-reader-paper digital-reader-message" data-pdf-status role="status">Memuat naskah PDF…</p>
+                <canvas class="digital-reader-paper" data-pdf-canvas aria-label="Halaman PDF {{ $buku->judul }}" hidden></canvas>
+            @else
+                <div class="digital-reader-paper digital-reader-message">
+                    <x-landing-icon name="book" :size="29" />
+                    <p>Pembaca EPUB belum tersedia.</p>
+                </div>
+            @endif
+        </div>
+
+        @if ($pdf)
+            <footer class="digital-reader-controls" aria-label="Kontrol pembaca PDF">
+                <div class="landing-wrap digital-reader-control-row">
+                    <div class="digital-reader-pagination">
+                        <button class="landing-button dlib-button-quiet digital-reader-previous" type="button" data-pdf-prev disabled>
+                            <x-landing-icon name="chevron-left" :size="16" /> <span><span class="digital-reader-long-label">Halaman </span>Sebelumnya</span>
+                        </button>
+                        <form class="digital-reader-page-picker" data-pdf-picker novalidate>
+                            <label for="nomor-halaman-pdf">Menuju</label>
+                            <input id="nomor-halaman-pdf" type="number" min="1" step="1" inputmode="numeric" enterkeyhint="go"
+                                title="Masukkan nomor halaman dan tekan Enter" value="1" data-pdf-target required disabled>
+                            <button class="dlib-visually-hidden" type="submit">Buka nomor halaman</button>
+                            <span>dari <strong data-pdf-total>—</strong></span>
+                        </form>
+                        <button class="landing-button digital-reader-next" type="button" data-pdf-next disabled>
+                            <span><span class="digital-reader-long-label">Halaman </span>Berikutnya</span> <x-landing-icon name="chevron-right" :size="16" />
+                        </button>
+                    </div>
+                    <div class="digital-reader-zoom" role="group" aria-label="Ukuran halaman">
+                        <button class="landing-button dlib-button-quiet" type="button" data-pdf-zoom-out title="Perkecil halaman" aria-label="Perkecil halaman" disabled><x-landing-icon name="minus" :size="16" /></button>
+                        <output data-pdf-zoom aria-label="Persentase ukuran">100%</output>
+                        <button class="landing-button dlib-button-quiet" type="button" data-pdf-zoom-in title="Perbesar halaman" aria-label="Perbesar halaman" disabled><x-landing-icon name="plus" :size="16" /></button>
+                    </div>
+                </div>
+            </footer>
+        @endif
     </main>
-    <footer class="digital-reader-controls">
-        <button type="button" class="digital-reader-previous" id="readerPrevious"><span aria-hidden="true">&lsaquo;</span> Halaman Sebelumnya</button>
-        <label class="digital-reader-page-picker">Menuju <input id="readerPageInput" type="number" min="1" max="84" value="12" aria-label="Nomor halaman"> dari <strong>84</strong></label>
-        <button type="button" class="digital-reader-next" id="readerNext">Halaman Berikutnya <span aria-hidden="true">&rsaquo;</span></button>
-    </footer>
-    <script>
-        (function () {
-            const totalPages = 84;
-            const pageInput = document.getElementById('readerPageInput');
-            const topPage = document.getElementById('readerCurrentTop');
-            function showPage(value) {
-                const page = Math.max(1, Math.min(totalPages, Number(value) || 1));
-                pageInput.value = page;
-                topPage.textContent = page;
-            }
-            pageInput.addEventListener('change', function () { showPage(this.value); });
-            document.getElementById('readerPrevious').addEventListener('click', function () { showPage(Number(pageInput.value) - 1); });
-            document.getElementById('readerNext').addEventListener('click', function () { showPage(Number(pageInput.value) + 1); });
-        })();
-    </script>
-</body>
-</html>
+</x-public-library-layout>
