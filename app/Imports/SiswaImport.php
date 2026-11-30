@@ -10,6 +10,7 @@ use App\Models\TahunAjaran;
 use App\Support\PembersihExcel;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
@@ -22,21 +23,14 @@ class SiswaImport implements ToCollection, WithHeadingRow
 
     public int $jumlahDilewati = 0;
 
+    /** @var array<string, int> */
+    private array $cacheStatusId = [];
+
     public function collection(Collection $rows): void
     {
         $tahunAktif = TahunAjaran::query()->where('aktif', true)->first();
 
-        $statusAktifId = Referensi::query()
-            ->where('kelompok', 'status_kesiswaan')
-            ->where('kode', 'aktif')
-            ->value('id');
-
-        $statusTidakAktifId = Referensi::query()
-            ->where('kelompok', 'status_kesiswaan')
-            ->where('kode', 'tidak_aktif')
-            ->value('id') ?? $statusAktifId;
-
-        DB::transaction(function () use ($rows, $tahunAktif, $statusAktifId, $statusTidakAktifId): void {
+        DB::transaction(function () use ($rows, $tahunAktif): void {
             foreach ($rows as $index => $row) {
                 $barisKe = $index + 2;
                 $namaLengkap = PembersihExcel::nama($row['nama_lengkap'] ?? null);
@@ -60,8 +54,10 @@ class SiswaImport implements ToCollection, WithHeadingRow
                     $this->peringatan[] = "Baris {$barisKe} ({$namaLengkap}): NIK '{$nikRaw}' bukan 16 digit, disimpan kosong untuk dilengkapi sebelum verifikasi.";
                 }
 
-                $statusTeks = strtolower((string) PembersihExcel::teks($row['status'] ?? 'aktif'));
-                $adalahTidakAktif = str_contains($statusTeks, 'tidak');
+                $statusMentah = PembersihExcel::teks($row['status'] ?? null);
+                $statusKesiswaanId = $this->resolveStatusKesiswaanId($statusMentah);
+                $adalahTidakAktif = $statusMentah !== null
+                    && str_contains(strtolower($statusMentah), 'tidak');
 
                 $siswa = Siswa::query()->updateOrCreate(
                     ['nisn' => $nisn],
@@ -79,7 +75,7 @@ class SiswaImport implements ToCollection, WithHeadingRow
                         'kebutuhan_khusus' => PembersihExcel::teks($row['kebutuhan_khusus'] ?? null),
                         'disabilitas' => PembersihExcel::teks($row['disabilitas'] ?? null),
                         'nomor_kip_pip' => PembersihExcel::teks($row['nomor_kippip'] ?? $row['nomor_kip_pip'] ?? null),
-                        'status_kesiswaan_id' => $adalahTidakAktif ? $statusTidakAktifId : $statusAktifId,
+                        'status_kesiswaan_id' => $statusKesiswaanId,
                         'status_data' => 'draft',
                     ]
                 );
@@ -93,6 +89,45 @@ class SiswaImport implements ToCollection, WithHeadingRow
                 $this->jumlahBerhasil++;
             }
         });
+    }
+
+    private function resolveStatusKesiswaanId(?string $statusMentah): int
+    {
+        $teksBersih = ($statusMentah === null || $statusMentah === '' || $statusMentah === '-')
+            ? 'Aktif'
+            : $statusMentah;
+
+        $kode = Str::of($teksBersih)
+            ->lower()
+            ->ascii()
+            ->replaceMatches('/[^a-z0-9]+/', '_')
+            ->trim('_')
+            ->toString();
+
+        if ($kode === '') {
+            $kode = 'aktif';
+            $teksBersih = 'Aktif';
+        }
+
+        if (isset($this->cacheStatusId[$kode])) {
+            return $this->cacheStatusId[$kode];
+        }
+
+        $label = Str::of($teksBersih)->squish()->title()->toString();
+
+        $referensi = Referensi::query()->firstOrCreate(
+            [
+                'kelompok' => 'status_kesiswaan',
+                'kode' => $kode,
+            ],
+            [
+                'label' => $label,
+                'urutan' => 0,
+                'aktif' => true,
+            ]
+        );
+
+        return $this->cacheStatusId[$kode] = (int) $referensi->getKey();
     }
 
     private function tempatkanKeRombel(Siswa $siswa, TahunAjaran $tahunAktif, string $tingkatRombel): void
