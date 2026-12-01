@@ -9,6 +9,7 @@ use App\Models\Rombel;
 use App\Models\Tagihan;
 use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class RekapController extends Controller
@@ -16,42 +17,51 @@ class RekapController extends Controller
     public function absensi(Request $request): View
     {
         $rombelId = $request->query('rombel_id');
+        $filterRombelId = (is_numeric($rombelId) && (int) $rombelId > 0) ? (int) $rombelId : null;
 
         $daftarRombel = Rombel::query()
-            ->with(['tahunAjaran', 'waliKelas'])
+            ->withCount('keanggotaan')
             ->orderBy('tingkat')
             ->orderBy('nama')
             ->get();
 
-        $matriksRombel = $daftarRombel
-            ->when(
-                is_numeric($rombelId) && (int) $rombelId > 0,
-                fn ($col) => $col->where('id', (int) $rombelId)
-            )
-            ->values()
-            ->map(function (Rombel $rombel): array {
-                $logs = PresensiSiswa::query()
-                    ->whereHas('siswa.keanggotaanRombel', fn ($q) => $q->where('rombel_id', $rombel->getKey()))
-                    ->get();
+        $rombelTarget = $daftarRombel->when(
+            $filterRombelId !== null,
+            fn ($col) => $col->where('id', $filterRombelId)
+        )->values();
 
-                $totalLog = $logs->count();
-                $hadir = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'hadir')->count();
-                $izin = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'izin')->count();
-                $sakit = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'sakit')->count();
-                $alpa = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'alpa')->count();
+        $targetIds = $rombelTarget->pluck('id')->all();
 
-                $totalSiswa = $rombel->keanggotaan()->count();
+        $logsPerRombel = collect();
+        if ($targetIds !== []) {
+            $barisPresensi = PresensiSiswa::query()
+                ->join('siswa_rombel', 'siswa_rombel.siswa_id', '=', 'presensi_siswa.siswa_id')
+                ->whereIn('siswa_rombel.rombel_id', $targetIds)
+                ->whereNull('presensi_siswa.dihapus_pada')
+                ->select('siswa_rombel.rombel_id', 'presensi_siswa.status')
+                ->get();
 
-                return [
-                    'kelas' => $rombel->nama,
-                    'wali_kelas' => $rombel->waliKelas?->nama_lengkap ?? '—',
-                    'total_siswa' => $totalSiswa,
-                    'hadir_persen' => $totalLog > 0 ? round(($hadir / $totalLog) * 100, 1) : 0.0,
-                    'izin_persen' => $totalLog > 0 ? round(($izin / $totalLog) * 100, 1) : 0.0,
-                    'sakit_persen' => $totalLog > 0 ? round(($sakit / $totalLog) * 100, 1) : 0.0,
-                    'alpa_persen' => $totalLog > 0 ? round(($alpa / $totalLog) * 100, 1) : 0.0,
-                ];
-            });
+            $logsPerRombel = $barisPresensi->groupBy('rombel_id');
+        }
+
+        $matriksRombel = $rombelTarget->map(function (Rombel $rombel) use ($logsPerRombel): array {
+            $logs = $logsPerRombel->get($rombel->getKey(), collect());
+            $totalLog = $logs->count();
+            $hadir = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'hadir')->count();
+            $izin = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'izin')->count();
+            $sakit = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'sakit')->count();
+            $alpa = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'alpa')->count();
+
+            return [
+                'kelas' => $rombel->nama,
+                'wali_kelas' => $rombel->waliKelas?->nama_lengkap ?? '—',
+                'total_siswa' => (int) ($rombel->keanggotaan_count ?? 0),
+                'hadir_persen' => $totalLog > 0 ? round(($hadir / $totalLog) * 100, 1) : 0.0,
+                'izin_persen' => $totalLog > 0 ? round(($izin / $totalLog) * 100, 1) : 0.0,
+                'sakit_persen' => $totalLog > 0 ? round(($sakit / $totalLog) * 100, 1) : 0.0,
+                'alpa_persen' => $totalLog > 0 ? round(($alpa / $totalLog) * 100, 1) : 0.0,
+            ];
+        });
 
         $totalSiswaLogs = PresensiSiswa::query()->count();
         $hadirSiswaLogs = PresensiSiswa::query()->where('status', 'hadir')->count();
@@ -80,7 +90,10 @@ class RekapController extends Controller
     public function pembayaran(Request $request): View
     {
         $tahunAjaranId = $request->query('tahun_ajaran_id');
+        $filterTaId = (is_numeric($tahunAjaranId) && (int) $tahunAjaranId > 0) ? (int) $tahunAjaranId : null;
+
         $rombelId = $request->query('rombel_id');
+        $filterRombelId = (is_numeric($rombelId) && (int) $rombelId > 0) ? (int) $rombelId : null;
 
         $daftarTahunAjaran = TahunAjaran::query()
             ->orderByDesc('aktif')
@@ -88,42 +101,61 @@ class RekapController extends Controller
             ->get();
 
         $daftarRombel = Rombel::query()
+            ->withCount('keanggotaan')
             ->orderBy('tingkat')
             ->orderBy('nama')
             ->get();
 
-        $rincianKelas = $daftarRombel
-            ->when(
-                is_numeric($rombelId) && (int) $rombelId > 0,
-                fn ($col) => $col->where('id', (int) $rombelId)
-            )
-            ->values()
-            ->map(function (Rombel $rombel) use ($tahunAjaranId): array {
-                $tagihanQuery = Tagihan::query()
-                    ->whereHas('siswa.keanggotaanRombel', fn ($q) => $q->where('rombel_id', $rombel->getKey()))
-                    ->when(
-                        is_numeric($tahunAjaranId) && (int) $tahunAjaranId > 0,
-                        fn ($q) => $q->where('tahun_ajaran_id', (int) $tahunAjaranId)
-                    );
+        $rombelTarget = $daftarRombel->when(
+            $filterRombelId !== null,
+            fn ($col) => $col->where('id', $filterRombelId)
+        )->values();
 
-                $target = (float) (clone $tagihanQuery)->sum('nominal');
-                $realisasi = (float) (clone $tagihanQuery)
-                    ->whereHas('pembayaran', fn ($q) => $q->where('status_verifikasi', 'disetujui'))
-                    ->sum('nominal');
-                $tunggakan = max(0.0, $target - $realisasi);
-                $rasio = $target > 0 ? round(($realisasi / $target) * 100, 1) : 0.0;
-                $jumlahSiswa = $rombel->keanggotaan()->count();
+        $targetIds = $rombelTarget->pluck('id')->all();
 
-                return [
-                    'kelas' => $rombel->nama,
-                    'jumlah_siswa' => $jumlahSiswa,
-                    'target' => $target,
-                    'realisasi' => $realisasi,
-                    'tunggakan' => $tunggakan,
-                    'rasio' => $rasio,
-                    'status' => $tunggakan <= 0 && $target > 0 ? 'Tercapai' : 'Berjalan',
-                ];
-            });
+        $targetPerRombel = collect();
+        $realisasiPerRombel = collect();
+
+        if ($targetIds !== []) {
+            $targetPerRombel = Tagihan::query()
+                ->join('siswa_rombel', 'siswa_rombel.siswa_id', '=', 'tagihan.siswa_id')
+                ->whereIn('siswa_rombel.rombel_id', $targetIds)
+                ->whereNull('tagihan.dihapus_pada')
+                ->when($filterTaId !== null, fn ($q) => $q->where('tagihan.tahun_ajaran_id', $filterTaId))
+                ->select('siswa_rombel.rombel_id', DB::raw('SUM(tagihan.nominal) AS total_target'))
+                ->groupBy('siswa_rombel.rombel_id')
+                ->pluck('total_target', 'rombel_id');
+
+            $realisasiPerRombel = Tagihan::query()
+                ->join('siswa_rombel', 'siswa_rombel.siswa_id', '=', 'tagihan.siswa_id')
+                ->join('pembayaran', 'pembayaran.tagihan_id', '=', 'tagihan.id')
+                ->whereIn('siswa_rombel.rombel_id', $targetIds)
+                ->whereNull('tagihan.dihapus_pada')
+                ->whereNull('pembayaran.dihapus_pada')
+                ->where('pembayaran.status_verifikasi', 'disetujui')
+                ->when($filterTaId !== null, fn ($q) => $q->where('tagihan.tahun_ajaran_id', $filterTaId))
+                ->select('siswa_rombel.rombel_id', DB::raw('SUM(tagihan.nominal) AS total_realisasi'))
+                ->groupBy('siswa_rombel.rombel_id')
+                ->pluck('total_realisasi', 'rombel_id');
+        }
+
+        $rincianKelas = $rombelTarget->map(function (Rombel $rombel) use ($targetPerRombel, $realisasiPerRombel): array {
+            $id = $rombel->getKey();
+            $target = (float) ($targetPerRombel[$id] ?? 0);
+            $realisasi = (float) ($realisasiPerRombel[$id] ?? 0);
+            $tunggakan = max(0.0, $target - $realisasi);
+            $rasio = $target > 0 ? round(($realisasi / $target) * 100, 1) : 0.0;
+
+            return [
+                'kelas' => $rombel->nama,
+                'jumlah_siswa' => (int) ($rombel->keanggotaan_count ?? 0), // <-- di sini
+                'target' => $target,
+                'realisasi' => $realisasi,
+                'tunggakan' => $tunggakan,
+                'rasio' => $rasio,
+                'status' => $tunggakan <= 0 && $target > 0 ? 'Tercapai' : 'Berjalan',
+            ];
+        });
 
         $totalTarget = (float) $rincianKelas->sum('target');
         $totalTunggakan = (float) $rincianKelas->sum('tunggakan');
