@@ -5,6 +5,7 @@ namespace App\Actions\Presensi;
 use App\Enums\StatusPresensiSiswa;
 use App\Models\Pengguna;
 use App\Models\PresensiSiswa;
+use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Support\LogAktivitas;
 use Carbon\Carbon;
@@ -21,7 +22,26 @@ class CatatPresensiSiswa
     {
         $tanggalNormal = Carbon::parse($tanggal)->format('Y-m-d');
 
-        return DB::transaction(function () use ($tanggalNormal, $daftarItem, $pencatat): array {
+        $peranAktif = (string) (session('peran_aktif') ?? '');
+        $aksesLintasRombel = in_array($peranAktif, ['operator', 'kepala'], true)
+            || $pencatat->punyaPeran('operator');
+
+        $idsRombelWaliKelas = [];
+        if (! $aksesLintasRombel && $peranAktif === 'wali_kelas') {
+            $idsRombelWaliKelas = Rombel::query()
+                ->whereHas('waliKelas', fn ($q) => $q->where('pengguna_id', $pencatat->getKey()))
+                ->pluck('id')
+                ->all();
+        }
+
+        return DB::transaction(function () use (
+            $tanggalNormal,
+            $daftarItem,
+            $pencatat,
+            $aksesLintasRombel,
+            $peranAktif,
+            $idsRombelWaliKelas,
+        ): array {
             $tersimpan = [];
 
             foreach ($daftarItem as $item) {
@@ -32,6 +52,16 @@ class CatatPresensiSiswa
                     throw ValidationException::withMessages([
                         'presensi' => ["Data siswa dengan ID #{$siswaId} tidak ditemukan."],
                     ]);
+                }
+
+                if (! $aksesLintasRombel && $peranAktif === 'wali_kelas') {
+                    $diRombelBinaan = $siswa->keanggotaanRombel()
+                        ->whereIn('rombel_id', $idsRombelWaliKelas)
+                        ->exists();
+
+                    if (! $diRombelBinaan) {
+                        abort(403, 'Anda tidak berwenang mencatat presensi siswa di luar rombel binaan.');
+                    }
                 }
 
                 $statusRaw = $item['status'] ?? null;
