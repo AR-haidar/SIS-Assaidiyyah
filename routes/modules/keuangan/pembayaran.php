@@ -1,14 +1,14 @@
 <?php
 
 // routes/modules/keuangan/pembayaran.php
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Keuangan\DashboardController as KeuanganDashboardController;
 use App\Http\Controllers\Keuangan\TagihanController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Dashboard
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/', [DashboardController::class, 'index']);
+Route::get('/dashboard', [KeuanganDashboardController::class, 'index'])->name('dashboard');
+Route::get('/', [KeuanganDashboardController::class, 'index']);
 
 Route::get('/pembayaran-siswa', [TagihanController::class, 'index'])->name('pembayaran.index');
 
