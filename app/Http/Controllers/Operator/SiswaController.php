@@ -135,13 +135,27 @@ class SiswaController extends Controller
         $tervalidasi = $request->validated();
         $rombelId = $this->selesaikanRombelDariInput($tervalidasi);
         $payload = $this->siapkanDataSiswa($tervalidasi);
-        $simpanSiswa->handle($payload, $siswa, $berkas);
+
+        $simpanDrafDipilih = $request->input('status_data') === StatusDataSiswa::Draft->value
+            || $request->input('aksi') === 'draf';
+
+        if ($simpanDrafDipilih) {
+            $payload['status_data'] = StatusDataSiswa::Draft;
+        } else {
+            unset($payload['status_data']);
+        }
+
+        $siswa = $simpanSiswa->handle($payload, $siswa, $berkas);
 
         $this->sinkronkanRombel($siswa, $aturRombelSiswa, $rombelId);
 
-        $flash = ['status' => 'Data siswa berhasil diperbarui.'];
+        $flash = [
+            'status' => $simpanDrafDipilih
+                ? 'Perubahan data siswa berhasil disimpan sebagai Draf.'
+                : 'Data siswa berhasil diperbarui.',
+        ];
 
-        if ($request->input('status_data') === StatusDataSiswa::Terverifikasi->value || $request->input('aksi') === 'verifikasi') {
+        if (! $simpanDrafDipilih && ($request->input('status_data') === StatusDataSiswa::Terverifikasi->value || $request->input('aksi') === 'verifikasi')) {
             $verifikasiSiswa->handle($siswa);
             $flash['status'] = 'Data siswa berhasil diperbarui dan diverifikasi.';
         }
@@ -231,6 +245,124 @@ class SiswaController extends Controller
         return redirect()
             ->route('operator.siswa.index')
             ->with('status', 'Data siswa berhasil diarsipkan.');
+    }
+
+    public function restore(int $siswaId): RedirectResponse
+    {
+        $siswa = Siswa::onlyTrashed()->findOrFail($siswaId);
+        $siswa->restore();
+
+        return redirect()
+            ->route('operator.siswa.arsip', ['arsip' => 1])
+            ->with('status', 'Data siswa berhasil dipulihkan.');
+    }
+
+    public function forceDestroy(int $siswaId): RedirectResponse
+    {
+        $siswa = Siswa::onlyTrashed()->findOrFail($siswaId);
+
+        // Bersihkan relasi pivot non-soft-delete (seperti siswa_rombel & berkas_siswa) bila diperlukan sebelum hapus permanen
+        $siswa->keanggotaanRombel()->delete();
+        $siswa->berkas()->detach();
+        $siswa->forceDelete();
+
+        return redirect()
+            ->route('operator.siswa.index', ['arsip' => 1])
+            ->with('status', 'Data siswa berhasil dihapus secara permanen.');
+    }
+
+    public function arsip(Request $request): View
+    {
+        $cari = trim((string) $request->query('q', $request->query('search', '')));
+        $statusFilter = trim((string) $request->query('status_data', ''));
+        $tingkatFilter = trim((string) $request->query('kelas', ''));
+        $rombelNamaFilter = trim((string) $request->query('rombel', ''));
+
+        $daftarSiswa = $this->buatQueryDaftarSiswa($request, true)
+            ->orderByDesc('dihapus_pada')
+            ->paginate(15)
+            ->withQueryString();
+
+        $daftarRombel = Rombel::query()
+            ->with('tahunAjaran')
+            ->orderBy('tingkat')
+            ->orderBy('nama')
+            ->get();
+
+        return view('operator.arsip-siswa', [
+            'daftarSiswa' => $daftarSiswa,
+            'daftarRombel' => $daftarRombel,
+            'opsiStatusData' => StatusDataSiswa::opsi(),
+            'filter' => [
+                'q' => $cari,
+                'status_data' => $statusFilter,
+                'kelas' => $tingkatFilter,
+                'rombel' => $rombelNamaFilter,
+            ],
+        ]);
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $this->validasiIdsMassal($request);
+
+        $jumlah = Siswa::query()
+            ->whereIn('id', $ids)
+            ->delete();
+
+        return redirect()
+            ->route('operator.siswa.index', $request->except(['_token', '_method', 'ids']))
+            ->with('status', "{$jumlah} data siswa berhasil diarsipkan.");
+    }
+
+    public function bulkRestore(Request $request): RedirectResponse
+    {
+        $ids = $this->validasiIdsMassal($request);
+
+        $jumlah = Siswa::onlyTrashed()
+            ->whereIn('id', $ids)
+            ->restore();
+
+        return redirect()
+            ->route('operator.siswa.arsip', $request->except(['_token', '_method', 'ids']))
+            ->with('status', "{$jumlah} data siswa berhasil dipulihkan.");
+    }
+
+    public function bulkForceDestroy(Request $request): RedirectResponse
+    {
+        $ids = $this->validasiIdsMassal($request);
+
+        $jumlah = 0;
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($ids, &$jumlah): void {
+            $daftarSiswa = Siswa::onlyTrashed()
+                ->whereIn('id', $ids)
+                ->get();
+
+            foreach ($daftarSiswa as $siswa) {
+                $siswa->keanggotaanRombel()->delete();
+                $siswa->berkas()->detach();
+                $siswa->forceDelete();
+                $jumlah++;
+            }
+        });
+
+        return redirect()
+            ->route('operator.siswa.arsip', $request->except(['_token', '_method', 'ids']))
+            ->with('status', "{$jumlah} data siswa berhasil dihapus secara permanen.");
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function validasiIdsMassal(Request $request): array
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        return array_map('intval', $validated['ids']);
     }
 
     /**
@@ -433,14 +565,16 @@ class SiswaController extends Controller
     /**
      * @return Builder<Siswa>
      */
-    private function buatQueryDaftarSiswa(Request $request): Builder
+    private function buatQueryDaftarSiswa(Request $request, bool $hanyaArsip = false): Builder
     {
         $cari = trim((string) $request->query('q', $request->query('search', '')));
         $statusFilter = trim((string) $request->query('status_data', ''));
         $tingkatFilter = trim((string) $request->query('kelas', ''));
         $rombelNamaFilter = trim((string) $request->query('rombel', ''));
 
-        return Siswa::query()
+        $baseQuery = $hanyaArsip ? Siswa::onlyTrashed() : Siswa::query();
+
+        return $baseQuery
             ->with([
                 'statusKesiswaan',
                 'keanggotaanRombel.rombel.tahunAjaran',

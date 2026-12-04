@@ -11,12 +11,18 @@
     @endphp
 
     <style>
+        .operator-students {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
         .operator-students .operator-student-import-card {
-            margin-bottom: 20px;
             padding: 20px 24px;
             border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            border-radius: 14px;
             background: #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }
 
         .operator-students .operator-student-import-header {
@@ -24,20 +30,20 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 14px;
+            gap: 14px;
+            margin-bottom: 16px;
         }
 
         .operator-students .operator-student-import-header h2 {
             margin: 0;
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 700;
             color: #0f172a;
         }
 
         .operator-students .operator-student-import-header p {
             margin: 4px 0 0;
-            font-size: 14.5px;
+            font-size: 13.5px;
             color: #64748b;
         }
 
@@ -49,29 +55,244 @@
         }
 
         .operator-students .operator-student-import-form input[type="file"] {
-            flex: 1 1 260px;
+            flex: 1 1 280px;
             min-height: 42px;
-            padding: 8px 12px;
+            padding: 7px 12px;
             border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            border-radius: 10px;
             background: #f8fafc;
-            font-size: 14.5px;
+            font-size: 13.5px;
+            color: #334155;
+        }
+
+        .operator-students .operator-student-import-form input[type="file"]::file-selector-button {
+            margin-right: 12px;
+            padding: 6px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: #ffffff;
             color: #0f172a;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
         }
 
         .operator-students .operator-student-import-warnings {
             margin-top: 14px;
             padding: 12px 16px;
-            border-radius: 8px;
+            border-radius: 10px;
             background: #fffbeb;
             border: 1px solid #fde68a;
             color: #92400e;
-            font-size: 14px;
+            font-size: 13.5px;
         }
 
         .operator-students .operator-student-import-warnings ul {
             margin: 6px 0 0 18px;
             padding: 0;
+        }
+
+        .operator-students .operator-students-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .operator-students .operator-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 40px;
+            padding: 0 15px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .operator-students .operator-btn-outline:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+
+        .operator-students .operator-btn-danger-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 0 11px;
+            border-radius: 8px;
+            border: 1px solid #fecaca;
+            background: #fff5f5;
+            color: #b91c1c;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .operator-students .operator-btn-danger-outline:hover {
+            background: #fee2e2;
+            border-color: #f87171;
+        }
+
+        .operator-students .operator-btn-edit-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 34px;
+            padding: 0 11px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .operator-students .operator-btn-edit-outline:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .operator-students .operator-student-filters {
+            display: grid;
+            grid-template-columns: minmax(280px, 2.2fr) repeat(3, minmax(145px, 1fr)) auto;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .operator-students .operator-student-search {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-height: 40px;
+            padding: 0 12px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            color: #64748b;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .operator-students .operator-student-search:focus-within {
+            background: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .operator-students .operator-student-search svg {
+            flex-shrink: 0;
+            color: #64748b;
+        }
+
+        .operator-students .operator-student-search input {
+            width: 100%;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            font-size: 13.5px;
+            color: #0f172a;
+        }
+
+        .operator-students .operator-student-search input::placeholder {
+            color: #94a3b8;
+        }
+
+        .operator-students .operator-student-filters select {
+            width: 100%;
+            min-height: 40px;
+            padding: 0 32px 0 12px;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 15px;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .operator-students .operator-student-filters select:focus {
+            outline: 0;
+            background-color: #ffffff;
+            border-color: #1d4ed8;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .operator-students .operator-student-filter-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .operator-students .operator-primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 40px;
+            padding: 0 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .operator-students .operator-row-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .operator-students .operator-bulk-toolbar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 12px 16px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+        }
+
+        .operator-students .operator-bulk-toolbar strong {
+            color: #991b1b;
+            font-size: 13.5px;
         }
 
         .operator-students .operator-student-table-footer {
@@ -83,7 +304,7 @@
             padding: 14px 20px;
             border-top: 1px solid #e2e8f0;
             background: #f8fafc;
-            font-size: 14px;
+            font-size: 13.5px;
             color: #475569;
         }
 
@@ -99,11 +320,11 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 36px;
-            height: 36px;
+            min-width: 34px;
+            height: 34px;
             padding: 0 10px;
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 600;
             text-decoration: none;
             border: 1px solid #cbd5e1;
@@ -116,7 +337,7 @@
             border-color: #94a3b8;
         }
 
-        .operator-students .operator-pagination .is-active span {
+        .operator-students .operator-pagination .is-active {
             background: #0f172a;
             border-color: #0f172a;
             color: #ffffff;
@@ -129,141 +350,52 @@
             cursor: not-allowed;
         }
 
-        .operator-student-filters {
-            display: grid;
-            grid-template-columns: minmax(260px, 2fr) repeat(3, minmax(150px, 1fr)) auto;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 16px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .operator-student-filters .operator-student-search {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-height: 42px;
-            padding: 0 14px;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
+        .operator-students .operator-alert-status,
+        .operator-students .operator-alert-error {
+            padding: 12px 16px;
             border-radius: 10px;
-            color: #64748b;
-            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            font-size: 13.5px;
         }
 
-        .operator-student-filters .operator-student-search:focus-within {
-            background: #ffffff;
-            border-color: #1d4ed8;
-            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        .operator-students .operator-alert-status {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
         }
 
-        .operator-student-filters .operator-student-search svg {
-            flex-shrink: 0;
-            color: #64748b;
+        .operator-students .operator-alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
         }
 
-        .operator-student-filters .operator-student-search input {
-            width: 100%;
-            border: 0;
-            outline: 0;
-            background: transparent;
-            font-size: 14px;
-            color: #0f172a;
+        .operator-students .operator-alert-error ul {
+            margin: 0;
+            padding-left: 18px;
         }
 
-        .operator-student-filters .operator-student-search input::placeholder {
-            color: #94a3b8;
-        }
-
-        .operator-student-filters select {
-            width: 100%;
-            min-height: 42px;
-            padding: 0 34px 0 12px;
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 500;
-            color: #1e293b;
-            cursor: pointer;
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 10px center;
-            background-size: 16px;
-            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .operator-student-filters select:focus {
-            outline: 0;
-            background-color: #ffffff;
-            border-color: #1d4ed8;
-            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-        }
-
-        .operator-student-filters .operator-student-filter-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 10px;
-            white-space: nowrap;
-        }
-
-        .operator-student-filters .operator-student-reset {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 42px;
-            padding: 0 14px;
-            border-radius: 10px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #475569;
-            font-size: 14px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: background-color 0.15s ease, color 0.15s ease;
-        }
-
-        .operator-student-filters .operator-student-reset:hover {
-            background: #f1f5f9;
-            color: #0f172a;
-        }
-
-        .operator-student-filters .operator-primary-button {
-            min-height: 42px;
-            padding: 0 18px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        @media (max-width: 1120px) {
-            .operator-student-filters {
+        @media (max-width: 1180px) {
+            .operator-students .operator-student-filters {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .operator-student-filters .operator-student-search,
-            .operator-student-filters .operator-student-filter-actions {
+            .operator-students .operator-student-filters .operator-student-search,
+            .operator-students .operator-student-filters .operator-student-filter-actions {
                 grid-column: 1 / -1;
             }
         }
 
-        @media (max-width: 600px) {
-            .operator-student-filters {
+        @media (max-width: 640px) {
+            .operator-students .operator-student-filters {
                 grid-template-columns: 1fr;
             }
 
-            .operator-student-filters .operator-student-filter-actions {
+            .operator-students .operator-student-filters .operator-student-filter-actions {
                 justify-content: stretch;
             }
 
-            .operator-student-filters .operator-student-reset,
-            .operator-student-filters .operator-primary-button {
+            .operator-students .operator-student-filters .operator-btn-outline,
+            .operator-students .operator-student-filters .operator-primary-button {
                 flex: 1;
             }
         }
@@ -293,11 +425,11 @@
         </section>
 
         @if (session('status'))
-            <div role="status">{{ session('status') }}</div>
+            <div class="operator-alert-status" role="status">{{ session('status') }}</div>
         @endif
 
         @if ($errors->any())
-            <div role="alert">
+            <div class="operator-alert-error" role="alert">
                 <ul>
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -314,12 +446,11 @@
                         siswa secara massal.</p>
                 </div>
                 @if (\Illuminate\Support\Facades\Route::has('operator.siswa.import.template'))
-                    <a class="operator-student-reset" href="{{ route('operator.siswa.import.template') }}">
+                    <a class="operator-btn-outline" href="{{ route('operator.siswa.import.template') }}">
                         Unduh Template XLSX
                     </a>
                 @endif
             </div>
-
 
             <form method="POST"
                 action="{{ \Illuminate\Support\Facades\Route::has('operator.siswa.import') ? route('operator.siswa.import') : url('/operator/siswa/import') }}"
@@ -344,15 +475,14 @@
             @endif
         </section>
 
-
-
-        <div class="operator-students-actions"
-            style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; margin-block: 14px;">
-            <a href="{{ route('operator.siswa.export', request()->query()) }}"
-                style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 10px; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; font-size: 14px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap;">
+        <div class="operator-students-actions">
+            <a class="operator-btn-outline" href="{{ route('operator.siswa.arsip') }}">
+                <span>Data Arsip</span>
+            </a>
+            <a class="operator-btn-outline" href="{{ route('operator.siswa.export', request()->query()) }}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                    style="flex-shrink: 0;">
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="7 10 12 15 17 10" />
                     <line x1="12" y1="15" x2="12" y2="3" />
@@ -360,11 +490,9 @@
                 <span>Export Excel</span>
             </a>
 
-            <a class="operator-primary-button" href="{{ route('operator.siswa.create') }}"
-                style="display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; line-height: 1; text-decoration: none; white-space: nowrap;">
+            <a class="operator-primary-button" href="{{ route('operator.siswa.create') }}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
-                    style="flex-shrink: 0;">
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <path d="M12 5v14M5 12h14" />
                 </svg>
                 <span>Tambah Siswa Baru</span>
@@ -374,13 +502,13 @@
         <form method="GET" action="{{ route('operator.siswa.index') }}" class="operator-student-filters"
             aria-label="Filter data siswa">
             <label class="operator-student-search">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <circle cx="11" cy="11" r="7" />
                     <path d="m20 20-4-4" />
                 </svg>
                 <input type="search" name="q" value="{{ $filter['q'] ?? '' }}"
-                    placeholder="Cari nama, NISN, NIK, nama ortu, atau no. HP"
+                    placeholder="Cari nama, NISN, NIK, ortu, atau no. HP"
                     aria-label="Cari nama siswa, NISN, NIK, nama orang tua, atau nomor telepon">
             </label>
 
@@ -393,9 +521,9 @@
                 @endforeach
             </select>
 
-            <select name="rombel" id="filter-rombel-siswa" aria-label="Filter Rombel">
+            <select name="rombel" id="filter-rombel-siswa" data-default-label="Semua Rombel" aria-label="Filter Rombel">
                 <option value="">Semua Rombel</option>
-                @if (($daftarRombel ?? collect())->isNotEmpty())
+                @if ($daftarRombel->isNotEmpty())
                     @foreach ($daftarRombel as $itemRombel)
                         <option value="{{ $itemRombel->nama }}" data-tingkat="{{ $itemRombel->tingkat }}"
                             @selected(($filter['rombel'] ?? '') === $itemRombel->nama)>
@@ -421,186 +549,259 @@
             </select>
 
             <div class="operator-student-filter-actions">
-                <a class="operator-student-reset" href="{{ route('operator.siswa.index') }}">Reset</a>
+                <a class="operator-btn-outline" href="{{ route('operator.siswa.index') }}">Reset</a>
                 <button class="operator-primary-button" type="submit">Terapkan Filter</button>
             </div>
         </form>
 
-        <section class="operator-student-table-card" aria-label="Daftar data siswa">
-            <div class="operator-student-table-scroll">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Nama Lengkap</th>
-                            <th>NISN / NIK</th>
-                            <th>Tempat, Tgl Lahir</th>
-                            <th>L/P</th>
-                            <th>Rombel Aktif</th>
-                            <th>Status Data</th>
-                            <th>Akun Siswa</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($daftarSiswa as $index => $siswa)
-                            @php
-                                $nomor = $isPaginator ? $daftarSiswa->firstItem() + $index : $index + 1;
-                                $anggotaAktif = $siswa->keanggotaanRombel->sortByDesc('id')->first();
-                                $rombelAktif = $anggotaAktif?->rombel;
-                                $statusValue = $siswa->status_data?->value;
-                                $namaIbu = $siswa->nama_ibu ?? ($siswa->nama_ibu_kandung ?? null);
-                            @endphp
+        <div id="bulk-toolbar-aktif" class="operator-bulk-toolbar" role="region" aria-label="Aksi massal siswa">
+            <strong><span data-bulk-count>0</span> data siswa dipilih</strong>
+            <button type="submit" form="form-bulk-siswa" class="operator-btn-danger-outline"
+                onclick="return confirm('Arsipkan seluruh data siswa yang dipilih?')">
+                Arsipkan Terpilih
+            </button>
+        </div>
+
+        <form id="form-bulk-siswa" method="POST" action="{{ route('operator.siswa.bulk.destroy') }}">
+            @csrf
+            @method('DELETE')
+
+            <section class="operator-student-table-card" aria-label="Daftar data siswa">
+                <div class="operator-student-table-scroll">
+                    <table>
+                        <thead>
                             <tr>
-                                <td>{{ $nomor }}</td>
-                                <td>
-                                    <strong>{{ $siswa->nama_lengkap }}</strong>
-                                    @if ($namaIbu)
-                                        <small style="display:block; color:#64748b;">Ibu: {{ $namaIbu }}</small>
-                                    @endif
-                                </td>
-                                <td>
-                                    <span style="display:block;">NISN: {{ $siswa->nisn ?? '—' }}</span>
-                                    <small style="display:block; color:#64748b;">NIK: {{ $siswa->nik ?? '—' }}</small>
-                                </td>
-                                <td>
-                                    {{ $siswa->tempat_lahir ?? '—' }}{{ $siswa->tanggal_lahir ? ', ' . $siswa->tanggal_lahir->format('d/m/Y') : '' }}
-                                </td>
-                                <td>{{ $siswa->jenis_kelamin?->value ?? '—' }}</td>
-                                <td>
-                                    @if ($rombelAktif)
-                                        <strong>{{ $rombelAktif->nama }}</strong>
-                                    @else
-                                        <span style="color:#94a3b8;">Belum ditempatkan</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if ($statusValue === 'terverifikasi')
-                                        <span style="color:#047857; font-weight:600;">Terverifikasi</span>
-                                    @elseif (in_array($statusValue, ['draft', 'draf'], true))
-                                        <span style="color:#b45309; font-weight:600;">Draf</span>
-                                    @else
-                                        <span>{{ $siswa->status_data?->label() ?? '—' }}</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if ($siswa->pengguna)
-                                        <span style="color:#047857;">Aktif ({{ $siswa->pengguna->username }})</span>
-                                    @else
-                                        <span style="color:#94a3b8;">Belum dibuat</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <div class="operator-student-filter-actions">
-                                        <a class="operator-student-reset"
-                                            href="{{ route('operator.siswa.edit', $siswa) }}">
-                                            Kelola / Edit
-                                        </a>
-                                        <form method="POST" action="{{ route('operator.siswa.destroy', $siswa) }}"
-                                            onsubmit="return confirm('Arsipkan data siswa ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="operator-student-reset"
-                                                style="color:#b91c1c; border-color:#fecaca;">
+                                <th style="width: 38px;">
+                                    <input type="checkbox" data-select-all aria-label="Pilih semua siswa di halaman ini">
+                                </th>
+                                <th>No</th>
+                                <th>Nama Lengkap</th>
+                                <th>NISN / NIK</th>
+                                <th>Tempat, Tgl Lahir</th>
+                                <th>L/P</th>
+                                <th>Rombel Aktif</th>
+                                <th>Status Data</th>
+                                <th>Akun Siswa</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($daftarSiswa as $index => $siswa)
+                                @php
+                                    $nomor = $isPaginator ? $daftarSiswa->firstItem() + $index : $index + 1;
+                                    $anggotaAktif = $siswa->keanggotaanRombel->sortByDesc('id')->first();
+                                    $rombelAktif = $anggotaAktif?->rombel;
+                                    $statusValue = $siswa->status_data?->value;
+                                    $namaIbu = $siswa->nama_ibu ?? ($siswa->nama_ibu_kandung ?? null);
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="ids[]" value="{{ $siswa->getKey() }}"
+                                            data-row-check aria-label="Pilih {{ $siswa->nama_lengkap }}">
+                                    </td>
+                                    <td>{{ $nomor }}</td>
+                                    <td>
+                                        <strong>{{ $siswa->nama_lengkap }}</strong>
+                                        @if ($namaIbu)
+                                            <small style="display:block; color:#64748b;">Ibu: {{ $namaIbu }}</small>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <span style="display:block;">NISN: {{ $siswa->nisn ?? '—' }}</span>
+                                        <small style="display:block; color:#64748b;">NIK: {{ $siswa->nik ?? '—' }}</small>
+                                    </td>
+                                    <td>
+                                        {{ $siswa->tempat_lahir ?? '—' }}{{ $siswa->tanggal_lahir ? ', ' . $siswa->tanggal_lahir->format('d/m/Y') : '' }}
+                                    </td>
+                                    <td>{{ $siswa->jenis_kelamin?->value ?? '—' }}</td>
+                                    <td>
+                                        @if ($rombelAktif)
+                                            <strong>{{ $rombelAktif->nama }}</strong>
+                                        @else
+                                            <span style="color:#94a3b8;">Belum ditempatkan</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if ($statusValue === 'terverifikasi')
+                                            <span style="color:#047857; font-weight:600;">Terverifikasi</span>
+                                        @elseif (in_array($statusValue, ['draft', 'draf'], true))
+                                            <span style="color:#b45309; font-weight:600;">Draf</span>
+                                        @else
+                                            <span>{{ $siswa->status_data?->label() ?? '—' }}</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if ($siswa->pengguna)
+                                            <span style="color:#047857;">Aktif ({{ $siswa->pengguna->username }})</span>
+                                        @else
+                                            <span style="color:#94a3b8;">Belum dibuat</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <div class="operator-row-actions">
+                                            <a class="operator-btn-edit-outline"
+                                                href="{{ route('operator.siswa.edit', $siswa) }}">
+                                                Kelola / Edit
+                                            </a>
+                                            <button type="button" class="operator-btn-danger-outline"
+                                                onclick="if (confirm('Arsipkan data siswa ini?')) { const f = document.getElementById('form-arsip-tunggal-{{ $siswa->getKey() }}'); if (f) f.submit(); }">
                                                 Arsipkan
                                             </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="9" class="operator-student-empty">
-                                    <strong>Belum Ada Data Siswa Dimuat</strong>
-                                    <p>Gunakan tombol di atas untuk menambah siswa baru secara manual<br
-                                            class="operator-student-desktop-break"> atau impor data dari berkas XLSX/CSV.
-                                    </p>
-                                    <a class="operator-primary-button" href="{{ route('operator.siswa.create') }}">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <circle cx="9" cy="8" r="3" />
-                                            <path d="M3 20v-1a6 6 0 0 1 12 0v1M19 8v6M16 11h6" />
-                                        </svg>
-                                        Tambah Siswa Baru
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="10" class="operator-student-empty">
+                                        <strong>Belum Ada Data Siswa Dimuat</strong>
+                                        <p>Gunakan tombol di atas untuk menambah siswa baru secara manual<br
+                                                class="operator-student-desktop-break"> atau impor data dari berkas
+                                            XLSX/CSV.
+                                        </p>
+                                        <a class="operator-primary-button" href="{{ route('operator.siswa.create') }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                                                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                aria-hidden="true">
+                                                <circle cx="9" cy="8" r="3" />
+                                                <path d="M3 20v-1a6 6 0 0 1 12 0v1M19 8v6M16 11h6" />
+                                            </svg>
+                                            Tambah Siswa Baru
+                                        </a>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
 
-            <footer class="operator-student-table-footer">
-                <span>
-                    Menampilkan
-                    <strong>{{ $isPaginator ? $daftarSiswa->firstItem() ?? 0 : 1 }}–{{ $isPaginator ? $daftarSiswa->lastItem() ?? 0 : $daftarSiswa->count() }}</strong>
-                    dari
-                    <strong>{{ $isPaginator ? $daftarSiswa->total() : $daftarSiswa->count() }}</strong> siswa
-                </span>
+                <footer class="operator-student-table-footer">
+                    <span>
+                        Menampilkan
+                        <strong>{{ $isPaginator ? $daftarSiswa->firstItem() ?? 0 : ($daftarSiswa->count() > 0 ? 1 : 0) }}–{{ $isPaginator ? $daftarSiswa->lastItem() ?? 0 : $daftarSiswa->count() }}</strong>
+                        dari
+                        <strong>{{ $isPaginator ? $daftarSiswa->total() : $daftarSiswa->count() }}</strong> siswa
+                    </span>
 
-                @if ($isPaginator && $daftarSiswa->hasPages())
-                    <nav class="operator-pagination" aria-label="Navigasi halaman siswa">
-                        @if ($daftarSiswa->onFirstPage())
-                            <span class="is-disabled" aria-disabled="true">&lsaquo;</span>
-                        @else
-                            <a href="{{ $daftarSiswa->previousPageUrl() }}" rel="prev"
-                                aria-label="Halaman sebelumnya">&lsaquo;</a>
-                        @endif
-
-                        @foreach ($daftarSiswa->getUrlRange(1, $daftarSiswa->lastPage()) as $halaman => $url)
-                            @if ($halaman === $daftarSiswa->currentPage())
-                                <span class="is-active" aria-current="page"><span>{{ $halaman }}</span></span>
+                    @if ($isPaginator && $daftarSiswa->hasPages())
+                        <nav class="operator-pagination" aria-label="Navigasi halaman siswa">
+                            @if ($daftarSiswa->onFirstPage())
+                                <span class="is-disabled" aria-disabled="true">&lsaquo;</span>
                             @else
-                                <a href="{{ $url }}">{{ $halaman }}</a>
+                                <a href="{{ $daftarSiswa->previousPageUrl() }}" rel="prev"
+                                    aria-label="Halaman sebelumnya">&lsaquo;</a>
                             @endif
-                        @endforeach
 
-                        @if ($daftarSiswa->hasMorePages())
-                            <a href="{{ $daftarSiswa->nextPageUrl() }}" rel="next"
-                                aria-label="Halaman berikutnya">&rsaquo;</a>
-                        @else
-                            <span class="is-disabled" aria-disabled="true">&rsaquo;</span>
-                        @endif
-                    </nav>
-                @endif
-            </footer>
-        </section>
+                            @foreach ($daftarSiswa->getUrlRange(1, $daftarSiswa->lastPage()) as $halaman => $url)
+                                @if ($halaman === $daftarSiswa->currentPage())
+                                    <span class="is-active" aria-current="page">{{ $halaman }}</span>
+                                @else
+                                    <a href="{{ $url }}">{{ $halaman }}</a>
+                                @endif
+                            @endforeach
+
+                            @if ($daftarSiswa->hasMorePages())
+                                <a href="{{ $daftarSiswa->nextPageUrl() }}" rel="next"
+                                    aria-label="Halaman berikutnya">&rsaquo;</a>
+                            @else
+                                <span class="is-disabled" aria-disabled="true">&rsaquo;</span>
+                            @endif
+                        </nav>
+                    @endif
+                </footer>
+            </section>
+        </form>
+
+        @foreach ($daftarSiswa as $siswa)
+            <form id="form-arsip-tunggal-{{ $siswa->getKey() }}" method="POST"
+                action="{{ route('operator.siswa.destroy', $siswa) }}" style="display: none;">
+                @csrf
+                @method('DELETE')
+            </form>
+        @endforeach
     </section>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const selectKelas = document.getElementById('filter-kelas-siswa');
             const selectRombel = document.getElementById('filter-rombel-siswa');
-            if (!selectKelas || !selectRombel) return;
+            if (selectKelas && selectRombel) {
+                const opsiKosongRombel = selectRombel.querySelector('option[value=""]');
+                const labelRombelAsli = selectRombel.getAttribute('data-default-label') || 'Semua Rombel';
 
-            function saringOpsiRombel() {
-                const tingkatDipilih = selectKelas.value;
-                let opsiAktifMasihCocok = false;
-
-                Array.from(selectRombel.options).forEach(function(opt) {
-                    if (opt.value === '') {
-                        opt.hidden = false;
-                        return;
+                function saringOpsiRombel() {
+                    if (opsiKosongRombel) {
+                        opsiKosongRombel.textContent = labelRombelAsli;
+                        opsiKosongRombel.hidden = false;
                     }
 
-                    const tingkatOpsi = opt.getAttribute('data-tingkat');
-                    const cocok = !tingkatDipilih || !tingkatOpsi || tingkatOpsi === tingkatDipilih;
-                    opt.hidden = !cocok;
-                    opt.disabled = !cocok;
+                    const tingkatDipilih = selectKelas.value;
+                    let opsiAktifMasihCocok = false;
 
-                    if (cocok && opt.selected) {
-                        opsiAktifMasihCocok = true;
+                    Array.from(selectRombel.options).forEach(function(opt) {
+                        if (opt.value === '') {
+                            opt.hidden = false;
+                            return;
+                        }
+
+                        const tingkatOpsi = opt.getAttribute('data-tingkat');
+                        const cocok = !tingkatDipilih || !tingkatOpsi || tingkatOpsi === tingkatDipilih;
+                        opt.hidden = !cocok;
+                        opt.disabled = !cocok;
+
+                        if (cocok && opt.selected) {
+                            opsiAktifMasihCocok = true;
+                        }
+                    });
+
+                    if (selectRombel.value !== '' && !opsiAktifMasihCocok) {
+                        selectRombel.value = '';
                     }
-                });
+                }
 
-                if (selectRombel.value !== '' && !opsiAktifMasihCocok) {
-                    selectRombel.value = '';
+                selectKelas.addEventListener('change', saringOpsiRombel);
+                saringOpsiRombel();
+                setTimeout(saringOpsiRombel, 0);
+            }
+
+            const selectAll = document.querySelector('[data-select-all]');
+            const rowChecks = Array.from(document.querySelectorAll('[data-row-check]'));
+            const bulkToolbar = document.getElementById('bulk-toolbar-aktif');
+            const bulkCountEl = bulkToolbar ? bulkToolbar.querySelector('[data-bulk-count]') : null;
+
+            function perbaruiBulkToolbar() {
+                const jumlahTerpilih = rowChecks.filter(function(cb) {
+                    return cb.checked;
+                }).length;
+
+                if (bulkCountEl) {
+                    bulkCountEl.textContent = String(jumlahTerpilih);
+                }
+
+                if (bulkToolbar) {
+                    bulkToolbar.style.display = jumlahTerpilih > 0 ? 'flex' : 'none';
+                }
+
+                if (selectAll && rowChecks.length > 0) {
+                    selectAll.checked = jumlahTerpilih === rowChecks.length;
+                    selectAll.indeterminate = jumlahTerpilih > 0 && jumlahTerpilih < rowChecks.length;
                 }
             }
 
-            selectKelas.addEventListener('change', saringOpsiRombel);
-            saringOpsiRombel();
+            if (selectAll) {
+                selectAll.addEventListener('change', function() {
+                    rowChecks.forEach(function(cb) {
+                        cb.checked = selectAll.checked;
+                    });
+                    perbaruiBulkToolbar();
+                });
+            }
+
+            rowChecks.forEach(function(cb) {
+                cb.addEventListener('change', perbaruiBulkToolbar);
+            });
+
+            perbaruiBulkToolbar();
         });
     </script>
 @endsection

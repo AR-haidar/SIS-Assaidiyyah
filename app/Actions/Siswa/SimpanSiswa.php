@@ -38,6 +38,7 @@ class SimpanSiswa
                 'tahun_masuk',
                 'status_masuk_id',
                 'status_kesiswaan_id',
+                'status_data',
                 'nama_ayah',
                 'nik_ayah',
                 'pekerjaan_ayah_id',
@@ -48,7 +49,12 @@ class SimpanSiswa
 
             foreach ($kolomDiizinkan as $kolom) {
                 if (array_key_exists($kolom, $data)) {
-                    $target->{$kolom} = $data[$kolom];
+                    if ($kolom === 'status_data' && is_string($data[$kolom])) {
+                        $statusEnum = StatusDataSiswa::tryFrom($data[$kolom]);
+                        $target->{$kolom} = $statusEnum ?? $data[$kolom];
+                    } else {
+                        $target->{$kolom} = $data[$kolom];
+                    }
                 }
             }
 
