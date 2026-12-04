@@ -593,6 +593,8 @@
                                     $rombelAktif = $anggotaAktif?->rombel;
                                     $statusValue = $siswa->status_data?->value;
                                     $namaIbu = $siswa->nama_ibu ?? ($siswa->nama_ibu_kandung ?? null);
+                                    $jkLabel = $siswa->jenis_kelamin === 'L' ? 'Laki-laki' : ($siswa->jenis_kelamin === 'P' ? 'Perempuan' : ($siswa->jenis_kelamin ?: '—'));
+
                                 @endphp
                                 <tr>
                                     <td>
@@ -613,7 +615,7 @@
                                     <td>
                                         {{ $siswa->tempat_lahir ?? '—' }}{{ $siswa->tanggal_lahir ? ', ' . $siswa->tanggal_lahir->format('d/m/Y') : '' }}
                                     </td>
-                                    <td>{{ $siswa->jenis_kelamin?->value ?? '—' }}</td>
+                                    <td>{{ $jkLabel }}</td>
                                     <td>
                                         @if ($rombelAktif)
                                             <strong>{{ $rombelAktif->nama }}</strong>

@@ -74,7 +74,7 @@ class VerifikasiSiswa
                 modul: 'siswa',
                 aksi: 'verifikasi_siswa',
                 objek: $target,
-                ringkasan: 'Memverifikasi data siswa ' . ($target->nama_lengkap ?? ('#' . $target->getKey())),
+                ringkasan: 'Memverifikasi data siswa '.($target->nama_lengkap ?? ('#'.$target->getKey())),
             );
 
             return $target->fresh(['berkas']) ?? $target;

@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Actions\Siswa\AturRombelSiswa;
 use App\Actions\Siswa\KelolaAkunSiswa;
+use App\Enums\StatusDataSiswa;
 use App\Models\Referensi;
 use App\Models\Rombel;
 use App\Models\Siswa;
@@ -14,7 +15,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use App\Enums\StatusDataSiswa;
 
 class SiswaImport implements ToCollection, WithHeadingRow
 {

@@ -8,6 +8,7 @@ use App\Actions\Siswa\SimpanSiswa;
 use App\Actions\Siswa\VerifikasiSiswa;
 use App\Enums\JenisKelamin;
 use App\Enums\StatusDataSiswa;
+use App\Exports\SiswaExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Siswa\SimpanSiswaRequest;
 use App\Http\Requests\Siswa\VerifikasiSiswaRequest;
@@ -15,13 +16,13 @@ use App\Models\Referensi;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use App\Exports\SiswaExport;
-use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -35,7 +36,7 @@ class SiswaController extends Controller
         $rombelNamaFilter = trim((string) $request->query('rombel', ''));
 
         $daftarSiswa = $this->buatQueryDaftarSiswa($request)
-            ->paginate(15)
+            ->paginate(30)
             ->withQueryString();
 
         $statistik = [
@@ -63,7 +64,6 @@ class SiswaController extends Controller
             ],
         ]);
     }
-
 
     public function create(): View
     {
@@ -280,7 +280,7 @@ class SiswaController extends Controller
 
         $daftarSiswa = $this->buatQueryDaftarSiswa($request, true)
             ->orderByDesc('dihapus_pada')
-            ->paginate(15)
+            ->paginate(30)
             ->withQueryString();
 
         $daftarRombel = Rombel::query()
@@ -334,7 +334,7 @@ class SiswaController extends Controller
 
         $jumlah = 0;
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($ids, &$jumlah): void {
+        DB::transaction(function () use ($ids, &$jumlah): void {
             $daftarSiswa = Siswa::onlyTrashed()
                 ->whereIn('id', $ids)
                 ->get();
@@ -537,27 +537,27 @@ class SiswaController extends Controller
 
         $tingkatFilter = trim((string) $request->query('kelas', ''));
         if ($tingkatFilter !== '') {
-            $bagianNama[] = 'kelas-' . Str::slug($tingkatFilter);
+            $bagianNama[] = 'kelas-'.Str::slug($tingkatFilter);
         }
 
         $rombelNamaFilter = trim((string) $request->query('rombel', ''));
         if ($rombelNamaFilter !== '') {
-            $bagianNama[] = 'rombel-' . Str::slug($rombelNamaFilter);
+            $bagianNama[] = 'rombel-'.Str::slug($rombelNamaFilter);
         }
 
         $statusFilter = trim((string) $request->query('status_data', ''));
         if ($statusFilter !== '') {
-            $bagianNama[] = 'status-' . Str::slug($statusFilter);
+            $bagianNama[] = 'status-'.Str::slug($statusFilter);
         }
 
         $cari = trim((string) $request->query('q', $request->query('search', '')));
         if ($cari !== '') {
-            $bagianNama[] = 'cari-' . Str::limit(Str::slug($cari), 40, '');
+            $bagianNama[] = 'cari-'.Str::limit(Str::slug($cari), 40, '');
         }
 
         $bagianNama[] = now()->format('Ymd-His');
 
-        $namaFile = implode('-', array_filter($bagianNama)) . '.xlsx';
+        $namaFile = implode('-', array_filter($bagianNama)).'.xlsx';
 
         return Excel::download(new SiswaExport($query), $namaFile);
     }
@@ -580,18 +580,18 @@ class SiswaController extends Controller
                 'keanggotaanRombel.rombel.tahunAjaran',
                 'pengguna',
             ])
-            ->when($statusFilter !== '', fn($q) => $q->where('status_data', $statusFilter))
+            ->when($statusFilter !== '', fn ($q) => $q->where('status_data', $statusFilter))
             ->when($tingkatFilter !== '' && is_numeric($tingkatFilter), function ($q) use ($tingkatFilter): void {
-                $q->whereHas('keanggotaanRombel.rombel', fn($sub) => $sub->where('tingkat', (int) $tingkatFilter));
+                $q->whereHas('keanggotaanRombel.rombel', fn ($sub) => $sub->where('tingkat', (int) $tingkatFilter));
             })
             ->when($rombelNamaFilter !== '', function ($q) use ($rombelNamaFilter): void {
                 $q->whereHas('keanggotaanRombel.rombel', function ($sub) use ($rombelNamaFilter): void {
                     $sub->whereRaw('LOWER(nama) = ?', [mb_strtolower($rombelNamaFilter)])
-                        ->orWhereRaw('LOWER(nama) LIKE ?', ['%' . mb_strtolower($rombelNamaFilter)]);
+                        ->orWhereRaw('LOWER(nama) LIKE ?', ['%'.mb_strtolower($rombelNamaFilter)]);
                 });
             })
             ->when($cari !== '', function ($q) use ($cari): void {
-                $pola = '%' . mb_strtolower($cari) . '%';
+                $pola = '%'.mb_strtolower($cari).'%';
 
                 $q->where(function ($sub) use ($pola): void {
                     $sub->whereRaw('LOWER(nama_lengkap) LIKE ?', [$pola])

@@ -19,10 +19,10 @@ class SimpanSiswaRequest extends FormRequest
      */
     public function rules(): array
     {
-        $routeSiswa =$this->route('siswa');
-        $siswaId =$routeSiswa instanceof Siswa
+        $routeSiswa = $this->route('siswa');
+        $siswaId = $routeSiswa instanceof Siswa
             ? $routeSiswa->getKey()
-            : (is_numeric($routeSiswa) ? (int)$routeSiswa : null);
+            : (is_numeric($routeSiswa) ? (int) $routeSiswa : null);
 
         $tahunMaks = (int) now()->format('Y') + 1;
 
@@ -48,7 +48,7 @@ class SimpanSiswaRequest extends FormRequest
                 'nullable',
                 'integer',
                 'min:1900',
-                'max:' . $tahunMaks,
+                'max:'.$tahunMaks,
             ],
             'status_masuk_id' => [
                 'nullable',

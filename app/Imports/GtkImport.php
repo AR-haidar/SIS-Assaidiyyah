@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Actions\Operator\PastikanAkunPegawai;
 use App\Models\Pegawai;
 use App\Models\Referensi;
 use App\Support\PembersihExcel;
@@ -21,7 +22,9 @@ class GtkImport implements ToCollection, WithHeadingRow
 
     public function collection(Collection $rows): void
     {
-        DB::transaction(function () use ($rows): void {
+        $pastikanAkun = app(PastikanAkunPegawai::class);
+
+        DB::transaction(function () use ($rows, $pastikanAkun): void {
             foreach ($rows as $index => $row) {
                 $barisKe = $index + 2;
                 $namaLengkap = PembersihExcel::nama($row['nama_lengkap'] ?? null);
@@ -49,7 +52,7 @@ class GtkImport implements ToCollection, WithHeadingRow
                     PembersihExcel::teks($row['tugas'] ?? null)
                 );
 
-                Pegawai::query()->updateOrCreate(
+                $pegawai = Pegawai::query()->updateOrCreate(
                     ['nik' => $nik],
                     [
                         'nama_lengkap' => $namaLengkap,
@@ -66,6 +69,11 @@ class GtkImport implements ToCollection, WithHeadingRow
                         'penempatan' => PembersihExcel::teks($row['penempatan'] ?? null),
                         'aktif' => true,
                     ]
+                );
+
+                $pastikanAkun->handle(
+                    pegawai: $pegawai,
+                    kataSandiAwal: PembersihExcel::teks($row['password_awal'] ?? null),
                 );
 
                 $this->jumlahBerhasil++;

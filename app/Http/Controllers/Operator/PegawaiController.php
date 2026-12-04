@@ -19,18 +19,39 @@ class PegawaiController extends Controller
 {
     public function index(Request $request): View
     {
-        $cari = trim((string) $request->query('cari', $request->query('search', '')));
+        $cari = trim((string) $request->query('search', $request->query('cari', '')));
         $statusKepegawaianId = $request->query('status_kepegawaian_id');
         $jenisGtkId = $request->query('jenis_gtk_id');
 
         $pegawaiList = Pegawai::query()
-            ->with(['pengguna', 'statusKepegawaian', 'jenisGtk', 'pasfoto', 'rombelWali'])
+            ->select([
+                'id',
+                'pengguna_id',
+                'nama_lengkap',
+                'nip',
+                'nuptk',
+                'nik',
+                'jenis_kelamin',
+                'no_hp_wa',
+                'status_kepegawaian_id',
+                'mata_pelajaran_diampu',
+                'jenis_gtk_id',
+                'penempatan',
+            ])
+            ->with([
+                'pengguna:id,username',
+                'statusKepegawaian:id,label',
+                'jenisGtk:id,label',
+                'rombelWali:id,wali_kelas_id,nama',
+            ])
             ->when($cari !== '', function ($query) use ($cari): void {
-                $query->where(function ($sub) use ($cari): void {
-                    $sub->where('nama_lengkap', 'like', "%{$cari}%")
-                        ->orWhere('nip', 'like', "%{$cari}%")
-                        ->orWhere('nuptk', 'like', "%{$cari}%")
-                        ->orWhere('nik', 'like', "%{$cari}%");
+                $pola = '%'.mb_strtolower($cari).'%';
+
+                $query->where(function ($sub) use ($pola): void {
+                    $sub->whereRaw('LOWER(nama_lengkap) LIKE ?', [$pola])
+                        ->orWhereRaw('LOWER(COALESCE(nip, \'\')) LIKE ?', [$pola])
+                        ->orWhereRaw('LOWER(COALESCE(nuptk, \'\')) LIKE ?', [$pola])
+                        ->orWhereRaw('LOWER(COALESCE(nik, \'\')) LIKE ?', [$pola]);
                 });
             })
             ->when(
@@ -42,7 +63,7 @@ class PegawaiController extends Controller
                 fn ($query) => $query->where('jenis_gtk_id', (int) $jenisGtkId)
             )
             ->orderBy('nama_lengkap')
-            ->paginate(15)
+            ->paginate(30)
             ->withQueryString();
 
         $statistik = [
@@ -50,7 +71,7 @@ class PegawaiController extends Controller
             'wali_kelas' => Rombel::query()->whereNotNull('wali_kelas_id')->distinct('wali_kelas_id')->count('wali_kelas_id'),
         ];
 
-        return view('operator.data-guru', [
+        return view('operator.data-pegawai', [
             'pegawaiList' => $pegawaiList,
             'statistik' => $statistik,
             'opsiStatusKepegawaian' => Referensi::query()->kelompok('status_kepegawaian')->get(),
@@ -65,7 +86,7 @@ class PegawaiController extends Controller
 
     public function create(): View
     {
-        return view('operator.tambah-guru', [
+        return view('operator.tambah-pegawai', [
             'pegawai' => new Pegawai,
             ...$this->dataFormulir(),
         ]);
@@ -87,10 +108,11 @@ class PegawaiController extends Controller
 
     public function edit(Pegawai $pegawai): View
     {
-        $pegawai->load(['pasfoto', 'pengguna']);
+        $pegawai->load(['pasfoto', 'pengguna', 'rombelWali']);
 
-        return view('operator.tambah-guru', [
+        return view('operator.edit-pegawai', [
             'pegawai' => $pegawai,
+            'daftarRombel' => Rombel::query()->orderBy('tingkat')->orderBy('nama')->get(),
             ...$this->dataFormulir(),
         ]);
     }

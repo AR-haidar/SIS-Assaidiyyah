@@ -24,6 +24,10 @@ class Pengguna extends Authenticatable
 
     public const DELETED_AT = 'dihapus_pada';
 
+    public const PASSWORD_DEFAULT_STAF = '12345678';
+
+    public const PIN_DEFAULT_SISWA = '123456';
+
     protected $table = 'pengguna';
 
     /**
