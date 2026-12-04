@@ -1,109 +1,664 @@
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    {{-- 2. Penempatan Rombel --}}
-    <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
-        <header class="border-b border-slate-100 pb-3">
-            <h2 class="text-base font-bold text-slate-900">Penempatan Rombel</h2>
-            <p class="text-xs text-slate-500">Satu siswa hanya menempati satu rombel per tahun ajaran</p>
-        </header>
+@extends('operator.layout')
+@section('title', 'Edit Data Siswa')
+@section('content')
+    @php
+        $opsiJenisKelamin = $opsiJenisKelamin ?? [];
+        $opsiStatusMasuk = $opsiStatusMasuk ?? collect();
+        $opsiPekerjaan = $opsiPekerjaan ?? collect();
+        $daftarRombel = $daftarRombel ?? collect();
 
-        <form method="POST" action="{{ route('operator.siswa.rombel', $siswa) }}" class="flex flex-col sm:flex-row gap-3">
+        $statusMasukAwal =
+            old('status_masuk_input') ?? ($opsiStatusMasuk->firstWhere('id', $siswa->status_masuk_id)?->label ?? '');
+
+        $pekerjaanAyahAwal =
+            old('pekerjaan_ayah_input') ?? ($opsiPekerjaan->firstWhere('id', $siswa->pekerjaan_ayah_id)?->label ?? '');
+
+        $rombelAktifAwal =
+            old('rombel_input') ?? ($siswa->keanggotaanRombel->sortByDesc('id')->first()?->rombel?->nama ?? '');
+
+        $nilaiStatusData =
+            $siswa->status_data instanceof \BackedEnum
+                ? $siswa->status_data->value
+                : (string) ($siswa->status_data ?? 'draft');
+    @endphp
+
+    <style>
+        .operator-student-create {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #0f172a;
+        }
+
+        .operator-student-create .operator-student-back {
+            font-size: 15px;
+            line-height: 1.5;
+            min-height: 42px;
+            padding: 6px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .operator-student-create h1 {
+            font-size: clamp(1.6rem, 2.6vw, 2rem);
+            line-height: 1.25;
+            margin-top: 8px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .operator-student-create .operator-subtitle {
+            font-size: 15.5px;
+            line-height: 1.6;
+            color: #475569;
+        }
+
+        .operator-student-create .operator-student-step>header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .operator-student-create .operator-student-step>header h2 {
+            font-size: 1.25rem;
+            line-height: 1.35;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .operator-student-create .operator-student-step>header p {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #64748b;
+        }
+
+        .operator-student-create .operator-student-step>header span {
+            font-size: 14px;
+            line-height: 1.4;
+            font-weight: 600;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .operator-student-create .operator-student-fields>label,
+        .operator-student-create .operator-student-fields>div {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .operator-student-create .operator-student-fields label {
+            font-size: 19px;
+            line-height: 1.45;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .operator-student-create .operator-student-fields label b {
+            color: #dc2626;
+            font-weight: 700;
+            margin-left: 3px;
+        }
+
+        .operator-student-create .operator-student-fields input,
+        .operator-student-create .operator-student-fields select,
+        .operator-student-create .operator-student-fields textarea,
+        .operator-student-create .operator-inline-form input,
+        .operator-student-create .operator-inline-form select {
+            font-size: 16.5px;
+            line-height: 1.5;
+            color: #0f172a;
+            min-height: 46px;
+            padding: 10px 14px;
+        }
+
+        .operator-student-create .operator-student-fields textarea {
+            min-height: 88px;
+        }
+
+        .operator-student-create .operator-student-fields input::placeholder,
+        .operator-student-create .operator-student-fields textarea::placeholder,
+        .operator-student-create .operator-inline-form input::placeholder {
+            color: #94a3b8;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .operator-student-create .operator-student-uploads {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .operator-student-create .operator-student-uploads>label {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+            padding: 16px;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 12px;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+
+        .operator-student-create .operator-student-uploads strong {
+            font-size: 16px;
+            line-height: 1.45;
+            color: #0f172a;
+        }
+
+        .operator-student-create .operator-student-uploads small,
+        .operator-student-create .operator-student-uploads input[type="file"] {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #475569;
+        }
+
+        .operator-student-create .operator-student-create-actions a,
+        .operator-student-create .operator-student-create-actions button,
+        .operator-student-create .operator-inline-form button {
+            font-size: 15.5px;
+            line-height: 1.4;
+            min-height: 46px;
+            padding: 10px 18px;
+        }
+
+        .operator-student-create [role="status"],
+        .operator-student-create [role="alert"] {
+            font-size: 15.5px;
+            line-height: 1.6;
+        }
+
+        .operator-student-create .operator-manage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-top: 16px;
+            margin-bottom: 24px;
+        }
+
+        .operator-student-create .operator-manage-card {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .operator-student-create .operator-inline-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .operator-student-create .operator-inline-form input,
+        .operator-student-create .operator-inline-form select {
+            flex: 1 1 200px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+        }
+
+        .operator-student-create .operator-inline-form button {
+            border-radius: 10px;
+            font-weight: 600;
+            color: #ffffff;
+            background: #0f172a;
+            border: none;
+            cursor: pointer;
+        }
+
+        .operator-student-create .operator-inline-form button.btn-warning {
+            background: #d97706;
+        }
+
+        .operator-student-create .operator-inline-form button.btn-success {
+            background: #059669;
+        }
+
+        .operator-student-create .operator-info-box {
+            padding: 16px 18px;
+            border-radius: 10px;
+            font-size: 15.5px;
+            line-height: 1.5;
+        }
+
+        .operator-student-create .operator-info-box.sky {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            color: #0c4a6e;
+        }
+
+        .operator-student-create .operator-info-box.emerald {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #064e3b;
+        }
+
+        .operator-student-create .operator-list-items {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 4px;
+            padding-top: 10px;
+        }
+
+        .operator-student-create .operator-list-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 15.5px;
+        }
+
+        .operator-student-create .operator-list-row:last-child {
+            border-bottom: none;
+        }
+
+        .operator-student-create .operator-list-row small {
+            display: block;
+            font-size: 14px;
+            color: #64748b;
+        }
+    </style>
+
+    <section class="operator-student-create">
+        <a class="operator-student-back" href="{{ route('operator.siswa.index') }}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+                <path d="M20 12H9" />
+            </svg>
+            Kembali ke Data Siswa
+        </a>
+
+        <h1>Edit &amp; Kelola Data Siswa</h1>
+        <p class="operator-subtitle">
+            Kelola penempatan rombel, akun login siswa, perbarui profil
+            <strong>{{ $siswa->nama_lengkap ?: 'Siswa' }}</strong>, serta arsip berkas.
+        </p>
+
+        @if (session('status'))
+            <div role="status">{{ session('status') }}</div>
+        @endif
+
+        @if ($errors->any())
+            <div role="alert">
+                <strong>Periksa kembali isian formulir:</strong>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div class="operator-manage-grid">
+            {{-- Panel Penempatan Rombel --}}
+            <section class="operator-student-step operator-manage-card">
+                <header>
+                    <div>
+                        <h2>Penempatan Rombel</h2>
+                        <p>Satu siswa hanya menempati satu rombel per tahun ajaran</p>
+                    </div>
+                    <span>Rombel</span>
+                </header>
+
+                <form method="POST" action="{{ route('operator.siswa.rombel', $siswa) }}" class="operator-inline-form">
+                    @csrf
+                    <select name="rombel_id" required aria-label="Pilih Rombel Tujuan">
+                        <option value="">Pilih Rombel Tujuan</option>
+                        @foreach ($daftarRombel as $rombel)
+                            <option value="{{ $rombel->id }}">
+                                {{ $rombel->nama }}
+                                {{ $rombel->tahunAjaran ? '(' . $rombel->tahunAjaran->kode . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <button type="submit">Tetapkan</button>
+                </form>
+
+                <div class="operator-list-items">
+                    @forelse ($siswa->keanggotaanRombel as $anggota)
+                        <div class="operator-list-row">
+                            <div>
+                                <strong>{{ $anggota->rombel?->nama ?? '—' }}</strong>
+                                <small>Tahun Ajaran: {{ $anggota->rombel?->tahunAjaran?->kode ?? '—' }}</small>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="operator-subtitle">Belum ada riwayat penempatan rombel.</p>
+                    @endforelse
+                </div>
+            </section>
+
+            {{-- Panel Akun Login Siswa (NISN + PIN 6 Digit) --}}
+            <section class="operator-student-step operator-manage-card">
+                <header>
+                    <div>
+                        <h2>Akun Login &amp; PIN Siswa</h2>
+                        <p>Username memakai NISN siswa dan PIN 6 digit angka</p>
+                    </div>
+                    <span>Akun</span>
+                </header>
+
+                @if (session('pin_baru'))
+                    <div class="operator-info-box sky">
+                        Username: <strong>{{ session('akun_username') ?? $siswa->nisn }}</strong> — PIN aktif saat ini:
+                        <strong style="font-family: monospace; font-size: 17px;">{{ session('pin_baru') }}</strong>
+                    </div>
+                @endif
+
+                @if ($siswa->pengguna)
+                    <div class="operator-info-box emerald">
+                        <div>Username Aktif: <strong>{{ $siswa->pengguna->username }}</strong></div>
+                        <div style="font-size: 14px;">Status Akun:
+                            {{ $siswa->pengguna->aktif ? 'Aktif' : 'Nonaktif' }}</div>
+                    </div>
+
+                    <form method="POST" action="{{ route('operator.siswa.akun.reset-pin', $siswa) }}"
+                        class="operator-inline-form">
+                        @csrf
+                        @method('PATCH')
+                        <input type="text" name="pin_baru" maxlength="6" pattern="[0-9]{6}" required inputmode="numeric"
+                            placeholder="PIN baru 6 digit">
+                        <button type="submit" class="btn-warning">Reset PIN</button>
+                    </form>
+                @else
+                    <form method="POST" action="{{ route('operator.siswa.akun.buat', $siswa) }}"
+                        class="operator-inline-form">
+                        @csrf
+                        <input type="text" name="pin" maxlength="6" pattern="[0-9]{6}" required inputmode="numeric"
+                            placeholder="Buat PIN 6 digit angka">
+                        <button type="submit" class="btn-success">Buat Akun Siswa</button>
+                    </form>
+                @endif
+            </section>
+        </div>
+
+        <form method="POST" action="{{ route('operator.siswa.update', $siswa) }}" enctype="multipart/form-data"
+            class="operator-student-create-form">
             @csrf
-            <select name="rombel_id" required
-                class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
-                <option value="">Pilih Rombel Tujuan</option>
-                @foreach ($daftarRombel as $rombel)
-                    <option value="{{ $rombel->id }}">
-                        {{ $rombel->nama }} {{ $rombel->tahunAjaran ? '(' . $rombel->tahunAjaran->kode . ')' : '' }}
-                    </option>
-                @endforeach
-            </select>
-            <button type="submit"
-                class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition">
-                Tetapkan
-            </button>
+            @method('PUT')
+
+            <section class="operator-student-step">
+                <header>
+                    <div>
+                        <h2>Identitas Akademik &amp; Registrasi</h2>
+                        <p>Nomor induk siswa, tahun masuk, status masuk, dan penempatan rombel</p>
+                    </div>
+                    <span>Status: {{ ucfirst($nilaiStatusData) }}</span>
+                </header>
+
+                <div class="operator-student-fields operator-student-academic">
+                    <label>
+                        <span>NIS Lokal (Opsional)</span>
+                        <input type="text" name="nis" value="{{ old('nis', $siswa->nis) }}" maxlength="20"
+                            placeholder="Contoh: 2526001">
+                    </label>
+
+                    <label>
+                        <span>NISN (10 digit) <b>*</b></span>
+                        <input type="text" name="nisn" value="{{ old('nisn', $siswa->nisn) }}" maxlength="10"
+                            inputmode="numeric" placeholder="10 digit nomor NISN">
+                    </label>
+
+                    <label>
+                        <span>Tahun Masuk / Angkatan</span>
+                        <input type="number" name="tahun_masuk"
+                            value="{{ old('tahun_masuk', $siswa->tahun_masuk ?? now()->year) }}" min="1900"
+                            max="{{ (int) now()->format('Y') + 1 }}">
+                    </label>
+
+                    <div>
+                        <label for="status_masuk_input">
+                            <span>Status Masuk</span>
+                        </label>
+                        <input type="text" id="status_masuk_input" name="status_masuk_input" list="daftar-status-masuk"
+                            value="{{ $statusMasukAwal }}" maxlength="100" autocomplete="off"
+                            placeholder="Ketik atau pilih status masuk (misal: Siswa Baru, Pindahan)">
+                        <datalist id="daftar-status-masuk">
+                            @foreach ($opsiStatusMasuk as $item)
+                                <option value="{{ $item->label }}"></option>
+                            @endforeach
+                        </datalist>
+                    </div>
+
+                    <div>
+                        <label for="rombel_input">
+                            <span>Rombel Aktif (Opsional)</span>
+                        </label>
+                        <input type="text" id="rombel_input" name="rombel_input" list="daftar-rombel"
+                            value="{{ $rombelAktifAwal }}" maxlength="50" autocomplete="off"
+                            placeholder="Ketik atau pilih rombel (misal: 1A, 4B)">
+                        <datalist id="daftar-rombel">
+                            @foreach ($daftarRombel as $rombel)
+                                <option value="{{ $rombel->nama }}"></option>
+                            @endforeach
+                        </datalist>
+                    </div>
+
+                    <label>
+                        <span>Nomor KIP / PIP (Opsional)</span>
+                        <input type="text" name="nomor_kip_pip"
+                            value="{{ old('nomor_kip_pip', $siswa->nomor_kip_pip) }}" maxlength="50"
+                            placeholder="Nomor KIP/PIP jika ada">
+                    </label>
+                </div>
+            </section>
+
+            <section class="operator-student-step">
+                <header>
+                    <div>
+                        <h2>Biodata Diri Siswa</h2>
+                        <p>Data kependudukan sipil berdasarkan Kartu Keluarga (KK) &amp; Akta Kelahiran</p>
+                    </div>
+                    <span>Bagian 2/4</span>
+                </header>
+
+                <div class="operator-student-fields operator-student-biodata">
+                    <label>
+                        <span>Nama Lengkap Sesuai Akta <b>*</b></span>
+                        <input type="text" name="nama_lengkap"
+                            value="{{ old('nama_lengkap', $siswa->nama_lengkap) }}" required
+                            placeholder="Masukkan nama lengkap siswa...">
+                    </label>
+
+                    <label>
+                        <span>NIK Siswa (16 digit) <b>*</b></span>
+                        <input type="text" name="nik" value="{{ old('nik', $siswa->nik) }}" maxlength="16"
+                            inputmode="numeric" placeholder="16 digit NIK sesuai KK">
+                    </label>
+
+                    <label>
+                        <span>Tempat Lahir <b>*</b></span>
+                        <input type="text" name="tempat_lahir"
+                            value="{{ old('tempat_lahir', $siswa->tempat_lahir) }}" placeholder="Kota / Kabupaten">
+                    </label>
+
+                    <label>
+                        <span>Tanggal Lahir <b>*</b></span>
+                        <input type="date" name="tanggal_lahir"
+                            value="{{ old('tanggal_lahir', optional($siswa->tanggal_lahir)->format('Y-m-d') ?? $siswa->tanggal_lahir) }}"
+                            max="{{ now()->toDateString() }}">
+                    </label>
+
+                    <label>
+                        <span>Jenis Kelamin <b>*</b></span>
+                        @php
+                            $jkTerpilih = old(
+                                'jenis_kelamin',
+                                $siswa->jenis_kelamin instanceof \BackedEnum
+                                    ? $siswa->jenis_kelamin->value
+                                    : (string) ($siswa->jenis_kelamin ?? ''),
+                            );
+                        @endphp
+                        <select name="jenis_kelamin">
+                            <option value="">Pilih Jenis Kelamin</option>
+                            @foreach ($opsiJenisKelamin as $kodeJk => $labelJk)
+                                <option value="{{ $kodeJk }}" @selected($jkTerpilih === $kodeJk)>
+                                    {{ $labelJk }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </label>
+
+                    <label>
+                        <span>Kebutuhan Khusus (Opsional)</span>
+                        <input type="text" name="kebutuhan_khusus"
+                            value="{{ old('kebutuhan_khusus', $siswa->kebutuhan_khusus) }}"
+                            placeholder="Kosongkan jika tidak ada">
+                    </label>
+
+                    <label>
+                        <span>Disabilitas (Opsional)</span>
+                        <input type="text" name="disabilitas" value="{{ old('disabilitas', $siswa->disabilitas) }}"
+                            placeholder="Kosongkan jika tidak ada">
+                    </label>
+
+                    <label class="wide">
+                        <span>Alamat Tempat Tinggal Lengkap</span>
+                        <textarea name="alamat" rows="2" placeholder="Nama jalan, RT/RW, Dusun, Desa/Kelurahan, Kecamatan">{{ old('alamat', $siswa->alamat) }}</textarea>
+                    </label>
+                </div>
+            </section>
+
+            <section class="operator-student-step">
+                <header>
+                    <div>
+                        <h2>Data Orang Tua / Wali Murid</h2>
+                        <p>Data penanggung jawab siswa untuk pelaporan dan kontak resmi</p>
+                    </div>
+                    <span>Bagian 3/4</span>
+                </header>
+
+                <div class="operator-student-fields operator-student-parents">
+                    <label>
+                        <span>Nama Lengkap Ayah Kandung</span>
+                        <input type="text" name="nama_ayah" value="{{ old('nama_ayah', $siswa->nama_ayah) }}"
+                            placeholder="Nama ayah...">
+                    </label>
+
+                    <label>
+                        <span>NIK Ayah (16 digit, Opsional)</span>
+                        <input type="text" name="nik_ayah" value="{{ old('nik_ayah', $siswa->nik_ayah) }}"
+                            maxlength="16" inputmode="numeric" placeholder="16 digit NIK ayah">
+                    </label>
+
+                    <div>
+                        <label for="pekerjaan_ayah_input">
+                            <span>Pekerjaan Ayah</span>
+                        </label>
+                        <input type="text" id="pekerjaan_ayah_input" name="pekerjaan_ayah_input"
+                            list="daftar-pekerjaan-ayah" value="{{ $pekerjaanAyahAwal }}" maxlength="100"
+                            autocomplete="off"
+                            placeholder="Ketik atau pilih pekerjaan ayah (misal: Petani, Pedagang, Guru)">
+                        <datalist id="daftar-pekerjaan-ayah">
+                            @foreach ($opsiPekerjaan as $pekerjaan)
+                                <option value="{{ $pekerjaan->label }}"></option>
+                            @endforeach
+                        </datalist>
+                    </div>
+
+                    <label>
+                        <span>Nama Lengkap Ibu Kandung <b>*</b></span>
+                        <input type="text" name="nama_ibu" value="{{ old('nama_ibu', $siswa->nama_ibu) }}"
+                            placeholder="Nama ibu...">
+                    </label>
+
+                    <label>
+                        <span>NIK Ibu (16 digit, Opsional)</span>
+                        <input type="text" name="nik_ibu" value="{{ old('nik_ibu', $siswa->nik_ibu) }}"
+                            maxlength="16" inputmode="numeric" placeholder="16 digit NIK ibu">
+                    </label>
+
+                    <label>
+                        <span>Nama Wali (Opsional)</span>
+                        <input type="text" name="nama_wali" value="{{ old('nama_wali', $siswa->nama_wali) }}"
+                            placeholder="Nama wali jika ada">
+                    </label>
+
+                    <label>
+                        <span>Nomor WhatsApp / HP Orang Tua</span>
+                        <input type="tel" name="no_whatsapp_orang_tua"
+                            value="{{ old('no_whatsapp_orang_tua', $siswa->no_whatsapp_orang_tua) }}"
+                            placeholder="Contoh: 081234567890">
+                    </label>
+                </div>
+            </section>
+
+            <section class="operator-student-step">
+                <header>
+                    <div>
+                        <h2>Unggah Pembaruan Berkas (Opsional)</h2>
+                        <p>Kosongkan jika tidak ingin mengganti pasfoto, Kartu Keluarga, atau Akta Kelahiran yang ada</p>
+                    </div>
+                    <span>Bagian 4/4</span>
+                </header>
+
+                <div class="operator-student-uploads">
+                    <label>
+                        <strong>Pasfoto Resmi (3x4)</strong>
+                        <small>Format JPG, JPEG, PNG, atau WEBP</small>
+                        <input type="file" name="pasfoto" accept="image/jpeg,image/png,image/webp">
+                    </label>
+
+                    <label>
+                        <strong>Kartu Keluarga (KK)</strong>
+                        <small>Format PDF, JPG, JPEG, PNG, atau WEBP</small>
+                        <input type="file" name="kartu_keluarga" accept=".pdf,image/jpeg,image/png,image/webp">
+                    </label>
+
+                    <label>
+                        <strong>Akta Kelahiran</strong>
+                        <small>Format PDF, JPG, JPEG, PNG, atau WEBP</small>
+                        <input type="file" name="akta_lahir" accept=".pdf,image/jpeg,image/png,image/webp">
+                    </label>
+                </div>
+            </section>
+
+            <div class="operator-student-create-actions">
+                <a href="{{ route('operator.siswa.index') }}">Kembali</a>
+                <button type="submit" name="status_data" value="draft" class="secondary">
+                    Simpan Perubahan (Draf)
+                </button>
+                <button type="submit" name="status_data" value="terverifikasi" class="primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 11v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9" />
+                        <path d="m16 3 5 5-9 9-4 1 1-4z" />
+                    </svg>
+                    Simpan &amp; Verifikasi Data Siswa
+                </button>
+            </div>
         </form>
 
-        <div class="divide-y divide-slate-100 border-t border-slate-100 pt-2">
-            @forelse ($siswa->keanggotaanRombel as $anggota)
-                <div class="flex items-center justify-between gap-2 py-2.5 text-sm">
-                    <div>
-                        <strong class="font-semibold text-slate-900">{{ $anggota->rombel?->nama ?? '—' }}</strong>
-                        <span class="block text-xs text-slate-500">Tahun Ajaran:
-                            {{ $anggota->rombel?->tahunAjaran?->kode ?? '—' }}</span>
+        {{-- Panel Arsip Berkas Dokumen Siswa --}}
+        <section class="operator-student-step operator-manage-card" style="margin-top: 20px;">
+            <header>
+                <div>
+                    <h2>Arsip Berkas Siswa</h2>
+                    <p>Daftar dokumen Pasfoto, Kartu Keluarga, dan Akta Kelahiran yang sudah tersimpan</p>
+                </div>
+                <span>Dokumen</span>
+            </header>
+
+            <div class="operator-list-items">
+                @forelse ($siswa->berkas as $itemBerkas)
+                    <div class="operator-list-row">
+                        <div>
+                            <strong>{{ $itemBerkas->pivot?->jenis ?? 'Dokumen' }}</strong>
+                            <small>{{ $itemBerkas->nama_asli ?? '—' }}</small>
+                        </div>
                     </div>
-                </div>
-            @empty
-                <p class="py-3 text-xs text-slate-500">Belum ada riwayat penempatan rombel.</p>
-            @endforelse
-        </div>
+                @empty
+                    <p class="operator-subtitle">Belum ada berkas siswa yang tersimpan.</p>
+                @endforelse
+            </div>
+        </section>
     </section>
-
-    {{-- 3. Akun Login Siswa (NISN + PIN 6 Digit) --}}
-    <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
-        <header class="border-b border-slate-100 pb-3">
-            <h2 class="text-base font-bold text-slate-900">Akun Login &amp; PIN Siswa</h2>
-            <p class="text-xs text-slate-500">Username memakai NISN siswa dan PIN 6 digit angka</p>
-        </header>
-
-        @if (session('pin_baru'))
-            <div class="rounded-lg bg-sky-50 border border-sky-200 p-3 text-xs text-sky-900">
-                PIN aktif saat ini: <strong class="font-mono text-sm">{{ session('pin_baru') }}</strong>
-            </div>
-        @endif
-
-        @if ($siswa->pengguna)
-            <div class="rounded-lg bg-emerald-50 border border-emerald-200 p-3.5 text-sm space-y-1">
-                <p class="text-emerald-900">Username Aktif: <strong>{{ $siswa->pengguna->username }}</strong></p>
-                <p class="text-xs text-emerald-700">Status Akun: {{ $siswa->pengguna->aktif ? 'Aktif' : 'Nonaktif' }}
-                </p>
-            </div>
-
-            <form method="POST" action="{{ route('operator.siswa.akun.reset-pin', $siswa) }}"
-                class="flex flex-col sm:flex-row gap-3">
-                @csrf
-                @method('PATCH')
-                <input type="text" name="pin_baru" maxlength="6" pattern="[0-9]{6}" required
-                    placeholder="PIN baru 6 digit"
-                    class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
-                <button type="submit"
-                    class="inline-flex items-center justify-center rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 transition">
-                    Reset PIN
-                </button>
-            </form>
-        @else
-            <form method="POST" action="{{ route('operator.siswa.akun.buat', $siswa) }}"
-                class="flex flex-col sm:flex-row gap-3">
-                @csrf
-                <input type="text" name="pin" maxlength="6" pattern="[0-9]{6}" required
-                    placeholder="Buat PIN 6 digit angka"
-                    class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
-                <button type="submit"
-                    class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition">
-                    Buat Akun Siswa
-                </button>
-            </form>
-        @endif
-    </section>
-</div>
-
-{{-- 4. Berkas Dokumen Siswa --}}
-<section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
-    <header class="border-b border-slate-100 pb-3">
-        <h2 class="text-base font-bold text-slate-900">Arsip Berkas Siswa</h2>
-        <p class="text-xs text-slate-500">Perbarui Pasfoto, Kartu Keluarga, atau Akta Kelahiran siswa melalui formulir
-            data siswa</p>
-    </header>
-
-    <div class="divide-y divide-slate-100">
-        @forelse ($siswa->berkas as $itemBerkas)
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2.5 text-sm">
-                <div class="min-w-0">
-                    <strong class="font-semibold text-slate-900">{{ $itemBerkas->pivot?->jenis ?? 'Dokumen' }}</strong>
-                    <span class="block text-xs text-slate-500 truncate">{{ $itemBerkas->nama_asli ?? '—' }}</span>
-                </div>
-            </div>
-        @empty
-            <p class="py-2 text-xs text-slate-500">Belum ada berkas siswa yang tersimpan.</p>
-        @endforelse
-    </div>
-</section>
+@endsection

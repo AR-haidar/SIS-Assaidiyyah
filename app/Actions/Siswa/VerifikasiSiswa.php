@@ -63,10 +63,6 @@ class VerifikasiSiswa
                 $kesalahan['jenis_kelamin'][] = 'Jenis kelamin wajib dipilih sebelum data siswa diverifikasi.';
             }
 
-            if (! $target->status_masuk_id) {
-                $kesalahan['status_masuk_id'][] = 'Status masuk wajib dipilih sebelum data siswa diverifikasi.';
-            }
-
             if ($kesalahan !== []) {
                 throw ValidationException::withMessages($kesalahan);
             }
@@ -78,7 +74,7 @@ class VerifikasiSiswa
                 modul: 'siswa',
                 aksi: 'verifikasi_siswa',
                 objek: $target,
-                ringkasan: 'Memverifikasi data siswa '.($target->nama_lengkap ?? ('#'.$target->getKey())),
+                ringkasan: 'Memverifikasi data siswa ' . ($target->nama_lengkap ?? ('#' . $target->getKey())),
             );
 
             return $target->fresh(['berkas']) ?? $target;
