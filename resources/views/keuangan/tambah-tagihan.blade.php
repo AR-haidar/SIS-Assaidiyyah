@@ -12,7 +12,7 @@
             $periodeAwal = substr((string) $periodeAwal, 0, 7);
         }
     @endphp
-    <section class="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <section class="w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <header class="space-y-1">
             <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Input Tagihan</h1>
             <p class="text-sm text-slate-600">Buat tagihan siswa per individu maupun massal per rombel</p>
