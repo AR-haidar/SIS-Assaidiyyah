@@ -24,7 +24,6 @@
                 <p>Ringkasan pemantauan transaksi seluruh kategori tagihan</p>
             </div>
             <div class="keuangan-dashboard-actions">
-                <a href="{{ route('keuangan.laporan.unduh', array_filter(['format' => 'csv', 'jenis' => $jenisTerpilih])) }}" class="keuangan-button keuangan-button-light">Unduh CSV</a>
                 <a href="{{ route('keuangan.laporan.unduh', array_filter(['format' => 'xlsx', 'jenis' => $jenisTerpilih])) }}" class="keuangan-button keuangan-button-light">Unduh XLSX</a>
                 <a href="{{ route('keuangan.laporan.unduh', array_filter(['format' => 'pdf', 'jenis' => $jenisTerpilih])) }}" class="keuangan-button keuangan-button-light">Unduh PDF</a>
                 <a href="{{ $tambahTagihanUrl }}" class="keuangan-button keuangan-button-light">Input Tagihan</a>
