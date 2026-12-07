@@ -20,13 +20,26 @@ class Sekolah extends Model
 
     protected $fillable = [
         'nama',
+        'npsn',
+        'nsm',
+        'status_sekolah',
+        'akreditasi',
+        'status_akreditasi',
+        'yayasan',
+        'nomor_sk_operasional',
+        'sk_berkas_id',
         'deskripsi_singkat',
         'visi',
         'jenjang',
-        'status_akreditasi',
         'alamat',
+        'kelurahan',
+        'kecamatan',
+        'kota_kabupaten',
+        'provinsi',
+        'kode_pos',
         'telepon',
         'email',
+        'website',
         'foto_gedung_berkas_id',
         'target_kehadiran_pegawai',
     ];
@@ -38,5 +51,10 @@ class Sekolah extends Model
     public function fotoGedung(): BelongsTo
     {
         return $this->belongsTo(Berkas::class, 'foto_gedung_berkas_id');
+    }
+
+    public function berkasSk(): BelongsTo
+    {
+        return $this->belongsTo(Berkas::class, 'sk_berkas_id');
     }
 }
