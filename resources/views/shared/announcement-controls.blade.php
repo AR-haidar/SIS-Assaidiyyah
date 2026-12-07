@@ -2,16 +2,15 @@
     $announcementStats = $announcementStats ?? [];
     $announcementTabs = $announcementTabs ?? [];
     $announcementCategories = $announcementCategories ?? collect();
+    $announcementIndex = $announcementIndex ?? null;
     $announcementStatuses = $announcementStatuses ?? [
         ['value' => 'terbit', 'label' => 'Terbit'],
         ['value' => 'draft', 'label' => 'Draf'],
         ['value' => 'arsip', 'label' => 'Arsip'],
     ];
-    $defaultSource = request()->is('keuangan/pengumuman*') || request()->is('siswa/dashboard') ? 'finance' : 'school';
 @endphp
 
-<section class="shared-announcement-controls" data-shared-announcement-controls
-    data-announcement-source="{{ $announcementSource ?? $defaultSource }}" aria-label="Ringkasan dan filter pengumuman">
+<section class="shared-announcement-controls" aria-label="Ringkasan dan filter pengumuman">
     @unless (
         ($hideAnnouncementStats ?? false) ||
             request()->is('siswa/dashboard') ||
@@ -32,15 +31,21 @@
         @foreach ($announcementTabs as $tab)
             @php
                 $tabVal = $tab['value'] ?? 'all';
-                $isActiveTab = request('status', '') === '' ? $loop->first : request('status') === $tabVal;
+                $isActiveTab = (string) request('status', 'all') === $tabVal;
             @endphp
-            <button type="button" class="{{ $isActiveTab ? 'active' : '' }}" data-announcement-tab="{{ $tabVal }}">
-                {{ $tab['label'] }} (<span data-announcement-tab-count>{{ $tab['count'] ?? 0 }}</span>)
-            </button>
+            @if ($announcementIndex)
+                <a href="{{ $announcementIndex . '?' . http_build_query(array_merge(request()->only('search', 'category'), ['status' => $tabVal])) }}"
+                    class="{{ $isActiveTab ? 'active' : '' }}" @if ($isActiveTab) aria-current="page" @endif>
+                    {{ $tab['label'] }} ({{ $tab['count'] ?? 0 }})
+                </a>
+            @else
+                <button type="button" class="{{ $isActiveTab ? 'active' : '' }}" data-announcement-category-tab="{{ $tabVal }}"
+                    aria-pressed="{{ $isActiveTab ? 'true' : 'false' }}">{{ $tab['label'] }} ({{ $tab['count'] ?? 0 }})</button>
+            @endif
         @endforeach
     </nav>
 
-    <form class="shared-announcement-filters" data-announcement-filter-form>
+    <form class="shared-announcement-filters" method="GET" @if ($announcementIndex) action="{{ $announcementIndex }}" @else data-announcement-search-form @endif>
         <label class="shared-announcement-search">
             <span class="sr-only">Cari pengumuman</span>
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
@@ -60,10 +65,10 @@
                     @php
                         $catValue = is_object($category)
                             ? $category->id ?? ($category->label ?? $category->nama)
-                            : $category;
+                            : (is_array($category) ? $category['key'] : $category);
                         $catLabel = is_object($category)
                             ? $category->label ?? ($category->nama ?? $catValue)
-                            : $category;
+                            : (is_array($category) ? $category['label'] : $category);
                     @endphp
                     <option value="{{ $catValue }}" @selected((string) request('category', request('kategori_id', '')) === (string) $catValue)>
                         {{ $catLabel }}
@@ -72,6 +77,7 @@
             </select>
         </label>
 
+        @if ($announcementIndex)
         <label>
             <span class="sr-only">Status</span>
             <select name="status" aria-label="Filter status">
@@ -87,6 +93,7 @@
                 @endforeach
             </select>
         </label>
+        @endif
 
         <button type="submit" class="shared-announcement-filter-button">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"

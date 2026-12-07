@@ -81,37 +81,15 @@
         </article>
     </section>
 
-    <section class="dashboard-announcement-panel" aria-labelledby="guruAnnouncementsTitle">
+    <section class="dashboard-announcement-panel" data-announcement-panel aria-labelledby="guruAnnouncementsTitle">
         <h2 id="guruAnnouncementsTitle">Pengumuman Madrasah</h2>
-        @include('shared.announcement-controls', [
-            'announcementStats' => [
-                ['key' => 'total', 'label' => 'Total Pengumuman', 'value' => $statistikPengumuman['total'] ?? 0],
-                ['key' => 'active', 'label' => 'Pengumuman Aktif', 'value' => $statistikPengumuman['active'] ?? 0],
-                ['key' => 'staff', 'label' => 'Informasi Guru', 'value' => $statistikPengumuman['staff'] ?? 0],
-                [
-                    'key' => 'archive',
-                    'label' => 'Arsip Pengumuman',
-                    'value' => $statistikPengumuman['archive'] ?? 0,
-                ],
-            ],
-            'announcementTabs' => [
-                ['value' => 'all', 'label' => 'Semua Warta', 'count' => $statistikPengumuman['total'] ?? 0],
-                ['value' => 'academic', 'label' => 'Akademik', 'count' => $statistikPengumuman['academic'] ?? 0],
-                ['value' => 'staff', 'label' => 'Guru & Staf', 'count' => $statistikPengumuman['staff'] ?? 0],
-                [
-                    'value' => 'general',
-                    'label' => 'Informasi Umum',
-                    'count' => $statistikPengumuman['general'] ?? 0,
-                ],
-            ],
-            'announcementCategories' => $daftarKategori,
-            'announcementSearch' => 'Cari pengumuman untuk guru',
-        ])
+        @include('shared.dashboard-announcement-controls', ['announcements' => $daftarPengumuman])
+        <p class="p-4 text-sm text-slate-600" data-announcement-no-match role="status" hidden>Tidak ada pengumuman yang cocok dengan filter.</p>
 
         @if ($daftarPengumuman->isNotEmpty())
             <div class="shared-announcement-list">
                 @foreach ($daftarPengumuman as $item)
-                    <article class="shared-announcement-item">
+                    <article class="shared-announcement-item" data-announcement-card="{{ $item->kategori?->label ?? $item->kategori?->nama ?? $item->kategori_nama ?? 'Informasi Umum' }}">
                         <div>
                             <small>{{ $item->kategori?->nama ?? ($item->kategori_nama ?? 'Informasi Umum') }} &bull;
                                 {{ !empty($item->tanggal_terbit) ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : '-' }}</small>

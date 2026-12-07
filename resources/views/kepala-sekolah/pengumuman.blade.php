@@ -15,20 +15,20 @@
         ];
 
         $statusAktif = request('status', '');
-        $urlIndex = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.index')
-            ? route('kepala.pengumuman.index')
-            : url('/kepala-sekolah/pengumuman');
+        $urlIndex = route('kepala.pengumuman.index');
         $urlCreate = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.create')
             ? route('kepala.pengumuman.create')
-            : url('/kepala-sekolah/pengumuman/tambah');
+            : null;
     @endphp
 
     <header class="ks-page-heading ks-heading-with-action">
         <div>
-            <h1>Manajemen &amp; Publikasi Pengumuman</h1>
-            <p>Kanal resmi penerbitan instruksi, surat edaran, dan warta akademik Kepala Madrasah.</p>
+            <h1>Pengumuman Madrasah</h1>
+            <p>Daftar instruksi, surat edaran, dan warta akademik. Publikasi dikelola oleh Operator Madrasah.</p>
         </div>
-        <a href="{{ $urlCreate }}" class="ks-primary-button">+ Buat Pengumuman Baru</a>
+        @if ($urlCreate)
+            <a href="{{ $urlCreate }}" class="ks-primary-button">+ Buat Pengumuman Baru</a>
+        @endif
     </header>
 
     <section class="ks-announcement-stats" aria-label="Ringkasan publikasi">
@@ -162,10 +162,10 @@
                             $statusVal = $item->status?->value ?? (string) ($item->status ?? 'draft');
                             $urlEdit = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.edit')
                                 ? route('kepala.pengumuman.edit', $item)
-                                : url('/kepala-sekolah/pengumuman/' . $item->id . '/edit');
+                                : null;
                             $urlDestroy = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.destroy')
                                 ? route('kepala.pengumuman.destroy', $item)
-                                : url('/kepala-sekolah/pengumuman/' . $item->id);
+                                : null;
                         @endphp
                         <tr>
                             <td>{{ $nomor }}</td>
@@ -177,12 +177,15 @@
                             <td>{{ $item->sasaran ?? 'Umum' }}</td>
                             <td>{{ $item->status?->label() ?? ucfirst($statusVal) }}</td>
                             <td>
-                                <a href="{{ $urlEdit }}">Edit</a>
+                                @if ($urlEdit)<a href="{{ $urlEdit }}">Edit</a>@endif
+                                @if ($urlDestroy)
                                 <form method="POST" action="{{ $urlDestroy }}" data-confirm-action="announcement-delete" class="inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit">Hapus</button>
                                 </form>
+                                @endif
+                                @if (!$urlEdit && !$urlDestroy) <span aria-label="Tidak ada aksi">&mdash;</span> @endif
                             </td>
                         </tr>
                     @empty
@@ -200,8 +203,10 @@
                                         </span>
                                         <strong>Belum Ada Pengumuman Diterbitkan</strong>
                                         <p>Seluruh pengumuman dan surat edaran resmi yang dibuat akan terdaftar di sini.</p>
-                                        <a href="{{ $urlCreate }}" class="ks-primary-button">+ Buat Pengumuman
+                                        @if ($urlCreate)
+                                            <a href="{{ $urlCreate }}" class="ks-primary-button">+ Buat Pengumuman
                                             Baru</a>
+                                        @endif
                                     </div>
                                 </div>
                             </td>
@@ -216,9 +221,6 @@
                 {{ $isPaginator ? $daftarPengumuman->total() : $daftarPengumuman->count() }} pengumuman</span>
             @if ($isPaginator && $daftarPengumuman->hasPages())
                 <div class="ks-pagination">{{ $daftarPengumuman->links() }}</div>
-            @else
-                <div class="ks-pagination"><button type="button" disabled>&lt;&lt;</button><span>1</span><button
-                        type="button" disabled>&gt;&gt;</button></div>
             @endif
         </footer>
     </section>

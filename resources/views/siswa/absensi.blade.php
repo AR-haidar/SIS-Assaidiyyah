@@ -160,12 +160,13 @@
                             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                         </svg>
                     </div>
-                    <div>
-                        <div class="sidebar-user-name">
+                    <div class="min-w-0 flex-1">
+                        <div class="sidebar-user-name truncate">
                             {{ $memilikiData ? $siswa->nama_lengkap ?? 'Siswa' : 'Siswa' }}</div>
-                        <div class="sidebar-user-meta">{{ $rombelSiswa }} &bull;
+                        <div class="sidebar-user-meta truncate">{{ $rombelSiswa }} &bull;
                             {{ $memilikiData ? $siswa->nisn ?? '20241029' : '20241029' }}</div>
                     </div>
+                    <x-sidebar-logout />
                 </div>
             </div>
         </aside>
@@ -312,7 +313,7 @@
             </div>
 
             {{-- 5. Card Tabel Riwayat Kehadiran Harian --}}
-            <div class="abs-table-card">
+            <div class="abs-table-card" data-portal-table>
                 <div class="abs-table-header-row">
                     <h2 class="abs-table-title">Riwayat Kehadiran Harian</h2>
                 </div>
@@ -321,8 +322,8 @@
                     <table class="abs-table">
                         <thead>
                             <tr>
-                                <th>TANGGAL PRESENSI</th>
-                                <th>STATUS KEHADIRAN</th>
+                                <th scope="col" data-table-sort>Tanggal Presensi</th>
+                                <th scope="col" data-table-sort>Status Kehadiran</th>
                                 <th>KETERANGAN / CATATAN GURU</th>
                             </tr>
                         </thead>
@@ -335,8 +336,8 @@
                                             ? $log->status->label()
                                             : ucfirst($kodeStatus);
                                     @endphp
-                                    <tr>
-                                        <td>{{ \Carbon\Carbon::parse($log->tanggal)->translatedFormat('d M Y') }}</td>
+                                    <tr data-table-row>
+                                        <td data-sort-value="{{ \Carbon\Carbon::parse($log->tanggal)->toDateString() }}">{{ \Carbon\Carbon::parse($log->tanggal)->translatedFormat('d M Y') }}</td>
                                         <td>{{ $labelStatus }}</td>
                                         <td>{{ $log->keterangan ?: '—' }}</td>
                                     </tr>
@@ -345,9 +346,10 @@
                         @endif
                     </table>
                     @if ($riwayatPresensi->isEmpty())
-                        <div class="abs-table-empty-area"></div>
+                        <p class="p-5 text-sm text-slate-600">Belum ada catatan kehadiran untuk periode ini.</p>
                     @endif
                 </div>
+                <x-table-controls />
             </div>
 
         </main>

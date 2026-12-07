@@ -51,7 +51,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/keuangan/revisi.css', 'resources/js/app.js', 'resources/js/frontend-demo.js'])
+    @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/keuangan/revisi.css', 'resources/js/app.js'])
 </head>
 
 <body class="siswa-page">
@@ -108,7 +108,7 @@
                     <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
                     <path d="M10 21h4" />
                 </svg>
-                <b data-bill-count>{{ $jumlahTagihanBelumLunas }}</b>
+                @if ($jumlahTagihanBelumLunas > 0)<b>{{ $jumlahTagihanBelumLunas }}</b>@endif
             </a>
             <div class="topbar-avatar-box" title="Profil Saya">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -190,10 +190,11 @@
                             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                         </svg>
                     </div>
-                    <div>
-                        <div class="sidebar-user-name">{{ $namaLengkap }}</div>
-                        <div class="sidebar-user-meta">{{ $kelasNama }} &bull; {{ $nisn }}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="sidebar-user-name truncate">{{ $namaLengkap }}</div>
+                        <div class="sidebar-user-meta truncate">{{ $kelasNama }} &bull; {{ $nisn }}</div>
                     </div>
+                    <x-sidebar-logout />
                 </div>
             </div>
         </aside>
@@ -348,7 +349,7 @@
                 </div>
 
                 <div class="card-spp">
-                    <div class="frontend-bill-alert" data-dashboard-bills
+                    <div class="frontend-bill-alert"
                         @if ($jumlahTagihanBelumLunas === 0) hidden @endif>
                         🔔 Ada {{ $jumlahTagihanBelumLunas > 0 ? $jumlahTagihanBelumLunas : '' }} tagihan yang belum
                         dibayar. <a href="{{ $tagihanUrl }}">Lihat detail tagihan</a>
@@ -406,7 +407,7 @@
 
             </div>
 
-            <div class="card-pengumuman">
+            <div class="card-pengumuman" data-announcement-panel>
                 <div class="pengumuman-header">
                     <div class="pengumuman-icon-box">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
@@ -424,58 +425,12 @@
                     <span class="pengumuman-badge">Papan Informasi</span>
                 </div>
 
-                @include('shared.announcement-controls', [
-                    'announcementStats' => [
-                        [
-                            'key' => 'total',
-                            'label' => 'Total Pengumuman',
-                            'value' => $statistikPengumuman['total'] ?? 0,
-                        ],
-                        [
-                            'key' => 'active',
-                            'label' => 'Pengumuman Aktif',
-                            'value' => $statistikPengumuman['active'] ?? 0,
-                        ],
-                        [
-                            'key' => 'finance',
-                            'label' => 'Informasi Keuangan',
-                            'value' => $statistikPengumuman['finance'] ?? 0,
-                        ],
-                        [
-                            'key' => 'archive',
-                            'label' => 'Arsip Pengumuman',
-                            'value' => $statistikPengumuman['archive'] ?? 0,
-                        ],
-                    ],
-                    'announcementTabs' => [
-                        [
-                            'value' => 'all',
-                            'label' => 'Semua Warta',
-                            'count' => $statistikPengumuman['total'] ?? 0,
-                        ],
-                        [
-                            'value' => 'academic',
-                            'label' => 'Akademik',
-                            'count' => $statistikPengumuman['academic'] ?? 0,
-                        ],
-                        [
-                            'value' => 'student',
-                            'label' => 'Kesiswaan',
-                            'count' => $statistikPengumuman['student'] ?? 0,
-                        ],
-                        [
-                            'value' => 'finance',
-                            'label' => 'Keuangan',
-                            'count' => $statistikPengumuman['finance'] ?? 0,
-                        ],
-                    ],
-                    'announcementCategories' => ['Akademik', 'Kesiswaan', 'Keuangan', 'Informasi Umum'],
-                    'announcementSearch' => 'Cari pengumuman madrasah',
-                ])
+                @include('shared.dashboard-announcement-controls', ['announcements' => $daftarPengumuman])
+                <p class="p-4 text-sm text-slate-600" data-announcement-no-match role="status" hidden>Tidak ada pengumuman yang cocok dengan filter.</p>
 
-                <div class="student-finance-announcements" data-finance-announcements>
+                <div class="student-finance-announcements">
                     @foreach ($daftarPengumuman as $item)
-                        <article class="shared-announcement-item">
+                        <article class="shared-announcement-item" data-announcement-card="{{ $item->kategori?->label ?? $item->kategori?->nama ?? $item->kategori_nama ?? 'Informasi Umum' }}">
                             <div>
                                 <small>{{ $item->kategori?->nama ?? ($item->kategori_nama ?? 'Informasi Umum') }} &bull;
                                     {{ !empty($item->tanggal_terbit) ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : '-' }}</small>

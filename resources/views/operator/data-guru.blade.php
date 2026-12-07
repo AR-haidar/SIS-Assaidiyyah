@@ -25,17 +25,7 @@
             </a>
         </header>
 
-        <section class="operator-student-import" aria-label="Impor guru dari Excel atau CSV">
-            <div><strong>Impor data guru dari Excel atau CSV</strong>
-                <p>Pilih .xlsx atau .csv. Data dari sheet guru dan tenaga kependidikan akan ditambahkan; NIP/NUPTK duplikat
-                    dilewati.</p>
-            </div>
-            <label class="operator-primary-button operator-student-import-button"
-                style="margin-block:14px;min-height:40px;padding-inline:16px;">Pilih File XLSX / CSV<input type="file"
-                    accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-                    data-teacher-file hidden></label>
-            <p class="operator-student-import-message" data-teacher-import-message role="status" aria-live="polite"></p>
-        </section>
+        <x-operator-import modul="gtk" label="Data Guru" />
 
         <section class="operator-teacher-stats" aria-label="Ringkasan data guru">
             <article><span>Total Guru &amp; Staff Terdaftar</span><strong>{{ $totalGuru }}</strong></article>
@@ -94,7 +84,7 @@
                             <th>Aksi</th>
                         </tr>
                     </thead>
-                    <tbody data-operator-teachers>
+                    <tbody>
                         @forelse ($daftarPegawai as $index => $pegawai)
                             @php
                                 $nomor = $isPaginator ? $daftarPegawai->firstItem() + $index : $index + 1;

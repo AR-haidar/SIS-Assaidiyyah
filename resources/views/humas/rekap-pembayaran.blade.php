@@ -2,6 +2,13 @@
 @section('title', 'Rekap Pembayaran')
 @section('page-class', 'ks-payments-page')
 @section('content')
+    @unless (isset($rincianKelas))
+        <header class="humas-page-heading">
+            <h1>Rekap Pembayaran</h1>
+            <p>Rekap pembayaran siswa tersedia pada portal Keuangan dan Kepala Sekolah.</p>
+        </header>
+        <a class="action-button" href="{{ route('humas.dashboard') }}">Kembali ke Dashboard Humas</a>
+    @else
     @php
         $daftarTahunAjaran = $daftarTahunAjaran ?? collect();
         $daftarRombel = $daftarRombel ?? collect();
@@ -20,15 +27,14 @@
                 : url('/humas/rekap-pembayaran'));
         $urlPdf = \Illuminate\Support\Facades\Route::has('humas.rekap-pembayaran.pdf')
             ? route('humas.rekap-pembayaran.pdf', request()->query())
-            : (\Illuminate\Support\Facades\Route::has('kepala.rekap-pembayaran.pdf')
-                ? route('kepala.rekap-pembayaran.pdf', request()->query())
-                : url('/humas/rekap-pembayaran/pdf'));
+            : null;
     @endphp
     <header class="ks-page-heading ks-heading-with-action">
         <div>
             <h1>Rekapitulasi Pembayaran MI Assaidiyyah</h1>
             <p>Rekap seluruh kategori tagihan siswa</p>
         </div>
+        @if ($urlPdf)
         <a href="{{ $urlPdf }}" class="ks-outline-button">
             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -38,6 +44,7 @@
             </svg>
             Cetak Rekap Finansial (PDF)
         </a>
+        @endif
     </header>
 
     <form method="GET" action="{{ $urlIndex }}" class="ks-panel ks-payment-filters">
@@ -184,4 +191,5 @@
             </table>
         </div>
     </section>
+    @endunless
 @endsection

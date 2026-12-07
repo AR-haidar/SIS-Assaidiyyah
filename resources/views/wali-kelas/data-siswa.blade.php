@@ -4,18 +4,19 @@
     $rombelLabel = $rombelLabel ?? ($rombel->nama ?? 'Kelas -');
     $tahunAjaranLabel = $tahunAjaranLabel ?? ($tahunAjaran->nama ?? 'Semester Ganjil');
     $daftarSiswa = $daftarSiswa ?? collect();
+    $filterSearch = request()->string('search', request()->string('q')->toString())->toString();
+    $filterStatus = request()->string('status', 'all')->toString();
+    $filterGender = request()->string('gender', 'all')->toString();
+    $punyaHalaman = $daftarSiswa instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator;
+    $siswaTerlihat = collect($punyaHalaman ? $daftarSiswa->items() : $daftarSiswa)->filter(fn ($siswa) =>
+        ($filterStatus === 'all' || $siswa->statusKesiswaan?->kode === $filterStatus)
+        && ($filterGender === 'all' || $siswa->jenis_kelamin?->value === $filterGender)
+    );
     $statistik = $statistik ?? [
-        'total' => $daftarSiswa->count(),
-        'laki_laki' => $daftarSiswa
-            ->filter(fn($s) => strtolower((string) ($s->jenis_kelamin ?? '')) === 'laki-laki')
-            ->count(),
-        'perempuan' => $daftarSiswa
-            ->filter(fn($s) => strtolower((string) ($s->jenis_kelamin ?? '')) === 'perempuan')
-            ->count(),
+        'total' => $siswaTerlihat->count(),
+        'laki_laki' => $siswaTerlihat->where('jenis_kelamin', \App\Enums\JenisKelamin::L)->count(),
+        'perempuan' => $siswaTerlihat->where('jenis_kelamin', \App\Enums\JenisKelamin::P)->count(),
     ];
-    $filterSearch = (string) request('search', '');
-    $filterStatus = (string) request('status', 'all');
-    $filterGender = (string) request('gender', 'all');
     $indexUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.siswa.index')
         ? route('wali_kelas.siswa.index')
         : (\Illuminate\Support\Facades\Route::has('wali_kelas.data_siswa.index')
@@ -160,10 +161,11 @@
                             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                         </svg>
                     </div>
-                    <div>
-                        <div class="sidebar-user-name">{{ $waliNama }}</div>
-                        <div class="sidebar-user-meta">{{ $rombelLabel }}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="sidebar-user-name truncate">{{ $waliNama }}</div>
+                        <div class="sidebar-user-meta truncate">{{ $rombelLabel }}</div>
                     </div>
+                    <x-sidebar-logout />
                 </div>
             </div>
         </aside>
@@ -210,8 +212,8 @@
                     <span class="sr-only">Jenis kelamin</span>
                     <select id="studentGender" name="gender" aria-label="Filter jenis kelamin">
                         <option value="all" @selected($filterGender === 'all')>Jenis Kelamin (Semua)</option>
-                        <option value="laki-laki" @selected($filterGender === 'laki-laki')>Laki-laki</option>
-                        <option value="perempuan" @selected($filterGender === 'perempuan')>Perempuan</option>
+                        <option value="L" @selected($filterGender === 'L')>Laki-laki</option>
+                        <option value="P" @selected($filterGender === 'P')>Perempuan</option>
                     </select>
                 </label>
                 <button class="wali-data-apply" type="submit">
@@ -224,15 +226,16 @@
                 </button>
                 <a class="wali-data-reset" id="resetStudentFilters" href="{{ $indexUrl }}">Reset</a>
             </form>
+            <p class="px-4 pb-2 text-sm text-slate-600">Filter status dan jenis kelamin berlaku untuk halaman tabel yang sedang dilihat.</p>
 
-            <section class="wali-data-table-card" aria-label="Daftar siswa kelas binaan">
-                @if ($daftarSiswa->isNotEmpty())
+            <section class="wali-data-table-card" data-portal-table aria-label="Daftar siswa kelas binaan">
+                @if ($siswaTerlihat->isNotEmpty())
                     <div class="wali-data-table-scroll">
                         <table class="wali-data-table">
                             <thead>
                                 <tr>
                                     <th>No</th>
-                                    <th>Nama Siswa</th>
+                                    <th scope="col" data-table-sort>Nama Siswa</th>
                                     <th>NISN</th>
                                     <th>Kelas</th>
                                     <th>Status</th>
@@ -240,7 +243,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($daftarSiswa as $i => $siswa)
+                                @foreach ($siswaTerlihat as $i => $siswa)
                                     @php
                                         $noUrut = method_exists($daftarSiswa, 'firstItem')
                                             ? $daftarSiswa->firstItem() + $i
@@ -251,11 +254,11 @@
                                                 $rombelLabel);
                                         $statusLabel =
                                             $siswa->status_kesiswaan_nama ??
-                                            ($siswa->statusKesiswaan?->nama ??
+                                            ($siswa->statusKesiswaan?->label ??
                                                 ($siswa->status_data?->label() ??
                                                     ($siswa->status_data?->value ?? 'Aktif')));
                                     @endphp
-                                    <tr>
+                                    <tr data-table-row>
                                         <td>{{ $noUrut }}</td>
                                         <td>{{ $siswa->nama_lengkap ?? '-' }}</td>
                                         <td>{{ $siswa->nisn ?? '-' }}</td>
@@ -264,7 +267,7 @@
                                         <td>
                                             @if (\Illuminate\Support\Facades\Route::has('wali_kelas.presensi.index'))
                                                 <a
-                                                    href="{{ route('wali_kelas.presensi.index', ['siswa_id' => $siswa->getKey()]) }}">Presensi</a>
+                                                    href="{{ route('wali_kelas.presensi.index', ['nama_siswa' => $siswa->nama_lengkap]) }}#attendanceTableTitle">Presensi</a>
                                             @else
                                                 <span>-</span>
                                             @endif
@@ -274,9 +277,6 @@
                             </tbody>
                         </table>
                     </div>
-                    @if (method_exists($daftarSiswa, 'links'))
-                        <div>{{ $daftarSiswa->withQueryString()->links() }}</div>
-                    @endif
                 @else
                     <div class="wali-data-table-scroll">
                         <table class="wali-data-table">
@@ -293,10 +293,14 @@
                         </table>
                     </div>
                     <div class="wali-data-empty">
-                        <strong>Belum Ada Data Siswa Dimuat</strong>
-                        <p>Daftar peserta didik kelas binaan akan disinkronkan langsung dari<br class="desktop-break">
-                            basis data kesiswaan madrasah.</p>
+                        <strong>Tidak Ada Siswa yang Cocok</strong>
+                        <p>Sesuaikan filter atau buka halaman tabel lain jika tersedia.</p>
                     </div>
+                @endif
+                @if ($punyaHalaman && $daftarSiswa->hasPages())
+                    <div class="p-4">{{ $daftarSiswa->links() }}</div>
+                @elseif (!$punyaHalaman)
+                    <x-table-controls />
                 @endif
             </section>
         </main>

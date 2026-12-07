@@ -39,7 +39,6 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/landing.js',
                 'resources/js/pembaca-pdf.js',
-                'resources/js/frontend-demo.js',
                 'resources/js/tagihan-siswa.js',
                 'resources/js/humas.js'
             ],

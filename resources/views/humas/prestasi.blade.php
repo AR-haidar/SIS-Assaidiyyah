@@ -112,7 +112,7 @@
                                         $nomor = $isPaginator ? $daftarPrestasi->firstItem() + $index : $index + 1;
                                         $urlEdit = \Illuminate\Support\Facades\Route::has('humas.prestasi.edit')
                                             ? route('humas.prestasi.edit', $prestasi)
-                                            : url('/humas/prestasi/' . $prestasi->id . '/edit');
+                                            : null;
                                         $urlDestroy = \Illuminate\Support\Facades\Route::has('humas.prestasi.destroy')
                                             ? route('humas.prestasi.destroy', $prestasi)
                                             : url('/humas/prestasi/' . $prestasi->id);
@@ -124,7 +124,7 @@
                                         <td>{{ $prestasi->kategori ?? '—' }} ({{ $prestasi->tingkat ?? '—' }})</td>
                                         <td>{{ $prestasi->tahun ?? ($prestasi->tanggal?->format('Y') ?? '—') }}</td>
                                         <td>
-                                            <a href="{{ $urlEdit }}">Edit</a>
+                                            @if ($urlEdit)<a href="{{ $urlEdit }}">Edit</a>@endif
                                             <form method="POST" action="{{ $urlDestroy }}" data-confirm-action="content-delete" class="inline">
                                                 @csrf
                                                 @method('DELETE')

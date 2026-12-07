@@ -175,11 +175,12 @@
                             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                         </svg>
                     </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
                         <div class="sidebar-user-name truncate">{{ $siswa->nama_lengkap }}</div>
                         <div class="sidebar-user-meta truncate">{{ $rombelAktif?->nama ?? 'Belum ada rombel' }} &bull;
                             {{ $siswa->nisn }}</div>
                     </div>
+                    <x-sidebar-logout />
                 </div>
             </div>
         </aside>
@@ -187,7 +188,7 @@
         <main class="siswa-main tagihan-main" data-tagihan>
             <section data-tagihan-page="daftar">
                 <header class="tagihan-heading tagihan-heading-list">
-                    <div>
+                    <div class="min-w-0 flex-1">
                         <h1 tabindex="-1">Tagihan</h1>
                         <p>Informasi rekapitulasi tagihan siswa</p>
                     </div>

@@ -9,7 +9,7 @@
         ? \Illuminate\Support\Carbon::parse($siswa->tanggal_lahir)->translatedFormat('d M Y')
         : '-';
     $ttl = $tempatLahir !== '-' || $tanggalLahir !== '-' ? "{$tempatLahir}, {$tanggalLahir}" : '—';
-    $jenisKelamin = $siswa->jenis_kelamin ?? '—';
+    $jenisKelamin = $siswa?->jenis_kelamin?->label() ?? '—';
     $agama = $siswa->agama ?? 'Islam';
     $anakKe = $siswa->anak_ke ?? '—';
     $dariBersaudara = $siswa->jumlah_saudara ?? '—';
@@ -33,13 +33,13 @@
         ? route('siswa.profil.orang-tua.update')
         : (\Illuminate\Support\Facades\Route::has('siswa.data-diri.orang-tua')
             ? route('siswa.data-diri.orang-tua')
-            : url('/siswa/data-diri/orang-tua'));
+            : null);
 
     $ajukanBerkasAction = \Illuminate\Support\Facades\Route::has('siswa.permohonan.store')
         ? route('siswa.permohonan.store')
         : (\Illuminate\Support\Facades\Route::has('siswa.data-diri.ajukan')
             ? route('siswa.data-diri.ajukan')
-            : url('/siswa/data-diri/ajukan'));
+            : null);
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -176,10 +176,11 @@
                             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                         </svg>
                     </div>
-                    <div>
-                        <div class="sidebar-user-name">{{ $namaLengkap }}</div>
-                        <div class="sidebar-user-meta">{{ $kelasNama }} &bull; {{ $nisn }}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="sidebar-user-name truncate">{{ $namaLengkap }}</div>
+                        <div class="sidebar-user-meta truncate">{{ $kelasNama }} &bull; {{ $nisn }}</div>
                     </div>
+                    <x-sidebar-logout />
                 </div>
             </div>
         </aside>
@@ -286,9 +287,13 @@
                         <div class="dd-card-header">
                             <div class="dd-parent-card-title">
                                 <h2 class="dd-card-title">Data Orang Tua / Wali Murid</h2>
+                                @if ($updateOrangTuaAction)
                                 <button type="button" class="dd-parent-edit-button" data-parent-edit-toggle
                                     aria-expanded="false" aria-controls="parentDataEditor">Edit Data Orang
                                     Tua</button>
+                                @else
+                                    <a class="dd-parent-edit-button" href="{{ url('/#kontak') }}">Hubungi Tata Usaha</a>
+                                @endif
                             </div>
                         </div>
                         <div class="dd-card-body">
@@ -328,6 +333,7 @@
                                 </div>
                             </div>
 
+                            @if ($updateOrangTuaAction)
                             <form method="POST" action="{{ $updateOrangTuaAction }}" class="dd-parent-editor"
                                 id="parentDataEditor" data-parent-editor
                                 @if (!$errors->any()) hidden @endif>
@@ -363,6 +369,7 @@
                                     <button type="submit">Simpan Perubahan</button>
                                 </div>
                             </form>
+                            @endif
                         </div>
                     </div>
 
@@ -453,6 +460,7 @@
                                 @endforelse
                             </div>
 
+                            @if ($ajukanBerkasAction)
                             <form method="POST" action="{{ $ajukanBerkasAction }}" enctype="multipart/form-data">
                                 @csrf
                                 <label>
@@ -475,6 +483,9 @@
                                     <span>Ajukan / Perbarui Berkas</span>
                                 </button>
                             </form>
+                            @else
+                                <a class="btn-ajukan-berkas" href="{{ url('/#kontak') }}">Hubungi Tata Usaha untuk Perbarui Berkas</a>
+                            @endif
                         </div>
                     </div>
 

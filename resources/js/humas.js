@@ -1,33 +1,31 @@
 import { confirmAction, requestText } from './confirmation-dialog';
 import { showFieldMessage } from './inline-validation';
 import { notify } from './notifications';
+import './humas-announcements';
 
 const keyFor = section => `humas-demo-${section}`;
 const activityKey = 'humas-demo-activity';
-const defaultActivities = [
-    { section: 'Beranda', slug: 'beranda', title: 'Banner SPMB 2025/2026 Gelombang I', description: 'Teks pengumuman & tanggal seleksi', status: 'Published', updatedAt: '2025-03-21T08:30:00+07:00', displayTime: 'Hari ini, 08:30 WIB' },
-    { section: 'Prestasi Siswa', slug: 'prestasi', title: "Juara 1 Tahfidz Qur'an 5 Juz Kab. Cianjur", description: 'Santriwati M. Haikal - Kelas VI', status: 'Published', updatedAt: '2025-03-20T14:15:00+07:00', displayTime: 'Kemarin, 14:15 WIB' },
-    { section: 'Profil Guru', slug: 'guru', title: 'Pembaruan Profil Guru Kelas III & IV', description: 'Penyesuaian riwayat penugasan ajar', status: 'Draft', updatedAt: '2025-03-20T11:20:00+07:00', displayTime: '20 Mar 2025, 11:20 WIB' },
-    { section: 'Program & Ekstra', slug: 'program', title: 'Jadwal Latihan Pramuka & Pencak Silat', description: 'Dokumentasi latihan lapangan baru', status: 'Published', updatedAt: '2025-03-19T09:40:00+07:00', displayTime: '19 Mar 2025, 09:40 WIB' },
-    { section: 'Kontak & Lokasi', slug: 'kontak', title: 'Hotline WhatsApp Humas Khusus SPMB', description: 'Penyelarasan nomor narahubung wali murid', status: 'Draft', updatedAt: '2025-03-18T16:05:00+07:00', displayTime: '18 Mar 2025, 16:05 WIB' }
-];
 const getActivities = () => {
-    const stored = localStorage.getItem(activityKey);
-    return stored === null ? defaultActivities : JSON.parse(stored);
+    try {
+        const stored = JSON.parse(localStorage.getItem(activityKey) ?? '[]');
+        return Array.isArray(stored) ? stored : [];
+    } catch {
+        return [];
+    }
 };
 const safeText = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 let activityPage = 1;
-let activityStatusFilter = '';
 
 function renderHumasDashboard() {
     const body = document.querySelector('[data-humas-activities]');
     if (!body) return;
 
     const query = (document.querySelector('[data-humas-activity-search]')?.value || '').trim().toLowerCase();
+    const statusFilter = document.querySelector('[data-humas-activity-filter]').value;
     const all = getActivities();
     const filtered = all.filter(item => {
         const matchesQuery = `${item.section} ${item.title} ${item.description || ''} ${item.status}`.toLowerCase().includes(query);
-        return matchesQuery && (!activityStatusFilter || item.status === activityStatusFilter);
+        return matchesQuery && (!statusFilter || item.status === statusFilter);
     });
     const pageSize = 5;
     const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -36,29 +34,28 @@ function renderHumasDashboard() {
     const pageItems = filtered.slice(start, start + pageSize);
 
     body.innerHTML = pageItems.length ? pageItems.map((item, index) => {
-        const status = item.status || 'Draft';
+        const status = item.status === 'Published' ? 'Published' : 'Draft';
         const date = new Date(item.updatedAt);
         const formattedDate = Number.isNaN(date.valueOf()) ? '—' : new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date);
         const when = item.displayTime || formattedDate;
-        const slug = safeText(item.slug || item.section.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+        const slug = ['beranda', 'profil', 'program', 'guru', 'prestasi', 'kontak'].includes(item.slug) ? item.slug : '';
         const title = safeText(item.title);
         const description = item.description ? `<small>${safeText(item.description)}</small>` : '';
         return `<tr>
             <td>${start + index + 1}</td>
             <td><span class="humas-activity-section ${slug}"><i aria-hidden="true">●</i>${safeText(item.section)}</span></td>
             <td><strong>${title}</strong>${description}</td>
-            <td><span class="humas-status ${status.toLowerCase()}">${safeText(status)}</span></td>
+            <td><span class="humas-status ${status.toLowerCase()}">${status === 'Published' ? 'Pratinjau' : 'Draf'}</span></td>
             <td>${safeText(when)}</td>
-            <td class="humas-activity-actions"><a href="/humas/${slug}" title="Edit konten" aria-label="Edit ${title}">✎</a><a href="/humas/${slug}" title="Lihat konten" aria-label="Lihat ${title}">◎</a></td>
+            <td class="humas-activity-actions">${slug ? `<a href="/humas/${slug}">Buka</a>` : ""}</td>
         </tr>`;
-    }).join('') : '<tr><td colspan="6" class="humas-empty">Tidak ada aktivitas yang cocok.</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="humas-empty">Belum ada aktivitas yang cocok.</td></tr>';
 
     const count = document.querySelector('[data-humas-activity-count]');
     if (count) {
-        const isDefaultPreview = !query && !activityStatusFilter && all.length === defaultActivities.length && all[0]?.title === defaultActivities[0].title;
-        count.textContent = isDefaultPreview
-            ? 'Menampilkan 5 dari 42 riwayat konten'
-            : `Menampilkan ${pageItems.length ? start + 1 : 0}-${start + pageItems.length} dari ${filtered.length} riwayat konten`;
+        count.textContent = pageItems.length
+            ? `Menampilkan ${start + 1}-${start + pageItems.length} dari ${filtered.length} riwayat konten`
+            : 'Menampilkan 0 aktivitas';
     }
     const pageButton = document.querySelector('[data-humas-page]');
     if (pageButton) {
@@ -69,12 +66,6 @@ function renderHumasDashboard() {
     const next = document.querySelector('[data-humas-next]');
     if (previous) previous.disabled = activityPage <= 1;
     if (next) next.disabled = activityPage >= pageCount;
-    const filterButton = document.querySelector('[data-humas-activity-filter]');
-    if (filterButton) {
-        filterButton.classList.toggle('active', Boolean(activityStatusFilter));
-        filterButton.title = activityStatusFilter ? `Filter: ${activityStatusFilter} (klik untuk mengubah)` : 'Filter status';
-        filterButton.setAttribute('aria-pressed', String(Boolean(activityStatusFilter)));
-    }
 }
 const programPage = document.querySelector('[data-humas-programs]');
 if (programPage) {
@@ -95,7 +86,9 @@ if (programPage) {
     const storageKey = 'humas-program-catalog';
     let programs = JSON.parse(localStorage.getItem(storageKey) || 'null') || samplePrograms;
     const activeCategory = new URLSearchParams(location.search).get('kelompok') || 'all';
-    let page = 1, sortAscending = null;
+    let page = 1;
+    let sortAscending = null;
+    let editing = null;
     const pageSize = 5;
     const rows = programPage.querySelector('[data-program-rows]');
     const search = programPage.querySelector('[data-program-search]');
@@ -112,11 +105,32 @@ if (programPage) {
         const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
         page = Math.min(page, pages);
         const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
-        rows.innerHTML = visible.length ? visible.map((item,index) => `<tr><td>${String((page - 1) * pageSize + index + 1).padStart(2,'0')}</td><td>${item.image ? `<img class="program-thumb" src="${item.image}" alt="">` : `<span class="program-thumb">${escapeHtml(item.icon || '☆')}</span>`}</td><td>${escapeHtml(item.name)}</td><td><span class="program-category ${item.category.includes('Pilihan') ? 'optional' : ''}">${escapeHtml(item.category)}</span></td><td>${escapeHtml(item.description)}</td><td><span class="program-status ${item.status === 'Draft' ? 'draft' : ''}">${escapeHtml(item.status)}</span></td></tr>`).join('') : '<tr><td colspan="6">Belum ada program yang sesuai filter.</td></tr>';
+        rows.innerHTML = visible.length ? visible.map((item, index) => {
+            const number = (page - 1) * pageSize + index + 1;
+            const thumbnail = /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(item.image ?? '')
+                ? `<img class="program-thumb" src="${item.image}" alt="">`
+                : `<span class="program-thumb">${escapeHtml(item.icon || '\u2606')}</span>`;
+            return `<tr>
+                <td>${number}</td><td>${thumbnail}</td><td>${escapeHtml(item.name)}</td>
+                <td><span class="program-category">${escapeHtml(item.category)}</span></td>
+                <td>${escapeHtml(item.description)}</td><td>${item.status === 'Draft' ? 'Draf' : 'Pratinjau'}</td>
+                <td><div class="flex gap-2">
+                    <button type="button" class="action-button" data-program-edit="${index}">Edit</button>
+                    <button type="button" class="action-button action-button--danger" data-program-delete="${index}">Hapus</button>
+                </div></td>
+            </tr>`;
+        }).join('') : '<tr><td colspan="7">Belum ada program yang sesuai filter.</td></tr>';
+        rows.querySelectorAll('[data-program-edit]').forEach(button => {
+            button.addEventListener('click', () => editProgram(visible[Number(button.dataset.programEdit)]));
+        });
+        rows.querySelectorAll('[data-program-delete]').forEach(button => {
+            button.addEventListener('click', () => deleteProgram(visible[Number(button.dataset.programDelete)]));
+        });
         programPage.querySelector('[data-program-count]').textContent = filtered.length ? `Menampilkan ${((page - 1) * pageSize) + 1} - ${Math.min(page * pageSize, filtered.length)} dari ${filtered.length} data program` : 'Tidak ada program yang sesuai filter';
         programPage.querySelector('[data-program-total]').textContent = programs.length;
         programPage.querySelector('[data-program-drafts]').textContent = String(programs.filter(item => item.status === 'Draft').length).padStart(2,'0');
         programPage.querySelector('[data-program-all-count]').textContent = programs.length;
+        programPage.querySelector('[data-program-unggulan-count]').textContent = programs.filter(item => item.kind === 'unggulan').length;
         const pagination = programPage.querySelector('[data-program-pagination]');
         pagination.innerHTML = `<button type="button" data-program-page="${page - 1}" aria-label="Halaman sebelumnya" ${page <= 1 ? 'disabled' : ''}>‹</button>${Array.from({length:pages},(_,i)=>`<button type="button" class="${i + 1 === page ? 'active' : ''}" data-program-page="${i + 1}" ${i + 1 === page ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('')}<button type="button" data-program-page="${page + 1}" aria-label="Halaman berikutnya" ${page >= pages ? 'disabled' : ''}>›</button>`;
         pagination.querySelectorAll('[data-program-page]').forEach(button => button.addEventListener('click', () => { page = Number(button.dataset.programPage); renderPrograms(); }));
@@ -137,24 +151,81 @@ if (programPage) {
         });
     });
     const form = programPage.querySelector('[data-program-form]');
+    const formTitle = form.querySelector('[data-program-form-title]');
+    const cancel = form.querySelector('[data-program-cancel]');
+
+    function setImage(source) {
+        imageData = source;
+        if (source) preview.src = source;
+        else preview.removeAttribute('src');
+        preview.hidden = !source;
+        uploadCopy.hidden = Boolean(source);
+    }
+
+    function resetEditor() {
+        form.reset();
+        editing = null;
+        setImage('');
+        description.dispatchEvent(new Event('input'));
+        formTitle.textContent = 'Formulir Program & Ekstrakurikuler';
+        cancel.hidden = true;
+    }
+
+    function editProgram(item) {
+        editing = item;
+        form.elements.nama.value = item.name;
+        form.elements.kategori.value = item.category;
+        form.elements.sasaran.value = item.audience ?? '';
+        form.elements.pembimbing.value = item.instructor ?? '';
+        description.value = item.description;
+        description.dispatchEvent(new Event('input'));
+        imageInput.value = '';
+        setImage(item.image ?? '');
+        formTitle.textContent = 'Edit Program & Ekstrakurikuler';
+        cancel.hidden = false;
+        form.elements.nama.focus();
+    }
+
+    async function deleteProgram(item) {
+        if (!await confirmAction('local-delete')) return;
+        const updated = programs.filter(program => program !== item);
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(updated));
+        } catch {
+            notify('error', 'Gagal menghapus program dari browser');
+            return;
+        }
+        programs = updated;
+        if (editing === item) resetEditor();
+        renderPrograms();
+        search.focus();
+        notify('success', 'Program dihapus dari pratinjau');
+    }
+
+    cancel.addEventListener('click', async () => {
+        if (await confirmAction('reset-form')) resetEditor();
+    });
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         const data = new FormData(form);
-        const status = event.submitter?.value === 'draft' ? 'Draft' : 'Published';
+        const status = event.submitter?.value === 'terbit' ? 'Published' : 'Draft';
         const name = data.get('nama').trim();
         const category = data.get('kategori');
-        programs.unshift({ name, category, kind: category.startsWith('Program') ? 'unggulan' : 'ekstrakurikuler',
-            description: data.get('deskripsi').trim(), status, image: imageData, icon: '?' });
-        if (!saveLocal(storageKey, programs, status)) {
-            programs.shift();
+        const descriptionText = data.get('deskripsi').trim();
+        if (!name || !descriptionText) {
+            notify('error', 'Lengkapi nama dan deskripsi program');
             return;
         }
+        const item = {
+            name, category, kind: category.startsWith('Program') ? 'unggulan' : 'ekstrakurikuler',
+            audience: data.get('sasaran').trim(), instructor: data.get('pembimbing').trim(),
+            description: descriptionText, status, image: imageData, icon: editing?.icon ?? '\u2606',
+        };
+        const updated = editing ? programs.map(program => program === editing ? item : program) : [item, ...programs];
+        if (!saveLocal(storageKey, updated, status)) return;
+        programs = updated;
         logActivity('program', 'Program & Ekstrakurikuler', name, status);
-        form.reset();
-        imageData = '';
-        preview.hidden = true;
-        uploadCopy.hidden = false;
-        description.dispatchEvent(new Event('input'));
+        resetEditor();
         page = 1;
         renderPrograms();
     });
@@ -168,7 +239,10 @@ if (programPage) {
 }
 renderHumasDashboard();
 document.querySelector('[data-humas-activity-search]')?.addEventListener('input', () => { activityPage = 1; renderHumasDashboard(); });
-document.querySelector('[data-humas-activity-filter]')?.addEventListener('click', () => { activityStatusFilter = activityStatusFilter === '' ? 'Published' : activityStatusFilter === 'Published' ? 'Draft' : ''; activityPage = 1; renderHumasDashboard(); });
+document.querySelector('[data-humas-activity-filter]')?.addEventListener('change', () => {
+    activityPage = 1;
+    renderHumasDashboard();
+});
 document.querySelector('[data-humas-prev]')?.addEventListener('click', () => { activityPage--; renderHumasDashboard(); });
 document.querySelector('[data-humas-next]')?.addEventListener('click', () => { activityPage++; renderHumasDashboard(); });
 function logActivity(slug, section, title, status) {

@@ -1,0 +1,263 @@
+.siswa-page,
+.portal-form-page {
+    --portal-heading: #173b66;
+    --portal-text: #263b54;
+    --portal-muted: #566b84;
+    --portal-line: #dce5f0;
+    --portal-surface: #f4f7fb;
+    --portal-gutter: clamp(.875rem, 2vw, 1.5rem);
+}
+
+.siswa-page .siswa-layout {
+    background: var(--portal-surface);
+}
+
+body.siswa-page .siswa-layout > main.siswa-main {
+    min-width: 0;
+    padding-block: clamp(1.125rem, 2vw, 1.625rem) 2.5rem;
+    padding-inline: var(--portal-gutter);
+}
+
+body.siswa-page main.siswa-main h1,
+body.portal-form-page main h1 {
+    color: var(--portal-heading) !important;
+    font-size: clamp(1.5rem, 1.2rem + .8vw, 1.875rem) !important;
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: -.02em;
+    overflow-wrap: anywhere;
+}
+
+body.siswa-page .siswa-main h2,
+body.portal-form-page main h2 {
+    color: var(--portal-heading) !important;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+body.siswa-page main.siswa-main h1 + p,
+body.portal-form-page main h1 + p {
+    color: var(--portal-muted);
+    font-size: .875rem !important;
+    line-height: 1.55;
+}
+
+.siswa-page .siswa-sidebar :is(.sidebar-nav-item, .sidebar-home-link) {
+    min-height: 2.375rem;
+    font-size: .8125rem !important;
+    line-height: 1.35;
+}
+
+body.siswa-page .siswa-sidebar .sidebar-nav-item:is(.active, [aria-current="page"]) {
+    border-color: #d6e6f9 !important;
+    background-color: #e6f0fc !important;
+    color: #1b579b !important;
+    font-weight: 600;
+}
+
+.siswa-page .sidebar-user-name {
+    font-weight: 600;
+}
+
+.siswa-page .sidebar-user-card :is(.sidebar-user-name, .sidebar-user-meta) {
+    line-height: 1.35;
+}
+
+.siswa-page .sidebar-user-card form button {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: .4375rem;
+    background: transparent;
+    border-color: transparent;
+    color: var(--portal-muted);
+    opacity: 1;
+}
+
+.siswa-page .sidebar-user-card form button:hover {
+    background-color: #fce9e8;
+    color: #a52923;
+    box-shadow: none;
+}
+
+.siswa-page .siswa-main table {
+    border-spacing: 0;
+    border-collapse: separate;
+}
+
+body.siswa-page .siswa-main table :is(th, td),
+body.portal-form-page main table :is(th, td) {
+    vertical-align: middle;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+}
+
+body.siswa-page .siswa-main table thead th,
+body.portal-form-page main table thead th {
+    border-bottom: 1px solid var(--portal-line);
+    color: var(--portal-heading);
+    font-size: .75rem !important;
+    font-weight: 600;
+}
+
+body.siswa-page .siswa-main table tbody td,
+body.portal-form-page main table tbody td {
+    border-bottom: 1px solid #e8eef5;
+    color: var(--portal-text);
+    font-size: .8125rem !important;
+}
+
+.siswa-page .siswa-main table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+@media (hover: hover) {
+    .siswa-page .siswa-main table tbody tr:hover td:not([colspan]) {
+        background-color: #f5f9ff;
+    }
+}
+
+.siswa-page .siswa-main table tbody tr:focus-within td {
+    background-color: #f5f9ff;
+}
+
+:is(.siswa-page .siswa-main, .portal-form-page main) :is(input, textarea, select):focus-visible {
+    outline: 2px solid #79a9e6;
+    outline-offset: 1px;
+}
+
+.siswa-page .siswa-main :is(input, textarea)::placeholder {
+    color: #657b95;
+    opacity: 1;
+}
+
+.siswa-page .siswa-main [aria-invalid="true"]:focus-visible {
+    outline-color: #d13b3b;
+}
+
+.siswa-page .siswa-main .action-button {
+    font-size: .8125rem !important;
+}
+
+.siswa-page .siswa-main form[method="GET"] button[type="submit"]:not(.action-button, .program-sort, .perpustakaan-list-filter-action) {
+    min-height: 2.25rem;
+    border-radius: .4375rem;
+    font-size: .8125rem !important;
+}
+
+.siswa-page .siswa-main form[data-confirm-action$="-delete"] button[type="submit"]:not(.action-button) {
+    border-color: #f6c7c4;
+    background-color: #fff0f0;
+    color: #a52923;
+}
+
+.siswa-page .siswa-main form[data-confirm-action$="-delete"] button[type="submit"]:not(.action-button):hover {
+    background-color: #fbe0de;
+}
+
+.siswa-page .siswa-main table .action-button {
+    min-height: 2rem;
+    padding-inline: .625rem;
+    white-space: nowrap;
+}
+
+.operator-page .siswa-main .operator-student-import {
+    display: block;
+    padding: 1rem;
+    color: var(--portal-text);
+}
+
+.operator-student-import h2 {
+    font-size: 1rem;
+}
+
+.operator-student-import input[type="file"] {
+    width: min(100%, 20rem);
+    background-color: #fff;
+}
+
+.operator-page .siswa-main .operator-teacher-table-card {
+    min-height: 0;
+}
+
+.humas-page .siswa-main .program-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    align-items: center;
+}
+
+.humas-page .program-tabs a {
+    display: inline-block;
+    min-height: 2rem;
+    padding: .45rem .6rem;
+    border-radius: .375rem;
+    color: var(--portal-muted);
+    line-height: 1.3;
+}
+
+.humas-page .program-tabs a:is(.active, :hover) {
+    background: #e5effd;
+    color: #1b58a1;
+}
+
+.humas-page .program-tabs a.active {
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    body.siswa-page .siswa-topbar {
+        padding-inline: .75rem;
+        gap: .5rem;
+    }
+
+    .siswa-page .siswa-topbar :is(.topbar-left, .topbar-brand-wrap, .topbar-brand-text) {
+        min-width: 0;
+        gap: .5rem;
+    }
+
+    .siswa-page .siswa-topbar .topbar-brand-text {
+        gap: .125rem;
+    }
+
+    .siswa-page .siswa-topbar :is(.topbar-school-name, .topbar-system-name) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .siswa-page .siswa-topbar .topbar-logo-slot {
+        width: 3rem;
+    }
+
+    .siswa-page .siswa-topbar .topbar-right {
+        flex-shrink: 0;
+        gap: .5rem;
+    }
+
+    .siswa-page .siswa-topbar .topbar-user-info {
+        max-width: 5.5rem;
+    }
+
+    .siswa-page .siswa-topbar :is(.topbar-user-role, .topbar-user-nip) {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .siswa-page .siswa-main h1 + p,
+    .portal-form-page main h1 + p {
+        font-size: .8125rem !important;
+    }
+
+    .siswa-page .siswa-main .operator-student-import {
+        padding: .875rem;
+    }
+
+    .operator-student-import form > label {
+        width: 100%;
+        min-width: 0;
+    }
+}

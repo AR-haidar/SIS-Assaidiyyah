@@ -23,6 +23,7 @@
             <a class="keuangan-button keuangan-button-primary" href="{{ $urlCreate }}">Tambah Pengumuman</a>
         </header>
         @include('shared.announcement-controls', [
+            'announcementIndex' => route('keuangan.pengumuman.index'),
             'announcementStats' => [
                 ['key' => 'total', 'label' => 'Total Publikasi', 'value' => $statistik['total'] ?? 0],
                 ['key' => 'active', 'label' => 'Pengumuman Aktif', 'value' => $statistik['terbit'] ?? 0],
@@ -30,12 +31,12 @@
                 ['key' => 'archive', 'label' => 'Arsip Dokumen', 'value' => $statistik['arsip'] ?? 0],
             ],
             'announcementTabs' => [
-                ['value' => 'all', 'label' => 'Semua Warta'],
-                ['value' => 'terbit', 'label' => 'Aktif / Terbit'],
-                ['value' => 'draft', 'label' => 'Draf Internal'],
-                ['value' => 'arsip', 'label' => 'Arsip Surat'],
+                ['value' => 'all', 'label' => 'Semua Warta', 'count' => $statistik['total']],
+                ['value' => 'terbit', 'label' => 'Aktif / Terbit', 'count' => $statistik['terbit']],
+                ['value' => 'draft', 'label' => 'Draf Internal', 'count' => $statistik['draft']],
+                ['value' => 'arsip', 'label' => 'Arsip Surat', 'count' => $statistik['arsip']],
             ],
-            'announcementCategories' => ['Tagihan', 'Pembayaran', 'Kegiatan', 'Informasi Umum'],
+            'announcementCategories' => $daftarKategori ?? collect(),
             'announcementCategoryLabel' => 'Semua Jenis Informasi',
             'announcementSearch' => 'Cari judul pengumuman keuangan',
         ])
@@ -51,7 +52,7 @@
                             <th>Aksi</th>
                         </tr>
                     </thead>
-                    <tbody data-announcement-list>
+                    <tbody>
                         @forelse ($daftarPengumuman as $index => $item)
                             @php
                                 $nomor = $isPaginator ? $daftarPengumuman->firstItem() + $index : $index + 1;
@@ -89,9 +90,10 @@
                     </tbody>
                 </table>
             </div>
-            <footer>Menampilkan <span data-announcement-visible>{{ $daftarPengumuman->count() }}</span> dari <span
-                    data-announcement-total>{{ $isPaginator ? $daftarPengumuman->total() : $daftarPengumuman->count() }}</span>
-                pengumuman</footer>
+            <footer class="flex flex-wrap items-center justify-between gap-3">
+                <span>Menampilkan {{ $daftarPengumuman->count() }} dari {{ $isPaginator ? $daftarPengumuman->total() : $daftarPengumuman->count() }} pengumuman</span>
+                @if ($isPaginator && $daftarPengumuman->hasPages()) {{ $daftarPengumuman->links() }} @endif
+            </footer>
         </section>
     </section>
 @endsection

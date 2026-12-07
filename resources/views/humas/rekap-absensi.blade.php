@@ -2,6 +2,13 @@
 @section('title', 'Rekap Absensi')
 @section('page-class', 'ks-attendance-page')
 @section('content')
+    @unless (isset($matriksRombel))
+        <header class="humas-page-heading">
+            <h1>Rekap Presensi</h1>
+            <p>Rekap presensi madrasah tersedia pada portal Kepala Sekolah.</p>
+        </header>
+        <a class="action-button" href="{{ route('humas.dashboard') }}">Kembali ke Dashboard Humas</a>
+    @else
     @php
         $daftarPeriode = $daftarPeriode ?? collect();
         $daftarRombel = $daftarRombel ?? collect();
@@ -156,4 +163,5 @@
             @endif
         </footer>
     </section>
+    @endunless
 @endsection

@@ -1,0 +1,112 @@
+[data-portal-table] tr[hidden],
+[data-humas-announcements] [hidden],
+[data-announcement-panel] [hidden],
+[data-program-cancel][hidden],
+.portal-table-controls[hidden],
+.portal-table-controls [hidden] {
+    display: none !important;
+}
+
+.shared-announcement-tabs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 .875rem;
+    border-radius: 999px;
+    background: #f5f7fa;
+    color: #52657d;
+    font-size: .75rem;
+    white-space: nowrap;
+}
+
+.shared-announcement-tabs a.active {
+    background: #eaf2ff;
+    color: #206bc7;
+}
+
+.portal-table-controls {
+    padding: .875rem clamp(.875rem, 2vw, 1.25rem);
+    border-top: 1px solid #dce5f0;
+    background: #fbfcfe;
+    color: #475569;
+    font-size: .875rem;
+}
+
+.portal-table-controls label,
+.portal-table-footer,
+.portal-table-footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.portal-table-controls input {
+    width: min(100%, 16rem);
+    min-height: 2.25rem;
+    padding: .4rem .65rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .375rem;
+    background: white;
+}
+
+.portal-table-footer {
+    margin-top: .75rem;
+    justify-content: space-between;
+}
+
+.portal-table-controls [data-table-empty] {
+    padding-block: .75rem .25rem;
+}
+
+body .portal-table-footer button,
+body th .portal-table-sort {
+    font-size: inherit !important;
+}
+
+.portal-table-footer button {
+    min-height: 2rem;
+    padding: .35rem .625rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .375rem;
+    background: #fff;
+    color: #185cab;
+}
+
+.portal-table-footer button:enabled:hover {
+    background: #e9f1fb;
+}
+
+.portal-table-footer button:disabled {
+    cursor: default;
+    opacity: .6;
+}
+
+.portal-table-sort {
+    color: inherit;
+    text-align: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+}
+
+.portal-table-sort::after {
+    content: ' ↕';
+}
+
+[aria-sort="ascending"] .portal-table-sort::after {
+    content: ' ↑';
+}
+
+[aria-sort="descending"] .portal-table-sort::after {
+    content: ' ↓';
+}
+
+@media print {
+    .portal-table-controls {
+        display: none;
+    }
+
+    [data-portal-table] tr[data-table-row][hidden] {
+        display: table-row !important;
+    }
+}

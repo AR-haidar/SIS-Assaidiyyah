@@ -2,7 +2,10 @@
 @section('title', 'Rekap Absensi Guru')
 @section('page-class', 'guru-attendance-page')
 @section('content')
-    <header class="guru-page-heading"><h1>Dashboard Guru &amp; Staff</h1></header>
+    <header class="guru-page-heading flex flex-wrap items-center justify-between gap-3">
+        <h1>Rekap Absensi Guru</h1>
+        <a href="{{ route('guru.presensi.pegawai.index') }}" class="action-button action-button--primary">Catat Presensi Mandiri</a>
+    </header>
     <form class="guru-attendance-filter" action="{{ route('guru.rekap_absensi.index') }}" method="GET" aria-label="Filter rekap kehadiran">
         <label>Pilih Periode / Bulan
             <select name="bulan" aria-label="Pilih periode atau bulan">
@@ -37,15 +40,15 @@
         <article><div><span>Sakit / Medis</span><b class="guru-stat-icon">+</b></div><strong>{{ $hariSakit }} Hari</strong><small>Catatan sakit</small></article>
     </section>
 
-    <section class="guru-attendance-table-card">
+    <section class="guru-attendance-table-card" data-portal-table>
         <div class="guru-attendance-table-heading"><h2>Riwayat Presensi Mandiri Pendidik</h2><span>{{ $riwayat->count() }} data dimuat</span></div>
         <div class="guru-table-scroll"><table class="guru-attendance-table">
-            <thead><tr><th>No</th><th>Tanggal</th><th>Status Kehadiran</th><th>Keterangan</th></tr></thead>
+            <thead><tr><th>No</th><th scope="col" data-table-sort>Tanggal</th><th scope="col" data-table-sort>Status Kehadiran</th><th>Keterangan</th></tr></thead>
             <tbody>
                 @foreach ($riwayat as $catatan)
-                    <tr class="[&>td]:px-4 [&>td]:py-3">
+                    <tr data-table-row class="[&>td]:px-4 [&>td]:py-3">
                         <td>{{ $loop->iteration }}</td>
-                        <td>{{ $catatan->tanggal->format('d-m-Y') }}</td>
+                        <td data-sort-value="{{ $catatan->tanggal->toDateString() }}">{{ $catatan->tanggal->format('d-m-Y') }}</td>
                         <td>{{ $catatan->status->label() }}</td>
                         <td>{{ $catatan->keterangan ?: '—' }}</td>
                     </tr>
@@ -55,5 +58,6 @@
         @if ($riwayat->isEmpty())
             <div class="guru-attendance-empty"><strong>Belum Ada Catatan Kehadiran untuk Periode Terpilih</strong><p>Catatan presensi yang sesuai akan ditampilkan di sini ketika tersedia.</p></div>
         @endif
+        <x-table-controls />
     </section>
 @endsection

@@ -147,10 +147,11 @@
                             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                         </svg>
                     </div>
-                    <div>
-                        <div class="sidebar-user-name">Wali Kelas</div>
-                        <div class="sidebar-user-meta">Kelas {{ $rombelAktif?->nama ?? '-' }}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="sidebar-user-name truncate">Wali Kelas</div>
+                        <div class="sidebar-user-meta truncate">Kelas {{ $rombelAktif?->nama ?? '-' }}</div>
                     </div>
+                    <x-sidebar-logout />
                 </div>
             </div>
         </aside>
@@ -160,10 +161,19 @@
                 <h1>Rekapitulasi Kehadiran Kelas</h1>
                 <p>Akumulasi persentase dan rekapitulasi kehadiran
                     siswa{{ $rombelAktif ? ' kelas ' . $rombelAktif->nama : '' }}</p>
+                @if ($rombelAktif)
+                    <a href="{{ route('wali_kelas.presensi.siswa.index', ['rombel_id' => $rombelAktif->getKey()]) }}" class="action-button action-button--primary mt-3">Catat Presensi Siswa</a>
+                @endif
+                @if ($rekapSiswa->isNotEmpty())
+                    <button type="button" class="action-button mt-3 print:hidden" onclick="window.print()">Cetak Rekap</button>
+                @endif
             </header>
 
             <form method="GET" action="{{ url('/wali-kelas/presensi-absensi') }}"
                 class="flex flex-wrap items-end gap-3 mb-5 bg-white border border-slate-200 rounded-xl p-4">
+                @if (request()->filled('nama_siswa'))
+                    <input type="hidden" name="nama_siswa" value="{{ request()->string('nama_siswa')->limit(150) }}">
+                @endif
                 <div>
                     <label for="bulan" class="block text-xs font-semibold text-slate-600 mb-1">Bulan</label>
                     <select id="bulan" name="bulan"
@@ -215,14 +225,14 @@
                     </div>
                 </section>
 
-                <section class="wali-attendance-table-card" aria-labelledby="attendanceTableTitle">
+                <section class="wali-attendance-table-card" data-portal-table aria-labelledby="attendanceTableTitle">
                     <h2 id="attendanceTableTitle">Rekapitulasi Presensi per Siswa</h2>
                     <div class="wali-attendance-table-scroll">
                         <table class="wali-attendance-table">
                             <thead>
                                 <tr>
                                     <th>No</th>
-                                    <th>Nama Siswa</th>
+                                    <th scope="col" data-table-sort>Nama Siswa</th>
                                     <th>Hadir</th>
                                     <th>Izin</th>
                                     <th>Sakit</th>
@@ -233,7 +243,7 @@
                             @if ($rekapSiswa->isNotEmpty())
                                 <tbody>
                                     @foreach ($rekapSiswa as $idx => $baris)
-                                        <tr>
+                                        <tr data-table-row>
                                             <td>{{ $idx + 1 }}</td>
                                             <td>{{ $baris['nama_lengkap'] ?? '-' }}</td>
                                             <td>{{ (int) ($baris['hadir'] ?? 0) }}</td>
@@ -254,18 +264,7 @@
                                     class="attendance-desktop-break"> kelas binaan secara menyeluruh.</p>
                         </div>
                     @endif
-                    <footer class="wali-attendance-pagination">
-                        <span>Menampilkan {{ $rekapSiswa->count() }} dari {{ $rekapSiswa->count() }} data</span>
-                        <nav aria-label="Navigasi halaman tabel">
-                            <button type="button" aria-label="Halaman pertama" disabled>|<< /button>
-                                    <button type="button" aria-label="Halaman sebelumnya" disabled>
-                                        << /button>
-                                            <span class="current-page">1</span>
-                                            <button type="button" aria-label="Halaman selanjutnya"
-                                                disabled>></button>
-                                            <button type="button" aria-label="Halaman terakhir" disabled>>|</button>
-                        </nav>
-                    </footer>
+                    <x-table-controls label="Cari nama siswa" :query="request()->string('nama_siswa')->limit(150)" />
                 </section>
             </div>
         </main>

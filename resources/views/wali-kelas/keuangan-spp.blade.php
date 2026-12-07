@@ -143,10 +143,11 @@
                             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                         </svg>
                     </div>
-                    <div>
-                        <div class="sidebar-user-name">{{ $pegawai?->nama_lengkap ?? 'Wali Kelas' }}</div>
-                        <div class="sidebar-user-meta">Kelas {{ $rombelDiampu?->nama ?? '-' }}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="sidebar-user-name truncate">{{ $pegawai?->nama_lengkap ?? 'Wali Kelas' }}</div>
+                        <div class="sidebar-user-meta truncate">Kelas {{ $rombelDiampu?->nama ?? '-' }}</div>
                     </div>
+                    <x-sidebar-logout />
                 </div>
             </div>
         </aside>
@@ -180,20 +181,7 @@
             </section>
 
             <form method="GET" action="{{ url('/wali-kelas/keuangan-spp') }}" class="wali-finance-filter"
-                aria-label="Pencarian dan filter pembayaran">
-                <label class="wali-finance-field">
-                    <span>Pencarian Data</span>
-                    <span class="wali-finance-search-control">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="11" cy="11" r="7" />
-                            <path d="m20 20-4-4" />
-                        </svg>
-                        <input id="financeSearch" name="q" type="search" value="{{ request('q') }}"
-                            placeholder="Cari nama siswa..." aria-label="Cari nama siswa">
-                    </span>
-                </label>
+                aria-label="Filter pembayaran">
                 <label class="wali-finance-field">
                     <span>Status Pembayaran</span>
                     <select id="paymentStatus" name="status" aria-label="Filter status pembayaran">
@@ -227,14 +215,14 @@
                 </div>
             </form>
 
-            <section class="wali-finance-table-card" aria-label="Daftar status pembayaran siswa">
+            <section class="wali-finance-table-card" data-portal-table aria-label="Daftar status pembayaran siswa">
                 <div class="wali-finance-category-list" aria-label="Kategori tagihan">
                     <span class="wali-finance-category-label">Kategori Tagihan</span>
                     <div class="wali-finance-category-pills">
                         @forelse ($daftarJenisTagihan as $jenis)
                             <span>{{ $jenis->nama }}</span>
                         @empty
-                            <span>SPP Bulanan</span>
+                            <span>Belum ada kategori tagihan aktif</span>
                         @endforelse
                     </div>
                 </div>
@@ -242,11 +230,11 @@
                     <table class="wali-finance-table">
                         <thead>
                             <tr>
-                                <th>Nama Siswa</th>
+                                <th scope="col" data-table-sort>Nama Siswa</th>
                                 <th>NISN</th>
                                 <th>Kelas</th>
                                 <th>Total Tagihan</th>
-                                <th>Status Tagihan</th>
+                                <th scope="col" data-table-sort>Status Tagihan</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -267,13 +255,15 @@
                                             ),
                                         );
                                 @endphp
-                                <tr>
+                                <tr data-table-row>
                                     <td><strong>{{ $siswaItem->nama_lengkap }}</strong></td>
                                     <td>{{ $siswaItem->nisn ?? '—' }}</td>
                                     <td>{{ $rombelDiampu?->nama ?? '-' }}</td>
                                     <td>Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
                                     <td>
-                                        @if ($semuaLunas)
+                                        @if ($tagihanKoleksi->isEmpty())
+                                            <span>Belum Ada Tagihan</span>
+                                        @elseif ($semuaLunas)
                                             <span>Lunas</span>
                                         @elseif ($adaMenunggu)
                                             <span>Menunggu Verifikasi</span>
@@ -296,13 +286,11 @@
                         </tbody>
                     </table>
                 </div>
-                <footer class="wali-finance-pagination">
-                    <span>Menampilkan {{ $daftarSiswa->count() }} dari
-                        {{ $isPaginator ? $daftarSiswa->total() : $daftarSiswa->count() }} siswa</span>
-                    @if ($isPaginator && $daftarSiswa->hasPages())
-                        <div class="ml-auto">{{ $daftarSiswa->links() }}</div>
-                    @endif
-                </footer>
+                @php($punyaHalaman = $daftarSiswa instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator)
+                <x-table-controls label="Cari siswa di halaman ini" :paginated="$punyaHalaman" />
+                @if ($punyaHalaman && $daftarSiswa->hasPages())
+                    <div class="p-4">{{ $daftarSiswa->links() }}</div>
+                @endif
             </section>
         </main>
     </div>

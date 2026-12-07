@@ -82,7 +82,7 @@
                             $namaGuru = $profil->nama_tampil ?? ($profil->pegawai?->nama_lengkap ?? '—');
                             $urlEdit = \Illuminate\Support\Facades\Route::has('humas.guru.edit')
                                 ? route('humas.guru.edit', $profil)
-                                : url('/humas/guru/' . $profil->id . '/edit');
+                                : null;
                             $urlDestroy = \Illuminate\Support\Facades\Route::has('humas.guru.destroy')
                                 ? route('humas.guru.destroy', $profil)
                                 : url('/humas/guru/' . $profil->id);
@@ -96,7 +96,7 @@
                             <td>{{ $profil->bio_singkat ?? '—' }}</td>
                             <td>{{ $profil->aktif ?? ($profil->tampil ?? false) ? 'Published' : 'Draft' }}</td>
                             <td>
-                                <a href="{{ $urlEdit }}">Edit</a>
+                                @if ($urlEdit)<a href="{{ $urlEdit }}">Edit</a>@endif
                                 <form method="POST" action="{{ $urlDestroy }}" data-confirm-action="content-delete" class="inline">
                                     @csrf
                                     @method('DELETE')

@@ -120,10 +120,11 @@
                             <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
                         </svg>
                     </div>
-                    <div>
-                        <div class="sidebar-user-name">{{ $waliNama }}</div>
-                        <div class="sidebar-user-meta">{{ $rombelLabel !== '-' ? $rombelLabel : 'Kelas -' }}</div>
+                    <div class="min-w-0 flex-1">
+                        <div class="sidebar-user-name truncate">{{ $waliNama }}</div>
+                        <div class="sidebar-user-meta truncate">{{ $rombelLabel !== '-' ? $rombelLabel : 'Kelas -' }}</div>
                     </div>
+                    <x-sidebar-logout />
                 </div>
             </div>
         </aside>
@@ -147,35 +148,21 @@
             </section>
 
             <section class="wali-stat-grid" aria-label="Ringkasan siswa dan kehadiran">
-                <article class="wali-stat-card"><h2>Total Siswa Terdaftar</h2><p>{{ $statistik['total_siswa'] ?? '-' }}</p></article>
+                <article class="wali-stat-card"><h2>Total Siswa Terdaftar</h2><p>{{ $statistik['total_siswa'] ?? $statistik['jumlah_siswa'] ?? '-' }}</p></article>
                 <article class="wali-stat-card"><h2>Hadir Hari Ini</h2><p>{{ $statistik['hadir_hari_ini'] ?? '-' }}</p></article>
                 <article class="wali-stat-card"><h2>Izin / Sakit</h2><p>{{ $statistik['izin_sakit'] ?? '-' }}</p></article>
                 <article class="wali-stat-card"><h2>Tanpa Keterangan</h2><p>{{ $statistik['alpa'] ?? '-' }}</p></article>
             </section>
 
-            <section class="dashboard-announcement-panel" aria-labelledby="waliAnnouncementsTitle">
+            <section class="dashboard-announcement-panel" data-announcement-panel aria-labelledby="waliAnnouncementsTitle">
                 <h2 id="waliAnnouncementsTitle">Pengumuman Madrasah</h2>
-                @include('shared.announcement-controls', [
-                    'announcementStats' => [
-                        ['key' => 'total', 'label' => 'Total Pengumuman', 'value' => $statistikPengumuman['total'] ?? 0],
-                        ['key' => 'active', 'label' => 'Pengumuman Aktif', 'value' => $statistikPengumuman['active'] ?? 0],
-                        ['key' => 'class', 'label' => 'Informasi Kelas', 'value' => $statistikPengumuman['class'] ?? 0],
-                        ['key' => 'archive', 'label' => 'Arsip Pengumuman', 'value' => $statistikPengumuman['archive'] ?? 0],
-                    ],
-                    'announcementTabs' => [
-                        ['value' => 'all', 'label' => 'Semua Warta', 'count' => $statistikPengumuman['total'] ?? 0],
-                        ['value' => 'class', 'label' => 'Kelas Binaan', 'count' => $statistikPengumuman['class'] ?? 0],
-                        ['value' => 'academic', 'label' => 'Akademik', 'count' => $statistikPengumuman['academic'] ?? 0],
-                        ['value' => 'general', 'label' => 'Umum', 'count' => $statistikPengumuman['general'] ?? 0],
-                    ],
-                    'announcementCategories' => ['Kelas Binaan', 'Akademik', 'Kesiswaan', 'Informasi Umum'],
-                    'announcementSearch' => 'Cari pengumuman kelas dan madrasah',
-                ])
+                @include('shared.dashboard-announcement-controls', ['announcements' => $daftarPengumuman])
+                <p class="p-4 text-sm text-slate-600" data-announcement-no-match role="status" hidden>Tidak ada pengumuman yang cocok dengan filter.</p>
 
                 @if ($daftarPengumuman->isNotEmpty())
                     <div class="shared-announcement-list">
                         @foreach ($daftarPengumuman as $item)
-                            <article class="shared-announcement-item">
+                            <article class="shared-announcement-item" data-announcement-card="{{ $item->kategori?->label ?? $item->kategori?->nama ?? $item->kategori_nama ?? 'Informasi Umum' }}">
                                 <div>
                                     <small>{{ $item->kategori?->nama ?? $item->kategori_nama ?? 'Informasi Umum' }} &bull; {{ !empty($item->tanggal_terbit) ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : '-' }}</small>
                                     <h3>{{ $item->judul }}</h3>
@@ -199,27 +186,28 @@
                         <h2 id="waliStudentsTitle">Daftar Siswa Kelas Binaan</h2>
                         <p>Kelola rekap administratif, nilai, dan rekam presensi peserta didik</p>
                     </div>
-                    <form method="GET" action="{{ $dashboardUrl }}" class="wali-search-box">
+                    <form method="GET" action="{{ $dataSiswaUrl }}" class="wali-search-box">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
                         </svg>
                         <input type="search" name="search" value="{{ request('search', '') }}" placeholder="Cari siswa atau NISN..." aria-label="Cari siswa atau NISN">
+                        <button type="submit" class="action-button">Cari</button>
                     </form>
-                    <button class="wali-export-button" type="button" onclick="window.print()">
+                    <a class="wali-export-button" href="{{ $presensiUrl }}">
                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
                         </svg>
-                        Export Rekap
-                    </button>
+                        Lihat Rekap Presensi
+                    </a>
                 </div>
 
+                @isset($daftarSiswa)
                 <div class="wali-table-scroll">
                     <table class="wali-students-table">
                         <thead>
                             <tr><th>No</th><th>NISN</th><th>Nama Siswa</th><th>Jenis Kelamin</th><th>Kehadiran (%)</th><th>Status Tagihan</th></tr>
                         </thead>
                         <tbody>
-                            @if (isset($daftarSiswa))
                                 @forelse ($daftarSiswa as $index => $siswa)
                                     @php
                                         $nomor = method_exists($daftarSiswa, 'firstItem')
@@ -231,30 +219,24 @@
                                         <td>{{ $nomor }}</td>
                                         <td>{{ $siswa->nisn ?? '-' }}</td>
                                         <td>{{ $siswa->nama_lengkap ?? '-' }}</td>
-                                        <td>{{ $siswa->jenis_kelamin ?? '-' }}</td>
+                                        <td>{{ $siswa->jenis_kelamin?->label() ?? '-' }}</td>
                                         <td>{{ $persenHadirSiswa !== null ? number_format((float) $persenHadirSiswa, 1) . ' %' : '- %' }}</td>
-                                        <td>{{ $siswa->status_tagihan ?? 'Lunas' }}</td>
+                                        <td>{{ $siswa->status_tagihan ?? '—' }}</td>
                                     </tr>
                                 @empty
                                     <tr>
                                         <td colspan="6">Belum ada data siswa pada kelas binaan.</td>
                                     </tr>
                                 @endforelse
-                            @else
-                                @for ($row = 1; $row <= 5; $row++)
-                                    <tr>
-                                        <td>{{ $row }}</td>
-                                        <td><span class="wali-skeleton wali-skeleton-id"></span></td>
-                                        <td><span class="wali-name-placeholder"><span class="wali-skeleton wali-skeleton-avatar"></span><span class="wali-skeleton wali-skeleton-name"></span></span></td>
-                                        <td>-</td>
-                                        <td><span class="wali-attendance-placeholder"><span class="wali-skeleton wali-skeleton-progress"></span><span>- %</span></span></td>
-                                        <td><span class="wali-skeleton wali-skeleton-status"></span></td>
-                                    </tr>
-                                @endfor
-                            @endif
                         </tbody>
                     </table>
                 </div>
+                @else
+                    <div class="flex flex-wrap items-center justify-between gap-3 p-4">
+                        <p class="text-sm text-slate-600">Cari siswa di atas atau buka daftar lengkap kelas binaan.</p>
+                        <a class="action-button action-button--primary" href="{{ $dataSiswaUrl }}">Lihat Daftar Siswa</a>
+                    </div>
+                @endisset
             </section>
         </main>
     </div>

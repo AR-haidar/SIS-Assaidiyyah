@@ -25,8 +25,7 @@
         <header class="humas-program-heading">
             <div>
                 <h1>Kelola Program &amp; Ekstrakurikuler</h1>
-                <p>Manajemen katalog program kurikuler unggulan, keagamaan, dan kegiatan ekstrakurikuler santri yang
-                    disinkronisasi ke portal publik madrasah.</p>
+                <p>Kelola draf dan pratinjau katalog program yang tersimpan di browser ini.</p>
             </div>
         </header>
 
@@ -62,7 +61,7 @@
                         data-program-all-count>{{ $statistik['total'] ?? 0 }}</span>)</a>
                 <a href="{{ $urlIndex . '?kelompok=unggulan' }}"
                     class="{{ request('kelompok') === 'unggulan' ? 'active' : '' }}">Program Unggulan
-                    ({{ $statistik['unggulan'] ?? 0 }})</a>
+                    (<span data-program-unggulan-count>{{ $statistik['unggulan'] ?? 0 }}</span>)</a>
                 <a href="{{ $urlIndex . '?kelompok=ekstrakurikuler' }}"
                     class="{{ request('kelompok') === 'ekstrakurikuler' ? 'active' : '' }}">Ekstrakurikuler</a>
             </div>
@@ -76,8 +75,8 @@
                 <option value="terbit" @selected(request('status') === 'terbit')>Published</option>
                 <option value="draft" @selected(request('status') === 'draft')>Draft</option>
             </select>
-            <button class="program-sort" type="submit" data-program-sort aria-label="Terapkan filter dan urutkan"
-                title="Terapkan Filter">&#8597;</button>
+            <button class="program-sort" type="submit" data-program-sort aria-label="Urutkan nama program"
+                title="Urutkan nama program">&#8597;</button>
         </form>
 
         <section class="humas-program-table-card">
@@ -149,9 +148,8 @@
             <header>
                 <span class="program-form-icon" aria-hidden="true">&#9783;</span>
                 <div>
-                    <strong>{{ $programEdit ? 'Edit Program & Ekstrakurikuler' : 'Formulir Program & Ekstrakurikuler' }}</strong>
-                    <small>Tambahkan atau sesuaikan detail program yang ditayangkan pada landing page portal
-                        madrasah.</small>
+                    <strong data-program-form-title>Formulir Program &amp; Ekstrakurikuler</strong>
+                    <small>Tambahkan atau sesuaikan detail program untuk pratinjau.</small>
                 </div>
             </header>
             <div class="program-form-grid">
@@ -206,20 +204,11 @@
                                 data-program-image data-file-max-bytes="2097152">
                         </span>
                     </label>
-                    <fieldset>
-                        <legend>Status Visibilitas</legend>
-                        @php $visVal = old('status', $programEdit->status?->value ?? (string) ($programEdit->status ?? 'terbit')); @endphp
-                        <label><input type="radio" name="status" value="terbit"
-                                @checked($visVal === 'terbit')><span><strong>Published (Tayang)</strong><small>Langsung tampil
-                                    di seksi program landing page madrasah.</small></span></label>
-                        <label><input type="radio" name="status" value="draft"
-                                @checked($visVal === 'draft')><span><strong>Simpan sebagai Draft</strong><small>Hanya dapat
-                                    diakses staf Humas internal.</small></span></label>
-                    </fieldset>
                     <div class="program-form-actions">
+                        <button type="button" data-program-cancel hidden>Batal Edit</button>
                         <button type="submit" name="status" value="draft" data-program-save="Draft" data-confirm-action="draft">Simpan Draft</button>
                         <button class="primary" type="submit" name="status" value="terbit"
-                            data-program-save="Published" data-confirm-action="local-publish">Publikasikan</button>
+                            data-program-save="Published" data-confirm-action="local-preview">Simpan Pratinjau</button>
                     </div>
                 </aside>
             </div>

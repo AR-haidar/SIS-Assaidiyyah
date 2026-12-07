@@ -1,29 +1,78 @@
 @extends('humas.layout')
 @section('title', 'Pengumuman')
-@section('page-class', 'ks-announcements-page')
 @section('content')
-    <header class="ks-page-heading ks-heading-with-action">
-        <div><h1>Manajemen &amp; Publikasi Pengumuman</h1><p>Kanal resmi penerbitan instruksi, surat edaran, dan warta akademik Kepala Madrasah.</p></div>
-        <button type="button" class="ks-primary-button">+ Buat Pengumuman Baru</button>
-    </header>
-    <section class="ks-announcement-stats" aria-label="Ringkasan publikasi">
-        <article class="ks-announcement-stat"><div><span>TOTAL PUBLIKASI</span><strong>0</strong></div><i class="ks-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a2 2 0 0 0 2 2h2l8 5V4l-8 5H5a2 2 0 0 0-2 2Z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></i></article>
-        <article class="ks-announcement-stat"><div><span>PENGUMUMAN AKTIF</span><strong>0</strong></div><i class="ks-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg></i></article>
-        <article class="ks-announcement-stat"><div><span>DRAF INTERNAL</span><strong>0</strong></div><i class="ks-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 5-5 2 2-5 5-3 1z"/></svg></i></article>
-        <article class="ks-announcement-stat"><div><span>ARSIP DOKUMEN</span><strong>0</strong></div><i class="ks-stat-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v14H4z"/><path d="M3 3h18v4H3z"/><path d="M9 11h6"/></svg></i></article>
-    </section>
-    <section class="ks-announcement-controls">
-        <div class="ks-filter-tabs"><button class="selected" type="button">Semua Warta (0)</button><button type="button">Aktif / Terbit (0)</button><button type="button">Draf Internal (0)</button><button type="button">Arsip Surat (0)</button></div>
-        <div class="ks-announcement-filter-row">
-            <label class="ks-search-field"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" placeholder="Cari judul pengumuman, nomor surat, atau kata kunci" aria-label="Cari pengumuman"></label>
-            <label class="ks-select-field"><span class="sr-only">Kategori</span><select aria-label="Filter kategori"><option>Semua Kategori</option><option>Akademik</option><option>Kesiswaan</option><option>Surat Edaran</option></select></label>
-            <label class="ks-select-field"><span class="sr-only">Status</span><select aria-label="Filter status"><option>Semua Status</option><option>Terbit</option><option>Draf</option><option>Arsip</option></select></label>
-            <button type="button" class="ks-filter-button"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z"/></svg><span>Terapkan Filter</span></button>
-        </div>
-    </section>
-    <section class="ks-announcement-table-card">
-        <div class="ks-table-scroll"><table class="ks-data-table"><thead><tr><th>No</th><th>Judul Pengumuman</th><th>Kategori</th><th>Nomor Surat / Edaran</th><th>Tanggal Terbit</th><th>Sasaran</th><th>Status</th><th>Aksi</th></tr></thead></table></div>
-        <div class="ks-empty-state"><div class="shared-announcement-empty"><span class="shared-announcement-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a2 2 0 0 0 2 2h2l8 5V4l-8 5H5a2 2 0 0 0-2 2Z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span><strong>Belum Ada Pengumuman Diterbitkan</strong><p>Seluruh pengumuman dan surat edaran resmi yang dibuat akan terdaftar di sini.</p><button class="ks-primary-button" type="button">+ Buat Pengumuman Baru</button></div></div>
-        <footer class="ks-table-footer"><span>Menampilkan 0 dari 0 pengumuman</span><div class="ks-pagination"><button disabled><</button><span>1</span><button disabled>></button></div></footer>
+    <section class="space-y-5" data-humas-announcements="{{ auth()->id() }}">
+        <header class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <h1>Pengumuman Humas</h1>
+                <p class="text-sm text-slate-600">Draf dan pratinjau tersimpan di browser ini. Untuk menerbitkan ke portal, hubungi Operator Madrasah.</p>
+            </div>
+            <button type="button" class="action-button action-button--primary" data-announcement-new hidden>Buat Pengumuman Baru</button>
+        </header>
+
+        <form class="rounded-xl border border-slate-200 bg-white p-5" data-announcement-editor data-skip-confirmation hidden>
+            <h2 class="mb-4" data-editor-heading>Buat Pengumuman</h2>
+            <div class="grid gap-4 sm:grid-cols-2 [&_input]:w-full [&_input]:rounded-md [&_input]:border [&_input]:border-slate-300 [&_input]:p-2 [&_select]:w-full [&_select]:rounded-md [&_select]:border [&_select]:border-slate-300 [&_select]:p-2">
+                <label>Judul<input name="judul" maxlength="180" required></label>
+                <label>Nomor surat (opsional)<input name="nomor" maxlength="100"></label>
+                <label>Kategori
+                    <select name="kategori" required>
+                        <option value="Akademik">Akademik</option>
+                        <option value="Kesiswaan">Kesiswaan</option>
+                        <option value="Surat Edaran">Surat Edaran</option>
+                        <option value="Umum">Umum</option>
+                    </select>
+                </label>
+                <label>Status
+                    <select name="status" required>
+                        <option value="Draf">Draf</option>
+                        <option value="Pratinjau">Pratinjau</option>
+                        <option value="Arsip">Arsip</option>
+                    </select>
+                </label>
+                <label class="sm:col-span-2">Isi pengumuman
+                    <textarea name="isi" class="w-full rounded-md border border-slate-300 p-2" rows="5" maxlength="5000" required></textarea>
+                </label>
+            </div>
+            <div class="mt-4 flex flex-wrap justify-end gap-2">
+                <button type="button" class="action-button" data-announcement-cancel>Batal</button>
+                <button type="submit" class="action-button action-button--primary">Simpan Pengumuman</button>
+            </div>
+        </form>
+
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white" aria-label="Daftar pengumuman">
+            <div class="flex flex-wrap items-end gap-4 p-4">
+                <label class="text-sm">Kategori
+                    <select data-announcement-category class="block rounded-md border border-slate-300 p-2">
+                        <option value="">Semua kategori</option>
+                        <option>Akademik</option><option>Kesiswaan</option><option>Surat Edaran</option><option>Umum</option>
+                    </select>
+                </label>
+                <label class="text-sm">Status
+                    <select data-announcement-status class="block rounded-md border border-slate-300 p-2">
+                        <option value="">Semua status</option>
+                        <option>Draf</option><option>Pratinjau</option><option>Arsip</option>
+                    </select>
+                </label>
+            </div>
+            <div class="ks-table-scroll overflow-x-auto">
+                <table class="w-full text-left text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
+                    <thead class="bg-slate-50"><tr><th scope="col">Judul</th><th scope="col">Kategori</th><th scope="col">Nomor Surat</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+                    <tbody data-announcement-rows></tbody>
+                </table>
+            </div>
+            <footer class="portal-table-controls" data-announcement-controls hidden>
+                <label>Cari pengumuman <input type="search" data-announcement-search></label>
+                <div class="portal-table-footer">
+                    <span data-announcement-summary aria-live="polite"></span>
+                    <nav aria-label="Halaman pengumuman">
+                        <button type="button" data-announcement-previous>Sebelumnya</button>
+                        <span data-announcement-page></span>
+                        <button type="button" data-announcement-next>Berikutnya</button>
+                    </nav>
+                </div>
+            </footer>
+            <noscript><p class="p-4">Aktifkan JavaScript untuk mengelola draf pengumuman di browser ini.</p></noscript>
+        </section>
     </section>
 @endsection

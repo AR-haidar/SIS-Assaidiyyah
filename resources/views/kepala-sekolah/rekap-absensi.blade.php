@@ -85,7 +85,7 @@
         </article>
     </section>
 
-    <section class="ks-panel ks-matrix-card">
+    <section class="ks-panel ks-matrix-card" @unless ($isPaginator) data-portal-table @endunless>
         <div class="ks-matrix-title">
             <h2>Matriks Presensi Siswa</h2>
             <span><i></i> Siklus Real-Time</span>
@@ -95,7 +95,7 @@
                 <thead>
                     <tr>
                         <th>No</th>
-                        <th>Tingkat / Kelas</th>
+                        <th scope="col" data-table-sort>Tingkat / Kelas</th>
                         <th>Wali Kelas</th>
                         <th>Total Siswa</th>
                         <th>Hadir (%)</th>
@@ -118,7 +118,7 @@
                             $sakitPct = is_array($baris) ? $baris['sakit_persen'] ?? 0 : $baris->sakit_persen ?? 0;
                             $alpaPct = is_array($baris) ? $baris['alpa_persen'] ?? 0 : $baris->alpa_persen ?? 0;
                         @endphp
-                        <tr>
+                        <tr data-table-row>
                             <td>{{ $nomor }}</td>
                             <td><strong>{{ $namaKelas }}</strong></td>
                             <td>{{ $wali }}</td>
@@ -142,16 +142,13 @@
                 </tbody>
             </table>
         </div>
-        <footer class="ks-table-footer">
-            <span>Menampilkan {{ $matriksRombel->count() }} dari
-                {{ $isPaginator ? $matriksRombel->total() : $matriksRombel->count() }} rombel</span>
-            @if ($isPaginator && $matriksRombel->hasPages())
-                <div class="ks-pagination">{{ $matriksRombel->links() }}</div>
-            @else
-                <div class="ks-pagination"><button type="button"
-                        disabled>&lt;</button><span>{{ $matriksRombel->isEmpty() ? 0 : 1 }}</span><button type="button"
-                        disabled>&gt;</button></div>
-            @endif
-        </footer>
+        @if ($isPaginator)
+            <footer class="ks-table-footer">
+                <span>Menampilkan {{ $matriksRombel->count() }} dari {{ $matriksRombel->total() }} rombel</span>
+                {{ $matriksRombel->links() }}
+            </footer>
+        @else
+            <x-table-controls />
+        @endif
     </section>
 @endsection

@@ -3,13 +3,6 @@
 @section('title', 'Dashboard Humas')
 
 @section('content')
-    @php
-        $daftarAktivitas = $daftarAktivitas ?? collect();
-        $isPaginator = $daftarAktivitas instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator;
-        $urlIndex = \Illuminate\Support\Facades\Route::has('humas.dashboard')
-            ? route('humas.dashboard')
-            : url('/humas/dashboard');
-    @endphp
     <section class="humas-content">
         <header class="humas-dashboard-heading">
             <div>
@@ -39,31 +32,40 @@
             <header>
                 <div class="humas-activity-heading">
                     <strong id="humas-activity-title">Aktivitas Pembaruan Terakhir</strong>
-                    <p>Log penyuntingan konten landing page oleh tim Humas</p>
+                    <p>Riwayat penyuntingan pratinjau yang tersimpan di browser ini.</p>
                 </div>
-            </section>
-        </div>
-        <section class="ks-panel ks-announcement-summary">
-            <div class="ks-panel-heading"><h2>Pengumuman</h2><a href="{{ route('humas.pengumuman.index') }}">Kelola</a></div>
-            <div class="ks-announcement-empty">
-                <span class="shared-announcement-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a2 2 0 0 0 2 2h2l8 5V4l-8 5H5a2 2 0 0 0-2 2Z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span>
-                <strong>Belum Ada Pengumuman Diterbitkan</strong>
-                <p>Pengumuman dan instruksi resmi Kepala Madrasah akan tampil di sini untuk siswa dan dewan guru.</p>
-                <a class="ks-primary-button" href="{{ route('humas.pengumuman.index') }}"><span>+</span> Buat Pengumuman Baru</a>
+                <div class="flex flex-wrap gap-3">
+                    <label class="text-sm">Cari aktivitas
+                        <input type="search" class="block rounded-md border border-slate-300 p-2" data-humas-activity-search>
+                    </label>
+                    <label class="text-sm">Status
+                        <select class="block rounded-md border border-slate-300 p-2" data-humas-activity-filter>
+                            <option value="">Semua status</option>
+                            <option value="Draft">Draf</option>
+                            <option value="Published">Pratinjau</option>
+                        </select>
+                    </label>
+                </div>
+            </header>
+            <div class="overflow-x-auto">
+                <table>
+                    <thead><tr><th scope="col">No</th><th scope="col">Bagian</th><th scope="col">Konten</th><th scope="col">Status</th><th scope="col">Waktu</th><th scope="col">Aksi</th></tr></thead>
+                    <tbody data-humas-activities></tbody>
+                </table>
             </div>
             <footer>
-                <span data-humas-activity-count>Menampilkan {{ $daftarAktivitas->count() }} dari
-                    {{ $isPaginator ? $daftarAktivitas->total() : $daftarAktivitas->count() }} riwayat konten</span>
+                <span data-humas-activity-count aria-live="polite">Menampilkan 0 aktivitas</span>
                 <nav aria-label="Halaman aktivitas">
-                    @if ($isPaginator && $daftarAktivitas->hasPages())
-                        {{ $daftarAktivitas->links() }}
-                    @else
-                        <button type="button" data-humas-prev disabled aria-label="Halaman sebelumnya">&lsaquo;</button>
-                        <button type="button" class="active" data-humas-page aria-current="page">1</button>
-                        <button type="button" data-humas-next disabled aria-label="Halaman berikutnya">&rsaquo;</button>
-                    @endif
+                    <button type="button" data-humas-prev disabled aria-label="Halaman sebelumnya">&lsaquo;</button>
+                    <span data-humas-page aria-current="page">1</span>
+                    <button type="button" data-humas-next disabled aria-label="Halaman berikutnya">&rsaquo;</button>
                 </nav>
             </footer>
+        </section>
+        <section class="rounded-xl border border-slate-200 bg-white p-5">
+            <h2>Pengumuman</h2>
+            <p class="my-2 text-sm text-slate-600">Kelola draf dan pratinjau pengumuman untuk tim Humas.</p>
+            <a class="action-button action-button--primary" href="{{ route('humas.pengumuman.index') }}">Kelola Pengumuman</a>
         </section>
     </section>
 @endsection

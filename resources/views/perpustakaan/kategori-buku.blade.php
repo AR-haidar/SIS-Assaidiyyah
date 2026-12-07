@@ -31,10 +31,11 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
             </button>
         </header>
+        <x-form-errors />
         <div class="perpustakaan-list-scroll perpustakaan-category-table-scroll" tabindex="0" role="region" aria-label="Tabel kategori buku">
             <table>
                 <thead>
-                    <tr><th scope="col">No</th><th scope="col">Nama Kategori</th><th scope="col">Deskripsi</th><th scope="col">Jumlah Buku</th><th scope="col">Status</th></tr>
+                    <tr><th scope="col">No</th><th scope="col">Nama Kategori</th><th scope="col">Deskripsi</th><th scope="col">Jumlah Buku</th><th scope="col">Status</th><th scope="col">Aksi</th></tr>
                 </thead>
                 <tbody>
                     @forelse ($kategoriBuku as $kategori)
@@ -48,10 +49,21 @@
                                     {{ $kategori->aktif ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
+                            <td>
+                                @if ((int) $kategori->buku_count === 0)
+                                    <form method="POST" action="{{ route('pustakawan.kategori-buku.destroy', $kategori) }}" data-confirm-action="category-delete">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="action-button action-button--danger" aria-label="Hapus kategori {{ $kategori->nama }}">Hapus</button>
+                                    </form>
+                                @else
+                                    <span class="text-slate-500">Digunakan</span>
+                                @endif
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="perpustakaan-list-empty">
+                            <td colspan="6" class="perpustakaan-list-empty">
                                 @if (isset($filter['q']) || isset($filter['status']))
                                     <strong>Kategori Buku Tidak Ditemukan</strong>
                                     <p>Coba ubah atau kosongkan kata kunci, lalu terapkan kembali pencarian.</p>
