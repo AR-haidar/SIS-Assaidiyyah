@@ -26,9 +26,9 @@
                 <circle cx="9" cy="8" r="4" />
                 <path d="M3 21v-2a6 6 0 0 1 12 0v2M17 11a4 4 0 1 0 0-8" />
             </svg>Data Siswa</a>
-        <a href="{{ url('/operator/data-guru') }}"
+        <a href="{{ url('/operator/data-pegawai') }}"
             class="sidebar-nav-item {{ request()->is('operator/data-pegawai*') ? 'active' : '' }} {{ request()->is('operator/pegawai*') ? 'active' : '' }}"
-            @if (request()->is('operator/data-guru*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
+            @if (request()->is('operator/data-pegawai*') || request()->is('operator/pegawai*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
                 width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m12 3 10 5-10 5L2 8z" />

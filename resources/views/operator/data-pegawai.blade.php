@@ -14,6 +14,9 @@
         $searchValue = $filter['search'] ?? request('search', request('cari', ''));
         $statusSelected = $filter['status_kepegawaian_id'] ?? request('status_kepegawaian_id', '');
         $gtkSelected = $filter['jenis_gtk_id'] ?? request('jenis_gtk_id', '');
+        $bulkDestroyUrl = \Illuminate\Support\Facades\Route::has('operator.pegawai.bulk.destroy')
+            ? route('operator.pegawai.bulk.destroy')
+            : url('/operator/pegawai/bulk/arsipkan');
     @endphp
 
     <style>
@@ -363,6 +366,28 @@
             padding-left: 18px;
         }
 
+        .operator-teachers .operator-bulk-toolbar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 12px 16px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #92400e;
+        }
+
+        .operator-teachers .operator-row-checkbox {
+            width: 16px;
+            height: 16px;
+            accent-color: #0f172a;
+            cursor: pointer;
+        }
+
         @media (max-width: 1180px) {
             .operator-teachers .operator-teacher-filters {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -469,11 +494,9 @@
         </section>
 
         <div class="operator-teachers-actions">
-            @if (\Illuminate\Support\Facades\Route::has('operator.pegawai.arsip'))
-                <a class="operator-btn-outline" href="{{ route('operator.pegawai.arsip') }}">
-                    <span>Data Arsip</span>
-                </a>
-            @endif
+            <a class="operator-btn-outline" href="{{ route('operator.pegawai.arsip') }}">
+                <span>Lihat Data Arsip</span>
+            </a>
 
             @if (\Illuminate\Support\Facades\Route::has('operator.pegawai.export'))
                 <a class="operator-btn-outline" href="{{ route('operator.pegawai.export', request()->query()) }}">
@@ -535,11 +558,30 @@
             </div>
         </form>
 
+        <div id="bulk-toolbar-pegawai" class="operator-bulk-toolbar" role="region" aria-label="Aksi massal pegawai">
+            <span>
+                <strong data-bulk-count>0</strong> data pegawai dipilih
+            </span>
+            <button type="submit" form="form-bulk-pegawai" class="operator-btn-danger-outline"
+                onclick="return confirm('Arsipkan seluruh data pegawai yang dipilih?')">
+                Arsipkan Terpilih
+            </button>
+        </div>
+
+        <form id="form-bulk-pegawai" method="POST" action="{{ $bulkDestroyUrl }}">
+            @csrf
+            @method('DELETE')
+        </form>
+
         <section class="operator-teacher-table-card" aria-label="Daftar data pegawai">
             <div class="operator-teacher-table-scroll">
                 <table>
                     <thead>
                         <tr>
+                            <th style="width: 36px;">
+                                <input type="checkbox" class="operator-row-checkbox" data-select-all
+                                    aria-label="Pilih semua data pegawai di halaman ini">
+                            </th>
                             <th>No</th>
                             <th>Nama Lengkap</th>
                             <th>NIP / NUPTK / NIK</th>
@@ -554,10 +596,16 @@
                             @php
                                 $nomor = $isPaginator ? $daftarPegawai->firstItem() + $index : $index + 1;
                                 $jkKode = $pegawai->jenis_kelamin?->value ?? (string) ($pegawai->jenis_kelamin ?? '');
-                                $jkLabel = $jkKode === 'L' ? 'Laki-laki' : ($jkKode === 'P' ? 'Perempuan' : ($jkKode ?: '—'));
+                                $jkLabel =
+                                    $jkKode === 'L' ? 'Laki-laki' : ($jkKode === 'P' ? 'Perempuan' : ($jkKode ?: '—'));
                                 $noHp = $pegawai->no_hp_wa ?? ($pegawai->no_hp ?? '—');
                             @endphp
                             <tr>
+                                <td>
+                                    <input type="checkbox" name="ids[]" value="{{ $pegawai->getKey() }}"
+                                        form="form-bulk-pegawai" class="operator-row-checkbox" data-row-check
+                                        aria-label="Pilih {{ $pegawai->nama_lengkap ?? 'pegawai' }}">
+                                </td>
                                 <td>{{ $nomor }}</td>
                                 <td>
                                     <strong>{{ $pegawai->nama_lengkap ?? '—' }}</strong>
@@ -582,7 +630,7 @@
                                         style="display:block; color:#64748b;">{{ $pegawai->statusKepegawaian?->label ?? '—' }}</small>
                                 </td>
                                 <td>
-                                    <span style="display:block;">{{ $jkLabel  }}</span>
+                                    <span style="display:block;">{{ $jkLabel }}</span>
                                     <small style="display:block; color:#64748b;">{{ $noHp }}</small>
                                 </td>
                                 <td>
@@ -611,7 +659,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="operator-teacher-empty">
+                                <td colspan="8" class="operator-teacher-empty">
                                     <strong>Belum Ada Data Pegawai Dimuat</strong>
                                     <p>Gunakan tombol di atas untuk menambah pegawai baru secara manual<br>
                                         atau impor data dari berkas XLSX/CSV.</p>
@@ -666,4 +714,32 @@
             </footer>
         </section>
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const selectAll = document.querySelector('[data-select-all]');
+            const rowChecks = Array.from(document.querySelectorAll('[data-row-check]'));
+            const toolbar = document.getElementById('bulk-toolbar-pegawai');
+            const countEl = toolbar?.querySelector('[data-bulk-count]');
+
+            const syncBulkState = () => {
+                const checked = rowChecks.filter(cb => cb.checked);
+                if (countEl) countEl.textContent = String(checked.length);
+                if (toolbar) toolbar.style.display = checked.length > 0 ? 'flex' : 'none';
+                if (selectAll) {
+                    selectAll.checked = rowChecks.length > 0 && checked.length === rowChecks.length;
+                    selectAll.indeterminate = checked.length > 0 && checked.length < rowChecks.length;
+                }
+            };
+
+            selectAll?.addEventListener('change', () => {
+                rowChecks.forEach(cb => {
+                    cb.checked = selectAll.checked;
+                });
+                syncBulkState();
+            });
+
+            rowChecks.forEach(cb => cb.addEventListener('change', syncBulkState));
+        });
+    </script>
 @endsection
