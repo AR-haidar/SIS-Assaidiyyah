@@ -18,13 +18,10 @@
             <div class="contact-heading-actions">
                 <a href="{{ url('/#kontak') }}" data-contact-preview>&#9678; Pratinjau Footer &amp; Kontak</a>
                 <button class="primary" type="submit" form="formKontakHumas" name="status" value="terbit"
-                    data-contact-save="Published">&#8679; Publikasikan Pembaruan</button>
+                    data-contact-save="Published" data-confirm-action="local-publish">&#8679; Publikasikan Pembaruan</button>
             </div>
         </header>
 
-        @if (session('status'))
-            <div role="status">{{ session('status') }}</div>
-        @endif
 
         @if ($errors->any())
             <div role="alert">
@@ -157,10 +154,10 @@
                 <p>&#9432; Perubahan disimpan dalam draf sebelum diterbitkan langsung ke halaman depan publik.</p>
                 <div>
                     <button type="reset">Batal</button>
-                    <button type="submit" name="status" value="draft" data-contact-save="Draft">Simpan Draf
+                    <button type="submit" name="status" value="draft" data-contact-save="Draft" data-confirm-action="draft">Simpan Draf
                         Perubahan</button>
                     <button class="primary" type="submit" name="status" value="terbit"
-                        data-contact-save="Published">Publikasikan Informasi Kontak</button>
+                        data-contact-save="Published" data-confirm-action="local-publish">Publikasikan Informasi Kontak</button>
                 </div>
             </footer>
         </form>

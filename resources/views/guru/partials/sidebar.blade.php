@@ -51,7 +51,7 @@
             </div>
 
             <form action="{{ route('logout') }}" method="POST" class="shrink-0"
-                onsubmit="return confirm('Yakin ingin keluar dari sistem?')">
+                data-confirm-action="logout">
                 @csrf
                 <button type="submit" title="Keluar dari sistem" aria-label="Keluar"
                     class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-current opacity-65 transition-all duration-150 hover:bg-red-500/15 hover:text-red-500 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-red-500/40">

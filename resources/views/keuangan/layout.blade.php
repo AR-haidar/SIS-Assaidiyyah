@@ -13,4 +13,5 @@
 const toggleBtn=document.getElementById('sidebarToggle');
 const sidebar=document.getElementById('keuanganSidebar');
 toggleBtn.addEventListener('click',function(){sidebar.classList.toggle('collapsed');});
-</script></body></html>
+</script><x-page-feedback />
+</body></html>

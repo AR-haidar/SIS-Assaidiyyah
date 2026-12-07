@@ -22,9 +22,6 @@
             </div>
         </header>
 
-        @if (session('status'))
-            <div role="status">{{ session('status') }}</div>
-        @endif
 
         @if ($errors->any())
             <div role="alert">
@@ -51,7 +48,7 @@
                     </label>
                     <label>
                         Judul Utama Landing Page (H1 Headline)
-                        <textarea name="headline" rows="2" maxlength="100" placeholder="Masukkan judul utama">{{ $headlineVal }}</textarea>
+                        <textarea name="headline" rows="2" maxlength="100" required placeholder="Masukkan judul utama">{{ $headlineVal }}</textarea>
                         <small class="humas-home-count"><span
                                 data-count-for="headline">{{ mb_strlen((string) $headlineVal) }}</span> / 100
                             Karakter</small>
@@ -77,7 +74,7 @@
                 </div>
                 <div class="humas-home-image-actions">
                     <label>&#9678; Ganti Gambar<input type="file" name="banner" accept="image/jpeg,image/png,image/webp"
-                            data-home-image hidden></label>
+                            data-home-image data-file-max-bytes="5242880" hidden></label>
                     <button type="button" data-home-remove>&#9820; Hapus</button>
                 </div>
                 <label class="humas-home-upload">
@@ -89,14 +86,14 @@
                         <span class="humas-home-file-button">Choose File</span>
                         <span data-home-file-name>No file chosen</span>
                         <input type="file" name="banner_drop" accept="image/jpeg,image/png,image/webp"
-                            data-home-image-drop aria-label="Pilih file banner">
+                            data-home-image-drop data-file-max-bytes="5242880" aria-label="Pilih file banner">
                     </span>
                 </label>
             </aside>
             <footer class="humas-home-actions">
                 <a href="{{ $urlDashboard }}">Batal</a>
-                <button type="submit" name="status" value="draft" data-home-save="Draft">&#9647; Simpan Draft</button>
-                <button type="submit" name="status" value="terbit" class="primary" data-home-save="Published">Publikasikan
+                <button type="submit" name="status" value="draft" data-home-save="Draft" data-confirm-action="draft">&#9647; Simpan Draft</button>
+                <button type="submit" name="status" value="terbit" class="primary" data-home-save="Published" data-confirm-action="local-publish">Publikasikan
                     Konten</button>
             </footer>
         </form>

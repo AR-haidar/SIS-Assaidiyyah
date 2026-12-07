@@ -97,7 +97,7 @@
                             <td>{{ $profil->aktif ?? ($profil->tampil ?? false) ? 'Published' : 'Draft' }}</td>
                             <td>
                                 <a href="{{ $urlEdit }}">Edit</a>
-                                <form method="POST" action="{{ $urlDestroy }}" class="inline">
+                                <form method="POST" action="{{ $urlDestroy }}" data-confirm-action="content-delete" class="inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit">Hapus</button>

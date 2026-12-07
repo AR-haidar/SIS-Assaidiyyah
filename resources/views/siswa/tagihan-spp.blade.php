@@ -8,23 +8,58 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/siswa/tagihan-spp.css', 'resources/css/keuangan/revisi.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/siswa/tagihan-spp.css', 'resources/js/app.js', 'resources/js/tagihan-siswa.js'])
 </head>
 
-<body class="siswa-page min-h-screen bg-slate-50 text-slate-900">
+<body class="siswa-page tagihan-page">
     @php
-        $daftarTahunAjaran = $daftarTahunAjaran ?? collect();
-        $daftarJenisTagihan = $daftarJenisTagihan ?? collect();
-        $opsiMetodePembayaran = $opsiMetodePembayaran ?? collect();
-        $daftarTagihan = $daftarTagihan ?? collect();
-        $isPaginator = $daftarTagihan instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator;
         $rombelAktif = $siswa->keanggotaanRombel->sortByDesc('id')->first()?->rombel;
+        $kelas = $rombelAktif?->nama ?? '—';
+        $statusAktif = $filter['status'] ?? '';
+        $statusTagihan = [
+            'belum' => 'Belum Dibayar',
+            'menunggu' => 'Menunggu Verifikasi',
+            'disetujui' => 'Lunas',
+            'ditolak' => 'Ditolak',
+        ];
+        $rupiah = fn ($nominal) => 'Rp '.number_format((float) $nominal, fmod((float) $nominal, 1) ? 2 : 0, ',', '.');
+        $tagihanDemo = app()->isLocal() && auth()->user()?->username === '0012345678'
+            && $daftarTagihan->total() === 0 && (float) $ringkasan['total_kewajiban'] === 0.0
+            && empty($filter['tahun_ajaran_id']) && empty($filter['jenis_tagihan_id']);
+
+        $tagihanTampil = $tagihanDemo
+            ? collect([
+                ['id' => 'demo-april', 'periode' => 'April 2025', 'jenis' => 'Infaq Bulanan', 'nominal' => 150000, 'tempo' => '10 April 2025', 'status' => 'belum'],
+                ['id' => 'demo-februari', 'periode' => 'Februari 2025', 'jenis' => 'Infaq Bulanan', 'nominal' => 150000, 'tempo' => '10 Februari 2025', 'status' => 'disetujui'],
+            ])
+            : $daftarTagihan->getCollection()->map(function ($tagihan) {
+                $pembayaran = $tagihan->pembayaran->sortByDesc('id')->first();
+
+                return [
+                    'id' => (string) $tagihan->id,
+                    'periode' => $tagihan->periode_bulan?->locale('id')->translatedFormat('F Y') ?? $tagihan->tahunAjaran?->kode ?? '—',
+                    'jenis' => $tagihan->jenisTagihan?->nama ?? '—',
+                    'nominal' => $tagihan->nominal,
+                    'tempo' => $tagihan->jatuh_tempo?->locale('id')->translatedFormat('j F Y') ?? '—',
+                    'status' => $pembayaran?->status_verifikasi?->value ?? 'belum',
+                    'metode' => $pembayaran?->metodePembayaran?->label,
+                    'tanggal' => $pembayaran?->tanggal_pembayaran?->locale('id')->translatedFormat('j F Y'),
+                    'alasan' => $pembayaran?->alasan_penolakan,
+                ];
+            });
+
+        if ($tagihanDemo && $statusAktif !== '') {
+            $tagihanTampil = $tagihanTampil->where('status', $statusAktif);
+        }
+
+        $jumlahBelumLunas = $tagihanDemo ? 1 : $ringkasan['jumlah_belum_lunas'];
+        $daftarUrl = route('siswa.tagihan.index', request()->only(['status', 'tahun_ajaran_id', 'jenis_tagihan_id', 'page']));
     @endphp
 
     {{-- TOPBAR --}}
     <header class="siswa-topbar sticky top-0 z-30 flex items-center justify-between gap-3 px-4 sm:px-6">
         <div class="topbar-left flex items-center gap-3 min-w-0">
-            <button type="button" class="sidebar-toggle-btn shrink-0" id="sidebarToggle" title="Buka/Tutup Sidebar">
+            <button type="button" class="sidebar-toggle-btn shrink-0" id="sidebarToggle" aria-label="Buka atau tutup sidebar" aria-controls="siswaSidebar" aria-expanded="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="3" y1="6" x2="21" y2="6" />
@@ -63,16 +98,6 @@
                 <span class="topbar-user-role">Siswa</span>
                 <span class="topbar-user-nip">NISN. {{ $siswa->nisn ?? '—' }}</span>
             </div>
-            <a class="student-bell relative inline-flex items-center justify-center" href="#daftar-tagihan"
-                aria-label="Notifikasi tagihan">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                    <path d="M10 21h4" />
-                </svg>
-                <b>{{ $ringkasan['jumlah_belum_lunas'] ?? 0 }}</b>
-            </a>
             <div class="topbar-avatar-box shrink-0" title="{{ $siswa->nama_lengkap }}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -83,10 +108,10 @@
         </div>
     </header>
 
-    <div class="siswa-layout flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
+    <div class="siswa-layout">
 
         {{-- SIDEBAR --}}
-        <aside class="siswa-sidebar w-full lg:w-64 shrink-0" id="siswaSidebar">
+        <aside class="siswa-sidebar" id="siswaSidebar">
             <a href="{{ url('/') }}" class="sidebar-home-link" aria-label="Kembali ke beranda">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -97,7 +122,7 @@
                 </svg>
                 <span>Kembali ke Beranda</span>
             </a>
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" aria-label="Navigasi siswa">
                 <a href="{{ url('/siswa/dashboard') }}" class="sidebar-nav-item">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -130,7 +155,7 @@
                     </svg>
                     Absensi
                 </a>
-                <a href="{{ route('siswa.tagihan.index') }}" class="sidebar-nav-item active">
+                <a href="{{ route('siswa.tagihan.index') }}" class="sidebar-nav-item active" aria-current="page">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
@@ -159,296 +184,108 @@
             </div>
         </aside>
 
-        {{-- MAIN CONTENT --}}
-        <main class="siswa-main flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-            {{-- 1. Header Halaman --}}
-            <div class="spp-page-header space-y-2">
-                <h1 class="spp-page-title text-xl sm:text-2xl font-bold text-slate-900">Tagihan</h1>
-                <p class="spp-page-sub text-sm text-slate-600">Informasi seluruh tagihan dan pengajuan bukti pembayaran
-                    siswa</p>
-
-                @if (session('status'))
-                    <div role="status"
-                        class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-                        <strong class="font-semibold">{{ session('status') }}</strong>
+        <main class="siswa-main tagihan-main" data-tagihan>
+            <section data-tagihan-page="daftar">
+                <header class="tagihan-heading tagihan-heading-list">
+                    <div>
+                        <h1 tabindex="-1">Tagihan</h1>
+                        <p>Informasi rekapitulasi tagihan siswa</p>
                     </div>
-                @endif
+                </header>
 
-                @if ($errors->any())
-                    <div role="alert"
-                        class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">
-                        <strong class="font-semibold">Pengajuan pembayaran gagal:</strong>
-                        <ul class="mt-1.5 list-disc list-inside space-y-1">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
+                <div class="tagihan-card tagihan-profile">
+                    <span class="tagihan-icon"><x-landing-icon name="person" :size="24" /></span>
+                    <dl>
+                        <div><dt>Siswa</dt><dd>{{ $siswa->nama_lengkap }}</dd></div>
+                        <div><dt>Nomor Induk (NISN)</dt><dd>{{ $siswa->nisn ?? '—' }}</dd></div>
+                        <div><dt>Kelas</dt><dd>{{ $kelas }}</dd></div>
+                    </dl>
+                </div>
+
+                <div class="tagihan-totals">
+                    <div class="tagihan-card">
+                        <h2>Belum Dibayar</h2>
+                        <strong>{{ $rupiah($tagihanDemo ? 150000 : $ringkasan['sisa_tunggakan']) }}</strong>
+                        <p class="tagihan-unpaid">{{ $tagihanDemo ? '1 tagihan jatuh tempo 10 Apr 2025' : $jumlahBelumLunas.' tagihan belum lunas' }}</p>
+                    </div>
+                    <div class="tagihan-card">
+                        <h2>Total Lunas</h2>
+                        <strong>{{ $rupiah($tagihanDemo ? 150000 : $ringkasan['terbayar']) }}</strong>
+                        <p>Pembayaran tercatat dan terverifikasi</p>
+                    </div>
+                </div>
+
+                <section class="tagihan-card tagihan-list" id="daftar-tagihan" aria-labelledby="daftar-tagihan-title">
+                    <header>
+                        <div>
+                            <h2 id="daftar-tagihan-title">Daftar Tagihan</h2>
+                            <p>{{ $tagihanDemo ? 'Data contoh untuk mencoba alur pembayaran' : 'Menampilkan tagihan terbaru' }}</p>
+                        </div>
+                        <form method="GET" action="{{ route('siswa.tagihan.index') }}" data-tagihan-filter>
+                            @foreach (['tahun_ajaran_id', 'jenis_tagihan_id'] as $kunci)
+                                @if (!empty($filter[$kunci]))
+                                    <input type="hidden" name="{{ $kunci }}" value="{{ $filter[$kunci] }}">
+                                @endif
                             @endforeach
-                        </ul>
-                    </div>
-                @endif
-            </div>
-
-            {{-- 2. Card Profil Siswa Singkat (Horizontal) --}}
-            <div
-                class="spp-student-banner flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div class="spp-student-avatar shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect width="18" height="18" x="3" y="3" rx="2" />
-                        <circle cx="12" cy="10" r="3" />
-                        <path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" />
-                    </svg>
-                </div>
-                <div class="spp-student-fields grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 flex-1 min-w-0">
-                    <div class="spp-banner-field min-w-0">
-                        <span class="spp-banner-key block text-xs text-slate-500">Nama Siswa</span>
-                        <span
-                            class="spp-banner-val block font-semibold text-slate-900 truncate">{{ $siswa->nama_lengkap }}</span>
-                    </div>
-                    <div class="spp-banner-field min-w-0">
-                        <span class="spp-banner-key block text-xs text-slate-500">Nomor Induk (NISN)</span>
-                        <span
-                            class="spp-banner-val block font-semibold text-slate-900">{{ $siswa->nisn ?? '—' }}</span>
-                    </div>
-                    <div class="spp-banner-field min-w-0">
-                        <span class="spp-banner-key block text-xs text-slate-500">Kelas</span>
-                        <span
-                            class="spp-banner-val block font-semibold text-slate-900">{{ $rombelAktif?->nama ?? '—' }}</span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- 3. 3 Kartu Ringkasan Kewajiban Keuangan (Grid 3 Kolom) --}}
-            <div class="spp-summary-grid grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="spp-summary-box rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <span class="spp-sum-label block text-xs font-semibold tracking-wide text-slate-500">TOTAL
-                        KEWAJIBAN AKTIF</span>
-                    <span class="spp-sum-amount mt-1 block text-lg sm:text-xl font-bold text-slate-900">Rp
-                        {{ number_format((float) ($ringkasan['total_kewajiban'] ?? 0), 0, ',', '.') }}</span>
-                </div>
-                <div class="spp-summary-box rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <span class="spp-sum-label block text-xs font-semibold tracking-wide text-slate-500">TERBAYAR /
-                        TERVERIFIKASI</span>
-                    <span class="spp-sum-amount mt-1 block text-lg sm:text-xl font-bold text-emerald-700">Rp
-                        {{ number_format((float) ($ringkasan['terbayar'] ?? 0), 0, ',', '.') }}</span>
-                </div>
-                <div class="spp-summary-box rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                    <span class="spp-sum-label block text-xs font-semibold tracking-wide text-slate-500">SISA
-                        TUNGGAKAN</span>
-                    <span class="spp-sum-amount mt-1 block text-lg sm:text-xl font-bold text-amber-700">Rp
-                        {{ number_format((float) ($ringkasan['sisa_tunggakan'] ?? 0), 0, ',', '.') }}</span>
-                </div>
-            </div>
-
-            {{-- 4. Card Filter Pembayaran --}}
-            <form method="GET" action="{{ route('siswa.tagihan.index') }}"
-                class="spp-filter-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <div class="spp-filter-group flex flex-col gap-1.5">
-                    <label class="spp-filter-label text-xs font-semibold text-slate-600"
-                        for="filterTahunAjaran">Periode Akademik</label>
-                    <div class="spp-select-wrapper relative">
-                        <select id="filterTahunAjaran" name="tahun_ajaran_id"
-                            class="spp-select-input w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
-                            <option value="">Semua Tahun Ajaran</option>
-                            @foreach ($daftarTahunAjaran as $ta)
-                                <option value="{{ $ta->id }}" @selected((string) ($filter['tahun_ajaran_id'] ?? '') === (string) $ta->id)>
-                                    {{ $ta->kode }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <span class="spp-select-icon pointer-events-none">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="6 9 12 15 18 9" />
-                            </svg>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="spp-filter-group flex flex-col gap-1.5">
-                    <label class="spp-filter-label text-xs font-semibold text-slate-600"
-                        for="filterJenisTagihan">Jenis Tagihan</label>
-                    <div class="spp-select-wrapper relative">
-                        <select id="filterJenisTagihan" name="jenis_tagihan_id"
-                            class="spp-select-input w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
-                            <option value="">Semua Jenis</option>
-                            @foreach ($daftarJenisTagihan as $jenis)
-                                <option value="{{ $jenis->id }}" @selected((string) ($filter['jenis_tagihan_id'] ?? '') === (string) $jenis->id)>
-                                    {{ $jenis->nama }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <span class="spp-select-icon pointer-events-none">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="6 9 12 15 18 9" />
-                            </svg>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="spp-filter-group flex flex-col gap-1.5">
-                    <label class="spp-filter-label text-xs font-semibold text-slate-600" for="filterStatus">Status
-                        Pembayaran</label>
-                    <div class="spp-select-wrapper relative">
-                        <select id="filterStatus" name="status"
-                            class="spp-select-input w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
-                            <option value="">Semua Status</option>
-                            <option value="belum" @selected(($filter['status'] ?? '') === 'belum')>Belum Dibayar</option>
-                            <option value="menunggu" @selected(($filter['status'] ?? '') === 'menunggu')>Menunggu Verifikasi</option>
-                            <option value="disetujui" @selected(($filter['status'] ?? '') === 'disetujui')>Disetujui / Lunas</option>
-                            <option value="ditolak" @selected(($filter['status'] ?? '') === 'ditolak')>Ditolak</option>
-                        </select>
-                        <span class="spp-select-icon pointer-events-none">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="6 9 12 15 18 9" />
-                            </svg>
-                        </span>
-                    </div>
-                </div>
-
-                <button type="submit"
-                    class="btn-terapkan-spp-filter inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-                    </svg>
-                    <span>Terapkan Filter</span>
-                </button>
-            </form>
-
-            {{-- 5. Card Tabel Tagihan & Pengajuan Pembayaran --}}
-            <div class="spp-table-card rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-                <span id="daftar-tagihan"></span>
-                <div class="spp-table-container w-full overflow-x-auto">
-                    <table class="spp-table min-w-full divide-y divide-slate-200 text-sm">
-                        <thead
-                            class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
-                            <tr>
-                                <th class="px-4 py-3 whitespace-nowrap">JENIS TAGIHAN</th>
-                                <th class="px-4 py-3 whitespace-nowrap">NOMINAL</th>
-                                <th class="px-4 py-3 whitespace-nowrap">JATUH TEMPO</th>
-                                <th class="px-4 py-3 whitespace-nowrap">STATUS</th>
-                                <th class="px-4 py-3 whitespace-nowrap">AJUKAN PEMBAYARAN</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 bg-white">
-                            @forelse ($daftarTagihan as $tagihan)
-                                @php
-                                    $pembayaran =
-                                        $tagihan->pembayaran instanceof \Illuminate\Support\Collection
-                                            ? $tagihan->pembayaran->sortByDesc('id')->first()
-                                            : $tagihan->pembayaran;
-                                    $statusBayar = $pembayaran?->status_verifikasi?->value;
-                                @endphp
-                                <tr class="hover:bg-slate-50/80 transition">
-                                    <td class="px-4 py-3 whitespace-nowrap">
-                                        <strong
-                                            class="font-semibold text-slate-900">{{ $tagihan->jenisTagihan?->nama ?? '—' }}</strong>
-                                        @if ($tagihan->periode_bulan)
-                                            <span
-                                                class="block text-xs text-slate-500">{{ $tagihan->periode_bulan->translatedFormat('F Y') }}</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-4 py-3 whitespace-nowrap font-medium text-slate-900">Rp
-                                        {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}</td>
-                                    <td class="px-4 py-3 whitespace-nowrap text-slate-600">
-                                        {{ $tagihan->jatuh_tempo?->format('d/m/Y') ?? '—' }}</td>
-                                    <td class="px-4 py-3 whitespace-nowrap">
-                                        @if ($statusBayar === 'disetujui')
-                                            <span
-                                                class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">Disetujui
-                                                / Lunas</span>
-                                        @elseif ($statusBayar === 'menunggu')
-                                            <span
-                                                class="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Menunggu
-                                                Verifikasi</span>
-                                        @elseif ($statusBayar === 'ditolak')
-                                            <span
-                                                class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">Ditolak</span>
-                                            @if ($pembayaran?->alasan_penolakan)
-                                                <span
-                                                    class="block mt-1 max-w-xs whitespace-normal text-xs text-rose-700">{{ $pembayaran->alasan_penolakan }}</span>
-                                            @endif
-                                        @else
-                                            <span
-                                                class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">Belum
-                                                Dibayar</span>
-                                        @endif
-                                    </td>
-                                    <td class="px-4 py-3">
-                                        @if (!$pembayaran || $statusBayar === 'ditolak')
-                                            <form method="POST"
-                                                action="{{ route('siswa.tagihan.ajukan-pembayaran', $tagihan) }}"
-                                                enctype="multipart/form-data"
-                                                class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 min-w-60">
-                                                @csrf
-                                                <input type="number" name="nominal" min="1" step="1"
-                                                    value="{{ (float) $tagihan->nominal }}" required
-                                                    aria-label="Nominal bayar"
-                                                    class="w-full sm:w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none">
-                                                <select name="metode_pembayaran_id" required
-                                                    aria-label="Metode pembayaran"
-                                                    class="w-full sm:w-auto rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none">
-                                                    @foreach ($opsiMetodePembayaran as $metode)
-                                                        <option value="{{ $metode->id }}">{{ $metode->label }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                <input type="file" name="bukti_berkas"
-                                                    accept=".jpg,.jpeg,.png,.webp,.pdf" aria-label="Bukti transfer"
-                                                    class="w-full sm:w-44 text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-slate-100 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200">
-                                                <button type="submit"
-                                                    class="inline-flex w-full sm:w-auto items-center justify-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition">
-                                                    Ajukan
-                                                </button>
-                                            </form>
-                                        @else
-                                            <span class="text-xs text-slate-600 whitespace-nowrap">
-                                                {{ $pembayaran->metodePembayaran?->label ?? '—' }}
-                                                &bull; Rp
-                                                {{ number_format((float) $pembayaran->nominal, 0, ',', '.') }}
-                                            </span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @empty
+                            <select name="status" aria-label="Filter status pembayaran">
+                                <option value="">Semua Status</option>
+                                @foreach ($statusTagihan as $status => $label)
+                                    <option value="{{ $status }}" @selected($statusAktif === $status)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                            <noscript><button class="tagihan-button" type="submit">Terapkan</button></noscript>
+                        </form>
+                    </header>
+                    <div class="tagihan-table-scroll" tabindex="0" role="region" aria-label="Tabel tagihan siswa">
+                        <table>
+                            <thead>
                                 <tr>
-                                    <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">
-                                        <strong class="font-semibold text-slate-700">Belum ada tagihan yang tercatat
-                                            untuk akun siswa ini.</strong>
-                                    </td>
+                                    <th scope="col">Periode Tagihan</th><th scope="col">Jenis Tagihan</th>
+                                    <th scope="col">Nominal</th><th scope="col">Jatuh Tempo</th>
+                                    <th scope="col">Status Pembayaran</th><th scope="col">Aksi</th>
                                 </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                @if ($isPaginator && $daftarTagihan->hasPages())
-                    <div class="border-t border-slate-200 px-4 py-3">
-                        {{ $daftarTagihan->links() }}
+                            </thead>
+                            <tbody>
+                                @forelse ($tagihanTampil as $item)
+                                    @php
+                                        $item['rupiah'] = $rupiah($item['nominal']);
+                                        $item['label'] = $statusTagihan[$item['status']];
+                                        $bisaBayar = in_array($item['status'], ['belum', 'ditolak'], true);
+                                    @endphp
+                                    <tr data-tagihan-item="{{ json_encode($item, JSON_INVALID_UTF8_SUBSTITUTE) }}">
+                                        <th scope="row">{{ $item['periode'] }}</th>
+                                        <td data-label="Jenis">{{ $item['jenis'] }}</td>
+                                        <td data-label="Nominal" class="tagihan-table-amount">{{ $item['rupiah'] }}</td>
+                                        <td data-label="Jatuh Tempo">{{ $item['tempo'] }}</td>
+                                        <td data-label="Status"><span class="tagihan-badge" data-status="{{ $item['status'] }}">{{ $item['label'] }}</span></td>
+                                        <td><a href="#tagihan/{{ $item['id'] }}" class="tagihan-button {{ $bisaBayar ? 'tagihan-button-primary' : '' }}">{{ $bisaBayar ? 'Bayar' : 'Lihat Detail' }}</a></td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" class="tagihan-empty">{{ $statusAktif ? 'Belum ada tagihan dengan status ini.' : 'Belum ada tagihan yang tercatat untuk akun siswa ini.' }}</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
                     </div>
-                @endif
-            </div>
+                    @if ($daftarTagihan->hasPages())
+                        <footer>{{ $daftarTagihan->links() }}</footer>
+                    @elseif ($tagihanTampil->isNotEmpty())
+                        <footer>
+                            <nav class="tagihan-pagination" aria-label="Halaman tagihan">
+                                <button type="button" disabled>Sebelumnya</button>
+                                <span aria-current="page">1</span>
+                                <button type="button" disabled>Berikutnya</button>
+                            </nav>
+                        </footer>
+                    @endif
+                </section>
+            </section>
 
+            @include('siswa.tagihan.detail')
+            @include('siswa.tagihan.metode')
         </main>
     </div>
-
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('siswaSidebar');
-        if (toggleBtn && sidebar) {
-            toggleBtn.addEventListener('click', function() {
-                sidebar.classList.toggle('collapsed');
-            });
-        }
-    </script>
+<x-page-feedback />
 </body>
-
 </html>

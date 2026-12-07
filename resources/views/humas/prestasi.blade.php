@@ -36,9 +36,6 @@
                 Prestasi Baru</a>
         </header>
 
-        @if (session('status'))
-            <div role="status">{{ session('status') }}</div>
-        @endif
 
         @if ($errors->any())
             <div role="alert">
@@ -128,7 +125,7 @@
                                         <td>{{ $prestasi->tahun ?? ($prestasi->tanggal?->format('Y') ?? '—') }}</td>
                                         <td>
                                             <a href="{{ $urlEdit }}">Edit</a>
-                                            <form method="POST" action="{{ $urlDestroy }}" class="inline">
+                                            <form method="POST" action="{{ $urlDestroy }}" data-confirm-action="content-delete" class="inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit">Hapus</button>
@@ -231,7 +228,7 @@
                         <img data-achievement-image-preview hidden alt="Pratinjau dokumentasi">
                         <span data-achievement-upload-copy>&#9729;<strong>Tarik dan jatuhkan file foto di
                                 sini</strong><small>atau pilih dari perangkat Anda</small></span>
-                        <input type="file" name="foto" accept="image/jpeg,image/png,image/webp"
+                        <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" data-file-max-bytes="3145728"
                             data-achievement-image>
                     </span>
                 </label>
@@ -248,9 +245,9 @@
                 </fieldset>
 
                 <footer>
-                    <button type="submit" name="aktif" value="0" data-achievement-save="Draft">Simpan Draf</button>
+                    <button type="submit" name="aktif" value="0" data-achievement-save="Draft" data-confirm-action="draft">Simpan Draf</button>
                     <button class="primary" type="submit" name="aktif" value="1"
-                        data-achievement-save="Published">&#8679; Publikasikan Prestasi</button>
+                        data-achievement-save="Published" data-confirm-action="publish">&#8679; Publikasikan Prestasi</button>
                 </footer>
             </form>
         </div>

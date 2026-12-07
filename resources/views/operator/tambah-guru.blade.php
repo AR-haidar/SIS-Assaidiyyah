@@ -29,7 +29,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="operator-teacher-create-grid">
+        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="operator-teacher-create-grid" data-confirm-action="{{ $sedangEdit ? 'teacher-update' : 'teacher' }}">
             @csrf
             @if ($sedangEdit)
                 @method('PUT')

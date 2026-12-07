@@ -22,7 +22,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('operator.siswa.store') }}" class="space-y-6">
+        <form method="POST" action="{{ route('operator.siswa.store') }}" data-confirm-action="student" class="space-y-6">
             @csrf
 
             {{-- Langkah 1: Identitas Akademik --}}

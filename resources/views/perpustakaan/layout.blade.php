@@ -34,4 +34,5 @@
             sidebarToggle.focus();
         }
     });
-</script></body></html>
+</script><x-page-feedback />
+</body></html>

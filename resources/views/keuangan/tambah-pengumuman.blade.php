@@ -35,7 +35,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="keuangan-revision-form">
+        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" data-confirm-action="announcement" class="keuangan-revision-form">
             @csrf
             @if ($isEdit)
                 @method('PUT')
@@ -90,7 +90,7 @@
         </form>
 
         @if ($isEdit && $urlDestroy)
-            <form method="POST" action="{{ $urlDestroy }}" class="keuangan-delete-form">
+            <form method="POST" action="{{ $urlDestroy }}" class="keuangan-delete-form" data-confirm-action="announcement-delete">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="keuangan-button keuangan-delete-announcement">Hapus Pengumuman</button>

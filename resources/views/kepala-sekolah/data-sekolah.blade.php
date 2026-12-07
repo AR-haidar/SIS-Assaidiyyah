@@ -15,9 +15,6 @@
         <p>Informasi kelembagaan resmi, perizinan operasional, dan parameter akreditasi MI Assaidiyyah.</p>
     </header>
 
-    @if (session('status'))
-        <div role="status">{{ session('status') }}</div>
-    @endif
 
     @if ($errors->any())
         <div role="alert">
@@ -29,7 +26,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data">
+    <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" data-confirm-action="school">
         @csrf
         @method('PUT')
 

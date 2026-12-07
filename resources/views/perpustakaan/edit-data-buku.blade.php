@@ -206,10 +206,10 @@
 </section>
 <x-confirmation-dialog
     id="konfirmasi-edit-buku"
-    title="Simpan perubahan buku?"
-    message="Periksa kembali informasi buku dan pilihan berkas sebelum menyimpan perubahan."
-    confirm-label="Simpan Perubahan"
-    cancel-label="Periksa Kembali"
+    title="Simpan Data Buku?"
+    message="Informasi buku dan kategori akan diperbarui pada katalog Perpustakaan Digital."
+    confirm-label="Simpan Buku"
+    icon="book"
 />
 <x-confirmation-dialog
     id="batalkan-edit-buku"
@@ -221,10 +221,9 @@
 />
 <x-confirmation-dialog
     id="konfirmasi-hapus-buku"
-    title="Hapus buku ini?"
-    message="Buku akan dikeluarkan dari daftar koleksi perpustakaan."
+    title="Hapus Buku dari Katalog?"
+    message="Buku akan dikeluarkan dari katalog Perpustakaan Digital."
     confirm-label="Hapus Buku"
-    cancel-label="Kembali"
     tone="danger"
 />
 @endsection

@@ -198,10 +198,10 @@
 </section>
 <x-confirmation-dialog
     id="konfirmasi-simpan-buku"
-    title="Simpan buku ini?"
-    message="Pastikan informasi buku, pilihan status, dan berkas sudah sesuai sebelum melanjutkan."
-    confirm-label="Konfirmasi Simpan"
-    cancel-label="Periksa Kembali"
+    title="Simpan Data Buku?"
+    message="Informasi buku dan kategori akan diperbarui pada katalog Perpustakaan Digital."
+    confirm-label="Simpan Buku"
+    icon="book"
 />
 <x-confirmation-dialog
     id="batalkan-tambah-buku"

@@ -1,4 +1,4 @@
-@extends('kepala-sekolah.layout')
+@extends('humas.layout')
 @section('title', 'Pengumuman')
 @section('page-class', 'ks-announcements-page')
 @section('content')

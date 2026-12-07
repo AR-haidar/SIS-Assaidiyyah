@@ -4,7 +4,9 @@ export function getFileValidationMessage(input) {
     const extension = file?.name.toLowerCase().match(/\.[^.]+$/)?.[0];
     const invalidType = file && input.accept && !allowed.includes(file.type.toLowerCase()) && !allowed.includes(extension);
     const tooLarge = file && file.size > Number(input.dataset.fileMaxBytes);
-    return invalidType ? input.dataset.fileTypeMessage : tooLarge ? input.dataset.fileSizeMessage : '';
+    if (invalidType) return input.dataset.fileTypeMessage || 'File yang diunggah tidak sesuai format.';
+    if (tooLarge) return input.dataset.fileSizeMessage || 'Ukuran file melebihi batas yang ditentukan.';
+    return '';
 }
 
 for (const preview of document.querySelectorAll('[data-cover-preview]')) {
@@ -90,9 +92,12 @@ document.addEventListener('change', (event) => {
 
     if (input.dataset.fileSelection) {
         const selection = document.getElementById(input.dataset.fileSelection);
-        const name = input.validity.customError ? '' : input.files[0]?.name ?? '';
+        const file = input.files[0];
+        const sizeSuffix = file && file.size > Number(input.dataset.fileMaxBytes)
+            ? ` (${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(file.size / 1048576)} MB)`
+            : '';
 
-        selection.textContent = name;
-        selection.hidden = !name;
+        selection.textContent = file ? file.name + sizeSuffix : '';
+        selection.hidden = !file;
     }
 });

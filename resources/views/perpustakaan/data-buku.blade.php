@@ -10,9 +10,6 @@
         </a>
     </header>
 
-    @if (session('status'))
-        <p class="perpustakaan-book-list-status" role="status">{{ session('status') }}</p>
-    @endif
 
     <section class="perpustakaan-list-stats" aria-label="Ringkasan data buku">
         <article class="perpustakaan-list-stat"><span>Koleksi Terdaftar</span><strong>{{ $totalBuku }}</strong></article>

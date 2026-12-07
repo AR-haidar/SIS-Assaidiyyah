@@ -30,9 +30,6 @@
             </div>
         </header>
 
-        @if (session('status'))
-            <div role="status">{{ session('status') }}</div>
-        @endif
 
         @if ($errors->any())
             <div role="alert">
@@ -117,7 +114,7 @@
                                 <td>{{ $prog->status?->label() ?? ucfirst((string) ($prog->status ?? 'terbit')) }}</td>
                                 <td>
                                     <a href="{{ $urlEdit }}">Edit</a>
-                                    <form method="POST" action="{{ $urlDestroy }}" class="inline">
+                                    <form method="POST" action="{{ $urlDestroy }}" data-confirm-action="local-delete" class="inline">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit">Hapus</button>
@@ -206,7 +203,7 @@
                             <span data-program-upload-copy>&#9729;<strong>Tarik &amp; letakkan foto
                                     program</strong><small>JPG, PNG atau WebP (Maks. 2MB, rasio 4:3)</small></span>
                             <input type="file" name="foto" accept="image/png,image/jpeg,image/webp"
-                                data-program-image>
+                                data-program-image data-file-max-bytes="2097152">
                         </span>
                     </label>
                     <fieldset>
@@ -220,9 +217,9 @@
                                     diakses staf Humas internal.</small></span></label>
                     </fieldset>
                     <div class="program-form-actions">
-                        <button type="submit" name="status" value="draft" data-program-save="Draft">Simpan Draft</button>
+                        <button type="submit" name="status" value="draft" data-program-save="Draft" data-confirm-action="draft">Simpan Draft</button>
                         <button class="primary" type="submit" name="status" value="terbit"
-                            data-program-save="Published">Publikasikan</button>
+                            data-program-save="Published" data-confirm-action="local-publish">Publikasikan</button>
                     </div>
                 </aside>
             </div>

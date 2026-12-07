@@ -268,5 +268,6 @@
             });
         }
     </script>
+<x-page-feedback />
 </body>
 </html>

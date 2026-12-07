@@ -41,6 +41,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (TokenMismatchException $e, Request $request) {
             return redirect()
                 ->route('login')
-                ->with('status', 'Sesi Anda telah berakhir. Silakan masuk kembali.');
+                ->with('error', 'Sesi Anda telah berakhir. Silakan masuk kembali.');
         });
     })->create();

@@ -6,7 +6,7 @@
             <p class="text-xs text-slate-500">Satu siswa hanya menempati satu rombel per tahun ajaran</p>
         </header>
 
-        <form method="POST" action="{{ route('operator.siswa.rombel', $siswa) }}" class="flex flex-col sm:flex-row gap-3">
+        <form method="POST" action="{{ route('operator.siswa.rombel', $siswa) }}" data-confirm-action="class" class="flex flex-col sm:flex-row gap-3">
             @csrf
             <select name="rombel_id" required
                 class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
@@ -58,7 +58,7 @@
                 </p>
             </div>
 
-            <form method="POST" action="{{ route('operator.siswa.akun.reset-pin', $siswa) }}"
+            <form method="POST" action="{{ route('operator.siswa.akun.reset-pin', $siswa) }}" data-confirm-action="pin"
                 class="flex flex-col sm:flex-row gap-3">
                 @csrf
                 @method('PATCH')
@@ -71,7 +71,7 @@
                 </button>
             </form>
         @else
-            <form method="POST" action="{{ route('operator.siswa.akun.buat', $siswa) }}"
+            <form method="POST" action="{{ route('operator.siswa.akun.buat', $siswa) }}" data-confirm-action="student-account"
                 class="flex flex-col sm:flex-row gap-3">
                 @csrf
                 <input type="text" name="pin" maxlength="6" pattern="[0-9]{6}" required

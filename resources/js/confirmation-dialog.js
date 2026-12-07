@@ -1,74 +1,147 @@
-function findConfirmationDialog(trigger) {
-    const dialog = document.getElementById(trigger.dataset.confirmDialog);
+import { validateInlineForm } from './inline-validation';
 
-    return dialog instanceof HTMLDialogElement ? dialog : null;
-}
+const actions = {
+    save: ['Simpan Data?', 'Pastikan informasi yang diisi sudah benar sebelum disimpan.', 'Simpan Data', 'save'],
+    update: ['Perbarui Data?', 'Perubahan akan disimpan pada data yang sudah ada.', 'Perbarui', 'edit'],
+    delete: ['Hapus Data?', 'Data akan dihapus dari daftar.', 'Hapus Data', 'delete', 'danger'],
+    student: ['Simpan Data Siswa?', 'Pastikan seluruh data identitas dan rombel siswa sudah benar sebelum disimpan ke sistem.', 'Simpan Data', 'save'],
+    'student-update': ['Perbarui Data Siswa?', 'Perubahan informasi siswa akan disimpan ke daftar induk.', 'Perbarui', 'edit'],
+    'student-delete': ['Arsipkan Data Siswa?', 'Siswa akan dihapus dari daftar siswa aktif dan datanya akan diarsipkan.', 'Arsipkan Data', 'delete', 'danger'],
+    teacher: ['Simpan Data Guru?', "Data pendidik akan ditambahkan ke daftar induk kepegawaian MI Assa’diyah.", 'Simpan Data', 'check'],
+    'teacher-update': ['Perbarui Data Guru?', 'Perubahan data pendidik akan disimpan di daftar induk kepegawaian.', 'Perbarui', 'edit'],
+    'teacher-delete': ['Hapus Data Pegawai?', 'Data pegawai akan dihapus dari daftar aktif.', 'Hapus Data', 'delete', 'danger'],
+    school: ['Perbarui Data Sekolah?', 'Perubahan profil dan informasi resmi madrasah akan langsung diperbarui pada sistem.', 'Perbarui', 'edit'],
+    book: ['Simpan Data Buku?', 'Informasi buku dan kategori akan diperbarui pada katalog Perpustakaan Digital.', 'Simpan Buku', 'book'],
+    category: ['Simpan Kategori Buku?', 'Kategori ini akan tersedia untuk pengelompokan buku pada katalog.', 'Simpan Kategori', 'book'],
+    'category-delete': ['Hapus Kategori Buku?', 'Kategori akan dihapus dari daftar jika sudah tidak digunakan oleh buku.', 'Hapus Kategori', 'delete', 'danger'],
+    'content-delete': ['Hapus Konten Landing Page?', 'Konten yang dihapus akan langsung hilang dari tampilan halaman publik sekolah.', 'Hapus Konten', 'delete', 'danger'],
+    'local-delete': ['Hapus Konten?', 'Konten akan dihapus dari pratinjau di browser ini.', 'Hapus Konten', 'delete', 'danger'],
+    'local-publish': ['Publikasikan Konten?', 'Perubahan akan disimpan sebagai pratinjau pada browser ini.', 'Publikasikan', 'publish'],
+    'reset-form': ['Batalkan Perubahan?', 'Formulir akan kembali ke isian terakhir yang tersimpan.', 'Batalkan Perubahan', 'warning', 'warning'],
+    publish: ['Publikasikan Konten?', "Konten ini akan langsung tampil pada Landing Page publik MI Assa’diyah.", 'Publikasikan', 'publish'],
+    announcement: ['Publikasikan Pengumuman?', 'Pengumuman akan ditampilkan kepada penerima yang dipilih.', 'Publikasikan', 'publish'],
+    'announcement-delete': ['Hapus Pengumuman?', 'Pengumuman ini akan dihapus dari daftar dan tidak lagi tampil kepada penerima.', 'Hapus Pengumuman', 'delete', 'danger'],
+    draft: ['Simpan Sebagai Draft?', 'Perubahan disimpan sebagai draft internal dan belum ditampilkan di website publik.', 'Simpan Draft', 'draft'],
+    bill: ['Simpan Tagihan Siswa?', 'Tagihan baru akan tercatat pada rekapitulasi pembayaran siswa terkait.', 'Simpan Tagihan', 'receipt'],
+    payment: ['Catat Pembayaran?', 'Periksa nominal, tanggal, dan metode pembayaran sebelum mencatat transaksi.', 'Catat Pembayaran', 'receipt'],
+    'verify-payment': ['Verifikasi Pembayaran?', 'Pembayaran akan diverifikasi dan dicatat sebagai lunas pada buku kas.', 'Verifikasi & Catat', 'shield'],
+    'return-payment': ['Minta Perbaikan Bukti?', 'Alasan perbaikan akan tampil pada tagihan agar Siswa/Orang Tua dapat mengunggah ulang bukti.', 'Kirim Permintaan', 'warning', 'warning'],
+    'send-proof': ['Kirim Bukti Pembayaran?', 'Bukti akan dikirim dan berstatus Menunggu Verifikasi.', 'Kirim Bukti', 'upload'],
+    'simulate-proof': ['Kirim Bukti Pembayaran?', 'Konfirmasi ini adalah simulasi. Bukti hanya dipratinjau di browser.', 'Kirim Bukti', 'upload'],
+    'remove-proof': ['Hapus Bukti Pembayaran?', 'File yang dipilih akan dihapus dari formulir ini.', 'Hapus File', 'delete', 'danger'],
+    attendance: ['Simpan Presensi?', 'Periksa tanggal dan status kehadiran sebelum menyimpan rekap presensi.', 'Simpan Presensi', 'check'],
+    'verify-student': ['Verifikasi Data Siswa?', 'Status verifikasi data siswa akan diperbarui.', 'Simpan Verifikasi', 'shield'],
+    class: ['Perbarui Rombel?', 'Penempatan rombongan belajar siswa akan diperbarui.', 'Perbarui Rombel', 'edit'],
+    'student-account': ['Buat Akun Siswa?', 'Akun baru akan dibuat untuk siswa ini.', 'Buat Akun', 'save'],
+    pin: ['Reset PIN Siswa?', 'PIN lama akan diganti dengan PIN yang baru.', 'Reset PIN', 'warning', 'warning'],
+    password: ['Perbarui Kata Sandi?', 'Kata sandi yang baru akan digunakan untuk masuk berikutnya.', 'Perbarui Kata Sandi', 'lock'],
+    import: ['Impor Data?', 'Data dari berkas akan ditambahkan atau diperbarui pada daftar yang terkait.', 'Impor Data', 'upload'],
+    contact: ['Kirim Pesan ke Tata Usaha?', 'Pesan dan detail kontak yang diisi akan diteruskan ke Tata Usaha.', 'Kirim Pesan', 'upload'],
+    logout: ['Keluar dari Sistem?', 'Sesi akan diakhiri. Anda dapat masuk kembali melalui halaman login.', 'Keluar', 'exit'],
+};
 
-function askForConfirmation(dialog) {
-    if (dialog.open) {
-        return Promise.resolve(false);
-    }
+let activeDialog;
 
+function openDialog(dialog) {
+    if (!(dialog instanceof HTMLDialogElement) || activeDialog) return Promise.resolve(false);
+
+    activeDialog = dialog;
     dialog.returnValue = '';
     dialog.showModal();
 
     return new Promise((resolve) => {
         dialog.addEventListener('close', () => {
+            activeDialog = undefined;
             resolve(dialog.returnValue === 'confirm');
         }, { once: true });
     });
 }
 
+function prepareDialog(title, message, label, icon, tone = 'primary') {
+    const dialog = document.getElementById('site-confirmation');
+    if (!dialog || activeDialog) return null;
+
+    dialog.dataset.tone = tone;
+    dialog.querySelector('h2').textContent = title;
+    dialog.querySelector('[id$="-message"]').textContent = message;
+    dialog.querySelector('button[value="confirm"]').textContent = label;
+    for (const symbol of dialog.querySelectorAll('[data-dialog-icon]')) {
+        symbol.toggleAttribute('hidden', symbol.dataset.dialogIcon !== icon);
+    }
+    return dialog;
+}
+
+export function confirmAction(action) {
+    return openDialog(prepareDialog(...(actions[action] ?? actions.save)));
+}
+
+export async function requestText(title, value = '') {
+    const dialog = prepareDialog(title, 'Masukkan teks yang akan disimpan.', 'Simpan', 'edit');
+    if (!dialog) return null;
+
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = value;
+    input.required = true;
+    label.textContent = 'Butir misi';
+    label.append(input);
+    dialog.querySelector('.confirmation-dialog__actions').before(label);
+    const answer = openDialog(dialog);
+    input.focus();
+    const accepted = await answer;
+    label.remove();
+    return accepted ? input.value.trim() : null;
+}
+
 document.addEventListener('click', async (event) => {
     const link = event.target instanceof Element && event.target.closest('a[data-confirm-dialog]');
-
-    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-        return;
-    }
-
-    const dialog = findConfirmationDialog(link);
-
-    if (!dialog) {
-        return;
-    }
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const dialog = document.getElementById(link.dataset.confirmDialog);
+    if (!(dialog instanceof HTMLDialogElement)) return;
 
     event.preventDefault();
-
-    if (await askForConfirmation(dialog)) {
-        window.location.assign(link.href);
-    }
+    if (await openDialog(dialog)) window.location.assign(link.href);
 });
 
-const confirmedForms = new WeakSet();
+const acceptedForms = new WeakSet();
+const handledMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
 document.addEventListener('submit', async (event) => {
     const form = event.target;
+    if (!(form instanceof HTMLFormElement) || event.defaultPrevented || acceptedForms.has(form)) return;
 
-    if (!(form instanceof HTMLFormElement) || event.defaultPrevented || confirmedForms.has(form)) {
+    const submitter = event.submitter;
+    const customDialog = document.getElementById(form.dataset.confirmDialog ?? '');
+    let action = submitter?.dataset.confirmAction ?? form.dataset.confirmAction;
+    if (action === 'announcement') {
+        const status = form.elements.namedItem('status')?.value;
+        if (status === 'draft') action = 'draft';
+        if (status === 'arsip') action = 'update';
+    }
+    const method = (form.elements.namedItem('_method')?.value || form.method).toUpperCase();
+    const isMutation = handledMethods.includes(method);
+    const skipConfirmation = form.id === 'loginForm' || form.hasAttribute('data-skip-confirmation');
+    const requiresConfirmation = Boolean(customDialog || action || (isMutation && !skipConfirmation));
+    if (requiresConfirmation && !customDialog && !document.getElementById('site-confirmation')) return;
+    if ((requiresConfirmation || isMutation || form.hasAttribute('data-inline-validation')) && !validateInlineForm(form)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
         return;
     }
-
-    const dialog = findConfirmationDialog(form);
-
-    if (!dialog) {
-        return;
-    }
+    if (!requiresConfirmation) return;
 
     event.preventDefault();
+    event.stopImmediatePropagation();
+    const fallback = method === 'DELETE' ? 'delete' : ['PUT', 'PATCH'].includes(method) ? 'update' : 'save';
+    const confirmed = await (customDialog ? openDialog(customDialog) : confirmAction(action ?? fallback));
+    if (!confirmed || !form.isConnected || (submitter && submitter.form !== form)) return;
+    if (!form.dispatchEvent(new CustomEvent('confirmation:accepted', { cancelable: true }))) return;
 
-    if (!await askForConfirmation(dialog)) {
-        return;
+    acceptedForms.add(form);
+    try {
+        form.requestSubmit(submitter ?? undefined);
+    } finally {
+        acceptedForms.delete(form);
     }
-
-    const accepted = new CustomEvent('confirmation:accepted', { cancelable: true });
-
-    if (form.dispatchEvent(accepted)) {
-        confirmedForms.add(form);
-
-        try {
-            form.requestSubmit(event.submitter ?? undefined);
-        } finally {
-            confirmedForms.delete(form);
-        }
-    }
-});
+}, true);

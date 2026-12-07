@@ -9,7 +9,7 @@
         <p role="alert">{{ $message }}</p>
     @enderror
 
-    <form action="{{ route('pustakawan.kategori-buku.store') }}" method="POST" class="perpustakaan-category-form">
+    <form action="{{ route('pustakawan.kategori-buku.store') }}" method="POST" class="perpustakaan-category-form" data-confirm-action="category">
         @csrf
         <section class="perpustakaan-category-form-card">
             <header class="perpustakaan-category-form-heading"><div><h2>Formulir Kategori Pustaka</h2><p>Isi rincian klasifikasi buku di bawah ini secara lengkap</p></div><span><b>*</b> Bidang Wajib</span></header>

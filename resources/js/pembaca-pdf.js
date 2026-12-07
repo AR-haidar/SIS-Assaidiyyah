@@ -7,6 +7,7 @@ const reader = document.querySelector('[data-pdf-url]');
 const stage = reader.querySelector('.digital-reader-pdf-page');
 const canvas = reader.querySelector('[data-pdf-canvas]');
 const status = reader.querySelector('[data-pdf-status]');
+const error = reader.querySelector('[data-pdf-error]');
 const pageLabel = reader.querySelector('[data-pdf-page]');
 const pageTotal = reader.querySelector('[data-pdf-total]');
 const picker = reader.querySelector('[data-pdf-picker]');
@@ -74,10 +75,11 @@ async function renderPage() {
 
         canvas.hidden = false;
         status.hidden = true;
+        error.hidden = true;
     } catch {
         canvas.hidden = true;
-        status.textContent = 'Halaman PDF tidak dapat ditampilkan.';
-        status.hidden = false;
+        status.hidden = true;
+        error.hidden = false;
     } finally {
         rendering = false;
 
@@ -113,11 +115,17 @@ zoomIn.addEventListener('click', () => { zoom += 25; renderPage(); });
 portrait.addEventListener('change', renderPage);
 new ResizeObserver(renderPage).observe(stage);
 
-getDocument({ url: reader.dataset.pdfUrl, isEvalSupported: false }).promise
-    .then((document) => {
-        pdf = document;
-        return renderPage();
-    })
-    .catch(() => {
-        status.textContent = 'Naskah PDF tidak dapat dibuka.';
-    });
+async function loadPdf() {
+    error.hidden = true;
+    status.hidden = false;
+    try {
+        pdf = await getDocument({ url: reader.dataset.pdfUrl, isEvalSupported: false }).promise;
+        await renderPage();
+    } catch {
+        status.hidden = true;
+        error.hidden = false;
+    }
+}
+
+reader.querySelector('[data-pdf-retry]').addEventListener('click', () => pdf ? renderPage() : loadPdf());
+loadPdf();

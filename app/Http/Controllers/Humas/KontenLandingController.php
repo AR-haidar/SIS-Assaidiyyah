@@ -74,7 +74,11 @@ class KontenLandingController extends Controller
             'aktif' => $request->boolean('aktif', true),
         ]);
 
-        return back()->with('status', 'Data prestasi sekolah berhasil disimpan.');
+        return back()->with([
+            'status' => 'Data prestasi sekolah berhasil disimpan.',
+            'status_title' => $request->boolean('aktif', true)
+                ? 'Konten berhasil dipublikasikan.' : 'Draft berhasil disimpan.',
+        ]);
     }
 
     public function prestasiDestroy(PrestasiSekolah $prestasi): RedirectResponse

@@ -16,5 +16,6 @@
     <script>
         document.getElementById('sidebarToggle')?.addEventListener('click', () => document.getElementById('humasSidebar')?.classList.toggle('collapsed'));
     </script>
+<x-page-feedback />
 </body>
 </html>

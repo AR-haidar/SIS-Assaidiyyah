@@ -278,6 +278,7 @@
             sidebar.classList.toggle('collapsed');
         });
     </script>
+<x-page-feedback />
 </body>
 
 </html>

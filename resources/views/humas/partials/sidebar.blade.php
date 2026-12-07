@@ -1,9 +1,9 @@
 <aside class="siswa-sidebar" id="humasSidebar">
-    <a class="humas-sidebar-brand" href="{{ url('/humas/dashboard') }}"><span class="humas-brand-mark">◈</span><span><strong>MI ASSA'IDIYYAH</strong><small>CMS Humas Portal</small></span></a>
+    <a class="humas-sidebar-brand shrink-0" href="{{ route('humas.dashboard') }}"><span class="humas-brand-mark">◈</span><span><strong>MI ASSA'IDIYYAH</strong><small>CMS Humas Portal</small></span></a>
     <a href="{{ url('/') }}" class="sidebar-home-link"><span aria-hidden="true">←</span><span>Kembali ke Beranda</span></a>
-    <nav class="sidebar-nav" aria-label="Navigasi Humas">
+    <nav class="sidebar-nav min-h-0 overflow-y-auto" aria-label="Navigasi Humas">
         <p class="humas-nav-label">Menu Utama</p>
-        <a href="{{ url('/humas/dashboard') }}" class="sidebar-nav-item {{ request()->is('humas/dashboard') ? 'active' : '' }}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+        <a href="{{ route('humas.dashboard') }}" class="sidebar-nav-item {{ request()->routeIs('humas.dashboard') ? 'active' : '' }}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
         <p class="humas-nav-label">Pengelolaan Landing Page</p>
         <a href="{{ url('/humas/beranda') }}" class="sidebar-nav-item {{ request()->is('humas/beranda') ? 'active' : '' }}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Beranda</a>
         <a href="{{ url('/humas/profil') }}" class="sidebar-nav-item {{ request()->is('humas/profil') ? 'active' : '' }}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg>Profil &amp; Visi Misi</a>
@@ -12,5 +12,5 @@
         <a href="{{ url('/humas/prestasi') }}" class="sidebar-nav-item {{ request()->is('humas/prestasi') ? 'active' : '' }}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 21 4-4 4 4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2zM8 7h8"/></svg>Prestasi Siswa</a>
         <a href="{{ url('/humas/kontak') }}" class="sidebar-nav-item {{ request()->is('humas/kontak') ? 'active' : '' }}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>Kontak</a>
     </nav>
-    <div class="sidebar-footer"><div class="sidebar-user-card"><div class="sidebar-user-avatar">H</div><div><div class="sidebar-user-name">Humas</div><div class="sidebar-user-meta">MI Assaidiyyah</div></div></div></div>
+    <x-sidebar-account peran="Humas" />
 </aside>

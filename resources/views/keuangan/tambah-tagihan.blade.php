@@ -18,12 +18,6 @@
             <p class="text-sm text-slate-600">Buat tagihan siswa per individu maupun massal per rombel</p>
         </header>
 
-        @if (session('status'))
-            <div role="status"
-                class="rounded-lg border-l-4 border-emerald-600 bg-emerald-50 p-4 text-sm text-emerald-900 shadow-sm">
-                <strong class="font-semibold">{{ session('status') }}</strong>
-            </div>
-        @endif
 
         @if ($errors->any())
             <div role="alert" class="rounded-lg border-l-4 border-rose-600 bg-rose-50 p-4 text-sm text-rose-900 shadow-sm">
@@ -36,7 +30,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('keuangan.tagihan.massal') }}"
+        <form method="POST" action="{{ route('keuangan.tagihan.massal') }}" data-confirm-action="bill"
             class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
             @csrf
 

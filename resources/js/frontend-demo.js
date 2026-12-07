@@ -1,3 +1,6 @@
+import { confirmAction } from './confirmation-dialog';
+import { notify, notifyOnNavigation } from './notifications';
+
 const read = key => JSON.parse(localStorage.getItem(`sis-demo-${key}`) || '[]');
 const write = (key, data) => localStorage.setItem(`sis-demo-${key}`, JSON.stringify(data));
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -123,6 +126,7 @@ document.querySelectorAll('select[name="kelas"]').forEach(select => {
 });
 
 document.querySelectorAll('[data-demo-form="invoice"]').forEach(form => {
+    form.dataset.confirmAction = 'bill';
     const type = form.elements.type;
     const custom = form.querySelector('[data-other-name]');
     const refreshType = () => { custom.classList.toggle('is-hidden', type.value !== 'Lainnya'); custom.querySelector('input').required = type.value === 'Lainnya'; };
@@ -130,43 +134,51 @@ document.querySelectorAll('[data-demo-form="invoice"]').forEach(form => {
     form.addEventListener('submit', event => {
         event.preventDefault(); const data = Object.fromEntries(new FormData(form));
         data.type = data.type === 'Lainnya' ? data.customType : data.type; data.status = 'Belum Dibayar';
-        const items = read('invoices'); items.push(data); write('invoices', items); form.reset(); refreshType(); renderInvoices(); alert('Tagihan disimpan pada data demonstrasi browser.');
+        const items = read('invoices'); items.push(data); write('invoices', items); form.reset(); refreshType(); renderInvoices(); notify('success', 'Tagihan berhasil dibuat', 'Tagihan contoh tersimpan di browser.');
     });
 });
 
 document.querySelectorAll('[data-demo-form="announcement"]').forEach(form => {
+    form.dataset.confirmAction = 'local-publish';
     const items = read('announcements'); const id = form.dataset.announcementId;
     if (id && items[id]) { form.elements.title.value = items[id].title; form.elements.publishedAt.value = items[id].publishedAt; form.elements.body.value = items[id].body; form.querySelector('[data-file-name]').textContent = items[id].attachment || 'Pilih foto atau dokumen'; }
-    form.querySelector('[data-delete-announcement]')?.addEventListener('click', () => {
-        if (!items[id] || !confirm('Yakin ingin menghapus pengumuman ini?')) return;
-        items.splice(Number(id), 1); write('announcements', items); alert('Pengumuman berhasil dihapus.'); location.href = '/keuangan/pengumuman';
+    form.querySelector('[data-delete-announcement]')?.addEventListener('click', async () => {
+        if (!items[id] || !await confirmAction('announcement-delete')) return;
+        items.splice(Number(id), 1); write('announcements', items); notifyOnNavigation('success', 'Pengumuman berhasil dihapus'); location.href = '/keuangan/pengumuman';
     });
     form.addEventListener('submit', event => {
         event.preventDefault(); const data = Object.fromEntries(new FormData(form)); data.attachment = form.elements.attachment.files[0]?.name || (id && items[id]?.attachment) || ''; 
         if (id && items[id]) items[id] = data; else items.push(data);
-        write('announcements', items); alert('Pengumuman tersimpan pada data demonstrasi browser.'); location.href = '/keuangan/pengumuman';
+        write('announcements', items); notifyOnNavigation('success', 'Pengumuman contoh tersimpan di browser'); location.href = '/keuangan/pengumuman';
     });
 });
 document.querySelectorAll('[data-student-placement]').forEach(form => {
+    form.dataset.confirmAction = 'class';
     const kelas = form.elements.kelas, rombel = form.elements.rombel;
     const update = () => { rombel.disabled = !kelas.value; rombel.options[0].textContent = kelas.value ? 'Pilih Rombel' : 'Pilih kelas terlebih dahulu'; };
     const saved = JSON.parse(localStorage.getItem('sis-demo-student-placements') || '{}')[form.dataset.studentPlacement];
     const current = saved || read('students')[Number(form.dataset.studentPlacement)];
     if (current) { kelas.value = current.kelas || current.grade || ''; update(); rombel.value = current.rombel || ''; }
     kelas.addEventListener('change', update); update();
-    form.addEventListener('submit', event => { event.preventDefault(); const data = Object.fromEntries(new FormData(form)); const placements = JSON.parse(localStorage.getItem('sis-demo-student-placements') || '{}'); placements[form.dataset.studentPlacement] = data; localStorage.setItem('sis-demo-student-placements', JSON.stringify(placements)); alert(`Penempatan siswa tersimpan: Kelas ${data.kelas}${data.rombel}.`); });
+    form.addEventListener('submit', event => { event.preventDefault(); const data = Object.fromEntries(new FormData(form)); const placements = JSON.parse(localStorage.getItem('sis-demo-student-placements') || '{}'); placements[form.dataset.studentPlacement] = data; localStorage.setItem('sis-demo-student-placements', JSON.stringify(placements)); notify('success', 'Penempatan siswa tersimpan', 'Kelas ' + data.kelas + data.rombel); });
 });
-document.querySelectorAll('[data-student-create]').forEach(form => form.addEventListener('submit', event => {
+document.querySelectorAll('[data-student-create]').forEach(form => {
+    form.dataset.confirmAction = 'student';
+    form.addEventListener('submit', event => {
     event.preventDefault(); const name = form.querySelector('.operator-student-biodata input[type="text"]')?.value || 'Siswa Baru';
     const grade = form.elements.kelas.value, rombel = form.elements.rombel.value; const students = read('students');
     students.push({ name, nisn: form.querySelectorAll('.operator-student-academic input[type="text"]')[1]?.value || '-', grade, rombel, gender: '—', status: 'Aktif' });
-    write('students', students); alert('Data siswa tersimpan pada data demonstrasi browser.'); location.href = '/operator/data-siswa';
-}));
-document.querySelectorAll('[data-demo-form="payment"]').forEach(form => form.addEventListener('submit', event => {
+        write('students', students); notifyOnNavigation('success', 'Data siswa contoh tersimpan di browser'); location.href = '/operator/data-siswa';
+    });
+});
+document.querySelectorAll('[data-demo-form="payment"]').forEach(form => {
+    form.dataset.confirmAction = 'payment';
+    form.addEventListener('submit', event => {
     event.preventDefault(); const data = Object.fromEntries(new FormData(form)); const items = read('payments'); items.push(data); write('payments', items);
     const invoices = read('invoices'); if (invoices[data.invoice] && data.status === 'Lunas') invoices[data.invoice].status = 'Lunas'; write('invoices', invoices);
-    renderKeuanganRows(); renderStudentInvoices(); alert('Pembayaran tersimpan pada data demonstrasi browser.'); form.reset();
-}));
+        renderKeuanganRows(); renderStudentInvoices(); notify('success', 'Pembayaran contoh tersimpan di browser'); form.reset();
+    });
+});
 document.querySelectorAll('input[type="file"]').forEach(input => input.addEventListener('change', () => { const target = input.closest('label')?.querySelector('[data-file-name]'); if (target) target.textContent = input.files[0]?.name || 'Pilih foto atau dokumen'; }));
 
 function renderInvoices() {
@@ -191,7 +203,7 @@ function renderStudentInvoices() {
     if (category && category !== 'all') items = items.filter(item => category === 'Lainnya' ? !['Infaq', 'Uang Buku', 'Wisata', 'Seragam'].includes(item.type) : item.type === category);
     if (status && status !== 'all') items = items.filter(item => item.status === ({ lunas: 'Lunas', belum: 'Belum Dibayar', pending: 'Menunggu Verifikasi', overdue: 'Jatuh Tempo' }[status] || status));
     body.innerHTML = items.length ? items.map(item => `<tr><td>${escapeHtml(item.type)}</td><td>Rp ${Number(item.amount).toLocaleString('id-ID')}</td><td>${escapeHtml(item.dueAt)}</td><td>${escapeHtml(item.status)}</td><td><button type="button" class="keuangan-button" data-invoice-detail="${escapeHtml(item.note || item.type)}">Lihat Detail</button></td></tr>`).join('') : `<tr><td colspan="5" class="spp-table-empty-container">Belum ada data tagihan untuk periode ini.</td></tr>`;
-    body.querySelectorAll('[data-invoice-detail]').forEach(button => button.addEventListener('click', () => alert(button.dataset.invoiceDetail)));
+    body.querySelectorAll('[data-invoice-detail]').forEach(button => button.addEventListener('click', () => notify('info', 'Detail Tagihan', button.dataset.invoiceDetail)));
 }
 function populatePaymentInvoices() {
     const select = document.querySelector('[data-demo-form="payment"] select[name="invoice"]'); if (!select) return;
@@ -280,7 +292,7 @@ function renderTeacherAttendance() {
     const year = form.elements.year.value;
     const filtered = rows.filter(row => row.name.toLowerCase().includes(search) && (!month || row.month === month) && (!year || row.year === year));
     body.innerHTML = filtered.length ? filtered.map(row => `<tr><td>${escapeHtml(row.name)}</td><td>${row.present}</td><td>${row.leave}</td><td>${row.sick}</td><td>${row.absent}</td><td><button type="button" class="keuangan-button" data-attendance-detail="${escapeHtml(row.name)}">Detail</button></td></tr>`).join('') : '<tr><td colspan="6" class="attendance-empty-cell">Tidak ada data absensi untuk filter ini.</td></tr>';
-    body.querySelectorAll('[data-attendance-detail]').forEach(button => button.addEventListener('click', () => alert(`Rekap absensi ${button.dataset.attendanceDetail}: hadir, izin, sakit, dan tanpa keterangan.`)));
+    body.querySelectorAll('[data-attendance-detail]').forEach(button => button.addEventListener('click', () => notify('info', 'Rekap Absensi ' + button.dataset.attendanceDetail, 'Hadir, izin, sakit, dan tanpa keterangan.')));
 }
 renderInvoices(); renderAnnouncements(); renderStudentInvoices(); populatePaymentInvoices(); renderOperatorStudents();
 renderKeuanganRows(); renderStudentAnnouncements(); renderTeacherAttendance();

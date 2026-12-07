@@ -89,7 +89,10 @@ class BukuController extends Controller
     {
         $this->simpan($request, $buku);
 
-        return redirect()->route('pustakawan.data-buku.index')->with('status', 'Perubahan buku berhasil disimpan.');
+        return redirect()->route('pustakawan.data-buku.index')->with([
+            'status' => 'Perubahan buku berhasil disimpan.',
+            'status_title' => 'Data buku berhasil diperbarui.',
+        ]);
     }
 
     public function destroy(Buku $buku): RedirectResponse
@@ -104,6 +107,7 @@ class BukuController extends Controller
         }
 
         return redirect()->route('pustakawan.data-buku.edit', $buku)
+            ->with('error_title', 'Gagal menghapus data')
             ->withErrors(['simpan' => 'Buku gagal dihapus. Silakan coba kembali.']);
     }
 

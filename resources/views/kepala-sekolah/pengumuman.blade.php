@@ -178,7 +178,7 @@
                             <td>{{ $item->status?->label() ?? ucfirst($statusVal) }}</td>
                             <td>
                                 <a href="{{ $urlEdit }}">Edit</a>
-                                <form method="POST" action="{{ $urlDestroy }}" class="inline">
+                                <form method="POST" action="{{ $urlDestroy }}" data-confirm-action="announcement-delete" class="inline">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit">Hapus</button>

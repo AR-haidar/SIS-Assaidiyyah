@@ -69,9 +69,6 @@
         <footer class="perpustakaan-list-footer">
             <span>
                 Menampilkan <strong>{{ $kategoriBuku->count() }}</strong> dari <strong>{{ $kategoriBuku->total() }}</strong> kategori
-                @if (session('status'))
-                    <br><span role="status">{{ session('status') }}</span>
-                @endif
             </span>
             <nav aria-label="Navigasi halaman">
                 @if ($kategoriBuku->previousPageUrl())

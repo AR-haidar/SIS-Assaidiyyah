@@ -36,7 +36,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data"
+        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" data-confirm-action="announcement"
             class="operator-announcement-create-form">
             @csrf
             @if ($isEdit)

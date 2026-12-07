@@ -116,7 +116,13 @@ class PembayaranController extends Controller
             );
         });
 
-        return back()->with('status', 'Status verifikasi pembayaran berhasil diperbarui.');
+        $disetujui = $validated['status_verifikasi'] === StatusVerifikasi::Disetujui->value;
+
+        return back()->with([
+            'status' => 'Status verifikasi pembayaran berhasil diperbarui.',
+            'status_title' => $disetujui ? 'Pembayaran berhasil diverifikasi dan dicatat.' : 'Permintaan perbaikan berhasil dicatat.',
+            'status_detail' => $disetujui ? 'Status tagihan siswa telah diperbarui.' : 'Alasan perbaikan tersedia pada tagihan siswa.',
+        ]);
     }
 
     public function bukti(

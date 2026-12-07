@@ -91,7 +91,7 @@
                             bawah</strong><small>Format JPG, PNG, WebP &bull; Maksimal 2MB</small></span>
                     <button type="button" data-teacher-pick>Choose File</button>
                     <span data-teacher-file-name>No file chosen</span>
-                    <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" data-teacher-create-photo
+                    <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" data-teacher-create-photo data-file-max-bytes="2097152"
                         aria-label="Pilih foto profil">
                 </span>
             </label>
@@ -106,8 +106,8 @@
 
             <footer>
                 <a href="{{ $urlIndex }}">Batal</a>
-                <button type="submit" name="aktif" value="0">Simpan Draft</button>
-                <button type="submit" class="primary" name="aktif" value="1">Publikasikan Sorotan</button>
+                <button type="submit" name="aktif" value="0" data-confirm-action="draft">Simpan Draft</button>
+                <button type="submit" class="primary" name="aktif" value="1" data-confirm-action="publish">Publikasikan Sorotan</button>
             </footer>
         </form>
     </section>

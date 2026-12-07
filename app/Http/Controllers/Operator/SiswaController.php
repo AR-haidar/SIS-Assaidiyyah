@@ -92,7 +92,7 @@ class SiswaController extends Controller
 
         $this->sinkronkanRombelDariRequest($request, $siswa, $aturRombelSiswa);
 
-        $flash = ['status' => 'Draf data siswa berhasil disimpan.'];
+        $flash = ['status' => 'Draf data siswa berhasil disimpan.', 'status_title' => 'Data siswa berhasil ditambahkan.'];
 
         if ($request->boolean('buat_akun')) {
             $hasilAkun = $kelolaAkunSiswa->buatAtauResetPin($siswa, $request->string('pin')->toString() ?: null);

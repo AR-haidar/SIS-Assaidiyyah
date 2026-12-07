@@ -20,9 +20,6 @@
             </div>
         </header>
 
-        @if (session('status'))
-            <div role="status">{{ session('status') }}</div>
-        @endif
 
         @if ($errors->any())
             <div role="alert">
@@ -46,7 +43,7 @@
                     <p class="humas-profile-help">Teks visi akan disorot pada kartu utama bagian profil landing page publik
                         dengan tipografi display.</p>
                     <label for="profileVision">Teks Utama Visi</label>
-                    <textarea id="profileVision" name="visi" maxlength="200" placeholder="Tuliskan visi madrasah">{{ old('visi', $profil->visi ?? '') }}</textarea>
+                    <textarea id="profileVision" name="visi" maxlength="200" required placeholder="Tuliskan visi madrasah">{{ old('visi', $profil->visi ?? '') }}</textarea>
                     <div class="humas-profile-count">
                         <span>Format: Teks lugas, inspiratif, 1-2 kalimat</span>
                         <span><b data-vision-count>{{ mb_strlen((string) old('visi', $profil->visi ?? '')) }}</b> / 200
@@ -87,9 +84,9 @@
 
             <footer class="humas-profile-actions">
                 <a href="{{ $urlDashboard }}">Batal</a>
-                <button type="submit" name="status" value="draft" data-profile-save="Draft">Simpan Draft</button>
+                <button type="submit" name="status" value="draft" data-profile-save="Draft" data-confirm-action="draft">Simpan Draft</button>
                 <button type="submit" name="status" value="terbit" class="primary"
-                    data-profile-save="Published">Publikasikan ke Landing Page</button>
+                    data-profile-save="Published" data-confirm-action="local-publish">Publikasikan ke Landing Page</button>
             </footer>
         </form>
     </section>

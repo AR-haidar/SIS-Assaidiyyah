@@ -13,12 +13,6 @@
             </a>
         </header>
 
-        @if (session('status'))
-            <div role="status"
-                class="rounded-lg border-l-4 border-emerald-600 bg-emerald-50 p-4 text-sm text-emerald-900 shadow-sm">
-                <strong class="font-semibold">{{ session('status') }}</strong>
-            </div>
-        @endif
 
         @if ($errors->any())
             <div role="alert"
@@ -229,7 +223,7 @@
                                         </a>
                                     @else
                                         <form method="POST"
-                                            action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}"
+                                            action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}" data-confirm-action="payment"
                                             class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 min-w-44">
                                             @csrf
                                             <input type="hidden" name="nominal"

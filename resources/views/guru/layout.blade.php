@@ -20,5 +20,6 @@
         const sidebar = document.getElementById('guruSidebar');
         toggleBtn.addEventListener('click', function () { sidebar.classList.toggle('collapsed'); });
     </script>
+<x-page-feedback />
 </body>
 </html>

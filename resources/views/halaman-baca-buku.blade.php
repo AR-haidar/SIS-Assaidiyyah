@@ -14,6 +14,10 @@
         <div class="digital-reader-pdf-page" @if ($pdf) tabindex="0" aria-label="Area naskah PDF" @endif>
             @if ($pdf)
                 <p class="digital-reader-paper digital-reader-message" data-pdf-status role="status">Memuat naskah PDF…</p>
+                <x-notification-card type="banner" title="Gagal memuat data" message="Naskah PDF tidak dapat ditampilkan saat ini."
+                    :dismissible="false" data-pdf-error hidden>
+                    <button type="button" class="notification-card__retry" data-pdf-retry>Coba Lagi</button>
+                </x-notification-card>
                 <canvas class="digital-reader-paper" data-pdf-canvas aria-label="Halaman PDF {{ $buku->judul }}" hidden></canvas>
             @else
                 <div class="digital-reader-paper digital-reader-message">

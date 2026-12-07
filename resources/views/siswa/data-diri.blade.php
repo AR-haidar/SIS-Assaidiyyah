@@ -191,9 +191,6 @@
                 <p class="dd-page-sub">Informasi biodata siswa</p>
             </div>
 
-            @if (session('status'))
-                <div role="status">{{ session('status') }}</div>
-            @endif
 
             @if ($errors->any())
                 <div role="alert">
@@ -545,6 +542,7 @@
             });
         }
     </script>
+<x-page-feedback />
 </body>
 
 </html>

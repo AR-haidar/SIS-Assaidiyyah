@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    @vite(['resources/css/landing.css', 'resources/js/landing.js'])
+    @vite(['resources/css/components/feedback.css', 'resources/js/app.js', 'resources/css/landing.css', 'resources/js/landing.js'])
 </head>
 <body class="landing-page">
 @php
@@ -251,12 +251,9 @@
                         @endif
                     </div>
                 </div>
-                <form class="landing-card landing-contact-form" method="POST" action="{{ route('publik.kontak.store') }}" novalidate>
+                <form class="landing-card landing-contact-form" method="POST" action="{{ route('publik.kontak.store') }}" novalidate data-confirm-action="contact">
                     @csrf
                     <h3>Kirim Pesan ke Tata Usaha</h3>
-                    @if (session('pesan_kontak_status'))
-                        <p class="landing-contact-status" role="status">{{ session('pesan_kontak_status') }}</p>
-                    @endif
                     @foreach ($kolomKontak as $nama => [$label, $autocomplete, $batas])
                         <div class="landing-field">
                             <label for="landing-contact-{{ $nama }}">{{ $label }}</label>
@@ -327,5 +324,6 @@
     </header>
     <p data-landing-detail-description></p>
 </dialog>
+<x-page-feedback />
 </body>
 </html>

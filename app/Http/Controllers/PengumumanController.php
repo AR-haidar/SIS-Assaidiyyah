@@ -120,7 +120,14 @@ class PengumumanController extends Controller
 
         return redirect()
             ->route($this->prefixRoute().'pengumuman.index')
-            ->with('status', 'Pengumuman berhasil disimpan.');
+            ->with([
+                'status' => 'Pengumuman berhasil disimpan.',
+                'status_title' => match ($data['status']) {
+                    StatusPengumuman::Terbit->value => 'Pengumuman berhasil dipublikasikan.',
+                    StatusPengumuman::Draft->value => 'Draft berhasil disimpan.',
+                    default => 'Pengumuman berhasil disimpan.',
+                },
+            ]);
     }
 
     private function prefixRoute(?Request $request = null): string
