@@ -4,9 +4,11 @@ namespace Tests\Feature\Pustakawan;
 
 use App\Models\KategoriBuku;
 use App\Models\Pengguna;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Tests\TestCase;
 
 class KategoriBukuTest extends TestCase
@@ -68,7 +70,7 @@ class KategoriBukuTest extends TestCase
                 ->assertSee('action="'.$index.'" method="GET"', false)
                 ->assertSee('name="q" value="'.$kata.'"', false)
                 ->assertSee('<header class="perpustakaan-list-toolbar perpustakaan-category-toolbar">', false)
-                ->assertSee('type="submit" form="pencarian-kategori"', false)
+                ->assertSee('<label class="perpustakaan-list-select">', false)
                 ->assertSee('<div class="perpustakaan-list-scroll perpustakaan-category-table-scroll"', false);
         }
 
@@ -101,8 +103,11 @@ class KategoriBukuTest extends TestCase
         $this->get(route('pustakawan.kategori-buku.index', ['q' => $kata, 'status' => '']))
             ->assertOk()->assertSee($sel($aktif), false)->assertSee($sel($nonaktif), false)
             ->assertDontSee($sel($dihapus), false)
-            ->assertSee('aria-label="Filter kategori"', false)
-            ->assertDontSee('name="status"', false);
+            ->assertSee('aria-label="Status kategori"', false)
+            ->assertDontSee('popovertarget="filter-status-kategori"', false)
+            ->assertSee('name="status" form="pencarian-kategori"', false)
+            ->assertSee('href="'.route('pustakawan.kategori-buku.index').'" class="perpustakaan-list-filter-action action-button action-button--quiet" data-category-reset', false)
+            ->assertSee('Atur Ulang');
 
         foreach (['active' => [$aktif, $nonaktif], 'inactive' => [$nonaktif, $aktif]] as $status => [$cocok, $lain]) {
             $tanpaKata = route('pustakawan.kategori-buku.index', ['status' => $status]);
@@ -115,6 +120,36 @@ class KategoriBukuTest extends TestCase
                 ->assertViewHas('kategoriBuku', fn ($daftar) => $daftar->isNotEmpty()
                     && $daftar->every(fn ($kategori) => $kategori->aktif === ($status === 'active')));
         }
+    }
+
+    public function test_live_search_kategori_mengurutkan_kecocokan_dan_menoleransi_typo(): void
+    {
+        $this->masukSebagaiPustakawan();
+        $persis = KategoriBuku::create(['nama' => 'Petualangan']);
+        $sebagian = KategoriBuku::create(['nama' => 'Anekdot Petualangan']);
+        $typo = KategoriBuku::create(['nama' => 'Antologi Petualongan']);
+        $nonaktif = KategoriBuku::create(['nama' => 'Petualangan Lama', 'aktif' => false]);
+        $lain = KategoriBuku::create(['nama' => 'Puisi']);
+        $dihapus = KategoriBuku::create(['nama' => 'Petualangan Dihapus']);
+        $dihapus->delete();
+        $sel = fn (KategoriBuku $kategori) => '<td>'.$kategori->nama.'</td>';
+        $cari = fn (string $q, string $status = 'active') => $this->get(
+            route('pustakawan.kategori-buku.index', ['q' => $q, 'status' => $status]),
+            ['X-Category-List-Fragment' => '1'],
+        );
+
+        $cari('  pEtUaLaNgAn  ')->assertOk()->assertHeader('X-Category-Total', '3')
+            ->assertSeeInOrder([$sel($persis), $sel($sebagian), $sel($typo)], false)
+            ->assertDontSee($sel($nonaktif), false)->assertDontSee($sel($dihapus), false)
+            ->assertDontSee('<html', false);
+        $cari('tuala')->assertOk()->assertSee($sel($persis), false);
+
+        foreach (['petualagn', 'petualangn', 'petualangann', 'petualangam'] as $kata) {
+            $cari($kata)->assertOk()->assertSee($sel($persis), false)->assertDontSee($sel($lain), false);
+        }
+
+        $cari('petualagn', 'inactive')->assertOk()->assertSee($sel($nonaktif), false)->assertDontSee($sel($persis), false);
+        $cari('')->assertOk()->assertSee($sel($lain), false)->assertDontSee($sel($nonaktif), false);
     }
 
     public function test_pagination_kategori_mempertahankan_pencarian_dan_status(): void
@@ -139,6 +174,106 @@ class KategoriBukuTest extends TestCase
             ->assertSee('name="q" value="'.$kata.'"', false)
             ->assertViewHas('filter', ['q' => $kata, 'status' => 'active'])
             ->assertSee('<td>'.$kata.' 13</td>', false);
+    }
+
+    public function test_edit_memuat_kategori_yang_dipilih_dan_menyimpan_perubahan(): void
+    {
+        $this->masukSebagaiPustakawan();
+        $nama = (string) Str::uuid();
+        $kategori = KategoriBuku::create(['nama' => $nama, 'deskripsi' => 'Deskripsi lama', 'aktif' => false]);
+        $lain = KategoriBuku::create(['nama' => (string) Str::uuid()]);
+        $edit = route('pustakawan.kategori-buku.edit', $kategori);
+        $update = route('pustakawan.kategori-buku.update', $kategori);
+        $index = route('pustakawan.kategori-buku.index');
+
+        $this->get(route('pustakawan.kategori-buku.index', ['q' => $nama]), ['X-Category-List-Fragment' => '1'])
+            ->assertOk()->assertSee('href="'.$edit.'" class="perpustakaan-book-edit-link action-button">Edit', false);
+        $this->get($edit)->assertOk()
+            ->assertSee('action="'.$update.'" method="POST"', false)
+            ->assertSee('name="_method" value="PUT"', false)
+            ->assertSee('name="nama" value="'.$nama.'"', false)
+            ->assertSee('Deskripsi lama')
+            ->assertSee('value="inactive" checked', false)
+            ->assertSee('data-confirm-dialog="konfirmasi-edit-kategori"', false)
+            ->assertSee('Simpan perubahan kategori?')
+            ->assertSee('form="hapus-kategori"', false)
+            ->assertSee('action="'.route('pustakawan.kategori-buku.destroy', $kategori).'"', false)
+            ->assertSee('data-confirm-dialog="konfirmasi-hapus-kategori"', false)
+            ->assertSee('name="_method" value="DELETE"', false)
+            ->assertSee('href="'.$index.'" class="action-button">Batal', false)
+            ->assertDontSee($lain->nama);
+
+        $data = ['nama' => $nama, 'deskripsi' => 'Deskripsi terbaru', 'category_status' => 'active'];
+        $this->put($update, $data)->assertRedirect($index)
+            ->assertSessionHas('status', 'Kategori buku berhasil diperbarui.');
+        $this->assertDatabaseHas('kategori_buku', ['id' => $kategori->id, 'nama' => $nama, 'deskripsi' => 'Deskripsi terbaru', 'aktif' => true]);
+        $this->get($index)->assertOk()
+            ->assertSee('<dialog class="confirmation-dialog" data-category-notice', false)
+            ->assertSee('<p id="notifikasi-kategori-pesan">Kategori buku berhasil diperbarui.</p>', false)
+            ->assertSee('Deskripsi terbaru');
+
+        $namaBaru = (string) Str::uuid();
+        $this->put($update, ['nama' => $namaBaru, 'category_status' => 'inactive'] + $data)->assertRedirect($index);
+        $this->assertDatabaseHas('kategori_buku', ['id' => $kategori->id, 'nama' => $namaBaru, 'aktif' => false]);
+        $this->assertDatabaseHas('kategori_buku', ['id' => $lain->id, 'nama' => $lain->nama]);
+    }
+
+    public function test_update_menolak_nama_duplikat_spasi_dan_status_tidak_valid(): void
+    {
+        $this->masukSebagaiPustakawan();
+        $kategori = KategoriBuku::create(['nama' => (string) Str::uuid()]);
+        $lain = KategoriBuku::create(['nama' => (string) Str::uuid()]);
+        $edit = route('pustakawan.kategori-buku.edit', $kategori);
+        $update = route('pustakawan.kategori-buku.update', $kategori);
+        $data = ['nama' => $kategori->nama, 'deskripsi' => 'Tidak boleh disimpan', 'category_status' => 'active'];
+
+        foreach (['   ', str_repeat('a', 101), $lain->nama] as $invalid) {
+            $this->from($edit)->put($update, ['nama' => $invalid] + $data)
+                ->assertRedirect($edit)->assertSessionHasErrors('nama');
+        }
+        $this->from($edit)->put($update, ['category_status' => 'lainnya'] + $data)
+            ->assertRedirect($edit)->assertSessionHasErrors('category_status')->assertSessionMissing('status');
+        $this->get($edit)->assertOk()
+            ->assertSee('<dialog class="confirmation-dialog" data-category-notice', false)
+            ->assertSee('Kategori buku gagal diperbarui.')
+            ->assertSee('Status kategori buku harus aktif atau nonaktif.');
+        $this->assertDatabaseHas('kategori_buku', ['id' => $kategori->id, 'nama' => $kategori->nama, 'deskripsi' => null]);
+
+        $kategori->delete();
+        $this->get($edit)->assertNotFound();
+        $this->put($update, $data)->assertNotFound();
+    }
+
+    public function test_kegagalan_sistem_saat_update_mempertahankan_data_lama_tanpa_pesan_sukses(): void
+    {
+        $this->masukSebagaiPustakawan();
+        $kategori = KategoriBuku::create(['nama' => (string) Str::uuid(), 'deskripsi' => 'Data lama', 'aktif' => true]);
+        KategoriBuku::updated(function () {
+            throw new QueryException('pgsql', 'update kategori_buku', [], new RuntimeException('Kegagalan database uji'));
+        });
+
+        $edit = route('pustakawan.kategori-buku.edit', $kategori);
+        $pesan = 'Kategori buku gagal diperbarui. Silakan coba lagi.';
+        $this->put(route('pustakawan.kategori-buku.update', $kategori), [
+            'nama' => (string) Str::uuid(), 'deskripsi' => 'Perubahan gagal', 'category_status' => 'inactive',
+        ])->assertRedirect($edit)->assertSessionHasErrors(['simpan' => $pesan])->assertSessionMissing('status');
+        $this->get($edit)->assertOk()->assertSee($pesan)->assertSee('Perubahan gagal');
+        $this->assertDatabaseHas('kategori_buku', [
+            'id' => $kategori->id, 'nama' => $kategori->nama, 'deskripsi' => 'Data lama', 'aktif' => true,
+        ]);
+    }
+
+    public function test_edit_dan_update_hanya_dapat_diakses_pustakawan(): void
+    {
+        $kategori = KategoriBuku::create(['nama' => (string) Str::uuid()]);
+        $edit = route('pustakawan.kategori-buku.edit', $kategori);
+        $update = route('pustakawan.kategori-buku.update', $kategori);
+
+        $this->get($edit)->assertRedirectToRoute('login');
+        $this->put($update)->assertRedirectToRoute('login');
+        $this->actingAs(new Pengguna)->withSession(['peran_aktif' => 'siswa']);
+        $this->get($edit)->assertForbidden();
+        $this->put($update)->assertForbidden();
     }
 
     public function test_input_tidak_valid_ditolak_termasuk_nama_kategori_yang_dihapus(): void

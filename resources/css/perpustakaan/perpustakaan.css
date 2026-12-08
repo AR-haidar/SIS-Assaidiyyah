@@ -31,6 +31,9 @@ body.siswa-page.perpustakaan-page {
 .perpustakaan-page .sidebar-toggle-btn {
     width: 36px;
     height: 36px;
+    flex: none;
+    align-self: flex-end;
+    margin: 8px;
     background-color: transparent;
     border: 0;
     border-radius: 5px;
@@ -82,7 +85,23 @@ body.siswa-page.perpustakaan-page {
 }
 
 .perpustakaan-page .sidebar-nav {
-    padding: 24px 8px;
+    padding: 0 8px 24px;
+}
+
+.perpustakaan-sidebar-menu {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.perpustakaan-page .siswa-sidebar.is-collapsed {
+    width: 53px;
+    overflow: hidden;
+    box-shadow: none;
+}
+
+.perpustakaan-page .siswa-sidebar.is-collapsed .perpustakaan-sidebar-menu {
+    display: none;
 }
 
 .perpustakaan-page .sidebar-nav-item {
@@ -118,24 +137,9 @@ body.siswa-page.perpustakaan-page {
     --action-text: #536b89;
 }
 
-@media (width > 768px) {
-    .perpustakaan-page .siswa-sidebar.is-toggled {
-        width: 0;
-        visibility: hidden;
-        overflow: hidden;
-        border-right: 0;
-    }
-}
-
 @media (max-width: 768px) {
-    .perpustakaan-page .siswa-sidebar {
-        transform: translateX(-100%);
-        visibility: hidden;
-    }
-
-    .perpustakaan-page .siswa-sidebar.is-toggled {
-        transform: translateX(0);
-        visibility: visible;
+    .perpustakaan-page .siswa-layout {
+        padding-inline-start: 53px;
     }
 }
 
@@ -194,6 +198,52 @@ body.siswa-page.perpustakaan-page {
 .perpustakaan-collection-heading h2{margin:0;color:#173f75;font-size:20px;line-height:1.35;font-weight:600}
 .perpustakaan-collection-heading p{margin:2px 0 0;color:#7185a1;font-size:12px;line-height:1.4}
 .perpustakaan-catalog-card{min-height:300px;overflow:hidden;border:1px solid #edf1f6;border-radius:8px;background:#fff}
+
+.perpustakaan-catalog-card .perpustakaan-dashboard-book-grid {
+    --landing-surface: #f2f5f8;
+    --landing-muted: #536b89;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    padding: clamp(12px, 1.6vw, 20px);
+}
+
+.perpustakaan-dashboard-book-grid .dlib-public-book-card {
+    min-width: 0;
+    border-color: #e0e8f3;
+    overflow-wrap: anywhere;
+}
+
+.perpustakaan-dashboard-book-grid .dlib-public-book-text h3 {
+    color: #173f75;
+    font-weight: 700;
+}
+
+.perpustakaan-dashboard-book-grid .dlib-public-cover img[hidden] + small {
+    position: static;
+}
+
+.perpustakaan-dashboard-category {
+    max-width: 100%;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: var(--action-secondary-background);
+    color: #185aa9;
+    font-size: .77rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.perpustakaan-dashboard-read {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 6px 13px;
+    border-radius: 5px;
+    font-size: .85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
 .perpustakaan-catalog-toolbar{min-height:52px;padding:0 18px;display:flex;align-items:center;gap:8px;background:#f8fafc}
 .perpustakaan-catalog-toolbar h3{margin:0 auto 0 0;color:#173f75;font-size:13px;font-weight:500}
 .perpustakaan-search{width:248px;height:34px;padding:0 10px;display:flex;align-items:center;gap:7px;background:#fff;color:#a2afc0}
@@ -332,7 +382,7 @@ body.siswa-page.perpustakaan-page {
 }
 
 .perpustakaan-category-toolbar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 260px) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, .85fr) auto;
 }
 
 .perpustakaan-category-toolbar-heading {
@@ -445,7 +495,7 @@ body.siswa-page.perpustakaan-page {
 }
 
 .perpustakaan-book-table-scroll { --list-table-width: 690px; }
-.perpustakaan-category-table-scroll { --list-table-width: 580px; }
+.perpustakaan-category-table-scroll { --list-table-width: 640px; }
 
 .perpustakaan-list-scroll th,
 .perpustakaan-list-row > td {
@@ -470,7 +520,8 @@ body.siswa-page.perpustakaan-page {
 .perpustakaan-book-table-scroll th:last-child { width: 11%; }
 .perpustakaan-category-table-scroll th:nth-child(2) { width: 25%; }
 .perpustakaan-category-table-scroll th:nth-child(4) { width: 17%; }
-.perpustakaan-category-table-scroll th:last-child { width: 15%; }
+.perpustakaan-category-table-scroll th:nth-child(5) { width: 15%; }
+.perpustakaan-category-table-scroll th:last-child { width: 12%; }
 
 .perpustakaan-list-row > td {
     border-bottom: 1px solid var(--list-border);
@@ -584,12 +635,14 @@ body.siswa-page.perpustakaan-page {
 
     .perpustakaan-book-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .perpustakaan-book-filters > .perpustakaan-list-search { grid-column: 1 / -1; }
+    .perpustakaan-category-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+    .perpustakaan-category-toolbar-heading { grid-column: 1 / -1; }
 }
 
 @container (max-width: 30rem) {
     .perpustakaan-list-heading h1 { font-size: 19px; }
     .perpustakaan-category-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
-    .perpustakaan-category-toolbar-heading { grid-column: 1 / -1; }
+    .perpustakaan-category-toolbar > .perpustakaan-list-search { grid-column: 1 / -1; }
 
     .perpustakaan-list-toolbar,
     .perpustakaan-list-footer {

@@ -7,6 +7,7 @@ use App\Models\Buku;
 use App\Models\KategoriBuku;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -14,30 +15,73 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PerpustakaanDigitalController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
         $filter = $request->validate([
             'q' => ['nullable', 'string', 'max:'.Buku::MAKS_JUDUL_KARAKTER],
             'kategori' => ['nullable', 'integer', Rule::exists('kategori_buku', 'id')->where('aktif', true)->whereNull('dihapus_pada')],
         ]);
 
-        $katalog = $this->katalog()
-            ->when(isset($filter['q']), function ($query) use ($filter): void {
-                $pola = '%'.addcslashes($filter['q'], '\\%_').'%';
-                $query->where(fn ($query) => $query->whereLike('judul', $pola)->orWhereLike('penulis', $pola));
-            })
-            ->when(isset($filter['kategori']), fn ($query) => $query->whereHas('kategori', fn ($query) => $query->whereKey($filter['kategori'])))
-            ->latest(Buku::CREATED_AT)
+        $query = $this->katalog()
+            ->when(isset($filter['kategori']), fn ($query) => $query->whereHas('kategori', fn ($query) => $query->whereKey($filter['kategori'])));
+
+        $kata = trim($filter['q'] ?? '');
+        if ($kata !== '') {
+            $pola = '%'.addcslashes($kata, '\\%_').'%';
+            $typo = $this->polaTypo($kata);
+            $query->where(function (Builder $query) use ($pola, $typo): void {
+                $query->whereLike('judul', $pola)->orWhereLike('penulis', $pola);
+                if ($typo !== null) {
+                    $query->orWhereRaw('judul ~* ? OR penulis ~* ?', [$typo, $typo]);
+                }
+            })->orderByRaw(
+                'CASE WHEN lower(judul) = lower(?) OR lower(penulis) = lower(?) THEN 0
+                      WHEN judul ILIKE ? OR penulis ILIKE ? THEN 1 ELSE 2 END',
+                [$kata, $kata, $pola, $pola],
+            );
+        }
+
+        $katalog = $query->latest(Buku::CREATED_AT)
             ->orderByDesc('id')
             ->get()
             ->filter(fn (Buku $buku) => $this->tersedia($buku->naskah))
             ->each(fn (Buku $buku) => $buku->setRelation('sampul', $this->sampulTersedia($buku->sampul)));
 
-        return view('perpustakaan-digital', [
-            'katalog' => $katalog,
+        $data = ['katalog' => $katalog, 'filter' => $filter];
+
+        if ($request->header('X-Public-Library-Fragment') === '1') {
+            return response()->view('perpustakaan.partials.hasil-katalog-publik', $data)
+                ->header('Vary', 'X-Public-Library-Fragment');
+        }
+
+        return response()->view('perpustakaan-digital', $data + [
             'kategoriBuku' => KategoriBuku::where('aktif', true)->orderBy('nama')->get(['id', 'nama']),
-            'filter' => $filter,
-        ]);
+        ])->header('Vary', 'X-Public-Library-Fragment');
+    }
+
+    private function polaTypo(string $kata): ?string
+    {
+        if (! preg_match('/\A\p{L}{4,32}\z/u', $kata)) {
+            return null;
+        }
+
+        $huruf = mb_str_split($kata);
+        $varian = [$kata.'[[:alpha:]]'];
+        // Pertukaran huruf pada awalan panjang boleh diikuti maksimal dua huruf.
+        $akhiran = count($huruf) >= 8 ? '[[:alpha:]]{0,2}' : '';
+
+        foreach ($huruf as $i => $karakter) {
+            $awal = implode('', array_slice($huruf, 0, $i));
+            $sisa = implode('', array_slice($huruf, $i + 1));
+            $varian[] = $awal.$sisa;
+            $varian[] = $awal.'[[:alpha:]]'.$sisa;
+            $varian[] = $awal.'[[:alpha:]]'.$karakter.$sisa;
+            if (isset($huruf[$i + 1]) && $karakter !== $huruf[$i + 1]) {
+                $varian[] = $awal.$huruf[$i + 1].$karakter.implode('', array_slice($huruf, $i + 2)).$akhiran;
+            }
+        }
+
+        return '\\m(?:'.implode('|', array_unique($varian)).')\\M';
     }
 
     public function detail(int $bookId): View

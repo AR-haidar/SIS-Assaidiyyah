@@ -7,13 +7,6 @@
                 <span class="topbar-system-name">Sistem Informasi Madrasah</span>
             </span>
         </a>
-        <button type="button" class="sidebar-toggle-btn action-button action-button--quiet" id="sidebarToggle" aria-controls="perpustakaanSidebar"
-            aria-label="Menu perpustakaan" aria-expanded="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M3 6h18M3 12h18M3 18h18" />
-            </svg>
-        </button>
     </div>
     <div class="topbar-right">
         <div class="topbar-semester-box">

@@ -15,8 +15,7 @@
     const narrowScreen = window.matchMedia('(max-width: 768px)');
 
     function updateSidebar(expanded) {
-        const defaultExpanded = !narrowScreen.matches;
-        perpustakaanSidebar.classList.toggle('is-toggled', expanded !== defaultExpanded);
+        perpustakaanSidebar.classList.toggle('is-collapsed', !expanded);
         sidebarToggle.setAttribute('aria-expanded', String(expanded));
     }
 
