@@ -128,6 +128,49 @@ class PerpustakaanDigitalTest extends TestCase
         $this->get($naskah)->assertForbidden();
     }
 
+    public function test_live_search_katalog_memprioritaskan_kecocokan_dan_mematuhi_akses_buku(): void
+    {
+        $pengguna = $this->buatPengguna();
+        $cari = fn (string $q, array $filter = []) => $this->get(
+            route('publik.perpustakaan.index', ['q' => $q] + $filter),
+            ['X-Public-Library-Fragment' => '1'],
+        );
+        $cari('Petualangan')->assertRedirectToRoute('login');
+        $this->actingAs($pengguna);
+        Storage::fake('local');
+
+        $pdf = $this->buatBerkas($pengguna, 'application/pdf', '%PDF-1.4');
+        $persis = $this->buatBuku($pengguna, $pdf, ['judul' => 'Petualangan']);
+        $sebagian = $this->buatBuku($pengguna, $pdf, ['judul' => 'Kumpulan Petualangan']);
+        $typo = $this->buatBuku($pengguna, $pdf, ['judul' => 'Kisah Petualongan']);
+        $penulis = $this->buatBuku($pengguna, $pdf, ['judul' => 'Kumpulan Pantun', 'penulis' => 'Nafisa']);
+        $draf = $this->buatBuku($pengguna, $pdf, ['judul' => 'Petualangan Draf', 'status_publikasi' => 'draft']);
+        $dihapus = $this->buatBuku($pengguna, $pdf, ['judul' => 'Petualangan Terhapus']);
+        $dihapus->delete();
+        $tanpaBerkas = $this->buatBuku($pengguna, $this->buatBerkas($pengguna, 'application/pdf'), ['judul' => 'Petualangan Hilang']);
+        $mimeSalah = $this->buatBuku($pengguna, $this->buatBerkas($pengguna, 'text/plain', 'Isi'), ['judul' => 'Petualangan Teks']);
+        $kategori = KategoriBuku::create(['nama' => (string) Str::uuid()]);
+        $persis->kategori()->attach($kategori->id);
+
+        $judul = fn (Buku $buku) => '<h3>'.$buku->judul.'</h3>';
+        $cari('  pETUALangaN  ')->assertOk()
+            ->assertSeeInOrder([$judul($persis), $judul($sebagian), $judul($typo)], false)
+            ->assertSee(route('publik.perpustakaan.buku.detail', $persis->id))
+            ->assertDontSee($judul($draf), false)->assertDontSee($judul($dihapus), false)
+            ->assertDontSee($judul($tanpaBerkas), false)->assertDontSee($judul($mimeSalah), false)
+            ->assertDontSee('<html', false);
+        foreach (['petualagn', 'petualangn', 'petualangann', 'petualangam'] as $kata) {
+            $cari($kata)->assertOk()->assertSee($judul($persis), false)->assertDontSee($judul($penulis), false);
+        }
+        foreach (['TUALA', 'fisa', 'nafias'] as $kata) {
+            $cari($kata)->assertOk()->assertSee($judul($kata === 'TUALA' ? $persis : $penulis), false);
+        }
+        $cari('petualagn', ['kategori' => $kategori->id])->assertOk()
+            ->assertSee($judul($persis), false)->assertDontSee($judul($sebagian), false);
+        $cari('qzxw tidak cocok')->assertOk()->assertSee('Buku Tidak Ditemukan');
+        $cari('')->assertOk()->assertSee($judul($persis), false)->assertSee($judul($penulis), false);
+    }
+
     private function buatPengguna(): Pengguna
     {
         return Pengguna::create([

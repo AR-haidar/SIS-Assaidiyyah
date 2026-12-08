@@ -49,7 +49,8 @@ class DashboardPerpustakaanTest extends TestCase
             ->assertOk()
             ->assertSee('<h2>Total Buku</h2><strong class="perpustakaan-summary-total">'.($totalBuku + 4).'</strong>', false)
             ->assertSee('<h2>Total Kategori</h2><strong class="perpustakaan-summary-total">'.($totalKategori + 2).'</strong>', false)
-            ->assertSee('class="dlib-public-book-card"', false)
+            ->assertSee('class="dlib-panel dlib-public-book-card"', false)
+            ->assertDontSee('ID: '.$baru->id)
             ->assertSee('Kategori: '.$kategori->nama)
             ->assertSee('E-Book PDF')
             ->assertSee('href="'.route('publik.perpustakaan.buku.baca', $baru->id).'"', false)
@@ -81,6 +82,37 @@ class DashboardPerpustakaanTest extends TestCase
             ->assertSee('href="'.route('pustakawan.data-buku.create').'"', false);
 
         $this->get(route('pustakawan.data-buku.create'))->assertOk();
+    }
+
+    public function test_pencarian_katalog_memprioritaskan_hasil_persis_lalu_sebagian_dan_typo(): void
+    {
+        $pengguna = $this->masukSebagaiPustakawan();
+        $naskah = Berkas::create([
+            'nama_asli' => 'uji.pdf',
+            'path' => 'perpustakaan/naskah/'.Str::uuid().'.pdf',
+            'mime' => 'application/pdf',
+            'ukuran_byte' => 100,
+            'diunggah_oleh' => $pengguna->id,
+        ]);
+        $atribut = ['penulis' => 'Sastrawan', 'status_publikasi' => 'aktif', 'naskah_berkas_id' => $naskah->id, 'dibuat_oleh' => $pengguna->id];
+        $persis = Buku::create(['judul' => 'Novel'] + $atribut);
+        $sebagian = Buku::create(['judul' => 'Kumpulan Novel Sejarah'] + $atribut);
+        $typo = Buku::create(['judul' => 'Kisah Noval', 'penulis' => 'Nafisa'] + $atribut);
+        Buku::create(['judul' => 'Novel Draf Rahasia', 'status_publikasi' => 'draft'] + $atribut);
+        $lain = Buku::create(['judul' => 'Kumpulan Pantun'] + $atribut);
+        $lain->kategori()->attach(KategoriBuku::create(['nama' => 'ArsipSejarah'])->id);
+
+        $cari = fn (string $q) => $this->get(route('pustakawan.dashboard', ['q' => $q]), ['X-Catalog-Fragment' => '1']);
+        $cari('  nOvEl  ')->assertOk()->assertSeeInOrder([
+            '<h3>'.$persis->judul.'</h3>', '<h3>'.$sebagian->judul.'</h3>', '<h3>'.$typo->judul.'</h3>',
+        ], false)->assertDontSee('Novel Draf Rahasia')->assertDontSee('<html', false);
+
+        foreach (['novle', 'novell', 'nove', 'noval', 'novl'] as $kata) {
+            $cari($kata)->assertOk()->assertSee('<h3>Novel</h3>', false)->assertDontSee($lain->judul);
+        }
+        $cari('nafias')->assertOk()->assertSee($typo->judul)->assertDontSee($lain->judul);
+        $cari('ArsipSejarah')->assertOk()->assertSee('Buku Tidak Ditemukan');
+        $cari('   ')->assertOk()->assertSee($persis->judul)->assertSee($lain->judul);
     }
 
     public function test_navigasi_dashboard_dan_hak_akses_pustakawan(): void

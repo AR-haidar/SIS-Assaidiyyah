@@ -1,4 +1,12 @@
 <aside class="siswa-sidebar" id="perpustakaanSidebar">
+    <button type="button" class="sidebar-toggle-btn action-button action-button--quiet" id="sidebarToggle"
+        aria-controls="perpustakaanSidebarMenu" aria-label="Menu perpustakaan" aria-expanded="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+    </button>
+    <div id="perpustakaanSidebarMenu" class="perpustakaan-sidebar-menu">
     <nav class="sidebar-nav" aria-label="Navigasi Perpustakaan">
         <a href="{{ route('pustakawan.dashboard') }}"
             class="sidebar-nav-item {{ request()->routeIs('pustakawan.dashboard') ? 'active' : '' }}"
@@ -54,6 +62,7 @@
                 </button>
             </form>
         </div>
+    </div>
     </div>
 </aside>
 <x-confirmation-dialog
