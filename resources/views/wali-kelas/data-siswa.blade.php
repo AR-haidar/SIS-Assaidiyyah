@@ -1,316 +1,534 @@
-@php
-    $waliNama = $waliNama ?? (auth()->user()?->nama ?? 'Wali Kelas');
-    $waliNip = $waliNip ?? ($pegawai->nip ?? ($pegawai->nuptk ?? '-'));
-    $rombelLabel = $rombelLabel ?? ($rombel->nama ?? 'Kelas -');
-    $tahunAjaranLabel = $tahunAjaranLabel ?? ($tahunAjaran->nama ?? 'Semester Ganjil');
-    $daftarSiswa = $daftarSiswa ?? collect();
-    $statistik = $statistik ?? [
-        'total' => $daftarSiswa->count(),
-        'laki_laki' => $daftarSiswa
-            ->filter(fn($s) => strtolower((string) ($s->jenis_kelamin ?? '')) === 'laki-laki')
-            ->count(),
-        'perempuan' => $daftarSiswa
-            ->filter(fn($s) => strtolower((string) ($s->jenis_kelamin ?? '')) === 'perempuan')
-            ->count(),
-    ];
-    $filterSearch = (string) request('search', '');
-    $filterStatus = (string) request('status', 'all');
-    $filterGender = (string) request('gender', 'all');
-    $indexUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.siswa.index')
-        ? route('wali_kelas.siswa.index')
-        : (\Illuminate\Support\Facades\Route::has('wali_kelas.data_siswa.index')
-            ? route('wali_kelas.data_siswa.index')
-            : url('/wali-kelas/data-siswa'));
-@endphp
-<!DOCTYPE html>
-<html lang="id">
+@extends('wali-kelas.layout')
+@section('title', 'Data Siswa Kelas Binaan')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Siswa - SIS MI Assa'idiyyah</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/js/app.js'])
-</head>
+@section('content')
+    @php
+        $rombelLabel = $rombelLabel ?? ($rombel->nama ?? 'Kelas -');
+        $tahunAjaranLabel =
+            $tahunAjaranLabel ?? ($tahunAjaran->kode ?? ($tahunAjaran->nama ?? ($rombel?->tahunAjaran?->kode ?? '-')));
+        $semesterLabel = $semesterLabel ?? ($semester->nama ?? 'Semester Ganjil');
 
-<body class="siswa-page wali-page">
-    <header class="siswa-topbar">
-        <div class="topbar-left">
-            <button class="sidebar-toggle-btn" id="sidebarToggle" title="Buka/Tutup Sidebar"
-                aria-label="Buka atau tutup sidebar">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <line x1="3" y1="6" x2="21" y2="6" />
-                    <line x1="3" y1="12" x2="21" y2="12" />
-                    <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
-            </button>
-            <a href="{{ url('/') }}" class="topbar-brand-wrap">
-                <div class="topbar-logo-slot" title="Logo MI Assa'idiyyah">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                        <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        $daftarSiswa = $daftarSiswa ?? collect();
+        $isPaginator = $daftarSiswa instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+        $statistik = $statistik ?? [
+            'total' => $isPaginator ? $daftarSiswa->total() : $daftarSiswa->count(),
+            'laki_laki' => $daftarSiswa
+                ->filter(function ($s) {
+                    $jk = is_object($s->jenis_kelamin ?? null)
+                        ? $s->jenis_kelamin->value ?? ''
+                        : (string) ($s->jenis_kelamin ?? '');
+                    return in_array(strtolower($jk), ['laki-laki', 'l'], true);
+                })
+                ->count(),
+            'perempuan' => $daftarSiswa
+                ->filter(function ($s) {
+                    $jk = is_object($s->jenis_kelamin ?? null)
+                        ? $s->jenis_kelamin->value ?? ''
+                        : (string) ($s->jenis_kelamin ?? '');
+                    return in_array(strtolower($jk), ['perempuan', 'p'], true);
+                })
+                ->count(),
+        ];
+
+        $filterSearch = (string) request('search', '');
+        $filterStatus = (string) request('status', 'all');
+        $filterGender = (string) request('gender', 'all');
+
+        $indexUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.siswa.index')
+            ? route('wali_kelas.siswa.index')
+            : (\Illuminate\Support\Facades\Route::has('wali_kelas.data_siswa.index')
+                ? route('wali_kelas.data_siswa.index')
+                : url('/wali-kelas/data-siswa'));
+    @endphp
+
+    <style>
+        .wali-siswa-page {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            width: 100%;
+            max-width: none;
+        }
+
+        .wali-siswa-page .wali-page-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            width: 100%;
+        }
+
+        .wali-siswa-page .wali-page-head h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .wali-siswa-page .wali-page-head p {
+            margin: 4px 0 0;
+            font-size: 13.5px;
+            color: #64748b;
+        }
+
+        .wali-siswa-page .wali-stat-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            width: 100%;
+        }
+
+        .wali-siswa-page .wali-stat-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .wali-siswa-page .wali-stat-ico {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 11px;
+            background: #eff6ff;
+            color: #2563eb;
+            flex-shrink: 0;
+        }
+
+        .wali-siswa-page .wali-stat-ico.is-sky {
+            background: #f0f9ff;
+            color: #0284c7;
+        }
+
+        .wali-siswa-page .wali-stat-ico.is-rose {
+            background: #fff1f2;
+            color: #e11d48;
+        }
+
+        .wali-siswa-page .wali-stat-text {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .wali-siswa-page .wali-stat-text span {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+
+        .wali-siswa-page .wali-stat-text strong {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .wali-siswa-page .wali-panel {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+        }
+
+        .wali-siswa-page .wali-panel-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .wali-siswa-page .wali-panel-head h2 {
+            margin: 0;
+            font-size: 15.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .wali-siswa-page .wali-panel-body {
+            padding: 18px 20px;
+        }
+
+        .wali-siswa-page .wali-filter-form {
+            display: grid;
+            grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) auto auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .wali-siswa-page .wali-field {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .wali-siswa-page .wali-field svg {
+            position: absolute;
+            left: 12px;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .wali-siswa-page .wali-field input,
+        .wali-siswa-page .wali-field select {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 40px;
+            padding: 0 12px 0 36px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+            font-size: 13px;
+            color: #0f172a;
+        }
+
+        .wali-siswa-page .wali-field input:focus,
+        .wali-siswa-page .wali-field select:focus {
+            outline: 0;
+            background: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .wali-siswa-page .wali-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 40px;
+            padding: 0 16px;
+            border: 1px solid #1d4ed8;
+            border-radius: 10px;
+            background: #1d4ed8;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .wali-siswa-page .wali-btn-primary:hover {
+            background: #1e40af;
+        }
+
+        .wali-siswa-page .wali-btn-reset {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .wali-siswa-page .wali-btn-reset:hover {
+            background: #f1f5f9;
+        }
+
+        .wali-siswa-page .wali-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .wali-siswa-page table.wali-grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .wali-siswa-page table.wali-grid-table thead th {
+            padding: 11px 14px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        .wali-siswa-page table.wali-grid-table tbody td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+
+        .wali-siswa-page table.wali-grid-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .wali-siswa-page .wali-action-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .wali-siswa-page .wali-action-link:hover {
+            background: #dbeafe;
+        }
+
+        .wali-siswa-page .wali-empty-state {
+            padding: 40px 16px;
+            text-align: center;
+        }
+
+        .wali-siswa-page .wali-empty-state strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14.5px;
+            color: #0f172a;
+        }
+
+        .wali-siswa-page .wali-empty-state p {
+            margin: 0 auto;
+            max-width: 440px;
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .wali-siswa-page .wali-panel-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 20px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        @media (max-width: 1024px) {
+            .wali-siswa-page .wali-stat-row {
+                grid-template-columns: 1fr;
+            }
+
+            .wali-siswa-page .wali-filter-form {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            .wali-siswa-page .wali-filter-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <section class="wali-siswa-page">
+        <header class="wali-page-head">
+            <div>
+                <h1>Data Siswa Kelas Binaan</h1>
+                <p>Daftar peserta didik pada {{ $rombelLabel }} &bull; Tahun Ajaran {{ $tahunAjaranLabel }}
+                    ({{ $semesterLabel }})</p>
+            </div>
+        </header>
+
+        <section class="wali-stat-row" aria-label="Ringkasan data siswa">
+            <div class="wali-stat-box">
+                <span class="wali-stat-ico" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                     </svg>
+                </span>
+                <div class="wali-stat-text">
+                    <span>Total Siswa</span>
+                    <strong>{{ $statistik['total'] ?? 0 }} Siswa</strong>
                 </div>
-                <div class="topbar-brand-text">
-                    <span class="topbar-school-name">MI Assaidiyyah</span>
-                    <span class="topbar-system-name">Sistem Informasi Madrasah</span>
-                </div>
-            </a>
-        </div>
-        <div class="topbar-right">
-            <div class="topbar-semester-box">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                </svg>
-                <span>Tahun Ajaran</span>
-                <span class="semester-badge">{{ $tahunAjaranLabel }}</span>
             </div>
-            <div class="topbar-divider"></div>
-            <div class="topbar-user-info">
-                <span class="topbar-user-role">Wali Kelas</span>
-                <span class="topbar-user-nip">NIP. {{ $waliNip }}</span>
-            </div>
-            <div class="topbar-avatar-box" title="Profil Wali Kelas">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                </svg>
-            </div>
-        </div>
-    </header>
 
-    <div class="siswa-layout">
-        <aside class="siswa-sidebar" id="waliSidebar">
-            <a href="{{ url('/') }}" class="sidebar-home-link" aria-label="Kembali ke beranda">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                    <path d="M20 12H9" />
-                    <path d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4" />
-                </svg>
-                <span>Kembali ke Beranda</span>
-            </a>
-            <nav class="sidebar-nav" aria-label="Navigasi wali kelas">
-                <a href="{{ \Illuminate\Support\Facades\Route::has('wali_kelas.dashboard') ? route('wali_kelas.dashboard') : url('/wali-kelas/dashboard') }}"
-                    class="sidebar-nav-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="3" width="7" height="7" rx="1" />
-                        <rect x="14" y="3" width="7" height="7" rx="1" />
-                        <rect x="3" y="14" width="7" height="7" rx="1" />
-                        <rect x="14" y="14" width="7" height="7" rx="1" />
+            <div class="wali-stat-box">
+                <span class="wali-stat-ico is-sky" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                     </svg>
-                    Dashboard
-                </a>
-                <a href="{{ $indexUrl }}" class="sidebar-nav-item active" aria-current="page">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                        <circle cx="10" cy="7" r="4" />
-                        <path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                </span>
+                <div class="wali-stat-text">
+                    <span>Siswa Laki-laki</span>
+                    <strong>{{ $statistik['laki_laki'] ?? 0 }} Siswa</strong>
+                </div>
+            </div>
+
+            <div class="wali-stat-box">
+                <span class="wali-stat-ico is-rose" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                     </svg>
-                    Data Siswa
-                </a>
-                <a href="{{ \Illuminate\Support\Facades\Route::has('wali_kelas.presensi.index') ? route('wali_kelas.presensi.index') : url('/wali-kelas/presensi-absensi') }}"
-                    class="sidebar-nav-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="4" width="18" height="18" rx="2" />
-                        <line x1="16" y1="2" x2="16" y2="6" />
-                        <line x1="8" y1="2" x2="8" y2="6" />
-                        <line x1="3" y1="10" x2="21" y2="10" />
-                        <path d="m9 16 2 2 4-4" />
-                    </svg>
-                    Presensi &amp; Absensi
-                </a>
-                <a href="{{ \Illuminate\Support\Facades\Route::has('wali_kelas.keuangan.index') ? route('wali_kelas.keuangan.index') : url('/wali-kelas/keuangan-spp') }}"
-                    class="sidebar-nav-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <rect x="2" y="5" width="20" height="14" rx="2" />
-                        <line x1="2" y1="10" x2="22" y2="10" />
-                        <path d="M16 15h2" />
-                    </svg>
-                    Keuangan &amp; Tagihan
-                </a>
-            </nav>
-            <div class="sidebar-footer">
-                <div class="sidebar-user-card">
-                    <div class="sidebar-user-avatar">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                </span>
+                <div class="wali-stat-text">
+                    <span>Siswa Perempuan</span>
+                    <strong>{{ $statistik['perempuan'] ?? 0 }} Siswi</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="wali-panel" aria-label="Filter dan daftar siswa kelas binaan">
+            <header class="wali-panel-head">
+                <h2>Filter &amp; Daftar Siswa</h2>
+            </header>
+
+            <div class="wali-panel-body" style="padding-bottom:14px;">
+                <form method="GET" action="{{ $indexUrl }}" class="wali-filter-form" aria-label="Filter data siswa">
+                    <label class="wali-field">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+                        <input id="studentSearch" type="search" name="search" value="{{ $filterSearch }}"
+                            placeholder="Cari nama siswa atau NISN..." aria-label="Cari nama siswa atau NISN">
+                    </label>
+
+                    <label class="wali-field">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 4h16l-6 7v6l-4 3v-9z" />
+                        </svg>
+                        <select id="studentStatus" name="status" aria-label="Filter status kesiswaan">
+                            <option value="all" @selected($filterStatus === 'all')>Semua Status Kesiswaan</option>
+                            <option value="aktif" @selected($filterStatus === 'aktif')>Aktif</option>
+                            <option value="pindah" @selected($filterStatus === 'pindah')>Pindah</option>
+                            <option value="lulus" @selected($filterStatus === 'lulus')>Lulus</option>
+                        </select>
+                    </label>
+
+                    <label class="wali-field">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                             stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="8" r="4" />
                             <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                         </svg>
-                    </div>
-                    <div>
-                        <div class="sidebar-user-name">{{ $waliNama }}</div>
-                        <div class="sidebar-user-meta">{{ $rombelLabel }}</div>
-                    </div>
-                </div>
+                        <select id="studentGender" name="gender" aria-label="Filter jenis kelamin">
+                            <option value="all" @selected($filterGender === 'all')>Jenis Kelamin (Semua)</option>
+                            <option value="laki-laki" @selected($filterGender === 'laki-laki')>Laki-laki</option>
+                            <option value="perempuan" @selected($filterGender === 'perempuan')>Perempuan</option>
+                        </select>
+                    </label>
+
+                    <button class="wali-btn-primary" type="submit">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                        </svg>
+                        <span>Terapkan Filter</span>
+                    </button>
+
+                    <a class="wali-btn-reset" id="resetStudentFilters" href="{{ $indexUrl }}">Reset</a>
+                </form>
             </div>
-        </aside>
 
-        <main class="siswa-main wali-main wali-data-main">
-            <header class="wali-page-heading wali-data-heading">
-                <h1>Data Siswa Kelas Binaan</h1>
-            </header>
+            <div class="wali-table-wrap">
+                <table class="wali-grid-table">
+                    <thead>
+                        <tr>
+                            <th style="width:52px;">No</th>
+                            <th>Nama Siswa</th>
+                            <th>NISN</th>
+                            <th>Kelas</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($daftarSiswa as $i => $siswa)
+                            @php
+                                $noUrut = $isPaginator ? $daftarSiswa->firstItem() + $i : $i + 1;
+                                $kelasSiswa =
+                                    $siswa->rombel_nama ??
+                                    (optional($siswa->keanggotaanRombel->first()?->rombel)->nama ?? $rombelLabel);
+                                $statusLabel =
+                                    $siswa->status_kesiswaan_nama ??
+                                    ($siswa->statusKesiswaan?->nama ??
+                                        ($siswa->status_data?->label() ?? ($siswa->status_data?->value ?? 'Aktif')));
+                            @endphp
+                            <tr>
+                                <td>{{ $noUrut }}</td>
+                                <td><strong>{{ $siswa->nama_lengkap ?? '-' }}</strong></td>
+                                <td>{{ $siswa->nisn ?? '-' }}</td>
+                                <td>{{ $kelasSiswa }}</td>
+                                <td>{{ $statusLabel }}</td>
+                                <td>
+                                    @if (\Illuminate\Support\Facades\Route::has('wali_kelas.presensi.index'))
+                                        <a class="wali-action-link"
+                                            href="{{ route('wali_kelas.presensi.index', ['siswa_id' => $siswa->getKey()]) }}">Presensi</a>
+                                    @else
+                                        <span>-</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="wali-empty-state">
+                                    <strong>Belum Ada Data Siswa Dimuat</strong>
+                                    <p>Daftar peserta didik kelas binaan akan disinkronkan langsung dari basis data
+                                        kesiswaan madrasah.</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
 
-            <section class="wali-data-stat-grid" aria-label="Ringkasan data siswa">
-                <article class="wali-data-stat-card"><span>TOTAL SISWA</span>
-                    <p>{{ $statistik['total'] ?? 0 }} Siswa</p>
-                </article>
-                <article class="wali-data-stat-card"><span>SISWA LAKI-LAKI</span>
-                    <p>{{ $statistik['laki_laki'] ?? 0 }} Siswa</p>
-                </article>
-                <article class="wali-data-stat-card"><span>SISWA PEREMPUAN</span>
-                    <p>{{ $statistik['perempuan'] ?? 0 }} Siswi</p>
-                </article>
-            </section>
-
-            <form method="GET" action="{{ $indexUrl }}" class="wali-data-filter"
-                aria-label="Filter data siswa">
-                <label class="wali-data-search">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="m20 20-4-4" />
-                    </svg>
-                    <input id="studentSearch" type="search" name="search" value="{{ $filterSearch }}"
-                        placeholder="Cari nama siswa atau NISN..." aria-label="Cari nama siswa">
-                </label>
-                <label class="wali-data-select-label">
-                    <span class="sr-only">Status kesiswaan</span>
-                    <select id="studentStatus" name="status" aria-label="Filter status kesiswaan">
-                        <option value="all" @selected($filterStatus === 'all')>Semua Status Kesiswaan</option>
-                        <option value="aktif" @selected($filterStatus === 'aktif')>Aktif</option>
-                        <option value="pindah" @selected($filterStatus === 'pindah')>Pindah</option>
-                        <option value="lulus" @selected($filterStatus === 'lulus')>Lulus</option>
-                    </select>
-                </label>
-                <label class="wali-data-select-label">
-                    <span class="sr-only">Jenis kelamin</span>
-                    <select id="studentGender" name="gender" aria-label="Filter jenis kelamin">
-                        <option value="all" @selected($filterGender === 'all')>Jenis Kelamin (Semua)</option>
-                        <option value="laki-laki" @selected($filterGender === 'laki-laki')>Laki-laki</option>
-                        <option value="perempuan" @selected($filterGender === 'perempuan')>Perempuan</option>
-                    </select>
-                </label>
-                <button class="wali-data-apply" type="submit">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-                    </svg>
-                    Terapkan Filter
-                </button>
-                <a class="wali-data-reset" id="resetStudentFilters" href="{{ $indexUrl }}">Reset</a>
-            </form>
-
-            <section class="wali-data-table-card" aria-label="Daftar siswa kelas binaan">
-                @if ($daftarSiswa->isNotEmpty())
-                    <div class="wali-data-table-scroll">
-                        <table class="wali-data-table">
-                            <thead>
-                                <tr>
-                                    <th>No</th>
-                                    <th>Nama Siswa</th>
-                                    <th>NISN</th>
-                                    <th>Kelas</th>
-                                    <th>Status</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($daftarSiswa as $i => $siswa)
-                                    @php
-                                        $noUrut = method_exists($daftarSiswa, 'firstItem')
-                                            ? $daftarSiswa->firstItem() + $i
-                                            : $i + 1;
-                                        $kelasSiswa =
-                                            $siswa->rombel_nama ??
-                                            (optional($siswa->keanggotaanRombel->first()?->rombel)->nama ??
-                                                $rombelLabel);
-                                        $statusLabel =
-                                            $siswa->status_kesiswaan_nama ??
-                                            ($siswa->statusKesiswaan?->nama ??
-                                                ($siswa->status_data?->label() ??
-                                                    ($siswa->status_data?->value ?? 'Aktif')));
-                                    @endphp
-                                    <tr>
-                                        <td>{{ $noUrut }}</td>
-                                        <td>{{ $siswa->nama_lengkap ?? '-' }}</td>
-                                        <td>{{ $siswa->nisn ?? '-' }}</td>
-                                        <td>{{ $kelasSiswa }}</td>
-                                        <td>{{ $statusLabel }}</td>
-                                        <td>
-                                            @if (\Illuminate\Support\Facades\Route::has('wali_kelas.presensi.index'))
-                                                <a
-                                                    href="{{ route('wali_kelas.presensi.index', ['siswa_id' => $siswa->getKey()]) }}">Presensi</a>
-                                            @else
-                                                <span>-</span>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                    @if (method_exists($daftarSiswa, 'links'))
-                        <div>{{ $daftarSiswa->withQueryString()->links() }}</div>
-                    @endif
-                @else
-                    <div class="wali-data-table-scroll">
-                        <table class="wali-data-table">
-                            <thead>
-                                <tr>
-                                    <th>No</th>
-                                    <th>Nama Siswa</th>
-                                    <th>NISN</th>
-                                    <th>Kelas</th>
-                                    <th>Status</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                        </table>
-                    </div>
-                    <div class="wali-data-empty">
-                        <strong>Belum Ada Data Siswa Dimuat</strong>
-                        <p>Daftar peserta didik kelas binaan akan disinkronkan langsung dari<br class="desktop-break">
-                            basis data kesiswaan madrasah.</p>
-                    </div>
+            <footer class="wali-panel-foot">
+                <span>
+                    Menampilkan
+                    <strong>{{ $daftarSiswa->count() }}</strong>{{ $isPaginator ? ' dari ' . $daftarSiswa->total() : '' }}
+                    siswa
+                </span>
+                @if ($isPaginator && $daftarSiswa->hasPages())
+                    <div>{{ $daftarSiswa->withQueryString()->links() }}</div>
                 @endif
-            </section>
-        </main>
-    </div>
-
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('waliSidebar');
-        if (toggleBtn && sidebar) {
-            toggleBtn.addEventListener('click', function() {
-                sidebar.classList.toggle('collapsed');
-            });
-        }
-    </script>
-</body>
-
-</html>
+            </footer>
+        </section>
+    </section>
+@endsection
