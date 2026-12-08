@@ -38,3 +38,7 @@ Route::get('data-pegawai', [PegawaiController::class, 'index'])->name('data-pega
 Route::get('data-pegawai/arsip', [PegawaiController::class, 'arsip'])->name('data-pegawai.arsip');
 Route::get('data-pegawai/tambah', [PegawaiController::class, 'create'])->name('data-pegawai.create');
 Route::get('data-pegawai/{pegawai}/edit', [PegawaiController::class, 'edit'])->name('data-pegawai.edit');
+
+// Kompatibilitas URL lama
+Route::redirect('data-guru', '/operator/data-pegawai');
+Route::redirect('data-guru/tambah', '/operator/data-pegawai/tambah');

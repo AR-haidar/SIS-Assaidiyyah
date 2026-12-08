@@ -530,6 +530,20 @@
             color: #64748b;
         }
 
+        .operator-ann .operator-sasaran-list {
+            margin: 0;
+            padding-left: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-size: 13px;
+            color: #1e293b;
+        }
+
+        .operator-ann .operator-sasaran-list li {
+            line-height: 1.35;
+        }
+
         @media (max-width: 1024px) {
             .operator-ann .operator-ann-stats {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -769,7 +783,40 @@
                                 </td>
                                 <td>{{ $item->tanggal_terbit ? \Carbon\Carbon::parse($item->tanggal_terbit)->format('d/m/Y') : '—' }}
                                 </td>
-                                <td>{{ $item->sasaran ?? 'Umum' }}</td>
+                                <td>
+                                    @php
+                                        $sasaranItems = [];
+
+                                        if (!empty($item->sasaran_list) && is_array($item->sasaran_list)) {
+                                            $sasaranItems = $item->sasaran_list;
+                                        } elseif ($item->sasaran instanceof \Illuminate\Support\Collection) {
+                                            $sasaranItems = $item->sasaran
+                                                ->map(fn($r) => $r->jenis_sasaran ?? 'Sasaran')
+                                                ->all();
+                                        } elseif (is_array($item->sasaran ?? null)) {
+                                            $sasaranItems = $item->sasaran;
+                                        } elseif (is_string($item->sasaran ?? null) && trim($item->sasaran) !== '') {
+                                            $decoded = json_decode($item->sasaran, true);
+                                            $sasaranItems = is_array($decoded)
+                                                ? array_map(
+                                                    fn($r) => is_array($r)
+                                                        ? $r['jenis_sasaran'] ?? 'Sasaran'
+                                                        : (string) $r,
+                                                    $decoded,
+                                                )
+                                                : array_filter(array_map('trim', explode(',', $item->sasaran)));
+                                        }
+
+                                        if ($sasaranItems === []) {
+                                            $sasaranItems = ['Umum'];
+                                        }
+                                    @endphp
+                                    <ul class="operator-sasaran-list">
+                                        @foreach ($sasaranItems as $s)
+                                            <li>{{ $s }}</li>
+                                        @endforeach
+                                    </ul>
+                                </td>
                                 <td>
                                     <span class="operator-badge {{ $badgeClass }}">{{ $statusLabel }}</span>
                                 </td>
