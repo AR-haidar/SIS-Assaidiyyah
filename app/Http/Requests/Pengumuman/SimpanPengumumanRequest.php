@@ -25,7 +25,7 @@ class SimpanPengumumanRequest extends FormRequest
         $sasaran = $this->input('sasaran');
         if (is_array($sasaran)) {
             $sasaranClean = array_values(array_filter(array_map(
-                static fn($item): string => is_scalar($item) ? trim((string) $item) : '',
+                static fn ($item): string => is_scalar($item) ? trim((string) $item) : '',
                 $sasaran
             )));
 

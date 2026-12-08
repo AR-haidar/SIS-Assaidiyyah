@@ -7,7 +7,33 @@
     $waliNama =
         $waliNama ??
         ($penggunaAktif?->nama_tampil ?? ($penggunaAktif?->nama_lengkap ?? ($penggunaAktif?->nama ?? 'Wali Kelas')));
-    $rombelLabel = $rombelLabel ?? ($rombel->nama ?? '-');
+
+    $rombelDariVariabel = $rombelTerpilih ?? ($rombel ?? null);
+    $rombelNamaVariabel = is_object($rombelDariVariabel)
+        ? $rombelDariVariabel->nama ?? null
+        : (is_array($rombelDariVariabel)
+            ? $rombelDariVariabel['nama'] ?? null
+            : null);
+
+    if (!isset($rombelLabel) || trim((string) $rombelLabel) === '' || $rombelLabel === '-') {
+        if (!empty($rombelNamaVariabel)) {
+            $rombelLabel = (string) $rombelNamaVariabel;
+        } elseif ($penggunaAktif !== null && class_exists(\App\Models\Rombel::class)) {
+            $rombelLabel =
+                \App\Models\Rombel::query()
+                    ->whereHas('waliKelas', fn($q) => $q->where('pengguna_id', $penggunaAktif->getKey()))
+                    ->orderByDesc('id')
+                    ->value('nama') ?? '-';
+        } else {
+            $rombelLabel = '-';
+        }
+    }
+
+    $teksKelasSidebar =
+        $rombelLabel !== '-' && !str_starts_with((string) $rombelLabel, 'Kelas ')
+            ? 'Kelas ' . $rombelLabel
+            : (string) $rombelLabel;
+
     $inisial = mb_strtoupper(mb_substr(trim((string) $waliNama), 0, 1));
 
     $dashboardUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.dashboard')
@@ -184,7 +210,7 @@
                 <div class="sidebar-user-name wali-sidebar-name" title="{{ $waliNama }}">{{ $waliNama }}
                 </div>
                 <div class="sidebar-user-meta wali-sidebar-sub">
-                    {{ $rombelLabel !== '-' && !str_starts_with((string) $rombelLabel, 'Kelas ') ? 'Kelas ' . $rombelLabel : $rombelLabel }}
+                    {{ $teksKelasSidebar }}
                 </div>
             </div>
         </div>

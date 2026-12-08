@@ -19,12 +19,20 @@ class PresensiSiswaController extends Controller
 {
     public function index(Request $request): View
     {
+        /** @var Pengguna $pengguna */
+        $pengguna = $request->user();
         $tanggalInput = trim((string) $request->query('tanggal', now()->format('Y-m-d')));
         $tanggal = $this->normalisasiTanggal($tanggalInput);
         $rombelId = $request->query('rombel_id');
 
+        $peranAktif = (string) ($request->session()->get('peran_aktif') ?? '');
+        $isWaliKelas = $peranAktif === 'wali_kelas' || $pengguna->punyaPeran('wali_kelas');
+
         $daftarRombel = Rombel::query()
             ->with('tahunAjaran')
+            ->when($isWaliKelas, function ($q) use ($pengguna): void {
+                $q->whereHas('waliKelas', fn ($sub) => $sub->where('pengguna_id', $pengguna->getKey()));
+            })
             ->orderByDesc('id')
             ->get();
 
@@ -32,25 +40,29 @@ class PresensiSiswaController extends Controller
             ? $daftarRombel->firstWhere('id', (int) $rombelId)
             : $daftarRombel->first();
 
-        $daftarSiswa = Siswa::query()
-            ->with([
-                'presensi' => fn ($q) => $q->whereDate('tanggal', $tanggal),
-                'keanggotaanRombel.rombel',
-            ])
-            ->when($rombelTerpilih instanceof Rombel, function ($q) use ($rombelTerpilih): void {
-                $q->whereHas('keanggotaanRombel', fn ($sub) => $sub->where('rombel_id', $rombelTerpilih->getKey()));
-            })
-            ->orderBy('nama_lengkap')
-            ->get();
+        if ($isWaliKelas && ! ($rombelTerpilih instanceof Rombel)) {
+            $rombelTerpilih = $daftarRombel->first();
+        }
 
-        $rekapHarian = PresensiSiswa::query()
-            ->whereDate('tanggal', $tanggal)
-            ->when($rombelTerpilih instanceof Rombel, function ($q) use ($rombelTerpilih): void {
-                $q->whereHas('siswa.keanggotaanRombel', fn ($sub) => $sub->where('rombel_id', $rombelTerpilih->getKey()));
-            })
-            ->get();
+        $daftarSiswa = ($rombelTerpilih instanceof Rombel)
+            ? Siswa::query()
+                ->with([
+                    'presensi' => fn ($q) => $q->whereDate('tanggal', $tanggal),
+                    'keanggotaanRombel.rombel',
+                ])
+                ->whereHas('keanggotaanRombel', fn ($sub) => $sub->where('rombel_id', $rombelTerpilih->getKey()))
+                ->orderBy('nama_lengkap')
+                ->get()
+            : collect();
 
-        return view('presensi.siswa.index', [
+        $rekapHarian = ($rombelTerpilih instanceof Rombel)
+            ? PresensiSiswa::query()
+                ->whereDate('tanggal', $tanggal)
+                ->whereHas('siswa.keanggotaanRombel', fn ($sub) => $sub->where('rombel_id', $rombelTerpilih->getKey()))
+                ->get()
+            : collect();
+
+        return view('wali-kelas.input-presensi', [
             'tanggal' => $tanggal,
             'daftarRombel' => $daftarRombel,
             'rombelTerpilih' => $rombelTerpilih,
@@ -154,6 +166,28 @@ class PresensiSiswaController extends Controller
                 'status' => (string) $item['status'],
                 'keterangan' => $item['keterangan'] ?? null,
             ];
+        }
+
+        $peranAktif = (string) ($request->session()->get('peran_aktif') ?? '');
+        $isWaliKelas = $peranAktif === 'wali_kelas' || $pengguna->punyaPeran('wali_kelas');
+
+        if ($isWaliKelas) {
+            $rombelIdsDiampu = Rombel::query()
+                ->whereHas('waliKelas', fn ($q) => $q->where('pengguna_id', $pengguna->getKey()))
+                ->pluck('id');
+
+            $siswaIdsDiizinkan = Siswa::query()
+                ->whereHas('keanggotaanRombel', fn ($q) => $q->whereIn('rombel_id', $rombelIdsDiampu))
+                ->pluck('id')
+                ->flip();
+
+            foreach ($daftarItem as $item) {
+                if (! $siswaIdsDiizinkan->has((int) $item['siswa_id'])) {
+                    return back()->withErrors([
+                        'presensi' => ['Terdapat siswa di luar kelas binaan Anda.'],
+                    ]);
+                }
+            }
         }
 
         $catatPresensiSiswa->handle(

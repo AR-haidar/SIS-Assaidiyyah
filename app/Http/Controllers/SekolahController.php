@@ -162,8 +162,8 @@ class SekolahController extends Controller
             }
 
             $butirBersih = collect($validated['misi'] ?? [])
-                ->map(fn($item): string => trim((string) $item))
-                ->filter(fn(string $item): bool => $item !== '')
+                ->map(fn ($item): string => trim((string) $item))
+                ->filter(fn (string $item): bool => $item !== '')
                 ->values();
 
             MisiSekolah::query()->delete();

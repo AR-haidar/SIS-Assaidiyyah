@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\WaliKelas\KeuanganSiswaController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/keuangan-spp', 'wali-kelas.keuangan-spp')->name('spp.index');
+Route::get('/keuangan-spp', [KeuanganSiswaController::class, 'index'])->name('keuangan.index');

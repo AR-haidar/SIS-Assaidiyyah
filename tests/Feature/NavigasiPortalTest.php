@@ -58,11 +58,13 @@ class NavigasiPortalTest extends TestCase
 
         if ($peran === 'wali_kelas') {
             $pegawai = Pegawai::create(['pengguna_id' => $akun->id]);
-            $tahun = TahunAjaran::create([
-                'kode' => '2026/2027',
-                'tanggal_mulai' => '2026-07-01',
-                'tanggal_selesai' => '2027-06-30',
-            ]);
+            $tahun = TahunAjaran::firstOrCreate(
+                ['kode' => '2026/2027'],
+                [
+                    'tanggal_mulai' => '2026-07-01',
+                    'tanggal_selesai' => '2027-06-30',
+                ]
+            );
             $rombel = Rombel::create([
                 'tahun_ajaran_id' => $tahun->id,
                 'wali_kelas_id' => $pegawai->id,
@@ -97,8 +99,8 @@ class NavigasiPortalTest extends TestCase
                 '/operator',
                 '/operator/data-siswa',
                 '/operator/data-siswa/tambah',
-                '/operator/data-guru',
-                '/operator/data-guru/tambah',
+                '/operator/data-pegawai',
+                '/operator/data-pegawai/tambah',
                 '/operator/data-sekolah',
                 '/operator/pengumuman',
                 '/operator/pengumuman/tambah',

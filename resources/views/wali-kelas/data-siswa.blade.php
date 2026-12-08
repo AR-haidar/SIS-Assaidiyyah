@@ -285,18 +285,42 @@
             background: #f8fafc;
         }
 
-        .wali-siswa-page .wali-action-link {
+        .wali-siswa-page .wali-action-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .wali-siswa-page .wali-action-link,
+        .wali-siswa-page .wali-detail-btn {
             display: inline-flex;
             align-items: center;
             gap: 4px;
             padding: 5px 10px;
-            border: 1px solid #bfdbfe;
             border-radius: 8px;
-            background: #eff6ff;
-            color: #1d4ed8;
             font-size: 12px;
             font-weight: 600;
             text-decoration: none;
+            cursor: pointer;
+            line-height: 1.25;
+        }
+
+        .wali-siswa-page .wali-detail-btn {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+        }
+
+        .wali-siswa-page .wali-detail-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .wali-siswa-page .wali-action-link {
+            border: 1px solid #bfdbfe;
+            background: #eff6ff;
+            color: #1d4ed8;
         }
 
         .wali-siswa-page .wali-action-link:hover {
@@ -336,6 +360,106 @@
             color: #64748b;
         }
 
+        .wali-detail-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .wali-detail-backdrop.is-open {
+            display: flex;
+        }
+
+        .wali-detail-modal {
+            width: 100%;
+            max-width: 600px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.18);
+            overflow: hidden;
+        }
+
+        .wali-detail-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .wali-detail-head h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .wali-detail-head p {
+            margin: 3px 0 0;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        .wali-detail-close {
+            padding: 5px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .wali-detail-close:hover {
+            background: #f1f5f9;
+        }
+
+        .wali-detail-body {
+            padding: 18px 20px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .wali-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 16px;
+        }
+
+        .wali-detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .wali-detail-item.is-full {
+            grid-column: 1 / -1;
+        }
+
+        .wali-detail-item span {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+        }
+
+        .wali-detail-item strong {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #0f172a;
+            word-break: break-word;
+        }
+
         @media (max-width: 1024px) {
             .wali-siswa-page .wali-stat-row {
                 grid-template-columns: 1fr;
@@ -347,7 +471,9 @@
         }
 
         @media (max-width: 640px) {
-            .wali-siswa-page .wali-filter-form {
+
+            .wali-siswa-page .wali-filter-form,
+            .wali-detail-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -490,6 +616,33 @@
                                     $siswa->status_kesiswaan_nama ??
                                     ($siswa->statusKesiswaan?->nama ??
                                         ($siswa->status_data?->label() ?? ($siswa->status_data?->value ?? 'Aktif')));
+
+                                $jkRaw = is_object($siswa->jenis_kelamin ?? null)
+                                    ? $siswa->jenis_kelamin->value ?? ''
+                                    : (string) ($siswa->jenis_kelamin ?? '');
+                                $jkLabel = match (strtolower($jkRaw)) {
+                                    'l', 'laki-laki' => 'Laki-laki',
+                                    'p', 'perempuan' => 'Perempuan',
+                                    default => $jkRaw !== '' ? $jkRaw : '-',
+                                };
+
+                                $ttl = collect([
+                                    $siswa->tempat_lahir ?? null,
+                                    !empty($siswa->tanggal_lahir)
+                                        ? (is_object($siswa->tanggal_lahir) &&
+                                        method_exists($siswa->tanggal_lahir, 'translatedFormat')
+                                            ? $siswa->tanggal_lahir->translatedFormat('d M Y')
+                                            : \Illuminate\Support\Carbon::parse(
+                                                $siswa->tanggal_lahir,
+                                            )->translatedFormat('d M Y'))
+                                        : null,
+                                ])
+                                    ->filter()
+                                    ->implode(', ');
+
+                                $detailUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.siswa.show')
+                                    ? route('wali_kelas.siswa.show', $siswa->getKey())
+                                    : null;
                             @endphp
                             <tr>
                                 <td>{{ $noUrut }}</td>
@@ -498,12 +651,30 @@
                                 <td>{{ $kelasSiswa }}</td>
                                 <td>{{ $statusLabel }}</td>
                                 <td>
-                                    @if (\Illuminate\Support\Facades\Route::has('wali_kelas.presensi.index'))
-                                        <a class="wali-action-link"
-                                            href="{{ route('wali_kelas.presensi.index', ['siswa_id' => $siswa->getKey()]) }}">Presensi</a>
-                                    @else
-                                        <span>-</span>
-                                    @endif
+                                    <div class="wali-action-group">
+                                        @if ($detailUrl)
+                                            <a class="wali-detail-btn" href="{{ $detailUrl }}">Detail</a>
+                                        @else
+                                            <button type="button" class="wali-detail-btn" data-buka-detail-siswa
+                                                data-nama="{{ $siswa->nama_lengkap ?? '-' }}"
+                                                data-nisn="{{ $siswa->nisn ?? '-' }}"
+                                                data-nik="{{ $siswa->nik ?? '-' }}" data-kelas="{{ $kelasSiswa }}"
+                                                data-status="{{ $statusLabel }}" data-jk="{{ $jkLabel }}"
+                                                data-ttl="{{ $ttl !== '' ? $ttl : '-' }}"
+                                                data-hp="{{ $siswa->no_whatsapp_orang_tua ?? ($siswa->no_hp ?? '-') }}"
+                                                data-ayah="{{ $siswa->nama_ayah ?? '-' }}"
+                                                data-ibu="{{ $siswa->nama_ibu ?? '-' }}"
+                                                data-wali="{{ $siswa->nama_wali ?? '-' }}"
+                                                data-alamat="{{ $siswa->alamat ?? '-' }}">
+                                                Detail
+                                            </button>
+                                        @endif
+
+                                        @if (\Illuminate\Support\Facades\Route::has('wali_kelas.presensi.index'))
+                                            <a class="wali-action-link"
+                                                href="{{ route('wali_kelas.presensi.index', ['siswa_id' => $siswa->getKey()]) }}">Presensi</a>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -531,4 +702,106 @@
             </footer>
         </section>
     </section>
+
+    <div id="waliDetailSiswaModal" class="wali-detail-backdrop" role="dialog" aria-modal="true"
+        aria-labelledby="waliDetailSiswaNama">
+        <div class="wali-detail-modal">
+            <div class="wali-detail-head">
+                <div>
+                    <h3 id="waliDetailSiswaNama">Detail Data Siswa</h3>
+                    <p id="waliDetailSiswaSub"></p>
+                </div>
+                <button type="button" id="waliDetailSiswaTutup" class="wali-detail-close" aria-label="Tutup">
+                    Tutup
+                </button>
+            </div>
+            <div class="wali-detail-body">
+                <div class="wali-detail-grid">
+                    <div class="wali-detail-item">
+                        <span>NISN</span>
+                        <strong id="detailNisn">-</strong>
+                    </div>
+                    <div class="wali-detail-item">
+                        <span>NIK</span>
+                        <strong id="detailNik">-</strong>
+                    </div>
+                    <div class="wali-detail-item">
+                        <span>Jenis Kelamin</span>
+                        <strong id="detailJk">-</strong>
+                    </div>
+                    <div class="wali-detail-item">
+                        <span>Status Kesiswaan</span>
+                        <strong id="detailStatus">-</strong>
+                    </div>
+                    <div class="wali-detail-item is-full">
+                        <span>Tempat, Tanggal Lahir</span>
+                        <strong id="detailTtl">-</strong>
+                    </div>
+                    <div class="wali-detail-item">
+                        <span>Nama Ayah</span>
+                        <strong id="detailAyah">-</strong>
+                    </div>
+                    <div class="wali-detail-item">
+                        <span>Nama Ibu</span>
+                        <strong id="detailIbu">-</strong>
+                    </div>
+                    <div class="wali-detail-item">
+                        <span>Nama Wali</span>
+                        <strong id="detailWali">-</strong>
+                    </div>
+                    <div class="wali-detail-item">
+                        <span>No. WA / Telepon</span>
+                        <strong id="detailHp">-</strong>
+                    </div>
+                    <div class="wali-detail-item is-full">
+                        <span>Alamat</span>
+                        <strong id="detailAlamat">-</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const modal = document.getElementById('waliDetailSiswaModal');
+            const tutupBtn = document.getElementById('waliDetailSiswaTutup');
+            if (!modal || !tutupBtn) return;
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val || '-';
+            };
+
+            const tutupModal = () => modal.classList.remove('is-open');
+
+            document.querySelectorAll('[data-buka-detail-siswa]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const nama = btn.getAttribute('data-nama') || 'Detail Siswa';
+                    const kelas = btn.getAttribute('data-kelas') || '-';
+                    setText('waliDetailSiswaNama', nama);
+                    setText('waliDetailSiswaSub', 'Kelas: ' + kelas);
+                    setText('detailNisn', btn.getAttribute('data-nisn'));
+                    setText('detailNik', btn.getAttribute('data-nik'));
+                    setText('detailJk', btn.getAttribute('data-jk'));
+                    setText('detailStatus', btn.getAttribute('data-status'));
+                    setText('detailTtl', btn.getAttribute('data-ttl'));
+                    setText('detailAyah', btn.getAttribute('data-ayah'));
+                    setText('detailIbu', btn.getAttribute('data-ibu'));
+                    setText('detailWali', btn.getAttribute('data-wali'));
+                    setText('detailHp', btn.getAttribute('data-hp'));
+                    setText('detailAlamat', btn.getAttribute('data-alamat'));
+                    modal.classList.add('is-open');
+                });
+            });
+
+            tutupBtn.addEventListener('click', tutupModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) tutupModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.classList.contains('is-open')) tutupModal();
+            });
+        })();
+    </script>
 @endsection

@@ -367,6 +367,25 @@
             color: #991b1b;
         }
 
+        .wali-keuangan-page .wali-detail-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 11px;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .wali-keuangan-page .wali-detail-btn:hover {
+            background: #dbeafe;
+        }
+
         .wali-keuangan-page .wali-empty-state {
             padding: 40px 16px;
             text-align: center;
@@ -400,6 +419,200 @@
             color: #64748b;
         }
 
+        /* Modal Detail Keuangan Per Siswa */
+        .wali-keu-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.52);
+        }
+
+        .wali-keu-backdrop.is-open {
+            display: flex;
+        }
+
+        .wali-keu-modal {
+            width: 100%;
+            max-width: 780px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.18);
+            overflow: hidden;
+        }
+
+        .wali-keu-modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .wali-keu-modal-head h3 {
+            margin: 0;
+            font-size: 16.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .wali-keu-modal-head p {
+            margin: 3px 0 0;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        .wali-keu-close {
+            padding: 5px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .wali-keu-close:hover {
+            background: #f1f5f9;
+        }
+
+        .wali-keu-modal-body {
+            padding: 18px 20px;
+            max-height: 75vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .wali-keu-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .wali-keu-summary-card {
+            padding: 12px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .wali-keu-summary-card span {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #64748b;
+        }
+
+        .wali-keu-summary-card strong {
+            display: block;
+            margin-top: 4px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .wali-keu-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .wali-keu-filter-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .wali-keu-filter-tabs {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Non-Active */
+        #waliKeuDetailFilterTabs .wali-keu-filter-btn,
+        #waliKeuDetailFilterTabs .wali-keu-filter-btn[data-active="false"] {
+            padding: 6px 14px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 999px !important;
+            background-color: #f1f5f9 !important;
+            background: #f1f5f9 !important;
+            color: #334155 !important;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+        }
+
+        #waliKeuDetailFilterTabs .wali-keu-filter-btn:hover,
+        #waliKeuDetailFilterTabs .wali-keu-filter-btn[data-active="false"]:hover {
+            background-color: #e2e8f0 !important;
+            background: #e2e8f0 !important;
+            border-color: #94a3b8 !important;
+            color: #0f172a !important;
+        }
+
+        /* Active */
+        #waliKeuDetailFilterTabs .wali-keu-filter-btn.is-active,
+        #waliKeuDetailFilterTabs .wali-keu-filter-btn[data-active="true"] {
+            padding: 6px 14px !important;
+            border: 1px solid #1d4ed8 !important;
+            border-radius: 999px !important;
+            background-color: #1d4ed8 !important;
+            background: #1d4ed8 !important;
+            color: #ffffff !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25) !important;
+            cursor: pointer !important;
+        }
+
+        #waliKeuDetailFilterTabs .wali-keu-filter-btn.is-active:hover,
+        #waliKeuDetailFilterTabs .wali-keu-filter-btn[data-active="true"]:hover {
+            background-color: #1e40af !important;
+            background: #1e40af !important;
+            border-color: #1e40af !important;
+            color: #ffffff !important;
+        }
+
+        .wali-keu-detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        .wali-keu-detail-table th,
+        .wali-keu-detail-table td {
+            border: 1px solid #e2e8f0;
+            padding: 9px 11px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .wali-keu-detail-table th {
+            background: #f8fafc;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #475569;
+        }
+
         @media (max-width: 1024px) {
             .wali-keuangan-page .wali-stat-row {
                 grid-template-columns: 1fr;
@@ -411,7 +624,9 @@
         }
 
         @media (max-width: 640px) {
-            .wali-keuangan-page .wali-filter-form {
+
+            .wali-keuangan-page .wali-filter-form,
+            .wali-keu-summary-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -570,6 +785,7 @@
                             <th>Kelas</th>
                             <th>Total Tagihan</th>
                             <th>Status Tagihan</th>
+                            <th style="width:96px;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -577,19 +793,80 @@
                             @php
                                 $noUrut = $isPaginator ? $daftarSiswa->firstItem() + $i : $i + 1;
                                 $tagihanKoleksi = $siswaItem->tagihan ?? collect();
-                                $totalNominal = (float) $tagihanKoleksi->sum('nominal');
-                                $adaMenunggu = $tagihanKoleksi->contains(
-                                    fn($t) => $t->pembayaran?->contains(
-                                        fn($p) => $p->status_verifikasi?->value === 'menunggu',
-                                    ),
-                                );
-                                $semuaLunas =
-                                    $tagihanKoleksi->isNotEmpty() &&
-                                    $tagihanKoleksi->every(
+                                $totalNominal = isset($siswaItem->total_nominal_tagihan)
+                                    ? (float) $siswaItem->total_nominal_tagihan
+                                    : (float) $tagihanKoleksi->sum('nominal');
+                                $totalTerbayar = isset($siswaItem->total_terbayar_tagihan)
+                                    ? (float) $siswaItem->total_terbayar_tagihan
+                                    : 0.0;
+                                $sisaTunggakan = isset($siswaItem->sisa_tunggakan_tagihan)
+                                    ? (float) $siswaItem->sisa_tunggakan_tagihan
+                                    : max(0.0, $totalNominal - $totalTerbayar);
+
+                                $kategoriStatus = $siswaItem->status_pembayaran_kategori ?? null;
+                                if ($kategoriStatus === null) {
+                                    $adaMenunggu = $tagihanKoleksi->contains(
                                         fn($t) => $t->pembayaran?->contains(
-                                            fn($p) => $p->status_verifikasi?->value === 'disetujui',
+                                            fn($p) => ($p->status_verifikasi?->value ??
+                                                (string) $p->status_verifikasi) ===
+                                                'menunggu',
                                         ),
                                     );
+                                    $semuaLunas =
+                                        $tagihanKoleksi->isNotEmpty() &&
+                                        $tagihanKoleksi->every(
+                                            fn($t) => $t->pembayaran?->contains(
+                                                fn($p) => in_array(
+                                                    $p->status_verifikasi?->value ?? (string) $p->status_verifikasi,
+                                                    ['disetujui', 'valid'],
+                                                    true,
+                                                ),
+                                            ),
+                                        );
+                                    $kategoriStatus = $semuaLunas ? 'verified' : ($adaMenunggu ? 'pending' : 'unpaid');
+                                }
+
+                                $rincianTagihan =
+                                    $siswaItem->rincian_tagihan_json ??
+                                    $tagihanKoleksi
+                                        ->map(function ($t): array {
+                                            $bayar = $t->pembayaran?->first();
+                                            $verif = strtolower(
+                                                (string) ($bayar?->status_verifikasi?->value ??
+                                                    ($bayar?->status_verifikasi ?? '')),
+                                            );
+                                            $lunas = in_array($verif, ['disetujui', 'valid', 'lunas'], true);
+                                            $menunggu = in_array($verif, ['menunggu', 'menunggu_verifikasi'], true);
+                                            return [
+                                                'jenis' => $t->jenisTagihan?->nama ?? 'Tagihan',
+                                                'periode' => $t->periode_bulan ?? '-',
+                                                'nominal' => (float) ($t->nominal ?? 0),
+                                                'jatuh_tempo' => $t->jatuh_tempo
+                                                    ? \Illuminate\Support\Carbon::parse(
+                                                        $t->jatuh_tempo,
+                                                    )->translatedFormat('d M Y')
+                                                    : '-',
+                                                'status_kode' => $lunas
+                                                    ? 'verified'
+                                                    : ($menunggu
+                                                        ? 'pending'
+                                                        : 'unpaid'),
+                                                'status_teks' => $lunas
+                                                    ? 'Lunas'
+                                                    : ($menunggu
+                                                        ? 'Menunggu Verifikasi'
+                                                        : 'Belum Lunas'),
+                                                'tanggal_bayar' => $bayar?->tanggal_bayar
+                                                    ? \Illuminate\Support\Carbon::parse(
+                                                        $bayar->tanggal_bayar,
+                                                    )->translatedFormat('d M Y')
+                                                    : '-',
+                                                'metode' => $bayar?->metodePembayaran?->nama ?? '-',
+                                                'alasan_penolakan' => $bayar?->keterangan ?? null,
+                                            ];
+                                        })
+                                        ->values()
+                                        ->all();
                             @endphp
                             <tr>
                                 <td>{{ $noUrut }}</td>
@@ -598,18 +875,27 @@
                                 <td>{{ $rombelNama }}</td>
                                 <td>Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
                                 <td>
-                                    @if ($semuaLunas)
+                                    @if ($kategoriStatus === 'verified')
                                         <span class="wali-status-pill is-lunas">Lunas</span>
-                                    @elseif ($adaMenunggu)
+                                    @elseif ($kategoriStatus === 'pending')
                                         <span class="wali-status-pill is-pending">Menunggu Verifikasi</span>
                                     @else
                                         <span class="wali-status-pill is-unpaid">Belum Lunas</span>
                                     @endif
                                 </td>
+                                <td>
+                                    <button type="button" class="wali-detail-btn" data-buka-detail-keuangan
+                                        data-nama="{{ $siswaItem->nama_lengkap }}"
+                                        data-nisn="{{ $siswaItem->nisn ?? '-' }}" data-kelas="{{ $rombelNama }}"
+                                        data-total="{{ $totalNominal }}" data-terbayar="{{ $totalTerbayar }}"
+                                        data-sisa="{{ $sisaTunggakan }}" data-rincian='@json($rincianTagihan)'>
+                                        Detail
+                                    </button>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="wali-empty-state">
+                                <td colspan="7" class="wali-empty-state">
                                     <strong>Belum Ada Data Siswa Dimuat</strong>
                                     <p>Data siswa dan riwayat tagihan pada rombel binaan akan tampil di sini.</p>
                                 </td>
@@ -630,4 +916,209 @@
             </footer>
         </section>
     </section>
+
+    <div id="waliDetailKeuanganModal" class="wali-keu-backdrop" role="dialog" aria-modal="true"
+        aria-labelledby="waliKeuModalNama">
+        <div class="wali-keu-modal">
+            <div class="wali-keu-modal-head">
+                <div>
+                    <h3 id="waliKeuModalNama">Detail Tagihan Siswa</h3>
+                    <p id="waliKeuModalSub"></p>
+                </div>
+                <button type="button" id="waliKeuModalTutup" class="wali-keu-close">Tutup</button>
+            </div>
+            <div class="wali-keu-modal-body">
+                <div class="wali-keu-summary-grid">
+                    <div class="wali-keu-summary-card">
+                        <span>Total Kewajiban</span>
+                        <strong id="waliKeuTotal">Rp 0</strong>
+                    </div>
+                    <div class="wali-keu-summary-card">
+                        <span>Sudah Terverifikasi</span>
+                        <strong id="waliKeuTerbayar" style="color:#059669;">Rp 0</strong>
+                    </div>
+                    <div class="wali-keu-summary-card">
+                        <span>Sisa Tunggakan</span>
+                        <strong id="waliKeuSisa" style="color:#d97706;">Rp 0</strong>
+                    </div>
+                </div>
+
+                <div class="wali-keu-filter-bar" role="group" aria-label="Filter rincian tagihan siswa">
+                    <span class="wali-keu-filter-label">Filter Rincian Tagihan:</span>
+                    <div class="wali-keu-filter-tabs" id="waliKeuDetailFilterTabs">
+                        <button type="button" class="wali-keu-filter-btn is-active" data-active="true"
+                            aria-pressed="true" data-keu-filter="all">Semua</button>
+                        <button type="button" class="wali-keu-filter-btn" data-active="false" aria-pressed="false"
+                            data-keu-filter="verified">Lunas</button>
+                        <button type="button" class="wali-keu-filter-btn" data-active="false" aria-pressed="false"
+                            data-keu-filter="unpaid">Belum Lunas</button>
+                    </div>
+                </div>
+
+                <div class="wali-table-wrap">
+                    <table class="wali-keu-detail-table">
+                        <thead>
+                            <tr>
+                                <th style="width:40px;">No</th>
+                                <th>Jenis Tagihan</th>
+                                <th>Periode</th>
+                                <th>Nominal</th>
+                                <th>Jatuh Tempo</th>
+                                <th>Status &amp; Pembayaran</th>
+                            </tr>
+                        </thead>
+                        <tbody id="waliKeuDetailBody">
+                            <tr>
+                                <td colspan="6" style="text-align:center;color:#64748b;">Tidak ada rincian tagihan.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const modal = document.getElementById('waliDetailKeuanganModal');
+            const tutupBtn = document.getElementById('waliKeuModalTutup');
+            const tbody = document.getElementById('waliKeuDetailBody');
+            const filterBtns = Array.from(document.querySelectorAll('#waliKeuDetailFilterTabs [data-keu-filter]'));
+            if (!modal || !tutupBtn || !tbody) return;
+
+            let rincianAktif = [];
+            let filterAktif = 'all';
+
+            const formatRupiah = (angka) => {
+                const n = Number(angka || 0);
+                return 'Rp ' + n.toLocaleString('id-ID', {
+                    maximumFractionDigits: 0
+                });
+            };
+
+            const escapeHtml = (str) => String(str ?? '-')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+
+            const cocokFilter = (item, filter) => {
+                const kode = String(item?.status_kode || 'unpaid').toLowerCase();
+                if (filter === 'all') return true;
+                if (filter === 'verified') return kode === 'verified';
+                if (filter === 'unpaid') return kode !== 'verified';
+                return true;
+            };
+
+            const setTombolFilterAktif = (filter) => {
+                filterAktif = filter;
+                filterBtns.forEach((btn) => {
+                    const aktif = btn.getAttribute('data-keu-filter') === filter;
+                    btn.classList.toggle('is-active', aktif);
+                    btn.setAttribute('data-active', aktif ? 'true' : 'false');
+                    btn.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+                });
+            };
+
+            const renderRincian = () => {
+                if (!Array.isArray(rincianAktif) || rincianAktif.length === 0) {
+                    tbody.innerHTML =
+                        '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">Belum ada tagihan yang diterbitkan untuk siswa ini pada tahun ajaran terpilih.</td></tr>';
+                    return;
+                }
+
+                const hasilFilter = rincianAktif.filter((item) => cocokFilter(item, filterAktif));
+                if (hasilFilter.length === 0) {
+                    const labelKosong = filterAktif === 'verified' ?
+                        'Tidak ada item tagihan yang berstatus Lunas untuk siswa ini.' :
+                        'Tidak ada item tagihan yang berstatus Belum Lunas untuk siswa ini.';
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:18px;">' +
+                        labelKosong + '</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = hasilFilter.map((item, idx) => {
+                    let badgeStyle = 'background:#fef2f2;color:#991b1b;border:1px solid #fecaca;';
+                    if (item.status_kode === 'verified') {
+                        badgeStyle = 'background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;';
+                    } else if (item.status_kode === 'pending') {
+                        badgeStyle = 'background:#fffbeb;color:#92400e;border:1px solid #fde68a;';
+                    }
+
+                    const infoBayar = (item.tanggal_bayar && item.tanggal_bayar !== '-') ?
+                        '<div style="margin-top:4px;font-size:11.5px;color:#475569;">Tgl: ' + escapeHtml(
+                            item.tanggal_bayar) + (item.metode && item.metode !== '-' ? ' (' + escapeHtml(
+                            item.metode) + ')' : '') + '</div>' :
+                        '';
+
+                    const infoTolak = item.alasan_penolakan ?
+                        '<div style="margin-top:4px;font-size:11.5px;color:#b91c1c;">Catatan: ' +
+                        escapeHtml(item.alasan_penolakan) + '</div>' :
+                        '';
+
+                    return '<tr>' +
+                        '<td>' + (idx + 1) + '</td>' +
+                        '<td><strong>' + escapeHtml(item.jenis) + '</strong></td>' +
+                        '<td>' + escapeHtml(item.periode) + '</td>' +
+                        '<td>' + formatRupiah(item.nominal) + '</td>' +
+                        '<td>' + escapeHtml(item.jatuh_tempo) + '</td>' +
+                        '<td>' +
+                        '<span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;' +
+                        badgeStyle + '">' +
+                        escapeHtml(item.status_teks) +
+                        '</span>' +
+                        infoBayar +
+                        infoTolak +
+                        '</td>' +
+                        '</tr>';
+                }).join('');
+            };
+
+            const tutupModal = () => modal.classList.remove('is-open');
+
+            filterBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    setTombolFilterAktif(btn.getAttribute('data-keu-filter') || 'all');
+                    renderRincian();
+                });
+            });
+
+            document.querySelectorAll('[data-buka-detail-keuangan]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const nama = btn.getAttribute('data-nama') || 'Siswa';
+                    const nisn = btn.getAttribute('data-nisn') || '-';
+                    const kelas = btn.getAttribute('data-kelas') || '-';
+                    const total = btn.getAttribute('data-total') || 0;
+                    const terbayar = btn.getAttribute('data-terbayar') || 0;
+                    const sisa = btn.getAttribute('data-sisa') || 0;
+
+                    try {
+                        rincianAktif = JSON.parse(btn.getAttribute('data-rincian') || '[]');
+                    } catch (e) {
+                        rincianAktif = [];
+                    }
+
+                    document.getElementById('waliKeuModalNama').textContent = nama;
+                    document.getElementById('waliKeuModalSub').textContent = 'NISN: ' + nisn +
+                        ' • Kelas: ' + kelas;
+                    document.getElementById('waliKeuTotal').textContent = formatRupiah(total);
+                    document.getElementById('waliKeuTerbayar').textContent = formatRupiah(terbayar);
+                    document.getElementById('waliKeuSisa').textContent = formatRupiah(sisa);
+
+                    setTombolFilterAktif('all');
+                    renderRincian();
+                    modal.classList.add('is-open');
+                });
+            });
+
+            tutupBtn.addEventListener('click', tutupModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) tutupModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.classList.contains('is-open')) tutupModal();
+            });
+        })();
+    </script>
 @endsection

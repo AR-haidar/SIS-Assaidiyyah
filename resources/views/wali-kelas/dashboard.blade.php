@@ -18,6 +18,14 @@
         $daftarSiswa = $daftarSiswa ?? collect();
         $isPaginator = $daftarSiswa instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
+        $queryAktif = request()->query();
+        $exportXlsxUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.dashboard.export')
+            ? route('wali_kelas.dashboard.export', array_merge(['format' => 'xlsx'], $queryAktif))
+            : url('/wali-kelas/dashboard/export/xlsx') . ($queryAktif ? '?' . http_build_query($queryAktif) : '');
+        $exportPdfUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.dashboard.export')
+            ? route('wali_kelas.dashboard.export', array_merge(['format' => 'pdf'], $queryAktif))
+            : url('/wali-kelas/dashboard/export/pdf') . ($queryAktif ? '?' . http_build_query($queryAktif) : '');
+
         $dashboardUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.dashboard')
             ? route('wali_kelas.dashboard')
             : url('/wali-kelas/dashboard');
@@ -172,6 +180,13 @@
             padding: 18px 20px;
         }
 
+        .wali-dash .wali-export-group {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
         .wali-dash .wali-export-btn {
             display: inline-flex;
             align-items: center;
@@ -183,11 +198,15 @@
             color: #1e293b;
             font-size: 12.5px;
             font-weight: 600;
+            text-decoration: none;
             cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .wali-dash .wali-export-btn:hover {
-            background: #f1f5f9;
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
         }
 
         .wali-dash .wali-filters {
@@ -316,7 +335,7 @@
         .wali-dash .wali-announcement-item {
             display: flex;
             flex-direction: column;
-            gap: 3px;
+            gap: 4px;
             padding: 11px 13px;
             border: 1px solid #e2e8f0;
             border-radius: 10px;
@@ -333,6 +352,24 @@
         .wali-dash .wali-announcement-item small {
             font-size: 12px;
             color: #64748b;
+        }
+
+        .wali-dash .wali-announcement-read-btn {
+            align-self: flex-start;
+            margin-top: 6px;
+            padding: 5px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #1d4ed8;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .wali-dash .wali-announcement-read-btn:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
         }
 
         .wali-dash .wali-empty-box {
@@ -392,6 +429,80 @@
             border-color: #93c5fd;
             background: #eff6ff;
             color: #1d4ed8;
+        }
+
+        .wali-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .wali-modal-backdrop.is-open {
+            display: flex;
+        }
+
+        .wali-modal-card {
+            width: 100%;
+            max-width: 560px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.18);
+            overflow: hidden;
+        }
+
+        .wali-modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .wali-modal-head h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .wali-modal-head p {
+            margin: 4px 0 0;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        .wali-modal-close {
+            padding: 5px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .wali-modal-close:hover {
+            background: #f1f5f9;
+        }
+
+        .wali-modal-body {
+            padding: 18px 20px;
+            max-height: 65vh;
+            overflow-y: auto;
+            font-size: 13.5px;
+            line-height: 1.65;
+            color: #1e293b;
+            white-space: pre-line;
         }
 
         @media (max-width: 1024px) {
@@ -489,16 +600,30 @@
             <section class="wali-card" aria-labelledby="waliStudentsTitle">
                 <header class="wali-card-head">
                     <h2 id="waliStudentsTitle">Daftar Siswa Kelas Binaan</h2>
-                    <button type="button" onclick="window.print()" class="wali-export-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" aria-hidden="true">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        <span>Export Rekap</span>
-                    </button>
+                    <div class="wali-export-group" aria-label="Pilihan format export rekap">
+                        <a href="{{ $exportXlsxUrl }}" class="wali-export-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span>Export XLSX</span>
+                        </a>
+
+                        <a href="{{ $exportPdfUrl }}" target="_blank" rel="noopener noreferrer" class="wali-export-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                                <line x1="16" y1="13" x2="8" y2="13" />
+                                <line x1="16" y1="17" x2="8" y2="17" />
+                            </svg>
+                            <span>Export PDF</span>
+                        </a>
+                    </div>
                 </header>
 
                 <div class="wali-card-body" style="padding-bottom:14px;">
@@ -608,13 +733,46 @@
                         @if ($daftarPengumuman->isNotEmpty())
                             <div class="wali-announcement-list">
                                 @foreach ($daftarPengumuman as $item)
+                                    @php
+                                        $isiMentah =
+                                            (string) ($item->isi ?? ($item->konten ?? ($item->deskripsi ?? '')));
+                                        $isiTeks = trim(
+                                            html_entity_decode(strip_tags($isiMentah), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                                        );
+                                        $kategoriLabel = trim(
+                                            html_entity_decode(
+                                                (string) ($item->kategori?->label ??
+                                                    ($item->kategori?->nama ?? 'Informasi Umum')),
+                                                ENT_QUOTES | ENT_HTML5,
+                                                'UTF-8',
+                                            ),
+                                        );
+                                        $judulTeks = trim(
+                                            html_entity_decode(
+                                                (string) ($item->judul ?? 'Pengumuman'),
+                                                ENT_QUOTES | ENT_HTML5,
+                                                'UTF-8',
+                                            ),
+                                        );
+                                        $tanggalLabel = !empty($item->tanggal_terbit)
+                                            ? \Illuminate\Support\Carbon::parse(
+                                                $item->tanggal_terbit,
+                                            )->translatedFormat('d M Y')
+                                            : '-';
+                                        $metaTeks = $kategoriLabel . ' • ' . $tanggalLabel;
+                                    @endphp
                                     <article class="wali-announcement-item">
-                                        <strong>{{ $item->judul }}</strong>
+                                        <strong>{{ $judulTeks }}</strong>
                                         <small>
-                                            {{ $item->kategori?->label ?? ($item->kategori?->nama ?? 'Informasi Umum') }}
+                                            {{ $kategoriLabel }}
                                             &bull;
-                                            {{ !empty($item->tanggal_terbit) ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : '-' }}
+                                            {{ $tanggalLabel }}
                                         </small>
+                                        <button type="button" class="wali-announcement-read-btn" data-baca-pengumuman
+                                            data-judul="{{ $judulTeks }}" data-meta="{{ $metaTeks }}"
+                                            data-isi="{{ $isiTeks !== '' ? $isiTeks : 'Tidak ada rincian isi pengumuman.' }}">
+                                            Baca Pengumuman
+                                        </button>
                                     </article>
                                 @endforeach
                             </div>
@@ -694,4 +852,61 @@
             </div>
         </div>
     </section>
+
+    <div id="waliPengumumanModal" class="wali-modal-backdrop" role="dialog" aria-modal="true"
+        aria-labelledby="waliPengumumanJudul">
+        <div class="wali-modal-card">
+            <div class="wali-modal-head">
+                <div>
+                    <h3 id="waliPengumumanJudul"></h3>
+                    <p id="waliPengumumanMeta"></p>
+                </div>
+                <button type="button" id="waliPengumumanTutup" class="wali-modal-close" aria-label="Tutup">
+                    Tutup
+                </button>
+            </div>
+            <div id="waliPengumumanIsi" class="wali-modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const modal = document.getElementById('waliPengumumanModal');
+            const judulEl = document.getElementById('waliPengumumanJudul');
+            const metaEl = document.getElementById('waliPengumumanMeta');
+            const isiEl = document.getElementById('waliPengumumanIsi');
+            const tutupBtn = document.getElementById('waliPengumumanTutup');
+
+            if (!modal || !judulEl || !metaEl || !isiEl || !tutupBtn) {
+                return;
+            }
+
+            function tutupModal() {
+                modal.classList.remove('is-open');
+            }
+
+            document.querySelectorAll('[data-baca-pengumuman]').forEach((tombol) => {
+                tombol.addEventListener('click', () => {
+                    judulEl.textContent = tombol.getAttribute('data-judul') || 'Pengumuman';
+                    metaEl.textContent = tombol.getAttribute('data-meta') || '';
+                    isiEl.textContent = tombol.getAttribute('data-isi') || '';
+                    modal.classList.add('is-open');
+                });
+            });
+
+            tutupBtn.addEventListener('click', tutupModal);
+
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    tutupModal();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                    tutupModal();
+                }
+            });
+        })();
+    </script>
 @endsection

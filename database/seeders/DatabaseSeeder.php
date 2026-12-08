@@ -15,7 +15,14 @@ class DatabaseSeeder extends Seeder
         ]);
 
         if (app()->environment('local')) {
-            $this->call(AkunDemoSeeder::class);
+            $this->call([
+                AkademikKepegawaianSeeder::class,
+                ProfilSekolahSeeder::class,
+                KesiswaanSeeder::class,
+                PresensiSeeder::class,
+                KeuanganSeeder::class,
+                PengumumanPerpustakaanSeeder::class,
+            ]);
         }
     }
 }

@@ -16,9 +16,18 @@
         $rombelAktif = $rombelTerpilih ?? ($rombel ?? null);
         $rombelNama = $rombelAktif?->nama ?? ($rombelLabel ?? '-');
 
-        $presensiUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.presensi.index')
-            ? route('wali_kelas.presensi.index')
-            : url('/wali-kelas/presensi-absensi');
+        $presensiUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.presensi-absensi.index')
+            ? route('wali_kelas.presensi-absensi.index')
+            : (\Illuminate\Support\Facades\Route::has('wali_kelas.presensi.index')
+                ? route('wali_kelas.presensi.index')
+                : url('/wali-kelas/presensi-absensi'));
+
+        $urlInputHarian = \Illuminate\Support\Facades\Route::has('wali_kelas.presensi.siswa.index')
+            ? route('wali_kelas.presensi.siswa.index', [
+                'rombel_id' => $rombelAktif?->id,
+                'tanggal' => now()->format('Y-m-d'),
+            ])
+            : url('/wali-kelas/presensi/siswa');
     @endphp
 
     <style>
@@ -196,6 +205,7 @@
             color: #ffffff;
             font-size: 13px;
             font-weight: 600;
+            text-decoration: none;
             cursor: pointer;
             white-space: nowrap;
         }
@@ -391,6 +401,10 @@
                 <p>Akumulasi persentase dan rekapitulasi kehadiran
                     siswa{{ $rombelNama !== '-' ? ' kelas ' . $rombelNama : '' }}</p>
             </div>
+
+            <a href="{{ $urlInputHarian }}" class="wali-btn-primary">
+                + Input Presensi Harian
+            </a>
         </header>
 
         <section class="wali-panel" aria-label="Filter periode rekapitulasi">
@@ -401,7 +415,8 @@
                         <select id="bulan" name="bulan">
                             <option value="">Semua Bulan</option>
                             @foreach (['01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April', '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus', '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'] as $kodeBulan => $namaBulan)
-                                <option value="{{ $kodeBulan }}" @selected($bulanTerpilih === $kodeBulan)>{{ $namaBulan }}
+                                <option value="{{ $kodeBulan }}" @selected($bulanTerpilih === $kodeBulan || (is_numeric($bulanTerpilih) && (int) $bulanTerpilih === (int) $kodeBulan))>
+                                    {{ $namaBulan }}
                                 </option>
                             @endforeach
                         </select>
