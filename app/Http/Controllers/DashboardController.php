@@ -20,6 +20,9 @@ use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -38,12 +41,12 @@ class DashboardController extends Controller
         $periode = trim((string) $request->query('periode', ''));
 
         $queryLog = LogAktivitas::query()
-            ->when($modul !== '', fn ($q) => $q->where('modul', $modul))
+            ->when($modul !== '', fn($q) => $q->where('modul', $modul))
             ->when($kataKunci !== '', function ($q) use ($kataKunci): void {
                 $q->where(function ($sub) use ($kataKunci): void {
-                    $sub->where('ringkasan', 'like', '%'.$kataKunci.'%')
-                        ->orWhere('aksi', 'like', '%'.$kataKunci.'%')
-                        ->orWhere('modul', 'like', '%'.$kataKunci.'%');
+                    $sub->where('ringkasan', 'like', '%' . $kataKunci . '%')
+                        ->orWhere('aksi', 'like', '%' . $kataKunci . '%')
+                        ->orWhere('modul', 'like', '%' . $kataKunci . '%');
                 });
             });
 
@@ -76,7 +79,7 @@ class DashboardController extends Controller
             'statistik' => [
                 'total_siswa' => $totalSiswa,
                 'total_pegawai' => $totalPegawai,
-                'total_gtk' => $totalPegawai.' GTK',
+                'total_gtk' => $totalPegawai . ' GTK',
                 'total_rombel' => $totalRombel,
                 'total_kelas' => $totalRombel,
                 'total_pengguna' => $totalPengguna,
@@ -110,10 +113,10 @@ class DashboardController extends Controller
         $pengguna = $request->user();
         $rombel = $pengguna
             ? Rombel::query()
-                ->with(['tahunAjaran', 'waliKelas'])
-                ->whereHas('waliKelas', fn ($q) => $q->where('pengguna_id', $pengguna->getKey()))
-                ->orderByDesc('id')
-                ->first()
+            ->with(['tahunAjaran', 'waliKelas'])
+            ->whereHas('waliKelas', fn($q) => $q->where('pengguna_id', $pengguna->getKey()))
+            ->orderByDesc('id')
+            ->first()
             : null;
 
         $rombelId = $rombel instanceof Rombel ? $rombel->getKey() : null;
@@ -127,13 +130,13 @@ class DashboardController extends Controller
         if ($rombelId !== null) {
             $logsHariIni = PresensiSiswa::query()
                 ->whereDate('tanggal', $tanggalHariIni)
-                ->whereHas('siswa.keanggotaanRombel', fn ($q) => $q->where('rombel_id', $rombelId))
+                ->whereHas('siswa.keanggotaanRombel', fn($q) => $q->where('rombel_id', $rombelId))
                 ->get();
 
-            $hadirHariIni = $logsHariIni->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'hadir')->count();
-            $izinHariIni = $logsHariIni->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'izin')->count();
-            $sakitHariIni = $logsHariIni->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'sakit')->count();
-            $alpaHariIni = $logsHariIni->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'alpa')->count();
+            $hadirHariIni = $logsHariIni->filter(fn($p) => ($p->status?->value ?? (string) $p->status) === 'hadir')->count();
+            $izinHariIni = $logsHariIni->filter(fn($p) => ($p->status?->value ?? (string) $p->status) === 'izin')->count();
+            $sakitHariIni = $logsHariIni->filter(fn($p) => ($p->status?->value ?? (string) $p->status) === 'sakit')->count();
+            $alpaHariIni = $logsHariIni->filter(fn($p) => ($p->status?->value ?? (string) $p->status) === 'alpa')->count();
         }
 
         $search = trim((string) $request->query('search', ''));
@@ -141,54 +144,54 @@ class DashboardController extends Controller
 
         $daftarSiswa = $rombelId !== null
             ? Siswa::query()
-                ->with(['presensi', 'tagihan.pembayaran'])
-                ->whereHas('keanggotaanRombel', fn ($q) => $q->where('rombel_id', $rombelId))
-                ->when($search !== '', function ($q) use ($search): void {
-                    $q->where(function ($sub) use ($search): void {
-                        $sub->where('nama_lengkap', 'ilike', '%'.$search.'%')
-                            ->orWhere('nisn', 'ilike', '%'.$search.'%');
-                    });
-                })
-                ->when(in_array($jk, ['L', 'P'], true), fn ($q) => $q->where('jenis_kelamin', $jk))
-                ->orderBy('nama_lengkap')
-                ->get()
-                ->map(function (Siswa $siswa): Siswa {
-                    $logs = $siswa->presensi ?? collect();
-                    $totalLog = $logs->count();
-                    $totalHadir = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'hadir')->count();
-                    $siswa->persentase_kehadiran = $totalLog > 0
-                        ? round(($totalHadir / $totalLog) * 100, 1)
-                        : null;
+            ->with(['presensi', 'tagihan.pembayaran'])
+            ->whereHas('keanggotaanRombel', fn($q) => $q->where('rombel_id', $rombelId))
+            ->when($search !== '', function ($q) use ($search): void {
+                $q->where(function ($sub) use ($search): void {
+                    $sub->where('nama_lengkap', 'ilike', '%' . $search . '%')
+                        ->orWhere('nisn', 'ilike', '%' . $search . '%');
+                });
+            })
+            ->when(in_array($jk, ['L', 'P'], true), fn($q) => $q->where('jenis_kelamin', $jk))
+            ->orderBy('nama_lengkap')
+            ->get()
+            ->map(function (Siswa $siswa): Siswa {
+                $logs = $siswa->presensi ?? collect();
+                $totalLog = $logs->count();
+                $totalHadir = $logs->filter(fn($p) => ($p->status?->value ?? (string) $p->status) === 'hadir')->count();
+                $siswa->persentase_kehadiran = $totalLog > 0
+                    ? round(($totalHadir / $totalLog) * 100, 1)
+                    : null;
 
-                    $tagihanKoleksi = $siswa->tagihan ?? collect();
-                    $sudahLunas = $tagihanKoleksi->isEmpty() || $tagihanKoleksi->every(
-                        fn ($t) => ($t->pembayaran ?? collect())->contains(
-                            fn ($p) => ($p->status_verifikasi?->value ?? (string) $p->status_verifikasi) === 'disetujui'
-                        )
-                    );
-                    $siswa->status_tagihan = $sudahLunas ? 'Lunas' : 'Belum Lunas';
+                $tagihanKoleksi = $siswa->tagihan ?? collect();
+                $sudahLunas = $tagihanKoleksi->isEmpty() || $tagihanKoleksi->every(
+                    fn($t) => ($t->pembayaran ?? collect())->contains(
+                        fn($p) => ($p->status_verifikasi?->value ?? (string) $p->status_verifikasi) === 'disetujui'
+                    )
+                );
+                $siswa->status_tagihan = $sudahLunas ? 'Lunas' : 'Belum Lunas';
 
-                    return $siswa;
-                })
+                return $siswa;
+            })
             : collect();
 
         $tagihanFilter = trim((string) $request->query('tagihan', ''));
         if ($tagihanFilter === 'lunas') {
-            $daftarSiswa = $daftarSiswa->filter(fn (Siswa $s) => $s->status_tagihan === 'Lunas')->values();
+            $daftarSiswa = $daftarSiswa->filter(fn(Siswa $s) => $s->status_tagihan === 'Lunas')->values();
         } elseif ($tagihanFilter === 'belum_lunas') {
-            $daftarSiswa = $daftarSiswa->filter(fn (Siswa $s) => $s->status_tagihan === 'Belum Lunas')->values();
+            $daftarSiswa = $daftarSiswa->filter(fn(Siswa $s) => $s->status_tagihan === 'Belum Lunas')->values();
         }
 
         $jumlahSiswa = $rombelId !== null
-            ? Siswa::query()->whereHas('keanggotaanRombel', fn ($q) => $q->where('rombel_id', $rombelId))->count()
+            ? Siswa::query()->whereHas('keanggotaanRombel', fn($q) => $q->where('rombel_id', $rombelId))->count()
             : 0;
 
         $daftarPengumuman = class_exists(Pengumuman::class)
             ? Pengumuman::query()
-                ->when(method_exists(Pengumuman::class, 'scopeTerbit'), fn ($q) => $q->terbit())
-                ->latest('tanggal_terbit')
-                ->limit(5)
-                ->get()
+            ->when(method_exists(Pengumuman::class, 'scopeTerbit'), fn($q) => $q->terbit())
+            ->latest('tanggal_terbit')
+            ->limit(5)
+            ->get()
             : collect();
 
         return view('wali-kelas.dashboard', [
@@ -211,12 +214,12 @@ class DashboardController extends Controller
         $format = strtolower($format);
         $rombel = $this->ambilRombelWaliKelas($request);
         $daftarSiswa = $this->ambilDaftarSiswaWaliKelas($request, $rombel);
-        $namaDasar = 'rekap-siswa-kelas-'.now()->format('Ymd-His');
+        $namaDasar = 'rekap-siswa-kelas-' . now()->format('Ymd-His');
 
         if ($format === 'xlsx') {
             return Excel::download(
                 new RekapSiswaWaliKelasExport($daftarSiswa),
-                $namaDasar.'.xlsx'
+                $namaDasar . '.xlsx'
             );
         }
 
@@ -235,11 +238,11 @@ class DashboardController extends Controller
                 ->setPaper('a4', 'landscape');
 
             if ($unduhLangsung) {
-                return $pdf->download($namaDasar.'.pdf');
+                return $pdf->download($namaDasar . '.pdf');
             }
 
             // Tampilkan di tab baru browser terlebih dahulu (inline preview)
-            return $pdf->stream($namaDasar.'.pdf', ['Attachment' => false]);
+            return $pdf->stream($namaDasar . '.pdf', ['Attachment' => false]);
         }
 
         return response()->view('wali-kelas.rekap-siswa-pdf', array_merge($dataView, [
@@ -258,7 +261,7 @@ class DashboardController extends Controller
 
         return Rombel::query()
             ->with(['tahunAjaran', 'waliKelas'])
-            ->whereHas('waliKelas', fn ($q) => $q->where('pengguna_id', $pengguna->getKey()))
+            ->whereHas('waliKelas', fn($q) => $q->where('pengguna_id', $pengguna->getKey()))
             ->orderByDesc('id')
             ->first();
     }
@@ -279,12 +282,12 @@ class DashboardController extends Controller
         $tagihanFilter = strtolower(trim((string) $request->query('tagihan', '')));
 
         $siswaList = Siswa::query()
-            ->whereHas('keanggotaanRombel', fn ($q) => $q->where('rombel_id', $rombel->getKey()))
+            ->whereHas('keanggotaanRombel', fn($q) => $q->where('rombel_id', $rombel->getKey()))
             ->when($jkFilter !== '', function ($q) use ($jkFilter): void {
                 $q->where('jenis_kelamin', $jkFilter);
             })
             ->when($cari !== '', function ($q) use ($cari): void {
-                $pola = '%'.mb_strtolower($cari).'%';
+                $pola = '%' . mb_strtolower($cari) . '%';
                 $q->where(function ($sub) use ($pola): void {
                     $sub->whereRaw('LOWER(nama_lengkap) LIKE ?', [$pola])
                         ->orWhereRaw("LOWER(COALESCE(nisn, '')) LIKE ?", [$pola]);
@@ -367,26 +370,213 @@ class DashboardController extends Controller
     {
         /** @var Pengguna|null $pengguna */
         $pengguna = $request->user();
+
         $siswa = $pengguna
             ? Siswa::query()
-                ->with(['keanggotaanRombel.rombel'])
-                ->where('pengguna_id', $pengguna->getKey())
-                ->first()
+            ->with([
+                'keanggotaanRombel.rombel.waliKelas',
+                'keanggotaanRombel.rombel.tahunAjaran',
+            ])
+            ->where('pengguna_id', $pengguna->getKey())
+            ->first()
             : null;
 
-        $totalTagihan = $siswa instanceof Siswa
-            ? (float) Tagihan::query()->where('siswa_id', $siswa->getKey())->sum('nominal')
-            : 0.0;
+        // 1. Rekap presensi siswa (hadir, izin, sakit, alpa, hari efektif, persentase)
+        $hadirCount = 0;
+        $izinCount = 0;
+        $sakitCount = 0;
+        $alpaCount = 0;
+        $hariEfektif = 0;
 
-        $totalPresensi = $siswa instanceof Siswa
-            ? PresensiSiswa::query()->where('siswa_id', $siswa->getKey())->count()
-            : 0;
+        if ($siswa instanceof Siswa) {
+            $presensiRows = PresensiSiswa::query()
+                ->where('siswa_id', $siswa->getKey())
+                ->get();
+
+            $hariEfektif = $presensiRows
+                ->map(fn($row) => optional($row->tanggal)->toDateString() ?? (string) $row->tanggal)
+                ->filter()
+                ->unique()
+                ->count();
+
+            foreach ($presensiRows as $row) {
+                $status = strtolower((string) ($row->status?->value ?? $row->status ?? ''));
+                if ($status === 'hadir') {
+                    $hadirCount++;
+                } elseif ($status === 'izin') {
+                    $izinCount++;
+                } elseif ($status === 'sakit') {
+                    $sakitCount++;
+                } elseif ($status === 'alpa') {
+                    $alpaCount++;
+                }
+            }
+        }
+
+        $totalTercatat = $hadirCount + $izinCount + $sakitCount + $alpaCount;
+        $persentaseHadir = $totalTercatat > 0
+            ? round(($hadirCount / $totalTercatat) * 100, 1)
+            : null;
+
+        $ringkasanPresensi = [
+            'hadir' => $hadirCount,
+            'izin' => $izinCount,
+            'sakit' => $sakitCount,
+            'alpa' => $alpaCount,
+            'hari_efektif' => $hariEfektif,
+            'persentase' => $persentaseHadir,
+        ];
+
+        // 2. Status tagihan infaq & tagihan siswa
+        $jumlahBelumLunas = 0;
+        $statusBulanIni = 'Tidak Ada Tagihan';
+        $nominalTagihan = null;
+        $jatuhTempo = '—';
+        $kodePembayaran = $siswa?->nisn ?? '-';
+        $totalTagihanNominal = 0.0;
+
+        if ($siswa instanceof Siswa) {
+            $tagihanQuery = Tagihan::query()->where('siswa_id', $siswa->getKey());
+
+            if (method_exists(Tagihan::class, 'pembayaran')) {
+                $tagihanQuery->with('pembayaran');
+            }
+
+            $tagihanList = $tagihanQuery
+                ->orderByDesc('id')
+                ->get();
+
+            $totalTagihanNominal = (float) $tagihanList->sum('nominal');
+
+            $belumLunasItems = $tagihanList->filter(function ($t) {
+                if ($t->relationLoaded('pembayaran') && $t->pembayaran->isNotEmpty()) {
+                    $pStatuses = $t->pembayaran->map(
+                        fn($p) => strtolower((string) ($p->status?->value ?? $p->status ?? ''))
+                    );
+                    if ($pStatuses->contains(fn($s) => in_array($s, ['disetujui', 'lunas', 'verified', 'approved'], true))) {
+                        return false;
+                    }
+                }
+
+                $rawStatus = strtolower((string) ($t->status?->value ?? $t->status ?? ''));
+                return !in_array($rawStatus, ['lunas', 'paid', 'disetujui'], true);
+            });
+
+            $jumlahBelumLunas = $belumLunasItems->count();
+            $tagihanAcuan = $belumLunasItems->first() ?? $tagihanList->first();
+
+            if ($tagihanAcuan) {
+                $nominalTagihan = (float) ($tagihanAcuan->nominal ?? 0);
+                $rawJt = $tagihanAcuan->jatuh_tempo ?? $tagihanAcuan->tanggal_jatuh_tempo ?? null;
+                if (!empty($rawJt)) {
+                    try {
+                        $jatuhTempo = Carbon::parse($rawJt)->translatedFormat('d M Y');
+                    } catch (\Throwable) {
+                        $jatuhTempo = (string) $rawJt;
+                    }
+                }
+
+                $kodePembayaran = $tagihanAcuan->kode_pembayaran
+                    ?? $tagihanAcuan->nomor_tagihan
+                    ?? ($siswa->nisn ?? '-');
+
+                $statusBulanIni = $jumlahBelumLunas > 0 ? 'Belum Lunas' : 'Lunas';
+            }
+        }
+
+        $ringkasanTagihan = [
+            'jumlah_belum_lunas' => $jumlahBelumLunas,
+            'status_bulan_ini' => $statusBulanIni,
+            'nominal' => $nominalTagihan,
+            'jatuh_tempo' => $jatuhTempo,
+            'kode_pembayaran' => $kodePembayaran,
+        ];
+
+        // 3. Pengumuman madrasah (status 'terbit' & khusus sasaran siswa)
+        $daftarPengumuman = collect();
+        $statistikPengumuman = [
+            'total' => 0,
+            'active' => 0,
+            'academic' => 0,
+            'student' => 0,
+            'finance' => 0,
+            'archive' => 0,
+        ];
+
+        $rombelAktif = $siswa?->keanggotaanRombel?->first()?->rombel;
+
+        if (class_exists(Pengumuman::class)) {
+            $pengumumanModel = new Pengumuman();
+            $tabelPengumuman = $pengumumanModel->getTable();
+
+            if (Schema::hasTable($tabelPengumuman)) {
+                $pengumumanQuery = Pengumuman::query();
+
+                if (Schema::hasColumn($tabelPengumuman, 'status')) {
+                    $pengumumanQuery->where('status', 'terbit');
+                }
+
+                if (Schema::hasTable('pengumuman_sasaran')) {
+                    $rombelId = $rombelAktif?->getKey();
+                    $peranSiswaIds = Schema::hasTable('peran')
+                        ? DB::table('peran')
+                        ->whereIn('kode', ['siswa', 'murid'])
+                        ->pluck('id')
+                        ->all()
+                        : [];
+
+                    $pengumumanQuery->whereExists(function ($sub) use ($tabelPengumuman, $rombelId, $peranSiswaIds): void {
+                        $sub->selectRaw('1')
+                            ->from('pengumuman_sasaran')
+                            ->whereColumn('pengumuman_sasaran.pengumuman_id', "{$tabelPengumuman}.id")
+                            ->where(function ($target) use ($rombelId, $peranSiswaIds): void {
+                                // Sasaran umum / publik (semua)
+                                $target->where('pengumuman_sasaran.jenis_sasaran', 'publik');
+
+                                // Sasaran peran siswa/murid
+                                if ($peranSiswaIds !== []) {
+                                    $target->orWhere(function ($q) use ($peranSiswaIds): void {
+                                        $q->where('pengumuman_sasaran.jenis_sasaran', 'peran')
+                                            ->whereIn('pengumuman_sasaran.peran_id', $peranSiswaIds);
+                                    });
+                                }
+
+                                // Sasaran rombel kelas siswa aktif
+                                if ($rombelId !== null) {
+                                    $target->orWhere(function ($q) use ($rombelId): void {
+                                        $q->where('pengumuman_sasaran.jenis_sasaran', 'rombel')
+                                            ->where('pengumuman_sasaran.rombel_id', $rombelId);
+                                    });
+                                }
+                            });
+                    });
+                }
+
+                if (Schema::hasColumn($tabelPengumuman, 'tanggal_terbit')) {
+                    $pengumumanQuery->orderByDesc('tanggal_terbit');
+                } else {
+                    $pengumumanQuery->latest('id');
+                }
+
+                $daftarPengumuman = $pengumumanQuery->limit(10)->get();
+                $statistikPengumuman['total'] = $daftarPengumuman->count();
+                $statistikPengumuman['active'] = $daftarPengumuman->count();
+            }
+        }
 
         return view('siswa.dashboard', [
             'siswa' => $siswa,
+            'kelasNama' => $rombelAktif?->nama ?? 'Kelas -',
+            'waliKelasNama' => $rombelAktif?->waliKelas?->nama_lengkap ?? '—',
+            'tahunAjaranLabel' => $rombelAktif?->tahunAjaran?->kode
+                ?? ($rombelAktif?->tahunAjaran?->nama ?? '—'),
+            'ringkasanPresensi' => $ringkasanPresensi,
+            'ringkasanTagihan' => $ringkasanTagihan,
+            'daftarPengumuman' => $daftarPengumuman,
+            'statistikPengumuman' => $statistikPengumuman,
             'statistik' => [
-                'total_tagihan' => $totalTagihan,
-                'total_presensi' => $totalPresensi,
+                'total_tagihan' => $totalTagihanNominal,
+                'total_presensi' => $totalTercatat,
             ],
         ]);
     }

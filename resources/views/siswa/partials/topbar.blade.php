@@ -15,13 +15,31 @@
 @endphp
 
 <style>
+    :root {
+        --siswa-topbar-height: 60px;
+    }
+
+    body {
+        padding-top: var(--siswa-topbar-height);
+    }
+
     .siswa-topbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        min-width: 0;
+        min-height: var(--siswa-topbar-height);
+        width: 100%;
         max-width: 100%;
+        min-width: 0;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        box-sizing: border-box;
     }
 
     .siswa-topbar .topbar-left,
@@ -30,6 +48,7 @@
         align-items: center;
         gap: 10px;
         min-width: 0;
+        z-index: 1;
     }
 
     .siswa-topbar .topbar-brand-wrap {
@@ -38,6 +57,13 @@
         gap: 10px;
         min-width: 0;
         text-decoration: none;
+    }
+
+    .siswa-topbar .topbar-logo-slot {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
     }
 
     .siswa-topbar .topbar-brand-text {
@@ -76,13 +102,24 @@
             gap: 8px;
         }
 
-        .siswa-topbar .topbar-semester-label {
-            display: none;
-        }
-
+        .siswa-topbar .topbar-school-name,
+        .siswa-topbar .topbar-system-name,
+        .siswa-topbar .topbar-semester-box,
         .siswa-topbar .topbar-user-info,
         .siswa-topbar .topbar-divider {
             display: none;
+        }
+
+        .siswa-topbar .topbar-brand-wrap {
+            position: static;
+        }
+
+        .siswa-topbar .topbar-logo-slot {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
         }
     }
 </style>
