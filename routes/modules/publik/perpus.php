@@ -6,11 +6,10 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')
     ->prefix('perpustakaan-digital')
     ->name('publik.perpustakaan.')
-    ->controller(PerpustakaanDigitalController::class)
     ->group(function (): void {
-        Route::get('/', 'index')->name('index');
-        Route::get('/buku/{bookId}', 'detail')->whereNumber('bookId')->name('buku.detail');
-        Route::get('/buku/{bookId}/baca', 'baca')->whereNumber('bookId')->name('buku.baca');
-        Route::get('/buku/{bookId}/sampul', 'sampul')->whereNumber('bookId')->name('buku.sampul');
-        Route::get('/buku/{bookId}/naskah', 'naskah')->whereNumber('bookId')->name('buku.naskah');
+        Route::get('/', [PerpustakaanDigitalController::class, 'index'])->name('index');
+        Route::get('/buku/{buku}', [PerpustakaanDigitalController::class, 'show'])->name('buku.detail');
+        Route::get('/buku/{buku}/baca', [PerpustakaanDigitalController::class, 'baca'])->name('buku.baca');
+        Route::get('/buku/{buku}/naskah', [PerpustakaanDigitalController::class, 'naskah'])->name('buku.naskah');
+        Route::get('/buku/{buku}/sampul', [PerpustakaanDigitalController::class, 'sampul'])->name('buku.sampul');
     });

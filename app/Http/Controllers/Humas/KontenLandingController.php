@@ -3,20 +3,92 @@
 namespace App\Http\Controllers\Humas;
 
 use App\Http\Controllers\Controller;
+use App\Models\Berkas;
+use App\Models\KontakSekolah;
+use App\Models\KontenBeranda;
+use App\Models\Pegawai;
 use App\Models\PrestasiSekolah;
 use App\Models\ProfilGuruPublik;
+use App\Models\ProgramUnggulan;
 use App\Models\Sekolah;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class KontenLandingController extends Controller
 {
     public function prestasiIndex(Request $request): View
     {
+        return $this->renderHalamanPrestasi($request, null);
+    }
+
+    public function prestasiCreate(): View
+    {
+        return view('humas.prestasi-tambah', [
+            'prestasiEdit' => null,
+        ]);
+    }
+
+    public function prestasiEdit(PrestasiSekolah $prestasi): View
+    {
+        return view('humas.prestasi-tambah', [
+            'prestasiEdit' => $prestasi,
+        ]);
+    }
+
+    public function prestasiUpdate(Request $request, PrestasiSekolah $prestasi): RedirectResponse
+    {
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:200'],
+            'kategori' => ['nullable', 'string', 'max:80'],
+            'tingkat' => ['nullable', 'string', 'max:80'],
+            'tahun' => ['nullable', 'integer', 'min:1990', 'max:2100'],
+            'tanggal' => ['nullable', 'date'],
+            'deskripsi' => ['nullable', 'string', 'max:1000'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'urutan' => ['nullable', 'integer', 'min:0'],
+            'aktif' => ['nullable'],
+        ]);
+
+        $fotoBerkasId = $request->hasFile('foto')
+            ? $this->simpanFotoPublik($request->file('foto'), 'prestasi', $request->user()?->getKey())
+            : $prestasi->foto_berkas_id;
+
+        $statusInput = (string) $request->input('aktif', '1');
+        $isDiarsipkan = $statusInput === '-1';
+        $isAktif = $statusInput === '1';
+
+        $prestasi->update([
+            'judul' => $validated['judul'],
+            'kategori' => $validated['kategori'] ?? null,
+            'tingkat' => $validated['tingkat'] ?? null,
+            'tahun' => $validated['tahun'] ?? $prestasi->tahun,
+            'tanggal' => $validated['tanggal'] ?? null,
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'foto_berkas_id' => $fotoBerkasId,
+            'urutan' => (int) ($validated['urutan'] ?? $prestasi->urutan ?? 0),
+            'aktif' => $isAktif,
+            'diarsipkan' => $isDiarsipkan,
+        ]);
+
+        return redirect()
+            ->route('humas.prestasi.index')
+            ->with('status', $isDiarsipkan
+                ? 'Data prestasi sekolah berhasil diarsipkan.'
+                : 'Data prestasi sekolah berhasil diperbarui.');
+    }
+
+    private function renderHalamanPrestasi(Request $request, ?PrestasiSekolah $prestasiEdit): View
+    {
         $cari = trim((string) $request->query('q', $request->query('search', '')));
         $kategori = trim((string) $request->query('category', $request->query('kategori', '')));
-        $status = trim((string) $request->query('status', ''));
+        $tingkat = trim((string) $request->query('tingkat', ''));
+        $aktifParam = trim((string) $request->query('aktif', $request->query('status', '')));
 
         $daftarPrestasi = PrestasiSekolah::query()
             ->when($cari !== '', function ($q) use ($cari): void {
@@ -26,10 +98,11 @@ class KontenLandingController extends Controller
                 });
             })
             ->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori))
-            ->when($status !== '', function ($q) use ($status): void {
-                if ($status === 'Published' || $status === '1' || $status === 'aktif') {
+            ->when($tingkat !== '', fn ($q) => $q->where('tingkat', $tingkat))
+            ->when($aktifParam !== '', function ($q) use ($aktifParam): void {
+                if (in_array($aktifParam, ['Published', '1', 'aktif', 'true'], true)) {
                     $q->where('aktif', true);
-                } elseif ($status === 'Draft' || $status === '0' || $status === 'nonaktif') {
+                } elseif (in_array($aktifParam, ['Draft', '0', 'nonaktif', 'false'], true)) {
                     $q->where('aktif', false);
                 }
             })
@@ -40,6 +113,7 @@ class KontenLandingController extends Controller
 
         return view('humas.prestasi', [
             'daftarPrestasi' => $daftarPrestasi,
+            'prestasiEdit' => $prestasiEdit,
             'statistik' => [
                 'total' => PrestasiSekolah::query()->count(),
                 'aktif' => PrestasiSekolah::query()->where('aktif', true)->count(),
@@ -53,28 +127,36 @@ class KontenLandingController extends Controller
     public function prestasiStore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'judul' => ['required', 'string', 'max:150'],
+            'judul' => ['required', 'string', 'max:200'],
             'kategori' => ['nullable', 'string', 'max:80'],
             'tingkat' => ['nullable', 'string', 'max:80'],
-            'tahun' => ['nullable', 'string', 'max:20'],
-            'tanggal' => ['nullable', 'string', 'max:50'],
+            'tahun' => ['nullable', 'integer', 'min:1990', 'max:2100'],
+            'tanggal' => ['nullable', 'date'],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'urutan' => ['nullable', 'integer', 'min:0'],
             'aktif' => ['nullable'],
         ]);
+
+        $fotoBerkasId = $request->hasFile('foto')
+            ? $this->simpanFotoPublik($request->file('foto'), 'prestasi', $request->user()?->getKey())
+            : null;
 
         PrestasiSekolah::query()->create([
             'judul' => $validated['judul'],
             'kategori' => $validated['kategori'] ?? null,
             'tingkat' => $validated['tingkat'] ?? null,
-            'tahun' => $validated['tahun'] ?? date('Y'),
+            'tahun' => $validated['tahun'] ?? (int) date('Y'),
             'tanggal' => $validated['tanggal'] ?? null,
             'deskripsi' => $validated['deskripsi'] ?? null,
+            'foto_berkas_id' => $fotoBerkasId,
             'urutan' => (int) ($validated['urutan'] ?? 0),
             'aktif' => $request->boolean('aktif', true),
         ]);
 
-        return back()->with('status', 'Data prestasi sekolah berhasil disimpan.');
+        return redirect()
+            ->route('humas.prestasi.index')
+            ->with('status', 'Data prestasi sekolah berhasil disimpan.');
     }
 
     public function prestasiDestroy(PrestasiSekolah $prestasi): RedirectResponse
@@ -87,7 +169,7 @@ class KontenLandingController extends Controller
     public function guruIndex(Request $request): View
     {
         $cari = trim((string) $request->query('q', $request->query('search', '')));
-        $aktifFilter = trim((string) $request->query('aktif', ''));
+        $aktifFilter = trim((string) $request->query('aktif', $request->query('visibility', '')));
 
         $daftarProfil = ProfilGuruPublik::query()
             ->with('pegawai')
@@ -99,8 +181,13 @@ class KontenLandingController extends Controller
                         ->orWhereHas('pegawai', fn ($p) => $p->where('nama_lengkap', 'like', '%'.$cari.'%'));
                 });
             })
-            ->when($aktifFilter === '1', fn ($q) => $q->where('aktif', true))
-            ->when($aktifFilter === '0', fn ($q) => $q->where('aktif', false))
+            ->when($aktifFilter !== '', function ($q) use ($aktifFilter): void {
+                if (in_array($aktifFilter, ['1', 'Published', 'aktif', 'true'], true)) {
+                    $q->where('aktif', true);
+                } elseif (in_array($aktifFilter, ['0', 'Draft', 'nonaktif', 'false'], true)) {
+                    $q->where('aktif', false);
+                }
+            })
             ->orderBy('urutan')
             ->orderByDesc('id')
             ->paginate(10)
@@ -117,34 +204,81 @@ class KontenLandingController extends Controller
 
     public function guruCreate(): View
     {
-        return view('humas.guru-tambah');
+        $sudahTerdaftarIds = ProfilGuruPublik::query()
+            ->whereNotNull('pegawai_id')
+            ->pluck('pegawai_id');
+
+        $daftarPegawai = Pegawai::query()
+            ->whereNotIn('id', $sudahTerdaftarIds)
+            ->orderBy('nama_lengkap')
+            ->get();
+
+        return view('humas.guru-tambah', [
+            'daftarPegawai' => $daftarPegawai,
+        ]);
+    }
+
+    protected function susunUrutanProfilGuru(int $urutanTarget, ?int $kecualiId = null): int
+    {
+        $urutan = max(1, $urutanTarget);
+
+        $bentrok = ProfilGuruPublik::query()
+            ->where('urutan', '>=', $urutan)
+            ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
+            ->exists();
+
+        if ($bentrok) {
+            ProfilGuruPublik::query()
+                ->where('urutan', '>=', $urutan)
+                ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
+                ->increment('urutan');
+        }
+
+        return $urutan;
     }
 
     public function guruStore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'pegawai_id' => ['nullable', 'integer'],
-            'nama_tampil' => ['required', 'string', 'max:120'],
-            'jabatan_tampil' => ['required', 'string', 'max:120'],
-            'bio_singkat' => ['nullable', 'string', 'max:250'],
-            'urutan' => ['nullable', 'integer', 'min:0'],
+            'nama_tampil' => ['required', 'string', 'max:150'],
+            'jabatan_tampil' => ['required', 'string', 'max:150'],
+            'bio_singkat' => ['nullable', 'string', 'max:500'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
             'aktif' => ['nullable'],
+            'saveMode' => ['nullable', 'string'],
         ]);
 
-        ProfilGuruPublik::query()->create([
-            'pegawai_id' => isset($validated['pegawai_id']) && is_numeric($validated['pegawai_id'])
-                ? (int) $validated['pegawai_id']
-                : null,
-            'nama_tampil' => $validated['nama_tampil'],
-            'jabatan_tampil' => $validated['jabatan_tampil'],
-            'bio_singkat' => $validated['bio_singkat'] ?? null,
-            'urutan' => (int) ($validated['urutan'] ?? 0),
-            'aktif' => $request->boolean('aktif', true),
-        ]);
+        $fotoBerkasId = $request->hasFile('foto')
+            ? $this->simpanFotoPublik($request->file('foto'), 'profil-guru', $request->user()?->getKey())
+            : null;
+
+        $aktif = match ($validated['saveMode'] ?? null) {
+            'Draft' => false,
+            'Published' => true,
+            default => $request->boolean('aktif', true),
+        };
+
+        DB::transaction(function () use ($validated, $fotoBerkasId, $aktif): void {
+            $urutanFinal = $this->susunUrutanProfilGuru((int) ($validated['urutan'] ?? 1));
+
+            ProfilGuruPublik::query()->create([
+                'pegawai_id' => isset($validated['pegawai_id']) && is_numeric($validated['pegawai_id'])
+                    ? (int) $validated['pegawai_id']
+                    : null,
+                'nama_tampil' => $validated['nama_tampil'],
+                'jabatan_tampil' => $validated['jabatan_tampil'],
+                'bio_singkat' => $validated['bio_singkat'] ?? null,
+                'foto_berkas_id' => $fotoBerkasId,
+                'urutan' => $urutanFinal,
+                'aktif' => $aktif,
+            ]);
+        });
 
         return redirect()
             ->route('humas.guru.index')
-            ->with('status', 'Sorotan profil guru berhasil ditambahkan.');
+            ->with('status', 'Sorotan profil guru berhasil ditambahkan dan urutan telah disesuaikan.');
     }
 
     public function guruDestroy(ProfilGuruPublik $profil): RedirectResponse
@@ -158,6 +292,759 @@ class KontenLandingController extends Controller
     {
         return view('humas.data-sekolah', [
             'sekolah' => Sekolah::query()->first(),
+        ]);
+    }
+
+    public function prestasiBulk(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'aksi' => ['required', 'string', 'in:archive,delete'],
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ], [
+            'ids.required' => 'Pilih minimal satu data prestasi terlebih dahulu.',
+            'ids.min' => 'Pilih minimal satu data prestasi terlebih dahulu.',
+        ]);
+
+        $ids = array_map('intval', $validated['ids']);
+        $query = PrestasiSekolah::query()->whereIn('id', $ids);
+        $jumlah = (int) $query->count();
+
+        if ($jumlah === 0) {
+            return back()->withErrors(['ids' => 'Data prestasi yang dipilih tidak ditemukan.']);
+        }
+
+        if ($validated['aksi'] === 'archive') {
+            $query->update([
+                'aktif' => false,
+            ]);
+
+            return back()->with('status', "{$jumlah} data prestasi berhasil diarsipkan.");
+        }
+
+        $query->delete();
+
+        return back()->with('status', "{$jumlah} data prestasi berhasil dihapus.");
+    }
+
+    private function simpanFotoPublik(UploadedFile $file, string $folder, ?int $penggunaId): int
+    {
+        $path = $file->store($folder, 'public');
+
+        $berkas = Berkas::query()->create([
+            'nama_asli' => $file->getClientOriginalName(),
+            'path' => $path,
+            'disk' => 'public',
+            'mime' => $file->getClientMimeType() ?? 'application/octet-stream',
+            'ukuran_byte' => (int) $file->getSize(),
+            'diunggah_oleh' => $penggunaId,
+        ]);
+
+        return (int) $berkas->getKey();
+    }
+
+    public function guruEdit(ProfilGuruPublik $profil): View
+    {
+        $sudahTerdaftarIds = ProfilGuruPublik::query()
+            ->whereNotNull('pegawai_id')
+            ->where('id', '!=', $profil->id)
+            ->pluck('pegawai_id');
+
+        $daftarPegawai = Pegawai::query()
+            ->whereNotIn('id', $sudahTerdaftarIds)
+            ->orderBy('nama_lengkap')
+            ->get();
+
+        return view('humas.guru-tambah', [
+            'daftarPegawai' => $daftarPegawai,
+            'profilEdit' => $profil,
+        ]);
+    }
+
+    public function guruUpdate(Request $request, ProfilGuruPublik $profil): RedirectResponse
+    {
+        $validated = $request->validate([
+            'pegawai_id' => ['nullable', 'integer'],
+            'nama_tampil' => ['required', 'string', 'max:150'],
+            'jabatan_tampil' => ['required', 'string', 'max:150'],
+            'bio_singkat' => ['nullable', 'string', 'max:500'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
+            'aktif' => ['nullable'],
+            'saveMode' => ['nullable', 'string'],
+        ]);
+
+        $fotoBerkasId = $request->hasFile('foto')
+            ? $this->simpanFotoPublik($request->file('foto'), 'profil-guru', $request->user()?->getKey())
+            : $profil->foto_berkas_id;
+
+        $aktif = match ($validated['saveMode'] ?? null) {
+            'Draft' => false,
+            'Published' => true,
+            default => $request->boolean('aktif', true),
+        };
+
+        DB::transaction(function () use ($profil, $validated, $fotoBerkasId, $aktif): void {
+            $urutanFinal = $this->susunUrutanProfilGuru(
+                (int) ($validated['urutan'] ?? $profil->urutan ?? 1),
+                $profil->id
+            );
+
+            $profil->update([
+                'pegawai_id' => isset($validated['pegawai_id']) && is_numeric($validated['pegawai_id'])
+                    ? (int) $validated['pegawai_id']
+                    : $profil->pegawai_id,
+                'nama_tampil' => $validated['nama_tampil'],
+                'jabatan_tampil' => $validated['jabatan_tampil'],
+                'bio_singkat' => $validated['bio_singkat'] ?? null,
+                'foto_berkas_id' => $fotoBerkasId,
+                'urutan' => $urutanFinal,
+                'aktif' => $aktif,
+            ]);
+        });
+
+        return redirect()
+            ->route('humas.guru.index')
+            ->with('status', 'Sorotan profil guru berhasil diperbarui dan urutan telah disesuaikan.');
+    }
+
+    public function guruBulk(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'aksi' => ['required', 'string', 'in:archive,delete'],
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ], [
+            'ids.required' => 'Pilih minimal satu profil guru terlebih dahulu.',
+            'ids.min' => 'Pilih minimal satu profil guru terlebih dahulu.',
+        ]);
+
+        $ids = array_map('intval', $validated['ids']);
+        $query = ProfilGuruPublik::query()->whereIn('id', $ids);
+        $jumlah = (int) $query->count();
+
+        if ($jumlah === 0) {
+            return back()->withErrors(['ids' => 'Profil guru yang dipilih tidak ditemukan.']);
+        }
+
+        if ($validated['aksi'] === 'archive') {
+            $query->update(['aktif' => false]);
+
+            return back()->with('status', "{$jumlah} profil guru berhasil diarsipkan.");
+        }
+
+        $query->delete();
+
+        return back()->with('status', "{$jumlah} profil guru berhasil dihapus.");
+    }
+
+    public function programIndex(Request $request): View
+    {
+        $cari = trim((string) $request->query('q', $request->query('search', '')));
+        $kelompok = trim((string) $request->query('kelompok', ''));
+        $status = trim((string) $request->query('status', ''));
+
+        $query = ProgramUnggulan::query()
+            ->when($cari !== '', function ($q) use ($cari): void {
+                $q->where(function ($sub) use ($cari): void {
+                    $sub->where('nama', 'like', '%'.$cari.'%')
+                        ->orWhere('deskripsi', 'like', '%'.$cari.'%');
+                });
+            })
+            ->when($kelompok === 'unggulan', fn ($q) => $q->where('nama', 'like', '%Unggulan%'))
+            ->when($kelompok === 'ekstrakurikuler', fn ($q) => $q->where('nama', 'like', '%Ekstrakurikuler%'))
+            ->when($status !== '', function ($q) use ($status): void {
+                if (in_array($status, ['terbit', '1', 'aktif', 'published'], true)) {
+                    $q->where('aktif', true);
+                } elseif (in_array($status, ['draft', '0', 'nonaktif'], true)) {
+                    $q->where('aktif', false);
+                }
+            });
+
+        $daftarProgram = (clone $query)
+            ->orderBy('urutan')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('humas.program', [
+            'daftarProgram' => $daftarProgram,
+            'statistik' => [
+                'total' => ProgramUnggulan::query()->count(),
+                'draft' => ProgramUnggulan::query()->where('aktif', false)->count(),
+                'unggulan' => ProgramUnggulan::query()->where('nama', 'like', '%Unggulan%')->count(),
+            ],
+        ]);
+    }
+
+    public function programCreate(): View
+    {
+        return view('humas.program-tambah', [
+            'programEdit' => null,
+        ]);
+    }
+
+    public function programEdit(ProgramUnggulan $program): View
+    {
+        return view('humas.program-tambah', [
+            'programEdit' => $program,
+        ]);
+    }
+
+    public function programStore(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:150'],
+            'deskripsi' => ['required', 'string', 'max:500'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
+            'aktif' => ['nullable'],
+        ]);
+
+        $fotoBerkasId = $request->hasFile('foto')
+            ? $this->simpanFotoPublik($request->file('foto'), 'program-unggulan', $request->user()?->getKey())
+            : null;
+
+        $aktif = $request->boolean('aktif', true);
+
+        DB::transaction(function () use ($validated, $fotoBerkasId, $aktif): void {
+            $urutanFinal = $this->susunUrutanProgramUnggulan((int) ($validated['urutan'] ?? 1));
+
+            ProgramUnggulan::query()->create([
+                'nama' => $validated['nama'],
+                'deskripsi' => $validated['deskripsi'],
+                'foto_berkas_id' => $fotoBerkasId,
+                'urutan' => $urutanFinal,
+                'aktif' => $aktif,
+            ]);
+        });
+
+        return redirect()
+            ->route('humas.program.index')
+            ->with('status', 'Program berhasil ditambahkan dan urutan telah disesuaikan.');
+    }
+
+    public function programUpdate(Request $request, ProgramUnggulan $program): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nama' => ['required', 'string', 'max:150'],
+            'deskripsi' => ['required', 'string', 'max:500'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'urutan' => ['nullable', 'integer', 'min:1'],
+            'aktif' => ['nullable'],
+        ]);
+
+        $fotoBerkasId = $request->hasFile('foto')
+            ? $this->simpanFotoPublik($request->file('foto'), 'program-unggulan', $request->user()?->getKey())
+            : $program->foto_berkas_id;
+
+        $aktif = $request->boolean('aktif', true);
+
+        DB::transaction(function () use ($program, $validated, $fotoBerkasId, $aktif): void {
+            $urutanFinal = $this->susunUrutanProgramUnggulan(
+                (int) ($validated['urutan'] ?? $program->urutan ?? 1),
+                $program->id
+            );
+
+            $program->update([
+                'nama' => $validated['nama'],
+                'deskripsi' => $validated['deskripsi'],
+                'foto_berkas_id' => $fotoBerkasId,
+                'urutan' => $urutanFinal,
+                'aktif' => $aktif,
+            ]);
+        });
+
+        return redirect()
+            ->route('humas.program.index')
+            ->with('status', 'Program berhasil diperbarui dan urutan telah disesuaikan.');
+    }
+
+    public function programDestroy(ProgramUnggulan $program): RedirectResponse
+    {
+        $program->delete();
+
+        return back()->with('status', 'Program berhasil dihapus.');
+    }
+
+    public function programBulk(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'aksi' => ['required', 'string', 'in:draft,delete'],
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ], [
+            'ids.required' => 'Pilih minimal satu program terlebih dahulu.',
+            'ids.min' => 'Pilih minimal satu program terlebih dahulu.',
+        ]);
+
+        $ids = array_map('intval', $validated['ids']);
+        $query = ProgramUnggulan::query()->whereIn('id', $ids);
+        $jumlah = (int) $query->count();
+
+        if ($jumlah === 0) {
+            return back()->withErrors(['ids' => 'Data program yang dipilih tidak ditemukan.']);
+        }
+
+        if ($validated['aksi'] === 'draft') {
+            $query->update(['aktif' => false]);
+
+            return back()->with('status', "{$jumlah} program berhasil dijadikan Draft.");
+        }
+
+        $query->delete();
+
+        return back()->with('status', "{$jumlah} program berhasil dihapus.");
+    }
+
+    protected function susunUrutanProgramUnggulan(int $urutanTarget, ?int $kecualiId = null): int
+    {
+        $urutan = max(1, $urutanTarget);
+
+        $bentrok = ProgramUnggulan::query()
+            ->where('urutan', '>=', $urutan)
+            ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
+            ->exists();
+
+        if ($bentrok) {
+            ProgramUnggulan::query()
+                ->where('urutan', '>=', $urutan)
+                ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
+                ->increment('urutan');
+        }
+
+        return $urutan;
+    }
+
+    public function profilEdit(): View
+    {
+        $sekolah = Sekolah::query()->first();
+        $daftarMisi = Schema::hasTable('misi_sekolah')
+            ? DB::table('misi_sekolah')->orderBy('urutan')->orderBy('id')->get()
+            : collect();
+
+        return view('humas.profil', [
+            'profil' => $sekolah,
+            'daftarMisi' => $daftarMisi,
+        ]);
+    }
+
+    public function profilUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'visi' => ['nullable', 'string', 'max:200'],
+            'misi' => ['nullable', 'array'],
+            'misi.*' => ['nullable', 'string', 'max:500'],
+            'status' => ['nullable', 'string', 'in:draft,terbit'],
+        ]);
+
+        $sekolah = Sekolah::query()->first();
+        if ($sekolah) {
+            $sekolah->update([
+                'visi' => $validated['visi'] ?? $sekolah->visi,
+            ]);
+        }
+
+        if (Schema::hasTable('misi_sekolah')) {
+            $butirMisi = collect($validated['misi'] ?? [])
+                ->map(fn ($item) => trim((string) $item))
+                ->filter(fn ($item) => $item !== '')
+                ->values();
+
+            DB::transaction(function () use ($butirMisi): void {
+                DB::table('misi_sekolah')->delete();
+                foreach ($butirMisi as $index => $isi) {
+                    DB::table('misi_sekolah')->insert([
+                        'urutan' => $index + 1,
+                        'isi' => $isi,
+                    ]);
+                }
+            });
+        }
+
+        $pesan = ($validated['status'] ?? 'terbit') === 'draft'
+            ? 'Draft visi & misi berhasil disimpan.'
+            : 'Visi & misi berhasil dipublikasikan ke landing page.';
+
+        return redirect()
+            ->route('humas.profil.edit')
+            ->with('status', $pesan);
+    }
+
+    public function berandaEdit(): View
+    {
+        return view('humas.beranda', [
+            'kontenBeranda' => $this->ambilKontenBeranda(),
+        ]);
+    }
+
+    public function berandaUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'badge' => ['nullable', 'string', 'max:100'],
+            'headline' => ['nullable', 'string', 'max:100'],
+            'intro' => ['nullable', 'string', 'max:220'],
+            'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'banner_drop' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'hapus_banner' => ['nullable', 'boolean'],
+            'status' => ['nullable', 'string', 'in:draft,terbit'],
+        ]);
+
+        $fileBanner = $request->file('banner') ?? $request->file('banner_drop');
+        $saatIni = $this->ambilKontenBeranda();
+        $bannerBerkasId = is_object($saatIni) ? ($saatIni->banner_berkas_id ?? null) : null;
+
+        if ($request->boolean('hapus_banner')) {
+            $bannerBerkasId = null;
+        }
+
+        if ($fileBanner) {
+            $bannerBerkasId = $this->simpanFotoPublik(
+                $fileBanner,
+                'beranda-banner',
+                $request->user()?->getKey()
+            );
+        }
+
+        $status = $validated['status'] ?? 'terbit';
+        $dataSimpan = [
+            'badge' => $validated['badge'] ?? null,
+            'headline' => $validated['headline'] ?? null,
+            'intro' => $validated['intro'] ?? null,
+            'banner_berkas_id' => $bannerBerkasId,
+            'status' => $status,
+        ];
+
+        if (Schema::hasTable('konten_beranda')) {
+            $existing = KontenBeranda::query()->latest('id')->first();
+            if ($existing instanceof KontenBeranda) {
+                $existing->update($dataSimpan);
+            } else {
+                KontenBeranda::query()->create($dataSimpan);
+            }
+        } else {
+            Cache::put('humas.konten_beranda', array_merge($dataSimpan, [
+                'diubah_pada' => now()->toDateTimeString(),
+            ]));
+            $sekolah = Sekolah::query()->first();
+            if ($sekolah && ! empty($validated['intro'])) {
+                $sekolah->update(['deskripsi_singkat' => $validated['intro']]);
+            }
+        }
+
+        $pesan = $status === 'draft'
+            ? 'Draft konten beranda berhasil disimpan.'
+            : 'Konten beranda berhasil dipublikasikan.';
+
+        if ($request->boolean('_dari_preview')) {
+            $urlPreview = Route::has('humas.landing-preview')
+                ? route('humas.landing-preview')
+                : url('/humas/landing-preview');
+
+            return redirect($urlPreview)->with('status', $pesan);
+        }
+
+        return redirect()
+            ->route('humas.beranda.edit')
+            ->with('status', $pesan);
+    }
+
+    protected function ambilKontenBeranda(): object
+    {
+        if (Schema::hasTable('konten_beranda')) {
+            $row = KontenBeranda::query()->latest('id')->first();
+            if ($row instanceof KontenBeranda) {
+                return $row;
+            }
+        }
+
+        $cached = Cache::get('humas.konten_beranda');
+        if (is_array($cached)) {
+            return (object) $cached;
+        }
+
+        $sekolah = Sekolah::query()->first();
+
+        return (object) [
+            'badge' => null,
+            'headline' => null,
+            'intro' => $sekolah->deskripsi_singkat ?? null,
+            'banner_berkas_id' => null,
+            'status' => 'terbit',
+        ];
+    }
+
+    public function kontakEdit(): View
+    {
+        return view('humas.kontak', [
+            'kontak' => $this->ambilKontakSekolah(),
+        ]);
+    }
+
+    public function kontakUpdate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'alamat' => ['nullable', 'string', 'max:500'],
+            'wilayah' => ['nullable', 'string', 'max:120'],
+            'kode_pos' => ['nullable', 'string', 'max:15'],
+            'peta_url' => ['nullable', 'string', 'max:255'],
+            'telepon' => ['nullable', 'string', 'max:50'],
+            'whatsapp' => ['nullable', 'string', 'max:50'],
+            'email' => ['nullable', 'email', 'max:120'],
+            'email_spmb' => ['nullable', 'email', 'max:120'],
+            'jam_layanan' => ['nullable', 'string', 'max:255'],
+            'catatan_layanan' => ['nullable', 'string', 'max:500'],
+            'facebook' => ['nullable', 'string', 'max:255'],
+            'instagram' => ['nullable', 'string', 'max:120'],
+            'youtube' => ['nullable', 'string', 'max:255'],
+            'tiktok' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', 'string', 'in:draft,terbit'],
+        ]);
+
+        $petaUrl = trim((string) ($validated['peta_url'] ?? ''));
+        $petaUrl = preg_replace('#^https?://#i', '', $petaUrl);
+
+        $status = $validated['status'] ?? 'terbit';
+        $dataSimpan = [
+            'alamat' => $validated['alamat'] ?? null,
+            'wilayah' => $validated['wilayah'] ?? null,
+            'kode_pos' => $validated['kode_pos'] ?? null,
+            'peta_url' => $petaUrl !== '' ? $petaUrl : null,
+            'telepon' => $validated['telepon'] ?? null,
+            'whatsapp' => $validated['whatsapp'] ?? null,
+            'email' => $validated['email'] ?? null,
+            'email_spmb' => $validated['email_spmb'] ?? null,
+            'jam_layanan' => $validated['jam_layanan'] ?? null,
+            'catatan_layanan' => $validated['catatan_layanan'] ?? null,
+            'facebook' => $validated['facebook'] ?? null,
+            'instagram' => $validated['instagram'] ?? null,
+            'youtube' => $validated['youtube'] ?? null,
+            'tiktok' => $validated['tiktok'] ?? null,
+            'status' => $status,
+        ];
+
+        if (Schema::hasTable('kontak_sekolah')) {
+            $existing = KontakSekolah::query()->latest('id')->first();
+            if ($existing instanceof KontakSekolah) {
+                $existing->update($dataSimpan);
+            } else {
+                KontakSekolah::query()->create($dataSimpan);
+            }
+        } else {
+            Cache::put('humas.kontak_sekolah', $dataSimpan);
+        }
+
+        // Sinkronkan juga ke kolom dasar tabel sekolah jika tersedia
+        $sekolah = Sekolah::query()->first();
+        if ($sekolah) {
+            $sekolah->update(array_filter([
+                'alamat' => $dataSimpan['alamat'] ?? $sekolah->alamat,
+                'telepon' => $dataSimpan['telepon'] ?? $sekolah->telepon,
+                'email' => $dataSimpan['email'] ?? $sekolah->email,
+            ], fn ($val) => $val !== null));
+        }
+
+        $pesan = $status === 'draft'
+            ? 'Draf informasi kontak berhasil disimpan.'
+            : 'Informasi kontak & media resmi berhasil dipublikasikan.';
+
+        return redirect()
+            ->route('humas.kontak.edit')
+            ->with('status', $pesan);
+    }
+
+    protected function ambilKontakSekolah(): object
+    {
+        if (Schema::hasTable('kontak_sekolah')) {
+            $row = KontakSekolah::query()->latest('id')->first();
+            if ($row instanceof KontakSekolah) {
+                return $row;
+            }
+        }
+
+        $cached = Cache::get('humas.kontak_sekolah');
+        if (is_array($cached)) {
+            return (object) $cached;
+        }
+
+        $sekolah = Sekolah::query()->first();
+
+        return (object) [
+            'alamat' => $sekolah->alamat ?? null,
+            'wilayah' => null,
+            'kode_pos' => null,
+            'peta_url' => null,
+            'telepon' => $sekolah->telepon ?? null,
+            'whatsapp' => null,
+            'email' => $sekolah->email ?? null,
+            'email_spmb' => null,
+            'jam_layanan' => null,
+            'catatan_layanan' => null,
+            'facebook' => null,
+            'instagram' => null,
+            'youtube' => null,
+            'tiktok' => null,
+            'status' => 'draft',
+        ];
+    }
+
+    public function dashboard(Request $request): View
+    {
+        $cari = strtolower(trim((string) $request->query('q', '')));
+        $aktivitas = collect();
+
+        if (Schema::hasTable('konten_beranda')) {
+            $beranda = KontenBeranda::query()->latest('id')->first();
+            if ($beranda) {
+                $aktivitas->push((object) [
+                    'bagian' => 'Beranda (Hero)',
+                    'judul' => $beranda->headline ?: ($beranda->badge ?: 'Konten Hero Beranda'),
+                    'status' => $beranda->status === 'terbit' ? 'Published' : 'Draft',
+                    'diubah_pada' => $beranda->diubah_pada ?? $beranda->dibuat_pada,
+                    'tautan' => Route::has('humas.beranda.edit')
+                        ? route('humas.beranda.edit')
+                        : url('/humas/beranda'),
+                ]);
+            }
+        }
+
+        $sekolah = Sekolah::query()->first();
+        if ($sekolah && ! empty($sekolah->visi)) {
+            $aktivitas->push((object) [
+                'bagian' => 'Profil & Visi Misi',
+                'judul' => $sekolah->visi,
+                'status' => 'Published',
+                'diubah_pada' => $sekolah->diubah_pada ?? $sekolah->dibuat_pada,
+                'tautan' => Route::has('humas.profil.edit')
+                    ? route('humas.profil.edit')
+                    : url('/humas/profil'),
+            ]);
+        }
+
+        if (Schema::hasTable('kontak_sekolah')) {
+            $kontak = KontakSekolah::query()->latest('id')->first();
+            if ($kontak) {
+                $aktivitas->push((object) [
+                    'bagian' => 'Kontak & Media',
+                    'judul' => $kontak->alamat ?: ($kontak->email ?: 'Informasi Kontak Madrasah'),
+                    'status' => ($kontak->status ?? 'draft') === 'terbit' ? 'Published' : 'Draft',
+                    'diubah_pada' => $kontak->diubah_pada ?? $kontak->dibuat_pada,
+                    'tautan' => Route::has('humas.kontak.edit')
+                        ? route('humas.kontak.edit')
+                        : url('/humas/kontak'),
+                ]);
+            }
+        }
+
+        if (Schema::hasTable('program_unggulan')) {
+            foreach (ProgramUnggulan::query()->latest('id')->take(3)->get() as $prog) {
+                $aktivitas->push((object) [
+                    'bagian' => 'Program & Ekskul',
+                    'judul' => $prog->nama,
+                    'status' => $prog->aktif ? 'Published' : 'Draft',
+                    'diubah_pada' => $prog->diubah_pada ?? $prog->dibuat_pada,
+                    'tautan' => Route::has('humas.program.index')
+                        ? route('humas.program.index')
+                        : url('/humas/program'),
+                ]);
+            }
+        }
+
+        if (Schema::hasTable('prestasi_sekolah')) {
+            foreach (PrestasiSekolah::query()->latest('id')->take(3)->get() as $pres) {
+                $aktivitas->push((object) [
+                    'bagian' => 'Prestasi Sekolah',
+                    'judul' => $pres->judul,
+                    'status' => $pres->aktif ? 'Published' : 'Draft',
+                    'diubah_pada' => $pres->diubah_pada ?? $pres->dibuat_pada,
+                    'tautan' => Route::has('humas.prestasi.index')
+                        ? route('humas.prestasi.index')
+                        : url('/humas/prestasi'),
+                ]);
+            }
+        }
+
+        if (Schema::hasTable('profil_guru_publik')) {
+            foreach (ProfilGuruPublik::query()->latest('id')->take(3)->get() as $guru) {
+                $aktivitas->push((object) [
+                    'bagian' => 'Profil Guru Publik',
+                    'judul' => $guru->nama_tampil,
+                    'status' => $guru->aktif ? 'Published' : 'Draft',
+                    'diubah_pada' => $guru->diubah_pada ?? $guru->dibuat_pada,
+                    'tautan' => Route::has('humas.guru.index')
+                        ? route('humas.guru.index')
+                        : url('/humas/guru'),
+                ]);
+            }
+        }
+
+        if ($cari !== '') {
+            $aktivitas = $aktivitas->filter(function ($item) use ($cari): bool {
+                return str_contains(strtolower((string) ($item->bagian ?? '')), $cari)
+                    || str_contains(strtolower((string) ($item->judul ?? '')), $cari)
+                    || str_contains(strtolower((string) ($item->status ?? '')), $cari);
+            })->values();
+        }
+
+        $daftarPengumuman = collect();
+        if (Schema::hasTable('pengumuman')) {
+            $daftarPengumuman = DB::table('pengumuman')
+                ->whereNull('dihapus_pada')
+                ->where('status', 'terbit')
+                ->orderByDesc('disematkan')
+                ->orderByDesc('tanggal_terbit')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get();
+        }
+
+        return view('humas.dashboard', [
+            'daftarAktivitas' => $aktivitas,
+            'daftarPengumuman' => $daftarPengumuman,
+        ]);
+    }
+
+    public function previewLanding(): View
+    {
+        $sekolah = Sekolah::query()->first();
+
+        $misiSekolah = collect();
+        if (Schema::hasTable('misi_sekolah')) {
+            $misiSekolah = DB::table('misi_sekolah')
+                ->orderBy('urutan')
+                ->orderBy('id')
+                ->get();
+        }
+
+        $programUnggulan = Schema::hasTable('program_unggulan')
+            ? ProgramUnggulan::query()->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
+            : collect();
+
+        $profilGuruPublik = Schema::hasTable('profil_guru_publik')
+            ? ProfilGuruPublik::query()->with('pegawai')->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
+            : collect();
+
+        $prestasiSekolah = Schema::hasTable('prestasi_sekolah')
+            ? PrestasiSekolah::query()->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
+            : collect();
+
+        $kontenBeranda = Schema::hasTable('konten_beranda')
+            ? KontenBeranda::query()->latest('id')->first()
+            : null;
+
+        $kontak = $this->ambilKontakSekolah();
+
+        $portal = Route::has('login') ? route('login') : url('/login');
+
+        return view('humas.landing-preview', [
+            'sekolah' => $sekolah,
+            'misiSekolah' => $misiSekolah,
+            'programUnggulan' => $programUnggulan,
+            'profilGuruPublik' => $profilGuruPublik,
+            'prestasiSekolah' => $prestasiSekolah,
+            'kontenBeranda' => $kontenBeranda,
+            'kontak' => $kontak,
+            'portal' => $portal,
         ]);
     }
 }
