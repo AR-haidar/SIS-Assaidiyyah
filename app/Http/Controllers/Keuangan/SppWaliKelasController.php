@@ -65,7 +65,7 @@ class SppWaliKelasController extends Controller
 
         return view('wali-kelas.keuangan-spp', [
             // Blade memakai $pegawai tanpa pengecekan lain; akun tanpa data pegawai mendapat objek kosong.
-            'pegawai' => $pegawai ?? new Pegawai(),
+            'pegawai' => $pegawai ?? new Pegawai,
             'rombelDiampu' => $rombelDiampu,
             'daftarSiswa' => $daftarSiswa,
             'daftarTahunAjaran' => $daftarTahunAjaran,
