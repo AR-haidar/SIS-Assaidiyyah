@@ -199,7 +199,6 @@ body.siswa-page.perpustakaan-page {
 .perpustakaan-search{width:248px;height:34px;padding:0 10px;display:flex;align-items:center;gap:7px;background:#fff;color:#a2afc0}
 .perpustakaan-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#173f75;font:inherit;font-size:12px}
 .perpustakaan-search input::placeholder{color:#a2afc0;opacity:1}
-.perpustakaan-filter-button{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:0;border-radius:3px}
 .perpustakaan-catalog-empty{min-height:246px;padding:28px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .perpustakaan-catalog-empty>strong{color:#173f75;font-size:17px;line-height:1.4;font-weight:600}
 .perpustakaan-catalog-empty>p{margin:6px 0 16px;color:#7185a1;font-size:13px;line-height:1.55}
@@ -332,7 +331,7 @@ body.siswa-page.perpustakaan-page {
 }
 
 .perpustakaan-category-toolbar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 260px) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
 }
 
 .perpustakaan-category-toolbar-heading {
@@ -588,8 +587,7 @@ body.siswa-page.perpustakaan-page {
 
 @container (max-width: 30rem) {
     .perpustakaan-list-heading h1 { font-size: 19px; }
-    .perpustakaan-category-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
-    .perpustakaan-category-toolbar-heading { grid-column: 1 / -1; }
+    .perpustakaan-category-toolbar { grid-template-columns: minmax(0, 1fr); }
 
     .perpustakaan-list-toolbar,
     .perpustakaan-list-footer {

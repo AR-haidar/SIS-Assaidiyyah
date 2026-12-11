@@ -59,7 +59,9 @@ class DashboardPerpustakaanTest extends TestCase
             ->assertDontSee($dihapus->judul);
 
         $this->get(route('pustakawan.dashboard', ['q' => strtoupper($baru->judul)]))
-            ->assertOk()->assertSee($baru->judul)->assertDontSee($lama->judul);
+            ->assertOk()->assertSee($baru->judul)->assertDontSee($lama->judul)
+            ->assertSee('type="search" name="q"', false)
+            ->assertDontSee('perpustakaan-filter-button', false);
         $this->get(route('pustakawan.dashboard', ['q' => $atribut['penulis']]))
             ->assertOk()->assertSee($baru->judul)->assertSee($lama->judul);
         $this->get(route('pustakawan.dashboard', ['q' => $kode.' tidak cocok']))

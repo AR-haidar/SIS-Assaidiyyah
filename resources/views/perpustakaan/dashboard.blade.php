@@ -12,7 +12,13 @@
     <section class="perpustakaan-collection">
         <header class="perpustakaan-collection-heading"><div><h2>Manajemen Buku Digital</h2><p>Ringkasan operasional katalog</p></div></header>
         <section class="perpustakaan-catalog-card" aria-label="Katalog koleksi siap baca">
-            <form action="{{ route('pustakawan.dashboard') }}" method="GET" class="perpustakaan-catalog-toolbar"><h3>Katalog Koleksi Siap Baca</h3><label class="perpustakaan-search"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" name="q" value="{{ $kataKunci }}" maxlength="{{ \App\Models\Buku::MAKS_JUDUL_KARAKTER }}" placeholder="Cari dalam katalog..." aria-label="Cari dalam katalog"></label><button type="submit" class="perpustakaan-filter-button action-button action-button--quiet" aria-label="Cari dalam katalog"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg></button></form>
+            <form action="{{ route('pustakawan.dashboard') }}" method="GET" class="perpustakaan-catalog-toolbar" role="search">
+                <h3>Katalog Koleksi Siap Baca</h3>
+                <label class="perpustakaan-search">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                    <input type="search" name="q" value="{{ $kataKunci }}" maxlength="{{ \App\Models\Buku::MAKS_JUDUL_KARAKTER }}" placeholder="Cari dalam katalog..." aria-label="Cari dalam katalog" enterkeyhint="search">
+                </label>
+            </form>
             @if ($katalog->isNotEmpty())
                 <div class="dlib-public-book-grid perpustakaan-dashboard-book-grid">
                     @foreach ($katalog as $buku)

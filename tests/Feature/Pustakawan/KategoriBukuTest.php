@@ -65,10 +65,9 @@ class KategoriBukuTest extends TestCase
                 ->assertSee('<td>'.$nama.'</td>', false)
                 ->assertDontSee('<td>'.$lain.'</td>', false)
                 ->assertDontSee('<td>'.$dihapus->nama.'</td>', false)
-                ->assertSee('action="'.$index.'" method="GET"', false)
-                ->assertSee('name="q" value="'.$kata.'"', false)
-                ->assertSee('<header class="perpustakaan-list-toolbar perpustakaan-category-toolbar">', false)
-                ->assertSee('type="submit" form="pencarian-kategori"', false)
+                ->assertSee('<form action="'.$index.'" method="GET" class="perpustakaan-list-toolbar perpustakaan-category-toolbar"', false)
+                ->assertSee('type="search" name="q" value="'.$kata.'"', false)
+                ->assertDontSee('perpustakaan-list-filter-action', false)
                 ->assertSee('<div class="perpustakaan-list-scroll perpustakaan-category-table-scroll"', false);
         }
 
@@ -101,7 +100,7 @@ class KategoriBukuTest extends TestCase
         $this->get(route('pustakawan.kategori-buku.index', ['q' => $kata, 'status' => '']))
             ->assertOk()->assertSee($sel($aktif), false)->assertSee($sel($nonaktif), false)
             ->assertDontSee($sel($dihapus), false)
-            ->assertSee('aria-label="Filter kategori"', false)
+            ->assertDontSee('aria-label="Filter kategori"', false)
             ->assertDontSee('name="status"', false);
 
         foreach (['active' => [$aktif, $nonaktif], 'inactive' => [$nonaktif, $aktif]] as $status => [$cocok, $lain]) {

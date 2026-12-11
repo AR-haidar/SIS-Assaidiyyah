@@ -17,20 +17,16 @@
     </section>
 
     <section class="perpustakaan-list-panel" aria-label="Daftar kategori buku">
-        <form id="pencarian-kategori" action="{{ route('pustakawan.kategori-buku.index') }}" method="GET" hidden></form>
-        <header class="perpustakaan-list-toolbar perpustakaan-category-toolbar">
+        <form action="{{ route('pustakawan.kategori-buku.index') }}" method="GET" class="perpustakaan-list-toolbar perpustakaan-category-toolbar" role="search">
             <div class="perpustakaan-category-toolbar-heading">
                 <h2>Daftar Kategori</h2>
                 <span class="perpustakaan-category-count">{{ $kategoriBuku->total() }} Item</span>
             </div>
             <label class="perpustakaan-list-search">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-                <input type="search" form="pencarian-kategori" name="q" value="{{ $filter['q'] ?? '' }}" maxlength="100" placeholder="Cari nama kategori..." aria-label="Cari nama kategori">
+                <input type="search" name="q" value="{{ $filter['q'] ?? '' }}" maxlength="100" placeholder="Cari nama kategori..." aria-label="Cari nama kategori" enterkeyhint="search">
             </label>
-            <button type="submit" form="pencarian-kategori" class="perpustakaan-list-filter-action action-button" aria-label="Filter kategori">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
-            </button>
-        </header>
+        </form>
         <x-form-errors />
         <div class="perpustakaan-list-scroll perpustakaan-category-table-scroll" tabindex="0" role="region" aria-label="Tabel kategori buku">
             <table>
