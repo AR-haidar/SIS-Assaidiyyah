@@ -1,0 +1,168 @@
+.profil-pegawai {
+    container-type: inline-size;
+    --profil-latar: #f5f7fa;
+    --profil-label: #576d88;
+    --profil-tulisan: #173b66;
+    color: var(--profil-tulisan);
+    line-height: 1.45;
+}
+
+.profil-pegawai h1 {
+    margin: 0 0 1.625rem;
+}
+
+.profil-pegawai-layout,
+.profil-pegawai-detail {
+    display: grid;
+    gap: 1.5rem;
+    min-width: 0;
+}
+
+.profil-pegawai-layout {
+    grid-template-columns: minmax(12rem, 23.4%) minmax(0, 1fr);
+    align-items: start;
+}
+
+.profil-pegawai-ringkasan,
+.profil-pegawai-panel {
+    min-width: 0;
+    padding: clamp(1rem, 2.4cqi, 1.5rem);
+    border: 1px solid #e6ebf2;
+    border-radius: .625rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 12%);
+}
+
+.profil-pegawai-foto {
+    display: block;
+    width: min(100%, 9rem);
+    aspect-ratio: 3 / 4;
+    margin: 0 auto 1rem;
+    border-radius: .25rem;
+    background: var(--profil-latar);
+    object-fit: contain;
+}
+
+.profil-pegawai-placeholder {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: .125rem;
+    font-size: .9375rem;
+    text-align: center;
+}
+
+.profil-pegawai-placeholder > div:last-child {
+    color: var(--profil-label);
+}
+
+.profil-pegawai-placeholder strong {
+    font-weight: 500;
+}
+
+.profil-pegawai-ikon {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    margin-bottom: .375rem;
+    border-radius: .75rem;
+    background: #e8f1fc;
+    color: #206bc7;
+}
+
+.profil-pegawai-ringkasan-data,
+.profil-pegawai-fields {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+}
+
+.profil-pegawai-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: clamp(1rem, 3.25cqi, 2rem);
+}
+
+.profil-pegawai-field,
+.profil-pegawai-panel h2 {
+    border-radius: .25rem;
+    background: var(--profil-latar);
+}
+
+.profil-pegawai-field {
+    min-width: 0;
+    padding: .875rem 1rem;
+    overflow-wrap: anywhere;
+}
+
+.profil-pegawai-field dt {
+    color: var(--profil-label);
+}
+
+.profil-pegawai-field dd {
+    margin: .125rem 0 0;
+    font-weight: 500;
+}
+
+.profil-pegawai-ringkasan .profil-pegawai-field {
+    padding: .75rem;
+}
+
+.profil-pegawai-nama {
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.profil-pegawai-nama dt {
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.profil-pegawai-panel h2 {
+    margin: 0 0 1rem;
+    padding: .8125rem 1rem;
+    font-size: 1rem;
+}
+
+.profil-pegawai-field-lebar {
+    grid-column: 1 / -1;
+}
+
+@container (min-width: 54rem) {
+    .profil-pegawai-ringkasan {
+        min-height: 41.75rem;
+    }
+
+    .profil-pegawai-panel {
+        padding-bottom: 2.75rem;
+    }
+}
+
+@container (max-width: 43rem) {
+    .profil-pegawai-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profil-pegawai-ringkasan {
+        display: grid;
+        grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
+        align-items: start;
+        gap: 1rem;
+    }
+
+    .profil-pegawai-foto,
+    .profil-pegawai-nama {
+        margin: 0;
+    }
+}
+
+@container (max-width: 29rem) {
+    .profil-pegawai-ringkasan,
+    .profil-pegawai-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profil-pegawai-foto {
+        margin-inline: auto;
+    }
+}

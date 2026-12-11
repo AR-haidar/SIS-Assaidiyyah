@@ -76,7 +76,7 @@
                         <label class="operator-teacher-field wide">Akun Pengguna Staf (Opsional)
                             <select name="pengguna_id">
                                 <option value="">Belum ditautkan ke akun login</option>
-                                @foreach ($daftarAkunGuru ?? collect() as $akun)
+                                @foreach ($daftarAkunStaf ?? collect() as $akun)
                                     <option value="{{ $akun->id }}" @selected((string) old('pengguna_id', $pegawai?->pengguna_id) === (string) $akun->id)>
                                         {{ $akun->nama_lengkap }} ({{ $akun->username }})
                                     </option>

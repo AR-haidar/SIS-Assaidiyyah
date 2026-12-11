@@ -69,6 +69,7 @@
                 <path d="M20 6a8 8 0 0 1 0 12" />
             </svg>Pengumuman
         </a>
+        <x-sidebar-profil :peran="$menuPeran" />
     </nav>
     <div class="sidebar-footer">
         <div class="sidebar-user-card flex items-center gap-3">

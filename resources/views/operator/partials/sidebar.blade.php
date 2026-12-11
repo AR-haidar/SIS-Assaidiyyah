@@ -57,6 +57,7 @@
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 5 2 2 5-5"/></svg>
             Presensi Pegawai
         </a>
+        <x-sidebar-profil peran="operator" />
     </nav>
     <x-sidebar-account peran="Operator" />
 

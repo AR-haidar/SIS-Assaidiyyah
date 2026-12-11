@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Akun\ProfilPegawaiController;
 use App\Http\Middleware\PastikanPeran;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -29,7 +30,17 @@ return Application::configure(basePath: dirname(__DIR__))
                 Route::middleware(['web', 'auth', 'peran:'.$kode])
                     ->prefix($prefixUrl)
                     ->name($kode.'.')
-                    ->group(base_path("routes/{$kode}.php"));
+                    ->group(function () use ($kode, $prefixUrl): void {
+                        require base_path("routes/{$kode}.php");
+
+                        if ($kode !== 'siswa') {
+                            Route::get('/profile', [ProfilPegawaiController::class, 'show'])
+                                ->defaults('layout', $prefixUrl.'.layout')
+                                ->name('profil.edit');
+                            Route::get('/profile/pasfoto', [ProfilPegawaiController::class, 'pasfoto'])
+                                ->name('profil.pasfoto');
+                        }
+                    });
             }
         },
     )

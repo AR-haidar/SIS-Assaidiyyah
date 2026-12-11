@@ -127,9 +127,8 @@ class PegawaiController extends Controller
             'opsiPendidikan' => Referensi::query()->kelompok('pendidikan_terakhir')->get(),
             'opsiStatusKepegawaian' => Referensi::query()->kelompok('status_kepegawaian')->get(),
             'opsiJenisGtk' => Referensi::query()->kelompok('jenis_gtk')->get(),
-            'daftarAkunGuru' => Pengguna::query()
+            'daftarAkunStaf' => Pengguna::query()
                 ->where('jenis_akun', JenisAkun::Staf->value)
-                ->whereHas('peran', fn ($q) => $q->where('kode', 'guru'))
                 ->orderBy('username')
                 ->get(),
         ];

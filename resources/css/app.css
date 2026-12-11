@@ -4,6 +4,7 @@
 @import './components/feedback.css';
 @import './components/portal-controls.css';
 @import './components/portal-theme.css';
+@import './components/profil-pegawai.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

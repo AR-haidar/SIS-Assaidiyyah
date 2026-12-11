@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Operator;
 
 use App\Enums\JenisAkun;
+use App\Enums\JenisKelamin;
 use App\Models\Pegawai;
 use App\Models\Pengguna;
 use App\Models\Referensi;
@@ -51,6 +52,7 @@ class SimpanPegawaiRequest extends FormRequest
             'nama_lengkap' => ['required', 'string', 'max:150'],
             'tempat_lahir' => ['nullable', 'string', 'max:80'],
             'tanggal_lahir' => ['nullable', 'date'],
+            'jenis_kelamin' => ['nullable', Rule::enum(JenisKelamin::class)],
             'pendidikan_terakhir_id' => ['nullable', 'integer', 'exists:referensi,id'],
             'program_studi' => ['nullable', 'string', 'max:100'],
             'no_hp_wa' => ['nullable', 'string', 'max:20'],
@@ -104,11 +106,10 @@ class SimpanPegawaiRequest extends FormRequest
                 $akunValid = Pengguna::query()
                     ->where('id', $penggunaId)
                     ->where('jenis_akun', JenisAkun::Staf->value)
-                    ->whereHas('peran', fn ($q) => $q->where('kode', 'guru'))
                     ->exists();
 
                 if (! $akunValid) {
-                    $validator->errors()->add('pengguna_id', 'Akun yang ditautkan harus berjenis staf dan memiliki peran guru.');
+                    $validator->errors()->add('pengguna_id', 'Akun yang ditautkan harus berjenis staf.');
                 }
             }
         });

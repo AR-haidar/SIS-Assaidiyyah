@@ -18,6 +18,7 @@
             class="sidebar-nav-item {{ request()->routeIs('pustakawan.kategori-buku.*') ? 'active' : '' }}"
             @if (request()->routeIs('pustakawan.kategori-buku.*')) aria-current="page" @endif>
             <x-perpustakaan.icon name="category" size="18" />Kategori Buku</a>
+        <x-sidebar-profil peran="pustakawan" />
     </nav>
     <a href="{{ url('/') }}" class="sidebar-home-link action-button action-button--quiet"><svg
             xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"

@@ -4,6 +4,7 @@
     <nav class="sidebar-nav min-h-0 overflow-y-auto" aria-label="Navigasi Humas">
         <p class="humas-nav-label">Menu Utama</p>
         <a href="{{ route('humas.dashboard') }}" class="sidebar-nav-item {{ request()->routeIs('humas.dashboard') ? 'active' : '' }}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+        <x-sidebar-profil peran="humas" />
         <p class="humas-nav-label">Pengelolaan Landing Page</p>
         <a href="{{ url('/humas/beranda') }}" class="sidebar-nav-item {{ request()->is('humas/beranda') ? 'active' : '' }}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Beranda</a>
         <a href="{{ url('/humas/profil') }}" class="sidebar-nav-item {{ request()->is('humas/profil') ? 'active' : '' }}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01"/></svg>Profil &amp; Visi Misi</a>

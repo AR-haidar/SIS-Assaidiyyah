@@ -50,6 +50,7 @@
                 <path d="M3 11v2a2 2 0 0 0 2 2h2l8 5V4l-8 5H5a2 2 0 0 0-2 2Z" />
                 <path d="M7 15l1.5 5h3L10 15M18 9a4 4 0 0 1 0 6" />
             </svg>Pengumuman Keuangan</a>
+        <x-sidebar-profil peran="keuangan" />
     </nav>
     <div class="sidebar-footer">
         <div class="sidebar-user-card flex items-center gap-3">
