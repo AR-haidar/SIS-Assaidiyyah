@@ -7,57 +7,61 @@ export function getFileValidationMessage(input) {
     return invalidType ? input.dataset.fileTypeMessage : tooLarge ? input.dataset.fileSizeMessage : '';
 }
 
-for (const preview of document.querySelectorAll('[data-cover-preview]')) {
-    const image = preview.querySelector('[data-cover-image]');
-    if (!image) continue;
+export function initializeCoverPreviews(root = document) {
+    for (const preview of root.querySelectorAll('[data-cover-preview]')) {
+        const image = preview.querySelector('[data-cover-image]');
+        if (!image) continue;
 
-    const placeholders = preview.querySelectorAll('[data-cover-placeholder]');
-    const input = preview.closest('label')?.querySelector('input[type="file"]');
-    let original = image.getAttribute('src');
-    let temporaryUrl;
+        const placeholders = preview.querySelectorAll('[data-cover-placeholder]');
+        const input = preview.closest('label')?.querySelector('input[type="file"]');
+        let original = image.getAttribute('src');
+        let temporaryUrl;
 
-    function toggleImage(show) {
-        image.hidden = !show;
-        for (const placeholder of placeholders) placeholder.hidden = show;
-    }
-
-    image.addEventListener('load', () => toggleImage(true));
-    image.addEventListener('error', () => {
-        if (temporaryUrl) {
-            URL.revokeObjectURL(temporaryUrl);
-            temporaryUrl = undefined;
-            if (original) {
-                image.src = original;
-                return;
-            }
-        } else {
-            original = null;
+        function toggleImage(show) {
+            image.hidden = !show;
+            for (const placeholder of placeholders) placeholder.hidden = show;
         }
 
-        image.removeAttribute('src');
-        toggleImage(false);
-    });
+        image.addEventListener('load', () => toggleImage(true));
+        image.addEventListener('error', () => {
+            if (temporaryUrl) {
+                URL.revokeObjectURL(temporaryUrl);
+                temporaryUrl = undefined;
+                if (original) {
+                    image.src = original;
+                    return;
+                }
+            } else {
+                original = null;
+            }
 
-    if (original && image.complete && !image.naturalWidth) {
-        original = null;
-        image.removeAttribute('src');
-        toggleImage(false);
-    }
+            image.removeAttribute('src');
+            toggleImage(false);
+        });
 
-    input?.addEventListener('change', () => {
-        if (temporaryUrl) URL.revokeObjectURL(temporaryUrl);
-
-        const file = input.files[0];
-        temporaryUrl = file && !getFileValidationMessage(input) ? URL.createObjectURL(file) : undefined;
-        const source = temporaryUrl || original;
-        if (source) {
-            image.src = source;
-        } else {
+        if (original && image.complete && !image.naturalWidth) {
+            original = null;
             image.removeAttribute('src');
             toggleImage(false);
         }
-    });
+
+        input?.addEventListener('change', () => {
+            if (temporaryUrl) URL.revokeObjectURL(temporaryUrl);
+
+            const file = input.files[0];
+            temporaryUrl = file && !getFileValidationMessage(input) ? URL.createObjectURL(file) : undefined;
+            const source = temporaryUrl || original;
+            if (source) {
+                image.src = source;
+            } else {
+                image.removeAttribute('src');
+                toggleImage(false);
+            }
+        });
+    }
 }
+
+initializeCoverPreviews();
 
 function validateFile(input) {
     const message = getFileValidationMessage(input);

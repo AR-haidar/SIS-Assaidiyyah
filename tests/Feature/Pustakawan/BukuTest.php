@@ -207,6 +207,56 @@ class BukuTest extends TestCase
         $this->assertSame([], Storage::disk('local')->allFiles('perpustakaan'));
     }
 
+    public function test_pencarian_data_buku_mengurutkan_kecocokan_dan_mempertahankan_filter_pada_pagination(): void
+    {
+        $pengguna = $this->masukSebagaiPustakawan();
+        $kategori = $this->kategori();
+        $kategoriLain = $this->kategori();
+        $buatBuku = function (string $judul, KategoriBuku $kategori, string $status = 'draft', string $penulis = 'Nafisa') use ($pengguna): Buku {
+            $buku = Buku::create([
+                'judul' => $judul, 'penulis' => $penulis, 'status_publikasi' => $status, 'dibuat_oleh' => $pengguna->id,
+            ]);
+            $buku->kategori()->attach($kategori);
+
+            return $buku;
+        };
+        $persis = $buatBuku('Petualang', $kategori);
+        $sebagian = $buatBuku('Kisah Petualang', $kategori);
+        $typo = $buatBuku('Petualeng', $kategori);
+        $bedaStatus = $buatBuku('Petualang Aktif', $kategori, 'aktif');
+        $bedaKategori = $buatBuku('Petualang Lain', $kategoriLain);
+        $tidakCocok = $buatBuku('Kumpulan Puisi', $kategori, 'draft', 'Putri');
+        $filter = ['kategori' => $kategori->id, 'status' => 'draft'];
+        $url = route('pustakawan.data-buku.index');
+        $cari = fn (string $q, int $page = 1) => $this->get(
+            route('pustakawan.data-buku.index', $filter + ['q' => $q, 'page' => $page]),
+            ['X-Book-List-Fragment' => '1'],
+        );
+        $judul = fn (Buku $buku) => '<span>'.$buku->judul.'</span>';
+
+        $cari('  pEtUaLaNg  ')->assertOk()
+            ->assertSeeInOrder([$judul($persis), $judul($sebagian), $judul($typo)], false)
+            ->assertDontSee($judul($bedaStatus), false)->assertDontSee($judul($bedaKategori), false)
+            ->assertDontSee($judul($tidakCocok), false)->assertDontSee('<html', false);
+
+        foreach (['petualagn', 'petualangg', 'petualan', 'petualng', 'petualanx'] as $kata) {
+            $cari($kata)->assertOk()->assertSee($judul($persis), false);
+        }
+        $cari('fisa')->assertOk()->assertSee($judul($persis), false)->assertDontSee($judul($tidakCocok), false);
+        $cari('nafias')->assertOk()->assertSee($judul($persis), false);
+        $cari('   ')->assertOk()->assertSee($judul($tidakCocok), false)->assertDontSee($judul($bedaStatus), false);
+        $this->get($url)->assertOk()->assertSee($judul($bedaKategori), false)->assertSee($judul($bedaStatus), false);
+
+        foreach (range(1, 12) as $nomor) {
+            $buatBuku('Petualang Seri '.$nomor, $kategori);
+        }
+        $cari('petualang')->assertSee('href="'.$url.'?kategori='.$kategori->id.'&amp;status=draft&amp;q=petualang&amp;page=2"', false)
+            ->assertSee('<span aria-current="page">1</span>', false);
+        $cari('petualang', 2)->assertOk()->assertSee('<span aria-current="page">2</span>', false)
+            ->assertSee($judul($typo), false)->assertDontSee($judul($persis), false)
+            ->assertDontSee($judul($bedaKategori), false);
+    }
+
     private function masukSebagaiPustakawan(): Pengguna
     {
         $pengguna = Pengguna::create([

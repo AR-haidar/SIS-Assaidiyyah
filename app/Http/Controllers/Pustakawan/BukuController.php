@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -23,7 +24,7 @@ use Throwable;
 
 class BukuController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
         $filter = $request->validate([
             'q' => ['nullable', 'string', 'max:'.Buku::MAKS_JUDUL_KARAKTER],
@@ -31,29 +32,77 @@ class BukuController extends Controller
             'status' => ['nullable', Rule::enum(StatusPublikasiBuku::class)],
         ]);
 
-        $buku = Buku::query()
+        $kata = trim($filter['q'] ?? '');
+        $query = Buku::query()
             ->with(['kategori', 'sampul:id'])
-            ->when(isset($filter['q']), function ($query) use ($filter): void {
-                $kata = $filter['q'];
-                $query->where(function ($query) use ($kata): void {
-                    $query->whereLike('judul', '%'.$kata.'%')->orWhereLike('penulis', '%'.$kata.'%');
-                });
-            })
             ->when($filter['kategori'] ?? null, fn ($query, $id) => $query->whereHas('kategori', fn ($query) => $query->whereKey($id)))
-            ->when($filter['status'] ?? null, fn ($query, $status) => $query->where('status_publikasi', $status))
-            ->latest(Buku::CREATED_AT)
+            ->when($filter['status'] ?? null, fn ($query, $status) => $query->where('status_publikasi', $status));
+
+        if ($kata !== '') {
+            $pola = '%'.addcslashes($kata, '\\%_').'%';
+            $typo = $this->polaTypo($kata);
+            $query->where(function ($query) use ($pola, $typo): void {
+                $query->whereLike('judul', $pola)->orWhereLike('penulis', $pola);
+                if ($typo !== null) {
+                    $query->orWhereRaw('judul ~* ? OR penulis ~* ?', [$typo, $typo]);
+                }
+            })->orderByRaw(
+                'CASE WHEN lower(judul) = lower(?) OR lower(penulis) = lower(?) THEN 0
+                      WHEN judul ILIKE ? OR penulis ILIKE ? THEN 1 ELSE 2 END',
+                [$kata, $kata, $pola, $pola],
+            );
+        }
+
+        $buku = $query->latest(Buku::CREATED_AT)
             ->orderByDesc('id')
             ->paginate(12)
             ->withQueryString();
 
-        return view('perpustakaan.data-buku', [
+        $data = [
             'buku' => $buku,
+            'totalBuku' => Buku::count(),
+        ];
+
+        if ($request->header('X-Book-List-Fragment') === '1') {
+            return response()->view('perpustakaan.partials.hasil-data-buku', $data)
+                ->header('Vary', 'X-Book-List-Fragment');
+        }
+
+        return response()->view('perpustakaan.data-buku', $data + [
             'kategoriBuku' => KategoriBuku::query()->orderBy('nama')->get(['id', 'nama']),
             'filter' => $filter,
-            'totalBuku' => Buku::count(),
             'bukuAktif' => Buku::aktif()->count(),
             'bukuDraf' => Buku::where('status_publikasi', StatusPublikasiBuku::Draft->value)->count(),
-        ]);
+        ])->header('Vary', 'X-Book-List-Fragment');
+    }
+
+    private function polaTypo(string $kata): ?string
+    {
+        // Gunakan satu perubahan pada kata atau frasa utuh dan batasi panjang regex.
+        if (!preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} ]{2,30}[\p{L}\p{N}]\z/u', $kata)) {
+            return null;
+        }
+
+        $huruf = mb_str_split($kata);
+        $varian = [];
+
+        foreach ($huruf as $i => $karakter) {
+            $awal = implode('', array_slice($huruf, 0, $i));
+            $sisa = implode('', array_slice($huruf, $i + 1));
+            $varian[] = $awal.'[[:alnum:]]'.$karakter.$sisa;
+
+            if ($karakter !== ' ') {
+                $varian[] = $awal.$sisa;
+                $varian[] = $awal.'[[:alnum:]]'.$sisa;
+                if (isset($huruf[$i + 1]) && $huruf[$i + 1] !== ' ') {
+                    $varian[] = $awal.$huruf[$i + 1].$karakter.implode('', array_slice($huruf, $i + 2));
+                }
+            }
+        }
+
+        $varian[] = $kata.'[[:alnum:]]';
+
+        return '\\m(?:'.implode('|', array_unique($varian)).')\\M';
     }
 
     public function create(): View

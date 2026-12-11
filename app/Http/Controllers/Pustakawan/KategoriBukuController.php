@@ -8,13 +8,15 @@ use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class KategoriBukuController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
         $filter = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
@@ -24,63 +26,89 @@ class KategoriBukuController extends Controller
         $kategori = KategoriBuku::query()
             ->when(isset($filter['status']), fn ($query) => $query->where('aktif', $filter['status'] === 'active'));
 
-        if (isset($filter['q'])) {
-            $kata = mb_strtolower($filter['q']);
-            $pola = '%'.addcslashes($filter['q'], '\\%_').'%';
-            $mirip = [];
-
-            if (preg_match('/^\p{L}{4,}$/u', $kata)) {
-                foreach ((clone $kategori)->select('id', 'nama')->cursor() as $calon) {
-                    $kataNama = preg_split('/[^\p{L}]+/u', mb_strtolower($calon->nama), -1, PREG_SPLIT_NO_EMPTY);
-
-                    foreach ($kataNama as $bagian) {
-                        if ($this->miripSatuKata($kata, $bagian)) {
-                            $mirip[] = $calon->id;
-                            break;
-                        }
-                    }
+        $kata = trim($filter['q'] ?? '');
+        if ($kata !== '') {
+            $pola = '%'.addcslashes($kata, '\\%_').'%';
+            $typo = $this->polaTypo($kata);
+            $kategori->where(function ($query) use ($pola, $typo): void {
+                $query->whereLike('nama', $pola);
+                if ($typo !== null) {
+                    $query->orWhereRaw('nama ~* ?', [$typo]);
                 }
-            }
-
-            $kategori->where(fn ($query) => $query->whereLike('nama', $pola)->orWhereIntegerInRaw('id', $mirip));
+            })->orderByRaw('CASE WHEN lower(nama) = lower(?) THEN 0 WHEN nama ILIKE ? THEN 1 ELSE 2 END', [$kata, $pola]);
         }
 
-        return view('perpustakaan.kategori-buku', [
+        $data = [
             'kategoriBuku' => $kategori
                 ->withCount('buku')
-                ->orderBy('nama')
+                ->orderBy('nama')->orderBy('id')
                 ->paginate(12)
                 ->withQueryString(),
-            'totalAktif' => KategoriBuku::where('aktif', true)->count(),
             'filter' => $filter,
-        ]);
+        ];
+
+        if ($request->header('X-Category-List-Fragment') === '1') {
+            return response()->view('perpustakaan.partials.hasil-kategori-buku', $data)
+                ->header('X-Category-Total', (string) $data['kategoriBuku']->total())
+                ->header('Vary', 'X-Category-List-Fragment');
+        }
+
+        return response()->view('perpustakaan.kategori-buku', $data + [
+            'totalAktif' => KategoriBuku::where('aktif', true)->count(),
+        ])->header('Vary', 'X-Category-List-Fragment');
     }
 
-    private function miripSatuKata(string $kata, string $bagian): bool
+    private function polaTypo(string $kata): ?string
     {
-        if (levenshtein($kata, $bagian) === 1) {
-            return true;
+        if (! preg_match('/\A\p{L}{4,32}\z/u', $kata)) {
+            return null;
         }
 
         $huruf = mb_str_split($kata);
-        $calon = mb_str_split($bagian);
-        if (count($huruf) !== count($calon)) {
-            return false;
+        $varian = [$kata.'[[:alpha:]]'];
+        // Awalan yang panjang boleh kurang hingga dua huruf di akhir, khusus untuk typo pertukaran.
+        $akhiran = count($huruf) >= 8 ? '[[:alpha:]]{0,2}' : '';
+
+        foreach ($huruf as $i => $karakter) {
+            $awal = implode('', array_slice($huruf, 0, $i));
+            $sisa = implode('', array_slice($huruf, $i + 1));
+            $varian[] = $awal.$sisa;
+            $varian[] = $awal.'[[:alpha:]]'.$sisa;
+            $varian[] = $awal.'[[:alpha:]]'.$karakter.$sisa;
+            if (isset($huruf[$i + 1]) && $karakter !== $huruf[$i + 1]) {
+                $varian[] = $awal.$huruf[$i + 1].$karakter.implode('', array_slice($huruf, $i + 2)).$akhiran;
+            }
         }
 
-        $beda = array_keys(array_diff_assoc($huruf, $calon));
-
-        return count($beda) === 2
-            && $beda[1] === $beda[0] + 1
-            && $huruf[$beda[0]] === $calon[$beda[1]]
-            && $huruf[$beda[1]] === $calon[$beda[0]];
+        return '\\m(?:'.implode('|', array_unique($varian)).')\\M';
     }
 
     public function store(Request $request): RedirectResponse
     {
+        return $this->simpan($request, new KategoriBuku);
+    }
+
+    public function edit(KategoriBuku $kategoriBuku): View
+    {
+        return view('perpustakaan.edit-kategori-buku', ['kategori' => $kategoriBuku]);
+    }
+
+    public function update(Request $request, KategoriBuku $kategoriBuku): RedirectResponse
+    {
+        return $this->simpan($request, $kategoriBuku);
+    }
+
+    private function simpan(Request $request, KategoriBuku $kategori): RedirectResponse
+    {
+        $edit = $kategori->exists;
+        $namaUnik = Rule::unique('kategori_buku', 'nama');
+        if ($edit) {
+            $namaUnik->ignore($kategori);
+        }
+
         $pesanNamaDuplikat = 'Nama kategori buku sudah digunakan.';
         $data = $request->validate([
-            'nama' => ['required', 'string', 'max:100', 'unique:kategori_buku,nama'],
+            'nama' => ['required', 'string', 'max:100', $namaUnik],
             'deskripsi' => ['required', 'string'],
             'category_status' => ['required', 'in:active,inactive'],
         ], [
@@ -94,24 +122,31 @@ class KategoriBukuController extends Controller
             'category_status.in' => 'Status kategori buku harus aktif atau nonaktif.',
         ]);
 
+        $tersimpan = false;
         try {
-            KategoriBuku::create([
+            $tersimpan = DB::transaction(fn () => $kategori->fill([
                 'nama' => $data['nama'],
                 'deskripsi' => $data['deskripsi'],
                 'aktif' => $data['category_status'] === 'active',
-            ]);
+            ])->save());
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['nama' => $pesanNamaDuplikat]);
         } catch (QueryException $exception) {
             report($exception);
+        }
 
-            return redirect()->route('pustakawan.kategori-buku.create')
+        if (! $tersimpan) {
+            return ($edit
+                ? redirect()->route('pustakawan.kategori-buku.edit', $kategori)
+                : redirect()->route('pustakawan.kategori-buku.create'))
                 ->withInput()
-                ->withErrors(['simpan' => 'Kategori buku gagal disimpan. Silakan coba lagi.']);
+                ->withErrors(['simpan' => $edit
+                    ? 'Kategori buku gagal diperbarui. Silakan coba lagi.'
+                    : 'Kategori buku gagal disimpan. Silakan coba lagi.']);
         }
 
         return redirect()->route('pustakawan.kategori-buku.index')
-            ->with('status', 'Kategori buku berhasil ditambahkan.');
+            ->with('status', $edit ? 'Kategori buku berhasil diperbarui.' : 'Kategori buku berhasil ditambahkan.');
     }
 
     public function destroy(int $kategoriBuku): RedirectResponse

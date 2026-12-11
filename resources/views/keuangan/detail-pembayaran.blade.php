@@ -9,7 +9,7 @@
         $berkas = $pembayaran->buktiBerkas;
         $adalahGambar = $berkas && str_starts_with((string) $berkas->mime, 'image/');
     @endphp
-    <section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <section class="w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="space-y-1">
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Detail Pembayaran</h1>

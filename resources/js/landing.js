@@ -1,3 +1,5 @@
+import './public-library-search';
+
 const navigation = document.querySelector('#landing-nav');
 const menuButton = document.querySelector('[aria-controls="landing-nav"]');
 
