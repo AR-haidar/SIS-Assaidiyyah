@@ -35,14 +35,14 @@ class PengumumanController extends Controller
                 if (ctype_digit($kategoriFilter)) {
                     $q->where('kategori_id', (int) $kategoriFilter);
                 } else {
-                    $q->whereHas('kategori', fn ($kategori) => $kategori->where('label', $kategoriFilter));
+                    $q->whereHas('kategori', fn($kategori) => $kategori->where('label', $kategoriFilter));
                 }
             })
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('judul', 'like', '%'.$cari.'%')
-                        ->orWhere('nomor_surat', 'like', '%'.$cari.'%')
-                        ->orWhere('isi', 'like', '%'.$cari.'%');
+                    $sub->where('judul', 'like', '%' . $cari . '%')
+                        ->orWhere('nomor_surat', 'like', '%' . $cari . '%')
+                        ->orWhere('isi', 'like', '%' . $cari . '%');
                 });
             })
             ->orderByDesc('tanggal_terbit')
@@ -76,7 +76,7 @@ class PengumumanController extends Controller
                     if ($row->jenis_sasaran === 'rombel' && $row->rombel_id) {
                         $namaRombel = $rombelNamaMap->get($row->rombel_id);
 
-                        return $namaRombel ? 'Rombel '.$namaRombel : 'Rombel';
+                        return $namaRombel ? 'Rombel ' . $namaRombel : 'Rombel';
                     }
 
                     return null;
@@ -115,9 +115,11 @@ class PengumumanController extends Controller
     public function create(Request $request): View
     {
         $prefix = $this->prefixPeran($request);
-        $viewName = $prefix === 'keuangan'
-            ? 'keuangan.tambah-pengumuman'
-            : 'operator.tambah-pengumuman';
+        $viewName = match ($prefix) {
+            'keuangan' => 'keuangan.tambah-pengumuman',
+            'kepala' => 'kepala-sekolah.tambah-pengumuman',
+            default => 'operator.tambah-pengumuman',
+        };
 
         return view($viewName, [
             'pengumuman' => new Pengumuman([
@@ -137,15 +139,11 @@ class PengumumanController extends Controller
         $status = (string) ($data['status'] ?? StatusPengumuman::Draft->value);
 
         $kategoriInput = $data['kategori_id'] ?? ($data['kategori'] ?? null);
-        $kategoriId = (is_string($kategoriInput) || is_int($kategoriInput)) && ctype_digit((string) $kategoriInput)
-            ? (int) $kategoriInput
-            : null;
-        $kategoriTeks = $kategoriId === null && filled($kategoriInput)
-            ? trim((string) $kategoriInput)
-            : null;
+        $kategoriId = $this->selesaikanKategoriId($kategoriInput, null);
 
-        $payload = [
+        $pengumuman = Pengumuman::query()->create([
             'judul' => $data['judul'],
+            'kategori_id' => $kategoriId,
             'nomor_surat' => $data['nomor_surat'] ?? null,
             'isi' => $data['isi'] ?? ($data['ringkasan'] ?? null),
             'status' => $status,
@@ -155,17 +153,8 @@ class PengumumanController extends Controller
                 : ($data['tanggal_terbit'] ?? null),
             'tayang_selesai' => $data['tayang_selesai'] ?? null,
             'dibuat_oleh' => $request->user()?->getKey(),
-        ];
+        ]);
 
-        if ($kategoriId !== null) {
-            $payload['kategori_id'] = $kategoriId;
-        }
-
-        if ($kategoriTeks !== null && $request->has('kategori')) {
-            $payload['kategori'] = $kategoriTeks;
-        }
-
-        $pengumuman = Pengumuman::query()->create($payload);
         $this->simpanSasaranPengumuman($pengumuman, $data['sasaran_daftar'] ?? []);
 
         LogAktivitas::catat(
@@ -176,16 +165,18 @@ class PengumumanController extends Controller
         );
 
         return redirect()
-            ->route($this->prefixRoute($request).'pengumuman.index')
+            ->route($this->prefixRoute($request) . 'pengumuman.index')
             ->with('status', 'Pengumuman berhasil disimpan.');
     }
 
     public function edit(Request $request, Pengumuman $pengumuman): View
     {
         $prefix = $this->prefixPeran($request);
-        $viewName = $prefix === 'keuangan'
-            ? 'keuangan.tambah-pengumuman'
-            : 'operator.tambah-pengumuman';
+        $viewName = match ($prefix) {
+            'keuangan' => 'keuangan.tambah-pengumuman',
+            'kepala' => 'kepala-sekolah.tambah-pengumuman',
+            default => 'operator.tambah-pengumuman',
+        };
 
         return view($viewName, [
             'pengumuman' => $pengumuman,
@@ -204,14 +195,12 @@ class PengumumanController extends Controller
         $status = (string) ($data['status'] ?? ($pengumuman->status?->value ?? (string) $pengumuman->status));
 
         $kategoriInput = $data['kategori_id'] ?? ($data['kategori'] ?? null);
-        $kategoriId = (is_string($kategoriInput) || is_int($kategoriInput)) && ctype_digit((string) $kategoriInput)
-            ? (int) $kategoriInput
-            : $pengumuman->kategori_id;
-        $kategoriTeks = ((is_string($kategoriInput) || is_int($kategoriInput)) && ! ctype_digit((string) $kategoriInput) && filled($kategoriInput))
-            ? trim((string) $kategoriInput)
-            : ($pengumuman->kategori ?? null);
+        $kategoriId = $this->selesaikanKategoriId(
+            $kategoriInput,
+            $pengumuman->kategori_id !== null ? (int) $pengumuman->kategori_id : null,
+        );
 
-        $payload = [
+        $pengumuman->update([
             'judul' => $data['judul'],
             'kategori_id' => $kategoriId,
             'nomor_surat' => $data['nomor_surat'] ?? $pengumuman->nomor_surat,
@@ -222,13 +211,8 @@ class PengumumanController extends Controller
                 : (bool) ($pengumuman->disematkan ?? false),
             'tanggal_terbit' => $data['tanggal_terbit'] ?? $pengumuman->tanggal_terbit,
             'tayang_selesai' => $data['tayang_selesai'] ?? $pengumuman->tayang_selesai,
-        ];
+        ]);
 
-        if ($request->has('kategori') || $kategoriTeks !== null) {
-            $payload['kategori'] = $kategoriTeks;
-        }
-
-        $pengumuman->update($payload);
         $this->simpanSasaranPengumuman($pengumuman, $data['sasaran_daftar'] ?? []);
 
         LogAktivitas::catat(
@@ -270,13 +254,76 @@ class PengumumanController extends Controller
             ->with('status', 'Pengumuman berhasil dihapus.');
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $prefix = $this->prefixPeran($request);
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $jumlah = 0;
+
+        DB::transaction(function () use ($ids, &$jumlah): void {
+            $daftar = Pengumuman::query()->whereIn('id', $ids)->get();
+
+            foreach ($daftar as $pengumuman) {
+                $judul = (string) $pengumuman->judul;
+
+                DB::table('pengumuman_sasaran')
+                    ->where('pengumuman_id', $pengumuman->getKey())
+                    ->delete();
+
+                $pengumuman->delete();
+                $jumlah++;
+
+                LogAktivitas::catat(
+                    modul: 'pengumuman',
+                    aksi: 'hapus_pengumuman',
+                    objek: $pengumuman,
+                    ringkasan: "Menghapus pengumuman '{$judul}' (aksi massal).",
+                );
+            }
+        });
+
+        $routeIndex = "{$prefix}.pengumuman.index";
+
+        return redirect()
+            ->route(Route::has($routeIndex) ? $routeIndex : 'operator.pengumuman.index')
+            ->with('status', "{$jumlah} pengumuman berhasil dihapus.");
+    }
+
+    private function selesaikanKategoriId(mixed $kategoriInput, ?int $fallbackId = null): ?int
+    {
+        if ((is_string($kategoriInput) || is_int($kategoriInput)) && ctype_digit((string) $kategoriInput)) {
+            return (int) $kategoriInput;
+        }
+
+        if (is_string($kategoriInput) && trim($kategoriInput) !== '') {
+            $teks = trim($kategoriInput);
+            $id = Referensi::query()
+                ->where('kelompok', 'kategori_pengumuman')
+                ->where(function ($q) use ($teks): void {
+                    $q->where('label', $teks)->orWhere('kode', mb_strtolower($teks));
+                })
+                ->value('id');
+
+            if ($id !== null) {
+                return (int) $id;
+            }
+        }
+
+        return $fallbackId;
+    }
+
     /**
      * @param  array<int, mixed>  $daftarSasaran
      */
     private function simpanSasaranPengumuman(Pengumuman $pengumuman, array $daftarSasaran): void
     {
         $normal = collect($daftarSasaran)
-            ->map(static fn ($item): string => is_scalar($item) ? trim((string) $item) : '')
+            ->map(static fn($item): string => is_scalar($item) ? trim((string) $item) : '')
             ->filter()
             ->unique()
             ->values();
@@ -290,8 +337,8 @@ class PengumumanController extends Controller
         }
 
         $kodePeran = $normal
-            ->filter(static fn (string $val): bool => ! str_starts_with($val, 'rombel:') && $val !== 'semua')
-            ->map(static fn (string $val): string => $val === 'murid' ? 'siswa' : $val)
+            ->filter(static fn(string $val): bool => ! str_starts_with($val, 'rombel:') && $val !== 'semua')
+            ->map(static fn(string $val): string => $val === 'murid' ? 'siswa' : $val)
             ->values();
 
         $mapPeranId = $kodePeran->isNotEmpty()
@@ -362,7 +409,7 @@ class PengumumanController extends Controller
         return $rows->map(static function ($row) use ($peranKodeMap): ?string {
             return match ($row->jenis_sasaran) {
                 'publik' => 'semua',
-                'rombel' => $row->rombel_id ? 'rombel:'.$row->rombel_id : null,
+                'rombel' => $row->rombel_id ? 'rombel:' . $row->rombel_id : null,
                 'peran' => $row->peran_id
                     ? (($peranKodeMap->get($row->peran_id) === 'siswa') ? 'murid' : $peranKodeMap->get($row->peran_id))
                     : null,

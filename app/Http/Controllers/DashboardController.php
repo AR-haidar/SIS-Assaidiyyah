@@ -23,6 +23,11 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use App\Models\PresensiPegawai;
+use App\Enums\StatusPresensiPegawai;
+use App\Enums\StatusPresensiSiswa;
+use App\Enums\StatusValidasiPresensi;
+use App\Enums\StatusVerifikasi;
 
 class DashboardController extends Controller
 {
@@ -581,15 +586,188 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function kepala(): View
+
+    // KEPALA SEKOLAH
+    public function kepala(Request $request): View
     {
+        $bulan = $request->integer('bulan');
+        $bulanFilter = ($bulan >= 1 && $bulan <= 12) ? $bulan : null;
+
+        $totalSiswa = Siswa::query()->count();
+        $totalPegawai = Pegawai::query()->count();
+        $totalPembayaran = Pembayaran::query()->count();
+
+        // 1. Rekap presensi siswa
+        $presensiSiswaQuery = PresensiSiswa::query();
+        if ($bulanFilter !== null) {
+            $presensiSiswaQuery->whereMonth('tanggal', $bulanFilter);
+        } else {
+            $tanggalTerakhirSiswa = PresensiSiswa::query()->max('tanggal');
+            if ($tanggalTerakhirSiswa !== null) {
+                $presensiSiswaQuery->whereDate('tanggal', $tanggalTerakhirSiswa);
+            }
+        }
+
+        $barisPresensiSiswa = $presensiSiswaQuery->get(['status']);
+        $totalLogSiswa = $barisPresensiSiswa->count();
+
+        $hadirSiswaCount = $barisPresensiSiswa->filter(
+            fn($p) => $this->nilaiEnum($p->status) === StatusPresensiSiswa::Hadir->value
+        )->count();
+        $izinSiswaCount = $barisPresensiSiswa->filter(
+            fn($p) => $this->nilaiEnum($p->status) === StatusPresensiSiswa::Izin->value
+        )->count();
+        $sakitSiswaCount = $barisPresensiSiswa->filter(
+            fn($p) => $this->nilaiEnum($p->status) === StatusPresensiSiswa::Sakit->value
+        )->count();
+        $alpaSiswaCount = $barisPresensiSiswa->filter(
+            fn($p) => $this->nilaiEnum($p->status) === StatusPresensiSiswa::Alpa->value
+        )->count();
+
+        $presensiSiswaPersen = $totalLogSiswa > 0
+            ? round(($hadirSiswaCount / $totalLogSiswa) * 100, 1)
+            : null;
+
+        // 2. Rekap presensi pegawai/pendidik (hanya status_validasi = valid)
+        $statusValidPegawai = StatusValidasiPresensi::Valid->value;
+        $presensiPegawaiQuery = PresensiPegawai::query()
+            ->where('status_validasi', $statusValidPegawai);
+
+        if ($bulanFilter !== null) {
+            $presensiPegawaiQuery->whereMonth('tanggal', $bulanFilter);
+        } else {
+            $tanggalTerakhirPegawai = PresensiPegawai::query()
+                ->where('status_validasi', $statusValidPegawai)
+                ->max('tanggal');
+            if ($tanggalTerakhirPegawai !== null) {
+                $presensiPegawaiQuery->whereDate('tanggal', $tanggalTerakhirPegawai);
+            }
+        }
+
+        $barisPresensiPegawai = $presensiPegawaiQuery->get(['status']);
+        $totalLogPegawai = $barisPresensiPegawai->count();
+        $hadirPegawaiCount = $barisPresensiPegawai->filter(
+            fn($p) => $this->nilaiEnum($p->status) === StatusPresensiPegawai::Hadir->value
+        )->count();
+
+        $presensiPendidikPersen = $totalLogPegawai > 0
+            ? round(($hadirPegawaiCount / $totalLogPegawai) * 100, 1)
+            : null;
+
+        // 3. Rekapitulasi keuangan (pembayaran dengan status_verifikasi = disetujui)
+        $tagihanList = Tagihan::query()
+            ->with('pembayaran')
+            ->get();
+
+        $targetKeuangan = (float) $tagihanList->sum(fn($t) => (float) ($t->nominal ?? 0));
+        $realisasiKeuangan = (float) $tagihanList->sum(function ($t) {
+            return (float) $t->pembayaran
+                ->filter(fn($p) => $this->nilaiEnum($p->status_verifikasi) === StatusVerifikasi::Disetujui->value)
+                ->sum(fn($p) => (float) ($p->nominal ?? 0));
+        });
+        $tunggakanKeuangan = max(0, $targetKeuangan - $realisasiKeuangan);
+        $persentaseKeuangan = $targetKeuangan > 0
+            ? round(($realisasiKeuangan / $targetKeuangan) * 100, 1)
+            : 0.0;
+
+        // 4. Rekap per tingkat kelas (I - VI)
+        $tingkatMap = [
+            'I' => 1,
+            'II' => 2,
+            'III' => 3,
+            'IV' => 4,
+            'V' => 5,
+            'VI' => 6,
+        ];
+
+        $rombelList = Rombel::query()
+            ->with('keanggotaan')
+            ->get();
+
+        $rekapPerTingkat = collect($tingkatMap)->map(function (int $angkaTingkat, string $romawiTingkat) use ($rombelList, $tagihanList) {
+            $rombelTingkat = $rombelList->filter(function ($r) use ($angkaTingkat, $romawiTingkat) {
+                $tingkatRombel = strtoupper(trim((string) ($r->tingkat ?? '')));
+                $namaRombel = strtoupper(trim((string) ($r->nama ?? '')));
+
+                return $tingkatRombel === (string) $angkaTingkat
+                    || $tingkatRombel === $romawiTingkat
+                    || preg_match('/\b' . preg_quote($romawiTingkat, '/') . '\b/', $namaRombel) === 1;
+            });
+
+            $siswaIds = $rombelTingkat
+                ->flatMap(fn($r) => $r->keanggotaan->pluck('siswa_id'))
+                ->filter()
+                ->unique()
+                ->values();
+
+            $tagihanTingkat = $tagihanList->filter(fn($t) => $siswaIds->contains($t->siswa_id));
+            $targetTingkat = (float) $tagihanTingkat->sum(fn($t) => (float) ($t->nominal ?? 0));
+            $tercapaiTingkat = (float) $tagihanTingkat->sum(function ($t) {
+                return (float) $t->pembayaran
+                    ->filter(fn($p) => $this->nilaiEnum($p->status_verifikasi) === StatusVerifikasi::Disetujui->value)
+                    ->sum(fn($p) => (float) ($p->nominal ?? 0));
+            });
+
+            $persenTingkat = $targetTingkat > 0
+                ? round(($tercapaiTingkat / $targetTingkat) * 100, 1)
+                : 0.0;
+
+            return [
+                'tingkat' => $romawiTingkat,
+                'total_santri' => $siswaIds->count(),
+                'tercapai' => $tercapaiTingkat,
+                'persentase' => $persenTingkat,
+            ];
+        })->values();
+
+        // 5. Pengumuman terbit
+        $daftarPengumuman = Pengumuman::query()
+            ->where('status', StatusPengumuman::Terbit->value)
+            ->latest('tanggal_terbit')
+            ->latest('id')
+            ->limit(5)
+            ->get();
+
         return view('kepala-sekolah.dashboard', [
             'statistik' => [
-                'total_siswa' => Siswa::query()->count(),
-                'total_pegawai' => Pegawai::query()->count(),
-                'total_pembayaran' => Pembayaran::query()->count(),
+                'total_siswa' => $totalSiswa,
+                'total_pegawai' => $totalPegawai,
+                'total_pembayaran' => $totalPembayaran,
             ],
+            'ringkasan' => [
+                'presensi_siswa' => $presensiSiswaPersen,
+                'presensi_pendidik' => $presensiPendidikPersen,
+                'realisasi_keuangan' => $realisasiKeuangan,
+                'tunggakan_keuangan' => $tunggakanKeuangan,
+            ],
+            'rekapPresensi' => [
+                'hadir_persen' => $totalLogSiswa > 0 ? round(($hadirSiswaCount / $totalLogSiswa) * 100, 1) : null,
+                'izin_persen' => $totalLogSiswa > 0 ? round(($izinSiswaCount / $totalLogSiswa) * 100, 1) : null,
+                'sakit_persen' => $totalLogSiswa > 0 ? round(($sakitSiswaCount / $totalLogSiswa) * 100, 1) : null,
+                'alpa_persen' => $totalLogSiswa > 0 ? round(($alpaSiswaCount / $totalLogSiswa) * 100, 1) : null,
+            ],
+            'keuangan' => [
+                'target' => $targetKeuangan,
+                'realisasi' => $realisasiKeuangan,
+                'persentase' => $persentaseKeuangan,
+                'defisit' => $tunggakanKeuangan,
+            ],
+            'rekapPerTingkat' => $rekapPerTingkat,
+            'daftarPengumuman' => $daftarPengumuman,
         ]);
+    }
+
+    private function nilaiEnum(mixed $value): string
+    {
+        if ($value instanceof \BackedEnum) {
+            return strtolower((string) $value->value);
+        }
+
+        if ($value instanceof \UnitEnum) {
+            return strtolower($value->name);
+        }
+
+        return strtolower(trim((string) $value));
     }
 
     public function keuangan(): View

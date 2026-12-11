@@ -18,10 +18,25 @@
                 ? route('operator.pengumuman.store')
                 : url('/operator/pengumuman'));
 
-        $statusSaatIni = old('status', $isEdit ? $pengumuman->status?->value ?? (string) $pengumuman->status : 'draft');
+        $statusSaatIni = old(
+            'status',
+            $isEdit ? $pengumuman->status?->value ?? (string) ($pengumuman->status ?? 'draft') : 'draft',
+        );
 
         $sasaranRaw = old('sasaran', $sasaranTersimpan ?? ($isEdit ? $pengumuman->sasaran ?? [] : []));
-        if (is_string($sasaranRaw)) {
+        if ($sasaranRaw instanceof \Illuminate\Support\Collection) {
+            $sasaranTerpilih = $sasaranRaw
+                ->map(function ($item) {
+                    if (is_string($item)) {
+                        return $item;
+                    }
+                    $jenis = $item->jenis_sasaran ?? '';
+                    return $jenis === 'rombel' && !empty($item->rombel_id) ? 'rombel:' . $item->rombel_id : $jenis;
+                })
+                ->filter()
+                ->values()
+                ->all();
+        } elseif (is_string($sasaranRaw)) {
             $decoded = json_decode($sasaranRaw, true);
             $sasaranTerpilih = is_array($decoded)
                 ? $decoded
@@ -31,6 +46,34 @@
         } else {
             $sasaranTerpilih = [];
         }
+
+        $lampiranKoleksi = $isEdit ? $pengumuman->lampiran ?? collect() : collect();
+        if ($lampiranKoleksi instanceof \Illuminate\Database\Eloquent\Model) {
+            $lampiranKoleksi = collect([$lampiranKoleksi]);
+        } elseif (is_array($lampiranKoleksi)) {
+            $lampiranKoleksi = collect($lampiranKoleksi);
+        }
+
+        $lampiranPertama = $lampiranKoleksi->first();
+        $namaLampiran = is_object($lampiranPertama)
+            ? $lampiranPertama->nama_asli ??
+                ($lampiranPertama->nama ??
+                    (isset($lampiranPertama->path) ? basename((string) $lampiranPertama->path) : null))
+            : (is_string($lampiranPertama)
+                ? basename($lampiranPertama)
+                : null);
+
+        $pathLampiran = is_object($lampiranPertama)
+            ? $lampiranPertama->path ?? null
+            : (is_string($lampiranPertama)
+                ? $lampiranPertama
+                : null);
+
+        $urlLampiran = $pathLampiran
+            ? (\Illuminate\Support\Str::startsWith($pathLampiran, ['http://', 'https://'])
+                ? $pathLampiran
+                : \Illuminate\Support\Facades\Storage::url(ltrim((string) $pathLampiran, '/')))
+            : null;
     @endphp
 
     <style>
@@ -286,7 +329,31 @@
             line-height: 1.35;
         }
 
-        /* Upload Lampiran */
+        /* Lampiran Tersimpan & Upload Lampiran */
+        .operator-ann-form-page .operator-existing-file {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+            font-size: 12.5px;
+            color: #334155;
+        }
+
+        .operator-ann-form-page .operator-existing-file a {
+            color: #2563eb;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .operator-ann-form-page .operator-existing-file a:hover {
+            text-decoration: underline;
+        }
+
         .operator-ann-form-page .operator-upload-box {
             display: flex;
             flex-direction: column;
@@ -368,6 +435,7 @@
             align-items: center;
             justify-content: flex-end;
             gap: 10px;
+            margin-top: 18px;
             padding: 14px 20px;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
@@ -589,6 +657,23 @@
                                 <span>Dokumen Lampiran Resmi</span>
                                 <small>Opsional</small>
                             </span>
+
+                            @if (!empty($namaLampiran))
+                                <div class="operator-existing-file">
+                                    <span>
+                                        Lampiran tersimpan: <strong>{{ $namaLampiran }}</strong>
+                                        @if (is_object($lampiranPertama) && !empty($lampiranPertama->ukuran_byte))
+                                            <small>({{ number_format((int) $lampiranPertama->ukuran_byte / 1024, 1) }}
+                                                KB)</small>
+                                        @endif
+                                    </span>
+                                    @if (!empty($urlLampiran))
+                                        <a href="{{ $urlLampiran }}" target="_blank" rel="noopener noreferrer">Lihat
+                                            Berkas</a>
+                                    @endif
+                                </div>
+                            @endif
+
                             <label for="ann-lampiran" class="operator-upload-box" style="position:relative;">
                                 <span class="operator-upload-icon" aria-hidden="true">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
@@ -678,7 +763,7 @@
                 <a href="{{ $urlIndex }}" class="operator-btn-cancel">Batal</a>
                 <button type="button" class="operator-btn-draft" id="btn-simpan-draf">Simpan Draf</button>
                 <button type="submit" class="operator-btn-publish" id="btn-publikasikan">
-                    <span>Publikasikan Pengumuman</span>
+                    <span>{{ $isEdit ? 'Simpan & Publikasikan' : 'Publikasikan Pengumuman' }}</span>
                     <span aria-hidden="true">&rarr;</span>
                 </button>
             </footer>
@@ -701,6 +786,7 @@
 
             const form = document.getElementById('operator-ann-form');
             const btnDraft = document.getElementById('btn-simpan-draf');
+            const btnPublish = document.getElementById('btn-publikasikan');
 
             if (form && btnDraft) {
                 btnDraft.addEventListener('click', function() {
@@ -713,6 +799,17 @@
                         form.requestSubmit();
                     } else {
                         form.submit();
+                    }
+                });
+            }
+
+            if (form && btnPublish) {
+                btnPublish.addEventListener('click', function() {
+                    const publishRadio = form.querySelector(
+                        'input[type="radio"][name="status"][value="terbit"]');
+                    if (publishRadio && form.querySelector(
+                            'input[type="radio"][name="status"][value="draft"]')?.checked) {
+                        publishRadio.checked = true;
                     }
                 });
             }

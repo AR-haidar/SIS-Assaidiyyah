@@ -20,8 +20,12 @@
             ? route('operator.pengumuman.index')
             : url('/operator/pengumuman');
 
+        $urlBulkDestroy = \Illuminate\Support\Facades\Route::has('operator.pengumuman.bulk.destroy')
+            ? route('operator.pengumuman.bulk.destroy', request()->except(['_token', '_method', 'ids']))
+            : url('/operator/pengumuman/bulk/hapus');
+
         $statusAktif = (string) request('status', '');
-        $kategoriAktif = (string) request('kategori_id', '');
+        $kategoriAktif = (string) request('kategori_id', request('kategori', ''));
         $kataKunci = (string) request('q', '');
         $adaFilter = $statusAktif !== '' || $kategoriAktif !== '' || $kataKunci !== '';
     @endphp
@@ -325,6 +329,41 @@
             color: #0f172a;
         }
 
+        /* Bulk Action Bar */
+        .operator-ann .operator-bulk-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 20px;
+            background: #fef2f2;
+            border-bottom: 1px solid #fecaca;
+        }
+
+        .operator-ann .operator-bulk-count {
+            font-size: 13px;
+            font-weight: 600;
+            color: #991b1b;
+        }
+
+        .operator-ann .operator-btn-bulk-delete {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border: 1px solid #dc2626;
+            border-radius: 8px;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .operator-ann .operator-btn-bulk-delete:hover {
+            background: #b91c1c;
+        }
+
         /* Tabel Data */
         .operator-ann .operator-ann-table-scroll {
             width: 100%;
@@ -359,6 +398,13 @@
 
         .operator-ann table.operator-ann-table tbody tr:hover {
             background: #f8fafc;
+        }
+
+        .operator-ann .operator-checkbox {
+            width: 16px;
+            height: 16px;
+            accent-color: #2563eb;
+            cursor: pointer;
         }
 
         .operator-ann .operator-ann-title-cell {
@@ -654,22 +700,23 @@
             </div>
         </section>
 
-        {{-- Kartu Utama: Filter & Tabel --}}
+        {{-- Kartu Utama: Filter, Aksi Massal & Tabel --}}
         <section class="operator-ann-card" aria-label="Daftar pengumuman">
             <div class="operator-ann-controls">
                 <nav class="operator-status-switcher" aria-label="Filter cepat status pengumuman">
-                    <a href="{{ $urlIndex }}" class="operator-status-tab {{ $statusAktif === '' ? 'is-active' : '' }}">
+                    <a href="{{ request()->fullUrlWithQuery(['status' => null, 'page' => null]) }}"
+                        class="operator-status-tab {{ $statusAktif === '' ? 'is-active' : '' }}">
                         Semua ({{ $statistik['total'] ?? 0 }})
                     </a>
-                    <a href="{{ $urlIndex . '?status=terbit' }}"
+                    <a href="{{ request()->fullUrlWithQuery(['status' => 'terbit', 'page' => null]) }}"
                         class="operator-status-tab {{ $statusAktif === 'terbit' ? 'is-active' : '' }}">
                         Aktif / Terbit ({{ $statistik['terbit'] ?? 0 }})
                     </a>
-                    <a href="{{ $urlIndex . '?status=draft' }}"
+                    <a href="{{ request()->fullUrlWithQuery(['status' => 'draft', 'page' => null]) }}"
                         class="operator-status-tab {{ $statusAktif === 'draft' ? 'is-active' : '' }}">
                         Draf ({{ $statistik['draft'] ?? 0 }})
                     </a>
-                    <a href="{{ $urlIndex . '?status=arsip' }}"
+                    <a href="{{ request()->fullUrlWithQuery(['status' => 'arsip', 'page' => null]) }}"
                         class="operator-status-tab {{ $statusAktif === 'arsip' ? 'is-active' : '' }}">
                         Arsip ({{ $statistik['arsip'] ?? 0 }})
                     </a>
@@ -725,10 +772,29 @@
                 </form>
             </div>
 
+            {{-- Form Hapus Massal (terpisah dari form hapus satuan) --}}
+            <form id="form-bulk-hapus-operator-pengumuman" method="POST" action="{{ $urlBulkDestroy }}"
+                onsubmit="return confirm('Yakin ingin menghapus semua pengumuman yang dipilih?');">
+                @csrf
+                @method('DELETE')
+            </form>
+
+            <div id="operator-bulk-toolbar" class="operator-bulk-bar" role="region"
+                aria-label="Aksi massal pengumuman">
+                <span id="operator-bulk-count" class="operator-bulk-count">0 pengumuman dipilih</span>
+                <button type="submit" form="form-bulk-hapus-operator-pengumuman" class="operator-btn-bulk-delete">
+                    Hapus Terpilih
+                </button>
+            </div>
+
             <div class="operator-ann-table-scroll">
                 <table class="operator-ann-table">
                     <thead>
                         <tr>
+                            <th style="width:42px;">
+                                <input type="checkbox" id="operator-pilih-semua-pengumuman" class="operator-checkbox"
+                                    aria-label="Pilih semua pengumuman">
+                            </th>
                             <th style="width:52px;">No</th>
                             <th>Judul Pengumuman</th>
                             <th>Kategori</th>
@@ -744,18 +810,24 @@
                             @php
                                 $nomor = $isPaginator ? $daftarPengumuman->firstItem() + $index : $index + 1;
                                 $statusVal = $item->status?->value ?? (string) ($item->status ?? 'draft');
-                                $statusLabel = method_exists($item->status, 'label')
-                                    ? $item->status->label()
-                                    : match ($statusVal) {
-                                        'terbit' => 'Terbit',
-                                        'arsip' => 'Arsip',
-                                        default => 'Draf',
-                                    };
+                                $statusLabel =
+                                    is_object($item->status) && method_exists($item->status, 'label')
+                                        ? $item->status->label()
+                                        : match ($statusVal) {
+                                            'terbit' => 'Terbit',
+                                            'arsip' => 'Arsip',
+                                            default => 'Draf',
+                                        };
                                 $badgeClass = match ($statusVal) {
                                     'terbit' => 'is-terbit',
                                     'arsip' => 'is-arsip',
                                     default => 'is-draft',
                                 };
+                                $kategoriTeks = is_object($item->kategori ?? null)
+                                    ? (string) ($item->kategori->label ?? ($item->kategori->nama ?? '—'))
+                                    : (is_string($item->kategori ?? null) && trim($item->kategori) !== ''
+                                        ? $item->kategori
+                                        : '—');
                                 $urlEdit = \Illuminate\Support\Facades\Route::has('operator.pengumuman.edit')
                                     ? route('operator.pengumuman.edit', $item)
                                     : url('/operator/pengumuman/' . $item->id . '/edit');
@@ -764,6 +836,11 @@
                                     : url('/operator/pengumuman/' . $item->id);
                             @endphp
                             <tr>
+                                <td>
+                                    <input type="checkbox" class="operator-checkbox operator-cb-pengumuman"
+                                        form="form-bulk-hapus-operator-pengumuman" name="ids[]"
+                                        value="{{ $item->id }}" aria-label="Pilih {{ $item->judul }}">
+                                </td>
                                 <td>{{ $nomor }}</td>
                                 <td>
                                     <div class="operator-ann-title-cell">
@@ -773,7 +850,7 @@
                                         @endif
                                     </div>
                                 </td>
-                                <td>{{ $item->kategori?->label ?? ($item->kategori?->nama ?? '—') }}</td>
+                                <td>{{ $kategoriTeks !== '' ? $kategoriTeks : '—' }}</td>
                                 <td>
                                     @if (!empty($item->nomor_surat))
                                         <span class="operator-ann-code">{{ $item->nomor_surat }}</span>
@@ -834,7 +911,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="operator-ann-empty-cell">
+                                <td colspan="9" class="operator-ann-empty-cell">
                                     <div class="operator-ann-empty-box">
                                         <span class="operator-ann-empty-icon" aria-hidden="true">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
@@ -869,4 +946,40 @@
             </footer>
         </section>
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pilihSemua = document.getElementById('operator-pilih-semua-pengumuman');
+            const checkboxes = Array.from(document.querySelectorAll('.operator-cb-pengumuman'));
+            const toolbar = document.getElementById('operator-bulk-toolbar');
+            const labelCount = document.getElementById('operator-bulk-count');
+
+            function perbaruiBulkToolbar() {
+                const jumlahTerpilih = checkboxes.filter((cb) => cb.checked).length;
+                if (labelCount) {
+                    labelCount.textContent = jumlahTerpilih + ' pengumuman dipilih';
+                }
+                if (toolbar) {
+                    toolbar.style.display = jumlahTerpilih > 0 ? 'flex' : 'none';
+                }
+                if (pilihSemua) {
+                    pilihSemua.checked = checkboxes.length > 0 && jumlahTerpilih === checkboxes.length;
+                    pilihSemua.indeterminate = jumlahTerpilih > 0 && jumlahTerpilih < checkboxes.length;
+                }
+            }
+
+            if (pilihSemua) {
+                pilihSemua.addEventListener('change', function() {
+                    checkboxes.forEach((cb) => {
+                        cb.checked = pilihSemua.checked;
+                    });
+                    perbaruiBulkToolbar();
+                });
+            }
+
+            checkboxes.forEach((cb) => {
+                cb.addEventListener('change', perbaruiBulkToolbar);
+            });
+        });
+    </script>
 @endsection
