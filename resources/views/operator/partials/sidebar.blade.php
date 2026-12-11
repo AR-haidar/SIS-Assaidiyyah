@@ -19,21 +19,21 @@
                 <rect x="14" y="14" width="7" height="7" rx="1" />
             </svg>Dashboard</a>
         <a href="{{ url('/operator/data-siswa') }}"
-            class="sidebar-nav-item {{ request()->is('operator/data-siswa*') ? 'active' : '' }}"
+            class="sidebar-nav-item {{ request()->is('operator/data-siswa*') ? 'active' : '' }} {{ request()->is('operator/siswa*') ? 'active' : '' }}"
             @if (request()->is('operator/data-siswa*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
                 width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="9" cy="8" r="4" />
                 <path d="M3 21v-2a6 6 0 0 1 12 0v2M17 11a4 4 0 1 0 0-8" />
             </svg>Data Siswa</a>
-        <a href="{{ url('/operator/data-guru') }}"
-            class="sidebar-nav-item {{ request()->is('operator/data-guru*') ? 'active' : '' }}"
-            @if (request()->is('operator/data-guru*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
+        <a href="{{ url('/operator/data-pegawai') }}"
+            class="sidebar-nav-item {{ request()->is('operator/data-pegawai*') ? 'active' : '' }} {{ request()->is('operator/pegawai*') ? 'active' : '' }}"
+            @if (request()->is('operator/data-pegawai*') || request()->is('operator/pegawai*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
                 width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m12 3 10 5-10 5L2 8z" />
                 <path d="M6 10v6c3 3 9 3 12 0v-6M22 8v7" />
-            </svg>Data Guru</a>
+            </svg>Data Pegawai</a>
         <a href="{{ url('/operator/data-sekolah') }}"
             class="sidebar-nav-item {{ request()->is('operator/data-sekolah') ? 'active' : '' }}"
             @if (request()->is('operator/data-sekolah')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"

@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StatusPengumuman;
+use App\Http\Requests\Pengumuman\SimpanPengumumanRequest;
 use App\Models\Pengumuman;
+use App\Models\Peran;
 use App\Models\Referensi;
+use App\Models\Rombel;
 use App\Support\LogAktivitas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
@@ -46,6 +50,42 @@ class PengumumanController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $pengumumanIds = $daftarPengumuman->pluck('id')->filter()->values();
+
+        if ($pengumumanIds->isNotEmpty()) {
+            $sasaranRows = DB::table('pengumuman_sasaran')
+                ->whereIn('pengumuman_id', $pengumumanIds->all())
+                ->get()
+                ->groupBy('pengumuman_id');
+
+            $peranNamaMap = Peran::query()->pluck('nama', 'id');
+            $rombelNamaMap = Rombel::query()->pluck('nama', 'id');
+
+            foreach ($daftarPengumuman as $item) {
+                $rows = $sasaranRows->get($item->id, collect());
+
+                $list = $rows->map(static function ($row) use ($peranNamaMap, $rombelNamaMap): ?string {
+                    if ($row->jenis_sasaran === 'publik') {
+                        return 'Semua Warga';
+                    }
+
+                    if ($row->jenis_sasaran === 'peran' && $row->peran_id) {
+                        return $peranNamaMap->get($row->peran_id) ?? 'Peran';
+                    }
+
+                    if ($row->jenis_sasaran === 'rombel' && $row->rombel_id) {
+                        $namaRombel = $rombelNamaMap->get($row->rombel_id);
+
+                        return $namaRombel ? 'Rombel '.$namaRombel : 'Rombel';
+                    }
+
+                    return null;
+                })->filter()->unique()->values()->all();
+
+                $item->setAttribute('sasaran_list', $list !== [] ? $list : ['Umum']);
+            }
+        }
+
         $statistik = [
             'total' => Pengumuman::query()->count(),
             'terbit' => Pengumuman::query()->where('status', StatusPengumuman::Terbit->value)->count(),
@@ -75,52 +115,307 @@ class PengumumanController extends Controller
     public function create(Request $request): View
     {
         $prefix = $this->prefixPeran($request);
-        $viewName = $prefix === 'keuangan'
-            ? 'keuangan.tambah-pengumuman'
-            : 'operator.tambah-pengumuman';
+        $viewName = match ($prefix) {
+            'keuangan' => 'keuangan.tambah-pengumuman',
+            'kepala' => 'kepala-sekolah.tambah-pengumuman',
+            default => 'operator.tambah-pengumuman',
+        };
 
         return view($viewName, [
             'pengumuman' => new Pengumuman([
                 'status' => StatusPengumuman::Draft->value,
             ]),
             'opsiStatus' => StatusPengumuman::opsi(),
+            'daftarKategori' => Referensi::query()->kelompok('kategori_pengumuman')
+                ->orderBy('label')->get(),
+            'daftarRombel' => Rombel::query()->orderBy('tingkat')->orderBy('nama')->get(),
+            'sasaranTersimpan' => [],
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(SimpanPengumumanRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'judul' => ['required', 'string', 'max:200'],
-            'kategori' => ['nullable', 'string', 'max:100'],
-            'nomor_surat' => ['nullable', 'string', 'max:100'],
-            'tanggal_terbit' => ['nullable', 'date'],
-            'sasaran' => ['nullable', 'string', 'max:150'],
-            'ringkasan' => ['nullable', 'string'],
-            'isi' => ['nullable', 'string'],
-            'status' => ['required', 'in:draft,terbit,arsip'],
-        ]);
+        $data = $request->validated();
+        $status = (string) ($data['status'] ?? StatusPengumuman::Draft->value);
+
+        $kategoriInput = $data['kategori_id'] ?? ($data['kategori'] ?? null);
+        $kategoriId = $this->selesaikanKategoriId($kategoriInput, null);
 
         $pengumuman = Pengumuman::query()->create([
             'judul' => $data['judul'],
+            'kategori_id' => $kategoriId,
             'nomor_surat' => $data['nomor_surat'] ?? null,
             'isi' => $data['isi'] ?? ($data['ringkasan'] ?? null),
-            'status' => $data['status'],
-            'tanggal_terbit' => $data['status'] === 'terbit'
+            'status' => $status,
+            'disematkan' => (bool) ($data['disematkan'] ?? false),
+            'tanggal_terbit' => $status === StatusPengumuman::Terbit->value
                 ? ($data['tanggal_terbit'] ?? now())
                 : ($data['tanggal_terbit'] ?? null),
+            'tayang_selesai' => $data['tayang_selesai'] ?? null,
             'dibuat_oleh' => $request->user()?->getKey(),
         ]);
+
+        $this->simpanSasaranPengumuman($pengumuman, $data['sasaran_daftar'] ?? []);
 
         LogAktivitas::catat(
             modul: 'pengumuman',
             aksi: 'simpan_pengumuman',
             objek: $pengumuman,
-            ringkasan: "Menyimpan pengumuman '{$pengumuman->judul}' dengan status {$data['status']}.",
+            ringkasan: "Menyimpan pengumuman '{$pengumuman->judul}' dengan status {$status}.",
         );
 
         return redirect()
-            ->route($this->prefixRoute().'pengumuman.index')
+            ->route($this->prefixRoute($request).'pengumuman.index')
             ->with('status', 'Pengumuman berhasil disimpan.');
+    }
+
+    public function edit(Request $request, Pengumuman $pengumuman): View
+    {
+        $prefix = $this->prefixPeran($request);
+        $viewName = match ($prefix) {
+            'keuangan' => 'keuangan.tambah-pengumuman',
+            'kepala' => 'kepala-sekolah.tambah-pengumuman',
+            default => 'operator.tambah-pengumuman',
+        };
+
+        return view($viewName, [
+            'pengumuman' => $pengumuman,
+            'opsiStatus' => StatusPengumuman::opsi(),
+            'daftarKategori' => Referensi::query()->kelompok('kategori_pengumuman')
+                ->orderBy('label')->get(),
+            'daftarRombel' => Rombel::query()->orderBy('tingkat')->orderBy('nama')->get(),
+            'sasaranTersimpan' => $this->ambilSasaranPengumuman($pengumuman),
+        ]);
+    }
+
+    public function update(SimpanPengumumanRequest $request, Pengumuman $pengumuman): RedirectResponse
+    {
+        $prefix = $this->prefixPeran($request);
+        $data = $request->validated();
+        $status = (string) ($data['status'] ?? ($pengumuman->status?->value ?? (string) $pengumuman->status));
+
+        $kategoriInput = $data['kategori_id'] ?? ($data['kategori'] ?? null);
+        $kategoriId = $this->selesaikanKategoriId(
+            $kategoriInput,
+            $pengumuman->kategori_id !== null ? (int) $pengumuman->kategori_id : null,
+        );
+
+        $pengumuman->update([
+            'judul' => $data['judul'],
+            'kategori_id' => $kategoriId,
+            'nomor_surat' => $data['nomor_surat'] ?? $pengumuman->nomor_surat,
+            'isi' => $data['isi'] ?? ($data['ringkasan'] ?? $pengumuman->isi),
+            'status' => $status,
+            'disematkan' => array_key_exists('disematkan', $data)
+                ? (bool) $data['disematkan']
+                : (bool) ($pengumuman->disematkan ?? false),
+            'tanggal_terbit' => $data['tanggal_terbit'] ?? $pengumuman->tanggal_terbit,
+            'tayang_selesai' => $data['tayang_selesai'] ?? $pengumuman->tayang_selesai,
+        ]);
+
+        $this->simpanSasaranPengumuman($pengumuman, $data['sasaran_daftar'] ?? []);
+
+        LogAktivitas::catat(
+            modul: 'pengumuman',
+            aksi: 'perbarui_pengumuman',
+            objek: $pengumuman,
+            ringkasan: "Memperbarui pengumuman '{$pengumuman->judul}' dengan status {$status}.",
+        );
+
+        $routeIndex = "{$prefix}.pengumuman.index";
+
+        return redirect()
+            ->route(Route::has($routeIndex) ? $routeIndex : 'operator.pengumuman.index')
+            ->with('status', 'Pengumuman berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request, Pengumuman $pengumuman): RedirectResponse
+    {
+        $prefix = $this->prefixPeran($request);
+        $judul = (string) $pengumuman->judul;
+
+        DB::table('pengumuman_sasaran')
+            ->where('pengumuman_id', $pengumuman->getKey())
+            ->delete();
+
+        $pengumuman->delete();
+
+        LogAktivitas::catat(
+            modul: 'pengumuman',
+            aksi: 'hapus_pengumuman',
+            objek: $pengumuman,
+            ringkasan: "Menghapus pengumuman '{$judul}'.",
+        );
+
+        $routeIndex = "{$prefix}.pengumuman.index";
+
+        return redirect()
+            ->route(Route::has($routeIndex) ? $routeIndex : 'operator.pengumuman.index')
+            ->with('status', 'Pengumuman berhasil dihapus.');
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $prefix = $this->prefixPeran($request);
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $validated['ids'])));
+        $jumlah = 0;
+
+        DB::transaction(function () use ($ids, &$jumlah): void {
+            $daftar = Pengumuman::query()->whereIn('id', $ids)->get();
+
+            foreach ($daftar as $pengumuman) {
+                $judul = (string) $pengumuman->judul;
+
+                DB::table('pengumuman_sasaran')
+                    ->where('pengumuman_id', $pengumuman->getKey())
+                    ->delete();
+
+                $pengumuman->delete();
+                $jumlah++;
+
+                LogAktivitas::catat(
+                    modul: 'pengumuman',
+                    aksi: 'hapus_pengumuman',
+                    objek: $pengumuman,
+                    ringkasan: "Menghapus pengumuman '{$judul}' (aksi massal).",
+                );
+            }
+        });
+
+        $routeIndex = "{$prefix}.pengumuman.index";
+
+        return redirect()
+            ->route(Route::has($routeIndex) ? $routeIndex : 'operator.pengumuman.index')
+            ->with('status', "{$jumlah} pengumuman berhasil dihapus.");
+    }
+
+    private function selesaikanKategoriId(mixed $kategoriInput, ?int $fallbackId = null): ?int
+    {
+        if ((is_string($kategoriInput) || is_int($kategoriInput)) && ctype_digit((string) $kategoriInput)) {
+            return (int) $kategoriInput;
+        }
+
+        if (is_string($kategoriInput) && trim($kategoriInput) !== '') {
+            $teks = trim($kategoriInput);
+            $id = Referensi::query()
+                ->where('kelompok', 'kategori_pengumuman')
+                ->where(function ($q) use ($teks): void {
+                    $q->where('label', $teks)->orWhere('kode', mb_strtolower($teks));
+                })
+                ->value('id');
+
+            if ($id !== null) {
+                return (int) $id;
+            }
+        }
+
+        return $fallbackId;
+    }
+
+    /**
+     * @param  array<int, mixed>  $daftarSasaran
+     */
+    private function simpanSasaranPengumuman(Pengumuman $pengumuman, array $daftarSasaran): void
+    {
+        $normal = collect($daftarSasaran)
+            ->map(static fn ($item): string => is_scalar($item) ? trim((string) $item) : '')
+            ->filter()
+            ->unique()
+            ->values();
+
+        DB::table('pengumuman_sasaran')
+            ->where('pengumuman_id', $pengumuman->getKey())
+            ->delete();
+
+        if ($normal->isEmpty()) {
+            return;
+        }
+
+        $kodePeran = $normal
+            ->filter(static fn (string $val): bool => ! str_starts_with($val, 'rombel:') && $val !== 'semua')
+            ->map(static fn (string $val): string => $val === 'murid' ? 'siswa' : $val)
+            ->values();
+
+        $mapPeranId = $kodePeran->isNotEmpty()
+            ? Peran::query()->whereIn('kode', $kodePeran->all())->pluck('id', 'kode')
+            : collect();
+
+        $now = now();
+        $rows = [];
+
+        foreach ($normal as $nilai) {
+            if ($nilai === 'semua') {
+                $rows[] = [
+                    'pengumuman_id' => $pengumuman->getKey(),
+                    'jenis_sasaran' => 'publik',
+                    'peran_id' => null,
+                    'rombel_id' => null,
+                    'dibuat_pada' => $now,
+                    'diubah_pada' => $now,
+                ];
+            } elseif (str_starts_with($nilai, 'rombel:')) {
+                $rombelId = (int) substr($nilai, strlen('rombel:'));
+                if ($rombelId > 0) {
+                    $rows[] = [
+                        'pengumuman_id' => $pengumuman->getKey(),
+                        'jenis_sasaran' => 'rombel',
+                        'peran_id' => null,
+                        'rombel_id' => $rombelId,
+                        'dibuat_pada' => $now,
+                        'diubah_pada' => $now,
+                    ];
+                }
+            } else {
+                $kode = $nilai === 'murid' ? 'siswa' : $nilai;
+                $peranId = $mapPeranId->get($kode);
+                if ($peranId !== null) {
+                    $rows[] = [
+                        'pengumuman_id' => $pengumuman->getKey(),
+                        'jenis_sasaran' => 'peran',
+                        'peran_id' => (int) $peranId,
+                        'rombel_id' => null,
+                        'dibuat_pada' => $now,
+                        'diubah_pada' => $now,
+                    ];
+                }
+            }
+        }
+
+        if ($rows !== []) {
+            DB::table('pengumuman_sasaran')->insert($rows);
+        }
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function ambilSasaranPengumuman(Pengumuman $pengumuman): array
+    {
+        $rows = DB::table('pengumuman_sasaran')
+            ->where('pengumuman_id', $pengumuman->getKey())
+            ->get();
+
+        if ($rows->isEmpty()) {
+            return [];
+        }
+
+        $peranKodeMap = Peran::query()->pluck('kode', 'id');
+
+        return $rows->map(static function ($row) use ($peranKodeMap): ?string {
+            return match ($row->jenis_sasaran) {
+                'publik' => 'semua',
+                'rombel' => $row->rombel_id ? 'rombel:'.$row->rombel_id : null,
+                'peran' => $row->peran_id
+                    ? (($peranKodeMap->get($row->peran_id) === 'siswa') ? 'murid' : $peranKodeMap->get($row->peran_id))
+                    : null,
+                default => null,
+            };
+        })->filter()->unique()->values()->all();
     }
 
     private function prefixRoute(?Request $request = null): string
@@ -147,64 +442,6 @@ class PengumumanController extends Controller
             'kepala' => 'kepala.',
             default => 'operator.',
         };
-    }
-
-    public function edit(Request $request, Pengumuman $pengumuman): View
-    {
-        $prefix = $this->prefixPeran($request);
-        $viewName = $prefix === 'keuangan'
-            ? 'keuangan.tambah-pengumuman'
-            : 'operator.tambah-pengumuman';
-
-        return view($viewName, [
-            'pengumuman' => $pengumuman,
-            'opsiStatus' => StatusPengumuman::opsi(),
-        ]);
-    }
-
-    public function update(Request $request, Pengumuman $pengumuman): RedirectResponse
-    {
-        $prefix = $this->prefixPeran($request);
-
-        $validated = $request->validate([
-            'judul' => ['required', 'string', 'max:200'],
-            'kategori' => ['nullable', 'string', 'max:100'],
-            'nomor_surat' => ['nullable', 'string', 'max:120'],
-            'tanggal_terbit' => ['nullable', 'date'],
-            'sasaran' => ['nullable', 'string', 'max:120'],
-            'ringkasan' => ['nullable', 'string', 'max:2000'],
-            'isi' => ['nullable', 'string'],
-            'status' => ['nullable', 'string', 'in:draft,terbit,arsip'],
-        ]);
-
-        $pengumuman->update([
-            'judul' => $validated['judul'],
-            'kategori' => $validated['kategori'] ?? $pengumuman->kategori,
-            'nomor_surat' => $validated['nomor_surat'] ?? $pengumuman->nomor_surat,
-            'tanggal_terbit' => $validated['tanggal_terbit'] ?? $pengumuman->tanggal_terbit,
-            'sasaran' => $validated['sasaran'] ?? $pengumuman->sasaran,
-            'ringkasan' => $validated['ringkasan'] ?? $pengumuman->ringkasan,
-            'isi' => $validated['isi'] ?? $pengumuman->isi,
-            'status' => $validated['status'] ?? $pengumuman->status,
-        ]);
-
-        $routeIndex = "{$prefix}.pengumuman.index";
-
-        return redirect()
-            ->route(Route::has($routeIndex) ? $routeIndex : 'operator.pengumuman.index')
-            ->with('status', 'Pengumuman berhasil diperbarui.');
-    }
-
-    public function destroy(Request $request, Pengumuman $pengumuman): RedirectResponse
-    {
-        $prefix = $this->prefixPeran($request);
-        $pengumuman->delete();
-
-        $routeIndex = "{$prefix}.pengumuman.index";
-
-        return redirect()
-            ->route(Route::has($routeIndex) ? $routeIndex : 'operator.pengumuman.index')
-            ->with('status', 'Pengumuman berhasil dihapus.');
     }
 
     private function prefixPeran(Request $request): string

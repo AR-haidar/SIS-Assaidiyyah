@@ -2,14 +2,17 @@
 
 namespace App\Imports;
 
+use App\Actions\Siswa\AturRombelSiswa;
+use App\Actions\Siswa\KelolaAkunSiswa;
+use App\Enums\StatusDataSiswa;
 use App\Models\Referensi;
 use App\Models\Rombel;
 use App\Models\Siswa;
-use App\Models\SiswaRombel;
 use App\Models\TahunAjaran;
 use App\Support\PembersihExcel;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
@@ -22,21 +25,41 @@ class SiswaImport implements ToCollection, WithHeadingRow
 
     public int $jumlahDilewati = 0;
 
+    /** @var array<string, int> */
+    private array $cacheStatusId = [];
+
+    public function __construct(
+        private readonly ?AturRombelSiswa $aturRombelSiswa = null,
+        private readonly ?KelolaAkunSiswa $kelolaAkunSiswa = null,
+    ) {}
+
     public function collection(Collection $rows): void
     {
-        $tahunAktif = TahunAjaran::query()->where('aktif', true)->first();
+        $tahunRujukan = TahunAjaran::query()->where('aktif', true)->first()
+            ?? TahunAjaran::query()->orderByDesc('id')->first();
 
-        $statusAktifId = Referensi::query()
-            ->where('kelompok', 'status_kesiswaan')
-            ->where('kode', 'aktif')
-            ->value('id');
+        if (! $tahunRujukan instanceof TahunAjaran) {
+            $tahunSekarang = (int) now()->format('Y');
+            $bulanSekarang = (int) now()->format('n');
 
-        $statusTidakAktifId = Referensi::query()
-            ->where('kelompok', 'status_kesiswaan')
-            ->where('kode', 'tidak_aktif')
-            ->value('id') ?? $statusAktifId;
+            $awalTahun = $bulanSekarang >= 7 ? $tahunSekarang : ($tahunSekarang - 1);
+            $akhirTahun = $awalTahun + 1;
+            $kodeDefault = "{$awalTahun}/{$akhirTahun}";
 
-        DB::transaction(function () use ($rows, $tahunAktif, $statusAktifId, $statusTidakAktifId): void {
+            $tahunRujukan = TahunAjaran::query()->firstOrCreate(
+                ['kode' => $kodeDefault],
+                [
+                    'tanggal_mulai' => "{$awalTahun}-07-01",
+                    'tanggal_selesai' => "{$akhirTahun}-06-30",
+                    'aktif' => true,
+                ]
+            );
+        }
+
+        $aturRombel = $this->aturRombelSiswa ?? app(AturRombelSiswa::class);
+        $kelolaAkun = $this->kelolaAkunSiswa ?? app(KelolaAkunSiswa::class);
+
+        DB::transaction(function () use ($rows, $tahunRujukan, $aturRombel, $kelolaAkun): void {
             foreach ($rows as $index => $row) {
                 $barisKe = $index + 2;
                 $namaLengkap = PembersihExcel::nama($row['nama_lengkap'] ?? null);
@@ -60,8 +83,10 @@ class SiswaImport implements ToCollection, WithHeadingRow
                     $this->peringatan[] = "Baris {$barisKe} ({$namaLengkap}): NIK '{$nikRaw}' bukan 16 digit, disimpan kosong untuk dilengkapi sebelum verifikasi.";
                 }
 
-                $statusTeks = strtolower((string) PembersihExcel::teks($row['status'] ?? 'aktif'));
-                $adalahTidakAktif = str_contains($statusTeks, 'tidak');
+                $statusMentah = PembersihExcel::teks($row['status'] ?? null);
+                $statusKesiswaanId = $this->resolveStatusKesiswaanId($statusMentah);
+                $adalahTidakAktif = $statusMentah !== null
+                    && str_contains(strtolower($statusMentah), 'tidak');
 
                 $siswa = Siswa::query()->updateOrCreate(
                     ['nisn' => $nisn],
@@ -79,15 +104,30 @@ class SiswaImport implements ToCollection, WithHeadingRow
                         'kebutuhan_khusus' => PembersihExcel::teks($row['kebutuhan_khusus'] ?? null),
                         'disabilitas' => PembersihExcel::teks($row['disabilitas'] ?? null),
                         'nomor_kip_pip' => PembersihExcel::teks($row['nomor_kippip'] ?? $row['nomor_kip_pip'] ?? null),
-                        'status_kesiswaan_id' => $adalahTidakAktif ? $statusTidakAktifId : $statusAktifId,
-                        'status_data' => 'draft',
+                        'status_kesiswaan_id' => $statusKesiswaanId,
+                        'status_data' => StatusDataSiswa::Terverifikasi,
                     ]
                 );
 
-                $tingkatRombel = PembersihExcel::teks($row['tingkat_rombel'] ?? null);
+                // 1. Buat / sinkronkan rombel & penempatan siswa_rombel
+                $tingkatRombel = PembersihExcel::teks(
+                    $row['tingkat_rombel'] ?? $row['rombel'] ?? null
+                );
 
-                if (! $adalahTidakAktif && $tahunAktif !== null && $tingkatRombel !== null) {
-                    $this->tempatkanKeRombel($siswa, $tahunAktif, $tingkatRombel);
+                if ($tingkatRombel !== null && $tahunRujukan instanceof TahunAjaran) {
+                    $this->tempatkanKeRombel($siswa, $tahunRujukan, $tingkatRombel, $aturRombel);
+                } elseif ($tingkatRombel !== null && ! $tahunRujukan instanceof TahunAjaran) {
+                    $this->peringatan[] = "Baris {$barisKe} ({$namaLengkap}): Rombel '{$tingkatRombel}' tidak dapat dibuat karena belum ada data Tahun Ajaran.";
+                }
+
+                // 2. Otomatis buat akun login siswa jika belum memiliki akun
+                $siswa->loadMissing('pengguna');
+                if (! $siswa->pengguna) {
+                    try {
+                        $kelolaAkun->buatAtauResetPin($siswa);
+                    } catch (\Throwable $e) {
+                        $this->peringatan[] = "Baris {$barisKe} ({$namaLengkap}): Akun siswa belum otomatis dibuat ({$e->getMessage()}).";
+                    }
                 }
 
                 $this->jumlahBerhasil++;
@@ -95,28 +135,86 @@ class SiswaImport implements ToCollection, WithHeadingRow
         });
     }
 
-    private function tempatkanKeRombel(Siswa $siswa, TahunAjaran $tahunAktif, string $tingkatRombel): void
+    private function resolveStatusKesiswaanId(?string $statusMentah): int
     {
-        if (! preg_match('/(\d+)\s*-\s*([A-Za-z0-9]+)/', $tingkatRombel, $cocok)) {
-            return;
+        $teksBersih = ($statusMentah === null || $statusMentah === '' || $statusMentah === '-')
+            ? 'Aktif'
+            : $statusMentah;
+
+        $kode = Str::of($teksBersih)
+            ->lower()
+            ->ascii()
+            ->replaceMatches('/[^a-z0-9]+/', '_')
+            ->trim('_')
+            ->toString();
+
+        if ($kode === '') {
+            $kode = 'aktif';
+            $teksBersih = 'Aktif';
         }
 
-        $tingkat = (int) $cocok[1];
-        $namaRombel = "{$tingkat} - {$cocok[2]}";
+        if (isset($this->cacheStatusId[$kode])) {
+            return $this->cacheStatusId[$kode];
+        }
 
-        $rombel = Rombel::query()->firstOrCreate(
+        $label = Str::of($teksBersih)->squish()->title()->toString();
+
+        $referensi = Referensi::query()->firstOrCreate(
             [
-                'tahun_ajaran_id' => $tahunAktif->getKey(),
-                'nama' => $namaRombel,
+                'kelompok' => 'status_kesiswaan',
+                'kode' => $kode,
             ],
             [
-                'tingkat' => $tingkat,
+                'label' => $label,
+                'urutan' => 0,
+                'aktif' => true,
             ]
         );
 
-        SiswaRombel::query()->firstOrCreate([
-            'siswa_id' => $siswa->getKey(),
-            'rombel_id' => $rombel->getKey(),
-        ]);
+        return $this->cacheStatusId[$kode] = (int) $referensi->getKey();
+    }
+
+    private function tempatkanKeRombel(
+        Siswa $siswa,
+        TahunAjaran $tahunAjaran,
+        string $tingkatRombel,
+        AturRombelSiswa $aturRombelSiswa,
+    ): void {
+        // Rapikan spasi ganda dan tanda hubung, misal: "kelas 2 -01" -> "2 - 01"
+        $bersih = preg_replace('/\s+/', ' ', trim($tingkatRombel)) ?? trim($tingkatRombel);
+        if ($bersih === '') {
+            return;
+        }
+
+        if (preg_match('/^(?:kelas\s*)?([1-6])\s*-\s*([A-Za-z0-9]+)$/i', $bersih, $cocok)) {
+            $tingkat = (int) $cocok[1];
+            $kodeRombel = trim($cocok[2]);
+            $namaRombel = Str::limit("{$tingkat} - {$kodeRombel}", 20, '');
+        } else {
+            $tingkat = 1;
+            if (preg_match('/^(?:kelas\s*)?([1-6])/i', $bersih, $cocokTingkat)) {
+                $tingkat = (int) $cocokTingkat[1];
+            }
+
+            $tanpaKelas = trim(preg_replace('/^kelas\s*/i', '', $bersih) ?? $bersih);
+            $namaRombel = Str::limit($tanpaKelas !== '' ? $tanpaKelas : $bersih, 20, '');
+        }
+
+        // Cocokkan dulu jika rombel sudah ada di tahun ajaran ini (case-insensitive)
+        $rombel = Rombel::query()
+            ->where('tahun_ajaran_id', $tahunAjaran->getKey())
+            ->whereRaw('LOWER(nama) = ?', [Str::lower($namaRombel)])
+            ->first();
+
+        if (! $rombel instanceof Rombel) {
+            $rombel = Rombel::query()->create([
+                'tahun_ajaran_id' => $tahunAjaran->getKey(),
+                'tingkat' => $tingkat,
+                'nama' => $namaRombel,
+                'wali_kelas_id' => null,
+            ]);
+        }
+
+        $aturRombelSiswa->handle($siswa, $rombel);
     }
 }

@@ -47,7 +47,7 @@ class NavigasiPortalTest extends TestCase
         if ($peran === 'keuangan') {
             $pengumuman = Pengumuman::create(['judul' => 'Pengumuman navigasi', 'dibuat_oleh' => $akun->id]);
             $this->get(route('keuangan.pengumuman.edit', $pengumuman))->assertOk();
-            $this->get('/keuangan/pembayaran-siswa/detail')->assertRedirectToRoute('keuangan.tagihan.index');
+            $this->get(route('keuangan.tagihan.index'))->assertRedirectToRoute('keuangan.pembayaran.index');
         }
 
         if ($peran === 'kepala') {
@@ -58,11 +58,13 @@ class NavigasiPortalTest extends TestCase
 
         if ($peran === 'wali_kelas') {
             $pegawai = Pegawai::create(['pengguna_id' => $akun->id]);
-            $tahun = TahunAjaran::create([
-                'kode' => '2026/2027',
-                'tanggal_mulai' => '2026-07-01',
-                'tanggal_selesai' => '2027-06-30',
-            ]);
+            $tahun = TahunAjaran::firstOrCreate(
+                ['kode' => '2026/2027'],
+                [
+                    'tanggal_mulai' => '2026-07-01',
+                    'tanggal_selesai' => '2027-06-30',
+                ]
+            );
             $rombel = Rombel::create([
                 'tahun_ajaran_id' => $tahun->id,
                 'wali_kelas_id' => $pegawai->id,
@@ -94,24 +96,44 @@ class NavigasiPortalTest extends TestCase
     {
         return [
             'operator' => ['operator', [
-                '/operator', '/operator/data-siswa', '/operator/data-siswa/tambah',
-                '/operator/data-guru', '/operator/data-guru/tambah', '/operator/data-sekolah',
-                '/operator/pengumuman', '/operator/pengumuman/tambah',
+                '/operator',
+                '/operator/data-siswa',
+                '/operator/data-siswa/tambah',
+                '/operator/data-pegawai',
+                '/operator/data-pegawai/tambah',
+                '/operator/data-sekolah',
+                '/operator/pengumuman',
+                '/operator/pengumuman/tambah',
             ]],
             'keuangan' => ['keuangan', [
-                '/keuangan', '/keuangan/pembayaran-siswa', '/keuangan/pembayaran',
-                '/keuangan/tagihan/tambah', '/keuangan/rekap-absensi-guru', '/keuangan/pengumuman',
+                '/keuangan',
+                '/keuangan/pembayaran-siswa',
+                '/keuangan/pembayaran',
+                '/keuangan/tagihan/tambah',
+                '/keuangan/rekap-absensi-guru',
+                '/keuangan/pengumuman',
                 '/keuangan/pengumuman/tambah',
             ]],
             'kepala' => ['kepala', [
-                '/kepala-sekolah', '/kepala-sekolah/rekap-absensi', '/kepala-sekolah/rekap-pembayaran', '/kepala-sekolah/data-sekolah', '/kepala-sekolah/pengumuman',
+                '/kepala-sekolah',
+                '/kepala-sekolah/rekap-absensi',
+                '/kepala-sekolah/rekap-pembayaran',
+                '/kepala-sekolah/data-sekolah',
+                '/kepala-sekolah/pengumuman',
             ]],
             'humas' => ['humas', [
-                '/humas', '/humas/rekap-absensi', '/humas/rekap-pembayaran', '/humas/data-sekolah', '/humas/pengumuman',
+                '/humas',
+                '/humas/rekap-absensi',
+                '/humas/rekap-pembayaran',
+                '/humas/data-sekolah',
+                '/humas/pengumuman',
             ]],
             'siswa' => ['siswa', ['/siswa', '/siswa/data-diri', '/siswa/absensi', '/siswa/tagihan-spp']],
             'wali_kelas' => ['wali_kelas', [
-                '/wali-kelas', '/wali-kelas/data-siswa', '/wali-kelas/presensi-absensi', '/wali-kelas/keuangan-spp',
+                '/wali-kelas',
+                '/wali-kelas/data-siswa',
+                '/wali-kelas/presensi-absensi',
+                '/wali-kelas/keuangan-spp',
             ]],
         ];
     }

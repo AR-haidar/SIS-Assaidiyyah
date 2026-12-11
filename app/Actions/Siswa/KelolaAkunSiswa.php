@@ -26,9 +26,16 @@ class KelolaAkunSiswa
                 ]);
             }
 
-            $pin = $pinBaru !== null && $pinBaru !== ''
-                ? $pinBaru
-                : str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            $sudahPunyaAkun = ($siswa->pengguna instanceof Pengguna)
+                || Pengguna::withTrashed()->where('username', $nisn)->exists();
+
+            if ($pinBaru !== null && $pinBaru !== '') {
+                $pin = $pinBaru;
+            } elseif (! $sudahPunyaAkun) {
+                $pin = Pengguna::PIN_DEFAULT_SISWA;
+            } else {
+                $pin = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            }
 
             if (! preg_match('/^\d{6}$/', $pin)) {
                 throw ValidationException::withMessages([

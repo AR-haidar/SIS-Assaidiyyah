@@ -25,7 +25,7 @@
     ];
     $programContoh = [
         ['Program Utama', 'Pembelajaran Madrasah', 'Kompetensi dasar dan nilai keislaman dalam kegiatan belajar.', 'Jenjang Kelas I–VI'],
-        ['Program Utama', 'Pembinaan Keislaman', 'Penguatan bacaan Al-Qur’an dan pembiasaan ibadah.', 'Kegiatan Keagamaan'],
+        ['Program Utama', 'Pembinaan Keislaman', 'Penguatan bacaan Al-Qur’an dan pembiasaan ibadah.'    , 'Kegiatan Keagamaan'],
         ['Pengembangan Minat', 'Ekstrakurikuler', 'Ruang untuk melatih keterampilan, kreativitas, dan kerja sama siswa.', 'Peminatan Siswa'],
     ];
     $guruContoh = [

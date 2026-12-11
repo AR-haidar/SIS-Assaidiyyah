@@ -1,545 +1,1360 @@
-@php
-    $siswa = $siswa ?? null;
-    $namaLengkap = $siswa->nama_lengkap ?? (auth()->user()?->nama ?? 'Siswa');
-    $nis = $siswa->nis ?? null;
-    $nisn = $siswa->nisn ?? '-';
-    $nisNisnLabel = $nis ? "{$nis} / {$nisn}" : $nisn;
+@extends('siswa.layout')
+@section('title', 'Dashboard Siswa')
 
-    $rombelAktif = $siswa?->keanggotaanRombel?->first()?->rombel;
-    $kelasNama = $kelasNama ?? ($rombelAktif->nama ?? 'Kelas -');
-    $waliKelasNama = $waliKelasNama ?? ($rombelAktif?->waliKelas?->nama_lengkap ?? '—');
-    $tahunAjaranLabel = $tahunAjaranLabel ?? ($rombelAktif?->tahunAjaran?->nama ?? '—');
-    $semesterLabel = $semesterLabel ?? 'Semester Ganjil';
-    $statusAkademik = $statusAkademik ?? ($siswa?->statusKesiswaan?->nama ?? 'Siswa Aktif');
-    $pasfotoUrl = $pasfotoUrl ?? ($siswa->pasfoto_url ?? null);
+@section('content')
+    @php
+        $siswa = $siswa ?? null;
+        $namaLengkap = $siswa->nama_lengkap ?? (auth()->user()?->nama_lengkap ?? (auth()->user()?->nama ?? 'Siswa'));
+        $nis = $siswa->nis ?? null;
+        $nisn = $siswa->nisn ?? '-';
+        $nisNisnLabel = $nis ? "{$nis} / {$nisn}" : $nisn;
 
-    $ringkasanPresensi = $ringkasanPresensi ?? [];
-    $persenHadir = $ringkasanPresensi['persentase'] ?? null;
-    $progressWidth = min(100, max(0, (float) ($persenHadir ?? 0)));
+        $rombelAktif = $siswa?->keanggotaanRombel?->first()?->rombel;
+        $kelasNama = $kelasNama ?? ($rombelAktif->nama ?? 'Kelas -');
+        $waliKelasNama = $waliKelasNama ?? ($rombelAktif?->waliKelas?->nama_lengkap ?? '—');
+        $tahunAjaranLabel =
+            $tahunAjaranLabel ?? ($rombelAktif?->tahunAjaran?->kode ?? ($rombelAktif?->tahunAjaran?->nama ?? '—'));
+        $semesterLabel = $semesterLabel ?? 'Semester Ganjil';
+        $statusAkademik =
+            $statusAkademik ?? ($siswa?->statusKesiswaan?->label ?? ($siswa?->statusKesiswaan?->nama ?? 'Siswa Aktif'));
+        $pasfotoUrl = $pasfotoUrl ?? ($siswa->pasfoto_url ?? null);
 
-    $ringkasanTagihan = $ringkasanTagihan ?? [];
-    $jumlahTagihanBelumLunas = (int) ($ringkasanTagihan['jumlah_belum_lunas'] ?? 0);
+        $ringkasanPresensi = $ringkasanPresensi ?? [];
+        $hadirCount = $ringkasanPresensi['hadir'] ?? '—';
+        $izinCount = $ringkasanPresensi['izin'] ?? '—';
+        $sakitCount = $ringkasanPresensi['sakit'] ?? '—';
+        $alpaCount = $ringkasanPresensi['alpa'] ?? '—';
+        $hariEfektif = $ringkasanPresensi['hari_efektif'] ?? '—';
+        $persenHadir = $ringkasanPresensi['persentase'] ?? null;
+        $progressWidth = min(100, max(0, (float) ($persenHadir ?? 0)));
 
-    $daftarPengumuman = $daftarPengumuman ?? collect();
-    $statistikPengumuman = $statistikPengumuman ?? [
-        'total' => $daftarPengumuman->count(),
-        'active' => $daftarPengumuman->count(),
-        'finance' => 0,
-        'archive' => 0,
-    ];
+        $ringkasanTagihan = $ringkasanTagihan ?? [];
+        $jumlahTagihanBelumLunas = (int) ($ringkasanTagihan['jumlah_belum_lunas'] ?? 0);
+        $statusBulanIni = $ringkasanTagihan['status_bulan_ini'] ?? '—';
+        $nominalTagihan = isset($ringkasanTagihan['nominal'])
+            ? 'Rp ' . number_format((float) $ringkasanTagihan['nominal'], 0, ',', '.')
+            : 'Rp —';
+        $jatuhTempo = $ringkasanTagihan['jatuh_tempo'] ?? '—';
+        $kodePembayaran = $ringkasanTagihan['kode_pembayaran'] ?? $nisn;
 
-    $dashboardUrl = \Illuminate\Support\Facades\Route::has('siswa.dashboard')
-        ? route('siswa.dashboard')
-        : url('/siswa/dashboard');
-    $profilUrl = \Illuminate\Support\Facades\Route::has('siswa.profil.show')
-        ? route('siswa.profil.show')
-        : url('/siswa/data-diri');
-    $absensiUrl = \Illuminate\Support\Facades\Route::has('siswa.absensi.index')
-        ? route('siswa.absensi.index')
-        : url('/siswa/absensi');
-    $tagihanUrl = \Illuminate\Support\Facades\Route::has('siswa.tagihan.index')
-        ? route('siswa.tagihan.index')
-        : url('/siswa/tagihan-spp');
-@endphp
-<!DOCTYPE html>
-<html lang="id">
+        $daftarPengumuman = $daftarPengumuman ?? collect();
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Siswa — SIS MI Assa'idiyyah</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/keuangan/revisi.css', 'resources/js/app.js', 'resources/js/frontend-demo.js'])
-</head>
+        $dashboardUrl = \Illuminate\Support\Facades\Route::has('siswa.dashboard')
+            ? route('siswa.dashboard')
+            : url('/siswa/dashboard');
+        $profilUrl = \Illuminate\Support\Facades\Route::has('siswa.profil.show')
+            ? route('siswa.profil.show')
+            : url('/siswa/data-diri');
+        $absensiUrl = \Illuminate\Support\Facades\Route::has('siswa.absensi.index')
+            ? route('siswa.absensi.index')
+            : url('/siswa/absensi');
+        $tagihanUrl = \Illuminate\Support\Facades\Route::has('siswa.tagihan.index')
+            ? route('siswa.tagihan.index')
+            : url('/siswa/tagihan-spp');
+    @endphp
 
-<body class="siswa-page">
+    <style>
+        .siswa-dash,
+        .siswa-dash *,
+        .siswa-dash *::before,
+        .siswa-dash *::after {
+            box-sizing: border-box;
+        }
 
-    <header class="siswa-topbar">
-        <div class="topbar-left">
-            <button class="sidebar-toggle-btn" id="sidebarToggle" title="Buka/Tutup Sidebar">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="3" y1="6" x2="21" y2="6" />
-                    <line x1="3" y1="12" x2="21" y2="12" />
-                    <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
-            </button>
+        .siswa-dash {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            font-size: 15px;
+            line-height: 1.55;
+            color: #0f172a;
+        }
 
-            <a href="{{ url('/') }}" class="topbar-brand-wrap">
-                <div class="topbar-logo-slot" title="Logo MI Assa'idiyyah">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                        <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                    </svg>
-                </div>
-                <div class="topbar-brand-text">
-                    <span class="topbar-school-name">MI Assaidiyyah</span>
-                    <span class="topbar-system-name">Sistem Informasi Madrasah</span>
-                </div>
-            </a>
-        </div>
+        .siswa-dash .siswa-dash-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px 16px;
+            width: 100%;
+            min-width: 0;
+        }
 
-        <div class="topbar-right">
-            <div class="topbar-semester-box">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                </svg>
-                <span>Tahun Ajaran</span>
-                <span class="semester-badge">{{ $semesterLabel }}</span>
+        .siswa-dash .siswa-dash-heading>div {
+            min-width: 0;
+            flex: 1 1 280px;
+        }
+
+        .siswa-dash .siswa-dash-heading h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #0f172a;
+        }
+
+        .siswa-dash .siswa-dash-heading p {
+            margin: 5px 0 0;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 1.45;
+            color: #64748b;
+        }
+
+        .siswa-dash .siswa-dash-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            max-width: 100%;
+        }
+
+        .siswa-dash .siswa-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 100%;
+            padding: 8px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.3;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .siswa-dash .siswa-status-pill span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .siswa-dash .siswa-refresh-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #1e293b;
+            text-decoration: none;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .siswa-dash .siswa-refresh-btn:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+
+        .siswa-dash .siswa-mobile-nav {
+            display: none;
+        }
+
+        .siswa-dash .siswa-dash-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            width: 100%;
+        }
+
+        .siswa-dash .siswa-stat-card {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 14px;
+            min-width: 0;
+            padding: 18px 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            text-align: left;
+        }
+
+        .siswa-dash .siswa-stat-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: #ecfdf5;
+            color: #059669;
+            flex-shrink: 0;
+        }
+
+        .siswa-dash .siswa-stat-icon.is-blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .siswa-dash .siswa-stat-icon.is-amber {
+            background: #fffbeb;
+            color: #d97706;
+        }
+
+        .siswa-dash .siswa-stat-icon.is-rose {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .siswa-dash .siswa-stat-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .siswa-dash .siswa-stat-meta span {
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.35;
+            color: #64748b;
+        }
+
+        .siswa-dash .siswa-stat-meta strong {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.15;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .siswa-dash .siswa-card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            overflow: hidden;
+        }
+
+        .siswa-dash .siswa-card-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 14px;
+            padding: 16px 22px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .siswa-dash .siswa-card-head>div {
+            min-width: 0;
+            flex: 1 1 200px;
+        }
+
+        .siswa-dash .siswa-card-head h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #0f172a;
+        }
+
+        .siswa-dash .siswa-card-head p {
+            margin: 3px 0 0;
+            font-size: 13.5px;
+            font-weight: 400;
+            line-height: 1.4;
+            color: #64748b;
+        }
+
+        .siswa-dash .siswa-card-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+            padding: 8px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .siswa-dash .siswa-card-link:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+
+        .siswa-dash .siswa-card-body {
+            padding: 20px 22px;
+            min-width: 0;
+        }
+
+        .siswa-dash .siswa-identity-wrap {
+            display: grid;
+            grid-template-columns: 132px minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .siswa-dash .siswa-photo-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .siswa-dash .siswa-photo-frame {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 112px;
+            height: 144px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            background: #f8fafc;
+            color: #64748b;
+            overflow: hidden;
+        }
+
+        .siswa-dash .siswa-photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .siswa-dash .siswa-photo-frame span {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+
+        .siswa-dash .siswa-photo-meta {
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.3;
+            color: #64748b;
+        }
+
+        .siswa-dash .siswa-identity-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .siswa-dash .siswa-info-tile {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            padding: 13px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .siswa-dash .siswa-info-tile span {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.35;
+            color: #64748b;
+        }
+
+        .siswa-dash .siswa-info-tile strong {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .siswa-dash .siswa-two-col {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .siswa-dash .siswa-progress-panel {
+            padding: 16px 18px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .siswa-dash .siswa-progress-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 14.5px;
+            font-weight: 600;
+            line-height: 1.35;
+            color: #0f172a;
+        }
+
+        .siswa-dash .siswa-progress-percent {
+            flex-shrink: 0;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #059669;
+        }
+
+        .siswa-dash .siswa-progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .siswa-dash .siswa-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: #059669;
+            transition: width 0.25s ease;
+        }
+
+        .siswa-dash .siswa-progress-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #64748b;
+        }
+
+        .siswa-dash .siswa-card-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: auto;
+            padding: 13px 22px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            font-size: 13.5px;
+            font-weight: 400;
+            line-height: 1.4;
+            color: #64748b;
+        }
+
+        .siswa-dash .siswa-bill-alert {
+            margin-bottom: 14px;
+            padding: 12px 15px;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            background: #fffbeb;
+            color: #92400e;
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.45;
+        }
+
+        .siswa-dash .siswa-bill-alert a {
+            color: #b45309;
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        .siswa-dash .siswa-spp-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .siswa-dash .siswa-spp-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            padding: 13px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .siswa-dash .siswa-spp-item span {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.35;
+            color: #64748b;
+        }
+
+        .siswa-dash .siswa-spp-item strong {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .siswa-dash .siswa-spp-item strong.is-amount {
+            font-size: 18.5px;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #1d4ed8;
+        }
+
+        .siswa-dash .siswa-spp-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .siswa-dash .siswa-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 16px;
+            border-radius: 9px;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            text-decoration: none;
+            transition: background-color 0.15s ease;
+        }
+
+        .siswa-dash .siswa-btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .siswa-dash .siswa-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            text-decoration: none;
+            transition: background-color 0.15s ease;
+        }
+
+        .siswa-dash .siswa-btn-secondary:hover {
+            background: #f1f5f9;
+        }
+
+        .siswa-dash .siswa-announcement-section .siswa-card-body {
+            font-size: 15px;
+        }
+
+        .siswa-dash .siswa-announcement-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .siswa-dash .siswa-announcement-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+            padding: 15px 17px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .siswa-dash .siswa-announcement-item small {
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #475569;
+        }
+
+        .siswa-dash .siswa-announcement-item h4 {
+            margin: 0;
+            font-size: 16.5px;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .siswa-dash .siswa-announcement-item p {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.6;
+            color: #334155;
+            overflow-wrap: anywhere;
+        }
+
+        .siswa-dash .siswa-announcement-detail-btn {
+            align-self: flex-start;
+            margin-top: 4px;
+            padding: 6px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #1d4ed8;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.25;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .siswa-dash .siswa-announcement-detail-btn:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .siswa-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .siswa-modal-backdrop.is-open {
+            display: flex;
+        }
+
+        .siswa-modal-card {
+            width: 100%;
+            max-width: 560px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.18);
+            overflow: hidden;
+        }
+
+        .siswa-modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .siswa-modal-head h3 {
+            margin: 0;
+            font-size: 16.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .siswa-modal-head p {
+            margin: 4px 0 0;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+
+        .siswa-modal-close {
+            padding: 6px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .siswa-modal-close:hover {
+            background: #f1f5f9;
+        }
+
+        .siswa-modal-body {
+            padding: 18px 20px;
+            max-height: 65vh;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.65;
+            color: #1e293b;
+            white-space: pre-line;
+        }
+
+        .siswa-dash .siswa-empty-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            padding: 26px 16px;
+        }
+
+        .siswa-dash .siswa-empty-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .siswa-dash .siswa-empty-box h4 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.35;
+            color: #0f172a;
+        }
+
+        .siswa-dash .siswa-empty-box p {
+            margin: 0;
+            max-width: 500px;
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.6;
+            color: #475569;
+        }
+
+        .siswa-dash .siswa-empty-box small {
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #64748b;
+        }
+
+        @media (min-width: 1440px) {
+            .siswa-dash {
+                gap: 22px;
+            }
+
+            .siswa-dash .siswa-dash-stats,
+            .siswa-dash .siswa-two-col {
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 1199px) {
+            .siswa-dash .siswa-dash-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .siswa-dash .siswa-identity-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 900px) {
+            .siswa-dash .siswa-two-col {
+                grid-template-columns: 1fr;
+            }
+
+            .siswa-dash .siswa-identity-wrap {
+                grid-template-columns: 116px minmax(0, 1fr);
+                gap: 16px;
+            }
+
+            .siswa-dash .siswa-photo-frame {
+                width: 98px;
+                height: 128px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .siswa-dash .siswa-mobile-nav {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding: 6px;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                background: #f8fafc;
+            }
+
+            .siswa-dash .siswa-mobile-nav::-webkit-scrollbar {
+                display: none;
+            }
+
+            .siswa-dash .siswa-mobile-nav .siswa-mobile-nav-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 auto;
+                min-height: 36px;
+                padding: 6px 12px;
+                border: 1px solid transparent !important;
+                border-radius: 8px !important;
+                background-color: transparent !important;
+                color: #475569 !important;
+                font-size: 13px;
+                font-weight: 600;
+                line-height: 1.25;
+                white-space: nowrap;
+                box-shadow: none !important;
+                cursor: pointer;
+                transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            }
+
+            .siswa-dash .siswa-mobile-nav .siswa-mobile-nav-btn:hover {
+                background-color: #ffffff !important;
+                color: #0f172a !important;
+            }
+
+            .siswa-dash .siswa-mobile-nav .siswa-mobile-nav-btn.is-active {
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+                color: #059669 !important;
+                font-weight: 700;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .siswa-dash {
+                gap: 16px;
+            }
+
+            .siswa-dash .siswa-dash-heading h1 {
+                font-size: 22px;
+            }
+
+            .siswa-dash .siswa-stat-meta strong {
+                font-size: 21px;
+            }
+
+            .siswa-dash .siswa-dash-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .siswa-dash .siswa-status-pill {
+                flex: 1 1 auto;
+            }
+
+            .siswa-dash .siswa-dash-stats,
+            .siswa-dash .siswa-identity-grid,
+            .siswa-dash .siswa-spp-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .siswa-dash .siswa-identity-wrap {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .siswa-dash .siswa-card-head,
+            .siswa-dash .siswa-card-body,
+            .siswa-dash .siswa-card-foot {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .siswa-dash .siswa-card-head .siswa-card-link {
+                width: 100%;
+            }
+
+            .siswa-dash .siswa-spp-actions .siswa-btn-primary,
+            .siswa-dash .siswa-spp-actions .siswa-btn-secondary {
+                flex: 1 1 100%;
+            }
+
+            .siswa-dash .siswa-announcement-item h4 {
+                font-size: 15.5px;
+            }
+
+            .siswa-dash .siswa-announcement-item p {
+                font-size: 14.5px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .siswa-dash .siswa-stat-card {
+                padding: 14px;
+                gap: 12px;
+            }
+
+            .siswa-dash .siswa-stat-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .siswa-dash .siswa-stat-meta strong {
+                font-size: 19px;
+            }
+
+            .siswa-dash .siswa-status-pill span {
+                white-space: normal;
+            }
+        }
+    </style>
+
+    <section class="siswa-dash" data-siswa-dashboard>
+        <header class="siswa-dash-heading">
+            <div>
+                <h1>Dashboard Siswa</h1>
+                <p>Informasi akademik, presensi harian, dan administrasi kewajiban siswa &bull; {{ $semesterLabel }}</p>
             </div>
-
-            <div class="topbar-divider"></div>
-
-            <div class="topbar-user-info">
-                <span class="topbar-user-role">Siswa</span>
-                <span class="topbar-user-nip">NISN. {{ $nisn }}</span>
-            </div>
-
-            <a class="student-bell" href="{{ $tagihanUrl }}" aria-label="Notifikasi tagihan">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                    <path d="M10 21h4" />
-                </svg>
-                <b data-bill-count>{{ $jumlahTagihanBelumLunas }}</b>
-            </a>
-            <div class="topbar-avatar-box" title="Profil Saya">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                </svg>
-            </div>
-        </div>
-    </header>
-
-    <div class="siswa-layout">
-
-        <aside class="siswa-sidebar" id="siswaSidebar">
-            <a href="{{ url('/') }}" class="sidebar-home-link" aria-label="Kembali ke beranda">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                    <path d="M20 12H9" />
-                    <path d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4" />
-                </svg>
-                <span>Kembali ke Beranda</span>
-            </a>
-            <nav class="sidebar-nav">
-                <a href="{{ $dashboardUrl }}" class="sidebar-nav-item active">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="3" y="3" width="7" height="7" rx="1" />
-                        <rect x="14" y="3" width="7" height="7" rx="1" />
-                        <rect x="3" y="14" width="7" height="7" rx="1" />
-                        <rect x="14" y="14" width="7" height="7" rx="1" />
-                    </svg>
-                    Dashboard
-                </a>
-
-                <a href="{{ $profilUrl }}" class="sidebar-nav-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
+            <div class="siswa-dash-actions">
+                <span class="siswa-status-pill">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
                         <rect x="2" y="5" width="20" height="14" rx="2" />
                         <circle cx="12" cy="11" r="2" />
                         <path d="M8.5 15a4 4 0 0 1 7 0" />
                     </svg>
-                    Data Diri
-                </a>
-
-                <a href="{{ $absensiUrl }}" class="sidebar-nav-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                        <line x1="16" y1="2" x2="16" y2="6" />
-                        <line x1="8" y1="2" x2="8" y2="6" />
-                        <line x1="3" y1="10" x2="21" y2="10" />
+                    <span>Kartu Identitas Digital &bull; {{ $statusAkademik }}</span>
+                </span>
+                <a href="{{ $dashboardUrl }}" class="siswa-refresh-btn" title="Segarkan Data"
+                    aria-label="Segarkan data dashboard">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                        <path d="M21 3v5h-5" />
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                        <path d="M8 16H3v5" />
                     </svg>
-                    Absensi
                 </a>
-
-                <a href="{{ $tagihanUrl }}" class="sidebar-nav-item">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="2" y="5" width="20" height="14" rx="2" />
-                        <line x1="2" y1="10" x2="22" y2="10" />
-                    </svg>
-                    Tagihan
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <div class="sidebar-user-card">
-                    <div class="sidebar-user-avatar">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <circle cx="12" cy="8" r="4" />
-                            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="sidebar-user-name">{{ $namaLengkap }}</div>
-                        <div class="sidebar-user-meta">{{ $kelasNama }} &bull; {{ $nisn }}</div>
-                    </div>
-                </div>
             </div>
-        </aside>
+        </header>
 
-        <main class="siswa-main">
+        <nav class="siswa-mobile-nav" aria-label="Pilih bagian dashboard">
+            <button type="button" class="siswa-mobile-nav-btn is-active" data-section-btn="all">Semua</button>
+            <button type="button" class="siswa-mobile-nav-btn" data-section-btn="identitas">Identitas</button>
+            <button type="button" class="siswa-mobile-nav-btn" data-section-btn="presensi">Presensi</button>
+            <button type="button" class="siswa-mobile-nav-btn" data-section-btn="tagihan">Tagihan</button>
+            <button type="button" class="siswa-mobile-nav-btn" data-section-btn="pengumuman">Pengumuman</button>
+        </nav>
 
-            <div class="dashboard-header">
-                <div class="dashboard-header-left">
-                    <h1>Dashboard Siswa</h1>
-                    <p>Informasi akademik, presensi harian, dan administrasi kewajiban siswa</p>
-                </div>
-                <div class="dashboard-header-right">
-                    <div class="identity-card-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+        <div data-section-panel="presensi">
+            <section class="siswa-dash-stats" aria-label="Ringkasan presensi semester berjalan">
+                <div class="siswa-stat-card">
+                    <span class="siswa-stat-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                             stroke-linejoin="round">
-                            <rect x="2" y="5" width="20" height="14" rx="2" />
-                            <circle cx="12" cy="11" r="2" />
-                            <path d="M8.5 15a4 4 0 0 1 7 0" />
+                            <path d="M20 6 9 17l-5-5" />
                         </svg>
-                        <div>
-                            <span class="identity-card-label">Kartu Identitas Digital</span>
-                            <span class="identity-card-value">{{ $statusAkademik }}</span>
-                        </div>
+                    </span>
+                    <div class="siswa-stat-meta">
+                        <span>Hadir</span>
+                        <strong>{{ is_numeric($hadirCount) ? $hadirCount . ' Hari' : $hadirCount }}</strong>
                     </div>
-                    <a href="{{ $dashboardUrl }}" class="btn-refresh-icon" title="Segarkan Data">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                </div>
+
+                <div class="siswa-stat-card">
+                    <span class="siswa-stat-icon is-blue" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                             stroke-linejoin="round">
-                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-                            <path d="M21 3v5h-5" />
-                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-                            <path d="M8 16H3v5" />
+                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                            <line x1="16" y1="2" x2="16" y2="6" />
+                            <line x1="8" y1="2" x2="8" y2="6" />
+                            <line x1="3" y1="10" x2="21" y2="10" />
                         </svg>
-                    </a>
-                </div>
-            </div>
-
-            <div class="card-identitas">
-                <div class="card-section-header">
-                    <div>
-                        <div class="card-section-title">Identitas Siswa</div>
-                        <div class="card-section-sub">Data primer terdaftar pada database pokok madrasah</div>
+                    </span>
+                    <div class="siswa-stat-meta">
+                        <span>Izin</span>
+                        <strong>{{ is_numeric($izinCount) ? $izinCount . ' Hari' : $izinCount }}</strong>
                     </div>
                 </div>
-                <div class="card-identitas-body">
 
-                    <div class="pasfoto-box">
-                        <div class="pasfoto-frame">
+                <div class="siswa-stat-card">
+                    <span class="siswa-stat-icon is-amber" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="8" x2="12" y2="12" />
+                            <line x1="12" y1="16" x2="12.01" y2="16" />
+                        </svg>
+                    </span>
+                    <div class="siswa-stat-meta">
+                        <span>Sakit</span>
+                        <strong>{{ is_numeric($sakitCount) ? $sakitCount . ' Hari' : $sakitCount }}</strong>
+                    </div>
+                </div>
+
+                <div class="siswa-stat-card">
+                    <span class="siswa-stat-icon is-rose" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="15" y1="9" x2="9" y2="15" />
+                            <line x1="9" y1="9" x2="15" y2="15" />
+                        </svg>
+                    </span>
+                    <div class="siswa-stat-meta">
+                        <span>Tanpa Keterangan (Alpa)</span>
+                        <strong>{{ is_numeric($alpaCount) ? $alpaCount . ' Hari' : $alpaCount }}</strong>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="siswa-card" data-section-panel="identitas" aria-labelledby="siswaIdentityTitle">
+            <header class="siswa-card-head">
+                <div>
+                    <h2 id="siswaIdentityTitle">Identitas Siswa</h2>
+                    <p>Data primer terdaftar pada database pokok madrasah</p>
+                </div>
+                <a href="{{ $profilUrl }}" class="siswa-card-link">Lihat Data Diri</a>
+            </header>
+
+            <div class="siswa-card-body">
+                <div class="siswa-identity-wrap">
+                    <div class="siswa-photo-box">
+                        <div class="siswa-photo-frame">
                             @if (!empty($pasfotoUrl))
                                 <img src="{{ $pasfotoUrl }}" alt="Pasfoto {{ $namaLengkap }}">
                             @else
-                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"
+                                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26"
                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-                                    stroke-linecap="round" stroke-linejoin="round">
+                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <circle cx="12" cy="8" r="4" />
                                     <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
                                 </svg>
-                                <span class="pasfoto-label">PASFOTO</span>
+                                <span>PASFOTO</span>
                             @endif
                         </div>
-                        <span class="pasfoto-format">Format 3×4</span>
+                        <span class="siswa-photo-meta">Format 3&times;4</span>
                     </div>
 
-                    <div class="identitas-data-grid">
-                        <div class="identitas-field">
-                            <div class="field-key">Nama Lengkap</div>
-                            <div class="field-value">{{ $namaLengkap }}</div>
+                    <div class="siswa-identity-grid">
+                        <div class="siswa-info-tile">
+                            <span>Nama Lengkap</span>
+                            <strong>{{ $namaLengkap }}</strong>
                         </div>
-                        <div class="identitas-field">
-                            <div class="field-key">NIS / NISN</div>
-                            <div class="field-value">{{ $nisNisnLabel }}</div>
+                        <div class="siswa-info-tile">
+                            <span>NIS / NISN</span>
+                            <strong>{{ $nisNisnLabel }}</strong>
                         </div>
-                        <div class="identitas-field">
-                            <div class="field-key">Kelas &amp; Rombel</div>
-                            <div class="field-value">{{ $kelasNama }}</div>
+                        <div class="siswa-info-tile">
+                            <span>Kelas &amp; Rombel</span>
+                            <strong>{{ $kelasNama }}</strong>
                         </div>
-                        <div class="identitas-field">
-                            <div class="field-key">Wali Kelas</div>
-                            <div class="field-value">{{ $waliKelasNama }}</div>
+                        <div class="siswa-info-tile">
+                            <span>Wali Kelas</span>
+                            <strong>{{ $waliKelasNama }}</strong>
                         </div>
-                        <div class="identitas-field">
-                            <div class="field-key">Tahun Ajaran</div>
-                            <div class="field-value">{{ $tahunAjaranLabel }}</div>
+                        <div class="siswa-info-tile">
+                            <span>Tahun Ajaran</span>
+                            <strong>{{ $tahunAjaranLabel }}</strong>
                         </div>
-                        <div class="identitas-field">
-                            <div class="field-key">Status Akademik</div>
-                            <div class="field-value">{{ $statusAkademik }}</div>
+                        <div class="siswa-info-tile">
+                            <span>Status Akademik</span>
+                            <strong>{{ $statusAkademik }}</strong>
                         </div>
                     </div>
-
                 </div>
             </div>
+        </section>
 
-            <div class="dashboard-two-col">
-
-                <div class="card-presensi">
-                    <div class="card-section-header">
-                        <div>
-                            <div class="card-section-title">Ringkasan Presensi</div>
-                            <div class="card-section-sub">Semester Berjalan (Aktif)</div>
-                        </div>
+        <div class="siswa-two-col">
+            <section class="siswa-card" data-section-panel="presensi" aria-labelledby="siswaAttendanceTitle">
+                <header class="siswa-card-head">
+                    <div>
+                        <h2 id="siswaAttendanceTitle">Ringkasan Presensi</h2>
+                        <p>Semester Berjalan (Aktif)</p>
                     </div>
+                    <a href="{{ $absensiUrl }}" class="siswa-card-link">Rincian Harian</a>
+                </header>
 
-                    <div class="presensi-stats-row">
-                        <div class="presensi-stat-item hadir">
-                            <span class="presensi-stat-label">Hadir</span>
-                            <span class="presensi-stat-value">{{ $ringkasanPresensi['hadir'] ?? '—' }}</span>
+                <div class="siswa-card-body">
+                    <div class="siswa-progress-panel">
+                        <div class="siswa-progress-top">
+                            <span>Tingkat Kehadiran Kumulatif</span>
+                            <span class="siswa-progress-percent">
+                                {{ $persenHadir !== null ? number_format((float) $persenHadir, 1) . '%' : '—%' }}
+                            </span>
                         </div>
-                        <div class="presensi-stat-item izin">
-                            <span class="presensi-stat-label">Izin</span>
-                            <span class="presensi-stat-value">{{ $ringkasanPresensi['izin'] ?? '—' }}</span>
+                        <div class="siswa-progress-track">
+                            <div class="siswa-progress-fill" style="width: {{ $progressWidth }}%;"></div>
                         </div>
-                        <div class="presensi-stat-item sakit">
-                            <span class="presensi-stat-label">Sakit</span>
-                            <span class="presensi-stat-value">{{ $ringkasanPresensi['sakit'] ?? '—' }}</span>
-                        </div>
-                        <div class="presensi-stat-item alpa">
-                            <span class="presensi-stat-label">ALPA</span>
-                            <span class="presensi-stat-value">{{ $ringkasanPresensi['alpa'] ?? '—' }}</span>
-                        </div>
-                    </div>
-
-                    <div class="presensi-progress-box">
-                        <div class="progress-header">
-                            <span class="progress-title">Tingkat Kehadiran Kumulatif</span>
-                            <span
-                                class="progress-percent">{{ $persenHadir !== null ? number_format((float) $persenHadir, 1) . '%' : '—%' }}</span>
-                        </div>
-                        <div class="progress-bar-track">
-                            <div class="progress-bar-fill" style="width: {{ $progressWidth }}%;"></div>
-                        </div>
-                        <div class="progress-footer">
+                        <div class="siswa-progress-foot">
                             <span>Target madrasah: min. 85%</span>
-                            <span>Total: {{ $ringkasanPresensi['hari_efektif'] ?? '—' }} Hari Efektif</span>
-                        </div>
-                        <div class="progress-divider"></div>
-                        <div class="presensi-info-row">
-                            <div class="presensi-info-note">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
-                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <line x1="12" y1="16" x2="12" y2="12" />
-                                    <line x1="12" y1="8" x2="12.01" y2="8" />
-                                </svg>
-                                Data presensi diperbarui setiap jam operasional berakhir
-                            </div>
-                            <a href="{{ $absensiUrl }}" class="presensi-detail-link">Lihat Rincian Harian</a>
+                            <span>Total: {{ $hariEfektif }} Hari Efektif</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="card-spp">
-                    <div class="frontend-bill-alert" data-dashboard-bills
-                        @if ($jumlahTagihanBelumLunas === 0) hidden @endif>
-                        🔔 Ada {{ $jumlahTagihanBelumLunas > 0 ? $jumlahTagihanBelumLunas : '' }} tagihan yang belum
+                <footer class="siswa-card-foot">
+                    <span>Data presensi diperbarui setiap jam operasional berakhir</span>
+                    <a href="{{ $absensiUrl }}" class="siswa-card-link">Lihat Rincian Harian</a>
+                </footer>
+            </section>
+
+            <section class="siswa-card" data-section-panel="tagihan" aria-labelledby="siswaBillingTitle">
+                <header class="siswa-card-head">
+                    <div>
+                        <h2 id="siswaBillingTitle">Status Tagihan Infaq &amp; Lainnya</h2>
+                        <p>Administrasi pembayaran kewajiban siswa</p>
+                    </div>
+                    <a href="{{ $tagihanUrl }}" class="siswa-card-link">Semua Tagihan</a>
+                </header>
+
+                <div class="siswa-card-body">
+                    <div class="siswa-bill-alert" data-dashboard-bills @if ($jumlahTagihanBelumLunas === 0) hidden @endif>
+                        Ada {{ $jumlahTagihanBelumLunas > 0 ? $jumlahTagihanBelumLunas : '' }} tagihan yang belum
                         dibayar. <a href="{{ $tagihanUrl }}">Lihat detail tagihan</a>
                     </div>
-                    <div class="card-section-header">
-                        <div>
-                            <div class="card-section-title">Status Tagihan Infaq &amp; Lainnya</div>
+
+                    <div class="siswa-spp-grid">
+                        <div class="siswa-spp-item">
+                            <span>Status Pembayaran Bulan Ini</span>
+                            <strong>{{ $statusBulanIni }}</strong>
+                        </div>
+                        <div class="siswa-spp-item">
+                            <span>Batas Waktu Jatuh Tempo</span>
+                            <strong>{{ $jatuhTempo }}</strong>
+                        </div>
+                        <div class="siswa-spp-item">
+                            <span>Nominal Tagihan</span>
+                            <strong class="is-amount">{{ $nominalTagihan }}</strong>
+                        </div>
+                        <div class="siswa-spp-item">
+                            <span>Kode Pembayaran Siswa</span>
+                            <strong>{{ $kodePembayaran }}</strong>
                         </div>
                     </div>
-                    <div class="spp-body">
-                        <div class="spp-field-group">
-                            <span class="spp-field-key">Status Pembayaran Bulan Ini</span>
-                            <span class="spp-field-value">{{ $ringkasanTagihan['status_bulan_ini'] ?? '—' }}</span>
-                        </div>
-                        <div class="spp-row-two">
-                            <div class="spp-field-group">
-                                <span class="spp-field-key">Nominal Tagihan</span>
-                                <span
-                                    class="spp-field-value big">{{ isset($ringkasanTagihan['nominal']) ? 'Rp ' . number_format((float) $ringkasanTagihan['nominal'], 0, ',', '.') : 'Rp —' }}</span>
-                            </div>
-                            <div class="spp-field-group">
-                                <span class="spp-field-key">Batas Waktu Jatuh Tempo</span>
-                                <span class="spp-field-value">{{ $ringkasanTagihan['jatuh_tempo'] ?? '—' }}</span>
-                            </div>
-                        </div>
-                        <div class="spp-divider"></div>
-                        <div class="spp-field-group">
-                            <span class="spp-field-key">Kode Pembayaran Siswa</span>
-                            <span class="spp-field-value">{{ $ringkasanTagihan['kode_pembayaran'] ?? $nisn }}</span>
-                        </div>
-                    </div>
-                    <div class="spp-actions">
-                        <a href="{{ $tagihanUrl }}" class="btn-spp btn-spp-primary">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
+
+                    <div class="siswa-spp-actions">
+                        <a href="{{ $tagihanUrl }}" class="siswa-btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
                                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                                 <polyline points="14 2 14 8 20 8" />
                                 <line x1="16" y1="13" x2="8" y2="13" />
                                 <line x1="16" y1="17" x2="8" y2="17" />
                             </svg>
-                            Rincian Tagihan
+                            <span>Rincian Tagihan</span>
                         </a>
-                        <a href="{{ $tagihanUrl }}" class="btn-spp btn-spp-secondary">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
-                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round">
+                        <a href="{{ $tagihanUrl }}" class="siswa-btn-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10" />
                                 <polyline points="12 6 12 12 16 14" />
                             </svg>
-                            Riwayat Setoran
+                            <span>Riwayat Setoran</span>
                         </a>
                     </div>
                 </div>
+            </section>
+        </div>
 
+        <section class="siswa-card siswa-announcement-section" data-section-panel="pengumuman"
+            aria-labelledby="siswaAnnouncementsTitle">
+            <header class="siswa-card-head">
+                <div>
+                    <h2 id="siswaAnnouncementsTitle">Pengumuman Madrasah</h2>
+                    <p>Warta resmi terbit untuk siswa</p>
+                </div>
+                <span class="siswa-status-pill">Papan Informasi</span>
+            </header>
+
+            <div class="siswa-card-body">
+                @if ($daftarPengumuman->isNotEmpty())
+                    <div class="siswa-announcement-list">
+                        @foreach ($daftarPengumuman as $item)
+                            @php
+                                $kategoriLabel = trim(
+                                    html_entity_decode(
+                                        (string) ($item->kategori?->label ??
+                                            ($item->kategori?->nama ?? ($item->kategori_nama ?? 'Informasi Umum'))),
+                                        ENT_QUOTES | ENT_HTML5,
+                                        'UTF-8',
+                                    ),
+                                );
+                                $tanggalLabel = !empty($item->tanggal_terbit)
+                                    ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat(
+                                        'd M Y',
+                                    )
+                                    : '-';
+                                $judulTeks = trim(
+                                    html_entity_decode(
+                                        (string) ($item->judul ?? 'Pengumuman'),
+                                        ENT_QUOTES | ENT_HTML5,
+                                        'UTF-8',
+                                    ),
+                                );
+                                $isiBersih = trim(
+                                    html_entity_decode(
+                                        strip_tags(
+                                            (string) ($item->isi ?? ($item->konten ?? ($item->deskripsi ?? ''))),
+                                        ),
+                                        ENT_QUOTES | ENT_HTML5,
+                                        'UTF-8',
+                                    ),
+                                );
+                                $metaTeks = $kategoriLabel . ' • ' . $tanggalLabel;
+                            @endphp
+                            <article class="siswa-announcement-item">
+                                <small>{{ $kategoriLabel }} &bull; {{ $tanggalLabel }}</small>
+                                <h4>{{ $judulTeks }}</h4>
+                                <p>{{ \Illuminate\Support\Str::limit($isiBersih, 220) }}</p>
+                                <button type="button" class="siswa-announcement-detail-btn" data-detail-pengumuman
+                                    data-judul="{{ $judulTeks }}" data-meta="{{ $metaTeks }}"
+                                    data-isi="{{ $isiBersih !== '' ? $isiBersih : 'Tidak ada rincian isi pengumuman.' }}">
+                                    Detail
+                                </button>
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="siswa-empty-box">
+                        <span class="siswa-empty-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                            </svg>
+                        </span>
+                        <h4>Belum Ada Pengumuman Diterbitkan</h4>
+                        <p>
+                            Pengumuman resmi terbit untuk siswa akan ditampilkan di sini. Silakan periksa kembali
+                            secara berkala untuk pembaruan informasi.
+                        </p>
+                        <small>Terakhir diperiksa: {{ now()->translatedFormat('d M Y') }}</small>
+                    </div>
+                @endif
             </div>
+        </section>
+    </section>
 
-            <div class="card-pengumuman">
-                <div class="pengumuman-header">
-                    <div class="pengumuman-icon-box">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <path d="M22 8.01V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1" />
-                            <path d="m22 8-10 5L2 8" />
-                            <path d="M6 4h12a2 2 0 0 1 2 2v.5" />
-                        </svg>
-                    </div>
-                    <div class="pengumuman-header-text">
-                        <h3>Pengumuman Madrasah</h3>
-                        <p>Warta akademik dan agenda kesiswaan resmi</p>
-                    </div>
-                    <span class="pengumuman-badge">Papan Informasi</span>
+    <div id="siswaPengumumanModal" class="siswa-modal-backdrop" role="dialog" aria-modal="true"
+        aria-labelledby="siswaPengumumanJudul">
+        <div class="siswa-modal-card">
+            <div class="siswa-modal-head">
+                <div>
+                    <h3 id="siswaPengumumanJudul"></h3>
+                    <p id="siswaPengumumanMeta"></p>
                 </div>
-
-                @include('shared.announcement-controls', [
-                    'announcementStats' => [
-                        [
-                            'key' => 'total',
-                            'label' => 'Total Pengumuman',
-                            'value' => $statistikPengumuman['total'] ?? 0,
-                        ],
-                        [
-                            'key' => 'active',
-                            'label' => 'Pengumuman Aktif',
-                            'value' => $statistikPengumuman['active'] ?? 0,
-                        ],
-                        [
-                            'key' => 'finance',
-                            'label' => 'Informasi Keuangan',
-                            'value' => $statistikPengumuman['finance'] ?? 0,
-                        ],
-                        [
-                            'key' => 'archive',
-                            'label' => 'Arsip Pengumuman',
-                            'value' => $statistikPengumuman['archive'] ?? 0,
-                        ],
-                    ],
-                    'announcementTabs' => [
-                        [
-                            'value' => 'all',
-                            'label' => 'Semua Warta',
-                            'count' => $statistikPengumuman['total'] ?? 0,
-                        ],
-                        [
-                            'value' => 'academic',
-                            'label' => 'Akademik',
-                            'count' => $statistikPengumuman['academic'] ?? 0,
-                        ],
-                        [
-                            'value' => 'student',
-                            'label' => 'Kesiswaan',
-                            'count' => $statistikPengumuman['student'] ?? 0,
-                        ],
-                        [
-                            'value' => 'finance',
-                            'label' => 'Keuangan',
-                            'count' => $statistikPengumuman['finance'] ?? 0,
-                        ],
-                    ],
-                    'announcementCategories' => ['Akademik', 'Kesiswaan', 'Keuangan', 'Informasi Umum'],
-                    'announcementSearch' => 'Cari pengumuman madrasah',
-                ])
-
-                <div class="student-finance-announcements" data-finance-announcements>
-                    @foreach ($daftarPengumuman as $item)
-                        <article class="shared-announcement-item">
-                            <div>
-                                <small>{{ $item->kategori?->nama ?? ($item->kategori_nama ?? 'Informasi Umum') }} &bull;
-                                    {{ !empty($item->tanggal_terbit) ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : '-' }}</small>
-                                <h4>{{ $item->judul }}</h4>
-                                <p>{{ \Illuminate\Support\Str::limit(strip_tags((string) ($item->isi ?? '')), 180) }}
-                                </p>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-
-                <div class="pengumuman-empty shared-announcement-empty"
-                    @if ($daftarPengumuman->isNotEmpty()) hidden @endif>
-                    <div class="empty-icon-box">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                        </svg>
-                    </div>
-                    <h4 class="empty-title">Belum Ada Pengumuman Diterbitkan</h4>
-                    <p class="empty-desc">
-                        Pengumuman resmi dari madrasah akan ditampilkan di sini. Silakan periksa kembali secara berkala
-                        untuk pembaruan agenda.
-                    </p>
-                    <div class="empty-time-note">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10" />
-                            <polyline points="12 6 12 12 16 14" />
-                        </svg>
-                        Terakhir diperiksa: {{ now()->translatedFormat('d M Y') }}
-                    </div>
-                </div>
-
-                <div class="pengumuman-footer">
-                    <span class="arsip-label">Arsip pengumuman semester lalu</span>
-                    <a href="{{ $dashboardUrl }}?status=arsip" class="arsip-link">
-                        Buka Arsip Dokumen
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <line x1="5" y1="12" x2="19" y2="12" />
-                            <polyline points="12 5 19 12 12 19" />
-                        </svg>
-                    </a>
-                </div>
+                <button type="button" id="siswaPengumumanTutup" class="siswa-modal-close" aria-label="Tutup">
+                    Tutup
+                </button>
             </div>
-
-        </main>
+            <div id="siswaPengumumanIsi" class="siswa-modal-body"></div>
+        </div>
     </div>
 
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('siswaSidebar');
-        if (toggleBtn && sidebar) {
-            toggleBtn.addEventListener('click', function() {
-                sidebar.classList.toggle('collapsed');
-            });
-        }
-    </script>
+    @push('scripts')
+        <script>
+            (function() {
+                const container = document.querySelector('[data-siswa-dashboard]');
+                if (container) {
+                    const btns = Array.from(container.querySelectorAll('[data-section-btn]'));
+                    const panels = Array.from(container.querySelectorAll('[data-section-panel]'));
+                    const mobileMq = window.matchMedia('(max-width: 768px)');
 
-</body>
+                    function applySectionFilter(target) {
+                        btns.forEach(function(btn) {
+                            btn.classList.toggle('is-active', btn.getAttribute('data-section-btn') === target);
+                        });
 
-</html>
+                        if (!mobileMq.matches || target === 'all') {
+                            panels.forEach(function(panel) {
+                                panel.style.display = '';
+                            });
+                            return;
+                        }
+
+                        panels.forEach(function(panel) {
+                            panel.style.display = panel.getAttribute('data-section-panel') === target ? '' : 'none';
+                        });
+                    }
+
+                    btns.forEach(function(btn) {
+                        btn.addEventListener('click', function() {
+                            applySectionFilter(btn.getAttribute('data-section-btn') || 'all');
+                        });
+                    });
+
+                    if (mobileMq.addEventListener) {
+                        mobileMq.addEventListener('change', function() {
+                            const activeBtn = btns.find(function(b) {
+                                return b.classList.contains('is-active');
+                            });
+                            applySectionFilter(activeBtn ? activeBtn.getAttribute('data-section-btn') : 'all');
+                        });
+                    }
+                }
+
+                const modal = document.getElementById('siswaPengumumanModal');
+                const judulEl = document.getElementById('siswaPengumumanJudul');
+                const metaEl = document.getElementById('siswaPengumumanMeta');
+                const isiEl = document.getElementById('siswaPengumumanIsi');
+                const tutupBtn = document.getElementById('siswaPengumumanTutup');
+
+                if (modal && judulEl && metaEl && isiEl && tutupBtn) {
+                    function tutupModal() {
+                        modal.classList.remove('is-open');
+                    }
+
+                    document.querySelectorAll('[data-detail-pengumuman]').forEach(function(tombol) {
+                        tombol.addEventListener('click', function() {
+                            judulEl.textContent = tombol.getAttribute('data-judul') || 'Pengumuman';
+                            metaEl.textContent = tombol.getAttribute('data-meta') || '';
+                            isiEl.textContent = tombol.getAttribute('data-isi') || '';
+                            modal.classList.add('is-open');
+                        });
+                    });
+
+                    tutupBtn.addEventListener('click', tutupModal);
+
+                    modal.addEventListener('click', function(event) {
+                        if (event.target === modal) {
+                            tutupModal();
+                        }
+                    });
+
+                    document.addEventListener('keydown', function(event) {
+                        if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                            tutupModal();
+                        }
+                    });
+                }
+            })();
+        </script>
+    @endpush
+@endsection

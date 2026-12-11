@@ -1,5 +1,14 @@
-@php($menuPeran = request()->routeIs('humas.*') ? 'humas' : 'kepala')
-<aside class="siswa-sidebar" id="kepalaSidebar">
+@php
+    $menuPeran = request()->routeIs('humas.*') ? 'humas' : 'kepala';
+    $user = auth()->user();
+    $namaTampil = $user?->nama_tampil ?? ($user?->nama_lengkap ?? ($user?->nama ?? 'Kepala Sekolah'));
+    $inisialUser = mb_strtoupper(mb_substr($namaTampil, 0, 1));
+    $labelPeranFooter = $menuPeran === 'humas' ? 'Humas • MI Assaidiyyah' : 'Kepala Sekolah • MI Assaidiyyah';
+@endphp
+
+<div class="kepala-sidebar-backdrop" id="kepalaSidebarBackdrop" aria-hidden="true"></div>
+
+<aside class="siswa-sidebar kepala-sidebar" id="kepalaSidebar" aria-label="Sidebar navigasi">
     <a href="{{ url('/') }}" class="sidebar-home-link" aria-label="Kembali ke beranda">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -9,6 +18,7 @@
         </svg>
         <span>Kembali ke Beranda</span>
     </a>
+
     <nav class="sidebar-nav" aria-label="Navigasi kepala sekolah">
         <a href="{{ route($menuPeran . '.dashboard') }}"
             class="sidebar-nav-item {{ request()->routeIs($menuPeran . '.dashboard') ? 'active' : '' }}"
@@ -20,8 +30,10 @@
                 <rect x="14" y="3" width="7" height="7" rx="1" />
                 <rect x="3" y="14" width="7" height="7" rx="1" />
                 <rect x="14" y="14" width="7" height="7" rx="1" />
-            </svg>Dashboard
+            </svg>
+            <span>Dashboard</span>
         </a>
+
         <a href="{{ route($menuPeran . '.rekap_absensi.index') }}"
             class="sidebar-nav-item {{ request()->routeIs($menuPeran . '.rekap_absensi.index') ? 'active' : '' }}"
             @if (request()->routeIs($menuPeran . '.rekap_absensi.index')) aria-current="page" @endif>
@@ -33,8 +45,10 @@
                 <line x1="8" y1="2" x2="8" y2="6" />
                 <line x1="3" y1="10" x2="21" y2="10" />
                 <path d="m9 16 2 2 4-4" />
-            </svg>Rekap Absensi
+            </svg>
+            <span>Rekap Absensi</span>
         </a>
+
         <a href="{{ route($menuPeran . '.rekap_pembayaran.index') }}"
             class="sidebar-nav-item {{ request()->routeIs($menuPeran . '.rekap_pembayaran.index') ? 'active' : '' }}"
             @if (request()->routeIs($menuPeran . '.rekap_pembayaran.index')) aria-current="page" @endif>
@@ -44,8 +58,10 @@
                 <rect x="2" y="5" width="20" height="14" rx="2" />
                 <line x1="2" y1="10" x2="22" y2="10" />
                 <path d="M16 15h2" />
-            </svg>Rekap Pembayaran
+            </svg>
+            <span>Rekap Pembayaran</span>
         </a>
+
         <a href="{{ route($menuPeran . '.sekolah.show') }}"
             class="sidebar-nav-item {{ request()->routeIs($menuPeran . '.sekolah.show') ? 'active' : '' }}"
             @if (request()->routeIs($menuPeran . '.sekolah.show')) aria-current="page" @endif>
@@ -55,8 +71,10 @@
                 <path d="m3 10 9-7 9 7" />
                 <path d="M5 9v12h14V9" />
                 <path d="M9 21v-8h6v8" />
-            </svg>Data Sekolah
+            </svg>
+            <span>Data Sekolah</span>
         </a>
+
         <a href="{{ route($menuPeran . '.pengumuman.index') }}"
             class="sidebar-nav-item {{ request()->routeIs($menuPeran . '.pengumuman.index') ? 'active' : '' }}"
             @if (request()->routeIs($menuPeran . '.pengumuman.index')) aria-current="page" @endif>
@@ -67,20 +85,22 @@
                 <path d="M7 15l1.5 5h3L10 15" />
                 <path d="M18 9a4 4 0 0 1 0 6" />
                 <path d="M20 6a8 8 0 0 1 0 12" />
-            </svg>Pengumuman
+            </svg>
+            <span>Pengumuman</span>
         </a>
     </nav>
+
     <div class="sidebar-footer">
         <div class="sidebar-user-card flex items-center gap-3">
             <div class="sidebar-user-avatar shrink-0">
-                {{ mb_strtoupper(mb_substr(auth()->user()?->nama_tampil ?? 'O', 0, 1)) }}
+                {{ $inisialUser }}
             </div>
 
             <div class="min-w-0 flex-1">
                 <div class="sidebar-user-name truncate">
-                    {{ auth()->user()?->nama_tampil ?? 'Operator' }}
+                    {{ $namaTampil }}
                 </div>
-                <div class="sidebar-user-meta truncate">MI Assaidiyyah</div>
+                <div class="sidebar-user-meta truncate">{{ $labelPeranFooter }}</div>
             </div>
 
             <form action="{{ route('logout') }}" method="POST" class="shrink-0"

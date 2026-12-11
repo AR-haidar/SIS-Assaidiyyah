@@ -9,3 +9,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [DashboardController::class, 'waliKelas'])->name('dashboard');
 Route::get('/data-siswa', [SiswaRombelController::class, 'index'])->name('siswa.index');
 Route::get('/presensi-absensi', [PresensiSiswaController::class, 'rekapWaliKelas'])->name('presensi.index');
+
+Route::get('/dashboard/export/{format}', [DashboardController::class, 'exportSiswaWaliKelas'])
+    ->whereIn('format', ['xlsx', 'pdf'])
+    ->name('dashboard.export');

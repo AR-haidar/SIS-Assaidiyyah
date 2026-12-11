@@ -63,10 +63,6 @@ class VerifikasiSiswa
                 $kesalahan['jenis_kelamin'][] = 'Jenis kelamin wajib dipilih sebelum data siswa diverifikasi.';
             }
 
-            if (! $target->status_masuk_id) {
-                $kesalahan['status_masuk_id'][] = 'Status masuk wajib dipilih sebelum data siswa diverifikasi.';
-            }
-
             if ($kesalahan !== []) {
                 throw ValidationException::withMessages($kesalahan);
             }

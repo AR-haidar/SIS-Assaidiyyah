@@ -79,7 +79,7 @@ class BukuController extends Controller
     private function polaTypo(string $kata): ?string
     {
         // Gunakan satu perubahan pada kata atau frasa utuh dan batasi panjang regex.
-        if (!preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} ]{2,30}[\p{L}\p{N}]\z/u', $kata)) {
+        if (! preg_match('/\A[\p{L}\p{N}][\p{L}\p{N} ]{2,30}[\p{L}\p{N}]\z/u', $kata)) {
             return null;
         }
 

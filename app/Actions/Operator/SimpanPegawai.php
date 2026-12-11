@@ -13,6 +13,7 @@ class SimpanPegawai
 {
     public function __construct(
         private readonly BerkasService $berkasService,
+        private readonly PastikanAkunPegawai $pastikanAkunPegawai,
     ) {}
 
     /**
@@ -54,6 +55,11 @@ class SimpanPegawai
                 $pegawai = $target;
                 $pasfotoLama = $pegawai->pasfoto;
 
+                // Pertahankan pengguna_id yang sudah terhubung bila input tidak memilih akun pengganti
+                if ($atribut['pengguna_id'] === null && $pegawai->pengguna_id !== null) {
+                    $atribut['pengguna_id'] = $pegawai->pengguna_id;
+                }
+
                 if ($filePasfoto instanceof UploadedFile) {
                     $berkasBaru = $this->berkasService->ganti($pasfotoLama, $filePasfoto, 'pegawai/pasfoto');
                     $atribut['pasfoto_berkas_id'] = $berkasBaru->id;
@@ -89,6 +95,9 @@ class SimpanPegawai
                     if ($terhapus->trashed()) {
                         $terhapus->restore();
                     }
+                    if ($atribut['pengguna_id'] === null && $terhapus->pengguna_id !== null) {
+                        $atribut['pengguna_id'] = $terhapus->pengguna_id;
+                    }
                     $terhapus->update($atribut);
                     $pegawai = $terhapus;
                     $aksi = 'pulihkan_pegawai';
@@ -98,6 +107,14 @@ class SimpanPegawai
                     $aksi = 'tambah_pegawai';
                     $ringkasan = "Menambahkan pegawai baru {$pegawai->nama_lengkap}.";
                 }
+            }
+
+            // Otomatis buatkan & tautkan akun pengguna jika pegawai belum memiliki pengguna_id
+            if ($pegawai->pengguna_id === null) {
+                $this->pastikanAkunPegawai->handle(
+                    pegawai: $pegawai,
+                    kataSandiAwal: $data['password_awal'] ?? null,
+                );
             }
 
             $pegawai->load(['pasfoto', 'pengguna']);

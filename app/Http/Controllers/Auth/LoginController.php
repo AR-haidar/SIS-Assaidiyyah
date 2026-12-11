@@ -4,12 +4,12 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\JenisAkun;
 use App\Http\Controllers\Controller;
-use App\Models\LogAktivitas;
 use App\Models\Pengguna;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -49,8 +49,15 @@ class LoginController extends Controller
             ->where('aktif', true)
             ->first();
 
+        $sandiInput = (string) $credentials['password'];
+        $sandiTersimpan = $pengguna instanceof Pengguna ? (string) $pengguna->password_hash : '';
+
         $sandiCocok = $pengguna instanceof Pengguna
-            && hash_equals((string) $pengguna->password_hash, (string) $credentials['password']);
+            && ($sandiTersimpan !== '')
+            && (
+                Hash::check($sandiInput, $sandiTersimpan)
+                || hash_equals($sandiTersimpan, $sandiInput)
+            );
 
         if (! $sandiCocok) {
             RateLimiter::hit($this->throttleKey($request));
@@ -72,28 +79,12 @@ class LoginController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
-        $pengguna = $request->user();
-
-        if ($pengguna !== null) {
-            // Catat ke log_aktivitas sebelum sesi pengguna dihapus
-            LogAktivitas::create([
-                'pengguna_id' => $pengguna->id,
-                'modul' => 'auth',
-                'aksi' => 'logout',
-                'objek' => 'pengguna',
-                'objek_id' => $pengguna->id,
-                'ringkasan' => 'Keluar dari sistem',
-                'waktu' => now(),
-            ]);
-        }
-
-        $request->session()->forget('peran_aktif');
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'Anda berhasil keluar dari sistem.');
+        return redirect()->route('login');
     }
 
     /**

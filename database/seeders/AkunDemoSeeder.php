@@ -10,6 +10,7 @@ use App\Models\Pengguna;
 use App\Models\Peran;
 use App\Models\Siswa;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class AkunDemoSeeder extends Seeder
 {
@@ -24,42 +25,42 @@ class AkunDemoSeeder extends Seeder
         $akunStaf = [
             [
                 'username' => 'operator1',
-                'password_hash' => 'password',
+                'password' => 'password',
                 'nama_lengkap' => 'Operator Tata Usaha',
                 'peran' => 'operator',
                 'pegawai' => null,
             ],
             [
                 'username' => 'keuangan1',
-                'password_hash' => 'password',
+                'password' => 'password',
                 'nama_lengkap' => 'Bendahara / Keuangan',
                 'peran' => 'keuangan',
                 'pegawai' => null,
             ],
             [
                 'username' => 'pustakawan1',
-                'password_hash' => 'password',
+                'password' => 'password',
                 'nama_lengkap' => 'Pustakawan Madrasah',
                 'peran' => 'pustakawan',
                 'pegawai' => null,
             ],
             [
                 'username' => 'kepala1',
-                'password_hash' => 'password',
+                'password' => 'password',
                 'nama_lengkap' => 'Kepala Madrasah',
                 'peran' => 'kepala',
                 'pegawai' => null,
             ],
             [
                 'username' => 'humas1',
-                'password_hash' => 'password',
+                'password' => 'password',
                 'nama_lengkap' => 'Humas Madrasah',
                 'peran' => 'humas',
                 'pegawai' => null,
             ],
             [
                 'username' => 'guru1',
-                'password_hash' => 'password',
+                'password' => 'password',
                 'nama_lengkap' => 'Ustadz Ahmad Fauzi',
                 'peran' => 'guru',
                 'pegawai' => [
@@ -70,7 +71,7 @@ class AkunDemoSeeder extends Seeder
             ],
             [
                 'username' => 'walikelas1',
-                'password_hash' => 'password',
+                'password' => 'password',
                 'nama_lengkap' => 'Ustadzah Siti Aminah',
                 'peran' => 'wali_kelas',
                 'pegawai' => [
@@ -85,7 +86,7 @@ class AkunDemoSeeder extends Seeder
             $pengguna = Pengguna::withTrashed()->updateOrCreate(
                 ['username' => $item['username']],
                 [
-                    'password_hash' => $item['password_hash'],
+                    'password_hash' => Hash::make($item['password']),
                     'jenis_akun' => JenisAkun::Staf,
                     'nama_lengkap' => $item['nama_lengkap'],
                     'aktif' => true,
@@ -114,7 +115,7 @@ class AkunDemoSeeder extends Seeder
         $siswaPengguna = Pengguna::withTrashed()->updateOrCreate(
             ['username' => '0012345678'],
             [
-                'password_hash' => '123456',
+                'password_hash' => Hash::make('123456'),
                 'jenis_akun' => JenisAkun::Siswa,
                 'nama_lengkap' => null,
                 'aktif' => true,

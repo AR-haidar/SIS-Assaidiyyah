@@ -23,9 +23,9 @@ class DashboardController extends Controller
             ->pluck('total', 'status_verifikasi');
 
         $statistik = [
-            'menunggu'  => (int) ($hitung[StatusVerifikasi::Menunggu->value] ?? 0),
+            'menunggu' => (int) ($hitung[StatusVerifikasi::Menunggu->value] ?? 0),
             'disetujui' => (int) ($hitung[StatusVerifikasi::Disetujui->value] ?? 0),
-            'ditolak'   => (int) ($hitung[StatusVerifikasi::Ditolak->value] ?? 0),
+            'ditolak' => (int) ($hitung[StatusVerifikasi::Ditolak->value] ?? 0),
         ];
 
         // 10 pengajuan tertua yang menunggu; daftar lengkap ada di halaman Pembayaran Siswa.
@@ -59,7 +59,7 @@ class DashboardController extends Controller
         });
 
         return view('keuangan.dashboard', [
-            'statistik'          => $statistik,
+            'statistik' => $statistik,
             'pembayaranMenunggu' => $pembayaranMenunggu,
             'daftarJenisTagihan' => JenisTagihan::where('aktif', true)->orderBy('nama')->get(),
         ]);

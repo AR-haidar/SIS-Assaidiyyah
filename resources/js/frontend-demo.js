@@ -142,7 +142,7 @@ document.querySelectorAll('[data-demo-form="announcement"]').forEach(form => {
         items.splice(Number(id), 1); write('announcements', items); alert('Pengumuman berhasil dihapus.'); location.href = '/keuangan/pengumuman';
     });
     form.addEventListener('submit', event => {
-        event.preventDefault(); const data = Object.fromEntries(new FormData(form)); data.attachment = form.elements.attachment.files[0]?.name || (id && items[id]?.attachment) || ''; 
+        event.preventDefault(); const data = Object.fromEntries(new FormData(form)); data.attachment = form.elements.attachment.files[0]?.name || (id && items[id]?.attachment) || '';
         if (id && items[id]) items[id] = data; else items.push(data);
         write('announcements', items); alert('Pengumuman tersimpan pada data demonstrasi browser.'); location.href = '/keuangan/pengumuman';
     });
@@ -240,7 +240,6 @@ function renderOperatorStudents() {
 }
 let teacherPage = 1;
 function renderOperatorTeachers() {
-    const body = document.querySelector('[data-operator-teachers]');
     if (!body) return;
     const form = document.querySelector('.operator-teacher-filters');
     const query = form?.querySelector('input[type="search"]')?.value.trim().toLowerCase() || '';

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Operator;
 
+use App\Actions\Siswa\AturRombelSiswa;
+use App\Actions\Siswa\KelolaAkunSiswa;
 use App\Http\Controllers\Controller;
 use App\Imports\GtkImport;
 use App\Imports\SiswaImport;
@@ -14,13 +16,16 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ImportDataController extends Controller
 {
-    public function imporSiswa(Request $request): RedirectResponse
-    {
+    public function imporSiswa(
+        Request $request,
+        AturRombelSiswa $aturRombelSiswa,
+        KelolaAkunSiswa $kelolaAkunSiswa,
+    ): RedirectResponse {
         $request->validate([
             'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:10240'],
         ]);
 
-        $import = new SiswaImport;
+        $import = new SiswaImport($aturRombelSiswa, $kelolaAkunSiswa);
         Excel::import($import, $request->file('file'));
 
         $pesan = "Impor siswa selesai: {$import->jumlahBerhasil} data diproses";

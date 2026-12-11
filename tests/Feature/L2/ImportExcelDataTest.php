@@ -64,6 +64,12 @@ class ImportExcelDataTest extends TestCase
         $this->assertSame('3203010101010001', $siswaValid->nik);
         $this->assertSame(StatusDataSiswa::Draft, $siswaValid->status_data);
         $this->assertSame('6281234567890', $siswaValid->no_whatsapp_orang_tua);
+        $this->assertNotNull($siswaValid->status_kesiswaan_id);
+        $this->assertDatabaseHas('referensi', [
+            'id' => $siswaValid->status_kesiswaan_id,
+            'kelompok' => 'status_kesiswaan',
+            'kode' => 'aktif',
+        ]);
 
         $rombel = Rombel::query()->where('nama', '2 - 01')->first();
         $this->assertNotNull($rombel);
