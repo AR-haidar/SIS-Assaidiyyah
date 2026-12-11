@@ -71,7 +71,7 @@ class Pengumuman extends Model
     public function scopeTerbit(Builder $query): Builder
     {
         return $query->where('status', StatusPengumuman::Terbit)
-            ->where(fn(Builder $q) => $q->whereNull('tanggal_terbit')->orWhere('tanggal_terbit', '<=', now()))
-            ->where(fn(Builder $q) => $q->whereNull('tayang_selesai')->orWhere('tayang_selesai', '>=', now()));
+            ->where(fn (Builder $q) => $q->whereNull('tanggal_terbit')->orWhere('tanggal_terbit', '<=', now()))
+            ->where(fn (Builder $q) => $q->whereNull('tayang_selesai')->orWhere('tayang_selesai', '>=', now()));
     }
 }

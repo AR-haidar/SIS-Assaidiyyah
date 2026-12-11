@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Kepala;
 
 use App\Enums\StatusValidasiPresensi;
 use App\Http\Controllers\Controller;
+use App\Models\JenisTagihan;
 use App\Models\PresensiPegawai;
 use App\Models\PresensiSiswa;
 use App\Models\Rombel;
@@ -11,6 +12,7 @@ use App\Models\Tagihan;
 use App\Models\TahunAjaran;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -37,7 +39,7 @@ class RekapController extends Controller
 
         $rombelTarget = $daftarRombel->when(
             $filterRombelId !== null,
-            fn($col) => $col->where('id', $filterRombelId)
+            fn ($col) => $col->where('id', $filterRombelId)
         )->values();
 
         $targetIds = $rombelTarget->pluck('id')->all();
@@ -60,10 +62,10 @@ class RekapController extends Controller
         $matriksRombel = $rombelTarget->map(function (Rombel $rombel) use ($logsPerRombel): array {
             $logs = $logsPerRombel->get($rombel->getKey(), collect());
             $totalLog = $logs->count();
-            $hadir = $logs->filter(fn($p) => ($p->status?->value ?? (string) $p->status) === 'hadir')->count();
-            $izin = $logs->filter(fn($p) => ($p->status?->value ?? (string) $p->status) === 'izin')->count();
-            $sakit = $logs->filter(fn($p) => ($p->status?->value ?? (string) $p->status) === 'sakit')->count();
-            $alpa = $logs->filter(fn($p) => ($p->status?->value ?? (string) $p->status) === 'alpa')->count();
+            $hadir = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'hadir')->count();
+            $izin = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'izin')->count();
+            $sakit = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'sakit')->count();
+            $alpa = $logs->filter(fn ($p) => ($p->status?->value ?? (string) $p->status) === 'alpa')->count();
 
             return [
                 'kelas' => $rombel->nama,
@@ -78,7 +80,7 @@ class RekapController extends Controller
 
         if ($kataCari !== '') {
             $matriksRombel = $matriksRombel->filter(function (array $baris) use ($kataCari): bool {
-                $teks = mb_strtolower(($baris['kelas'] ?? '') . ' ' . ($baris['wali_kelas'] ?? ''));
+                $teks = mb_strtolower(($baris['kelas'] ?? '').' '.($baris['wali_kelas'] ?? ''));
 
                 return mb_strpos($teks, $kataCari) !== false;
             })->values();
@@ -91,9 +93,9 @@ class RekapController extends Controller
             default => $matriksRombel->values(),
         };
 
-        $presensiSiswaFilter = fn(Builder $q) => $q
+        $presensiSiswaFilter = fn (Builder $q) => $q
             ->when($filterRombelId !== null, function (Builder $sub) use ($filterRombelId): void {
-                $sub->whereHas('siswa.keanggotaan', fn(Builder $rk) => $rk->where('rombel_id', $filterRombelId));
+                $sub->whereHas('siswa.keanggotaan', fn (Builder $rk) => $rk->where('rombel_id', $filterRombelId));
             })
             ->when($tanggalMulai !== null && $tanggalSelesai !== null, function (Builder $sub) use ($tanggalMulai, $tanggalSelesai): void {
                 $sub->whereBetween('tanggal', [$tanggalMulai, $tanggalSelesai]);
@@ -104,7 +106,7 @@ class RekapController extends Controller
         $presensiSiswaPct = $totalSiswaLogs > 0 ? round(($hadirSiswaLogs / $totalSiswaLogs) * 100, 1) : null;
 
         $statusValidPegawai = StatusValidasiPresensi::Valid->value;
-        $presensiPegawaiFilter = fn(Builder $q) => $q
+        $presensiPegawaiFilter = fn (Builder $q) => $q
             ->where('status_validasi', $statusValidPegawai)
             ->when($tanggalMulai !== null && $tanggalSelesai !== null, function (Builder $sub) use ($tanggalMulai, $tanggalSelesai): void {
                 $sub->whereBetween('tanggal', [$tanggalMulai, $tanggalSelesai]);
@@ -158,7 +160,7 @@ class RekapController extends Controller
 
         $rombelTarget = $daftarRombel->when(
             $filterRombelId !== null,
-            fn($col) => $col->where('id', $filterRombelId)
+            fn ($col) => $col->where('id', $filterRombelId)
         )->values();
 
         $targetIds = $rombelTarget->pluck('id')->all();
@@ -171,7 +173,7 @@ class RekapController extends Controller
                 ->join('siswa_rombel', 'siswa_rombel.siswa_id', '=', 'tagihan.siswa_id')
                 ->whereIn('siswa_rombel.rombel_id', $targetIds)
                 ->whereNull('tagihan.dihapus_pada')
-                ->when($filterTaId !== null, fn($q) => $q->where('tagihan.tahun_ajaran_id', $filterTaId))
+                ->when($filterTaId !== null, fn ($q) => $q->where('tagihan.tahun_ajaran_id', $filterTaId))
                 ->select('siswa_rombel.rombel_id', DB::raw('SUM(tagihan.nominal) AS total_target'))
                 ->groupBy('siswa_rombel.rombel_id')
                 ->pluck('total_target', 'rombel_id');
@@ -183,7 +185,7 @@ class RekapController extends Controller
                 ->whereNull('tagihan.dihapus_pada')
                 ->whereNull('pembayaran.dihapus_pada')
                 ->where('pembayaran.status_verifikasi', 'disetujui')
-                ->when($filterTaId !== null, fn($q) => $q->where('tagihan.tahun_ajaran_id', $filterTaId))
+                ->when($filterTaId !== null, fn ($q) => $q->where('tagihan.tahun_ajaran_id', $filterTaId))
                 ->select('siswa_rombel.rombel_id', DB::raw('SUM(pembayaran.nominal) AS total_realisasi'))
                 ->groupBy('siswa_rombel.rombel_id')
                 ->pluck('total_realisasi', 'rombel_id');
@@ -218,14 +220,14 @@ class RekapController extends Controller
         $totalTunggakan = (float) $rincianSemua->sum('tunggakan');
 
         // Ambil langsung seluruh jenis tagihan aktif dari tabel jenis_tagihan
-        $daftarJenisTagihan = \App\Models\JenisTagihan::query()
+        $daftarJenisTagihan = JenisTagihan::query()
             ->where('aktif', true)
             ->orderBy('nama')
             ->get();
 
         $nominalPerJenisId = Tagihan::query()
             ->whereNull('tagihan.dihapus_pada')
-            ->when($filterTaId !== null, fn($q) => $q->where('tagihan.tahun_ajaran_id', $filterTaId))
+            ->when($filterTaId !== null, fn ($q) => $q->where('tagihan.tahun_ajaran_id', $filterTaId))
             ->when($targetIds !== [], function ($q) use ($targetIds): void {
                 $q->whereExists(function ($sub) use ($targetIds): void {
                     $sub->select(DB::raw(1))
@@ -244,10 +246,10 @@ class RekapController extends Controller
         }
 
         $perHalaman = 10;
-        $halamanAktif = \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPage();
+        $halamanAktif = LengthAwarePaginator::resolveCurrentPage();
         $itemHalaman = $rincianSemua->slice(($halamanAktif - 1) * $perHalaman, $perHalaman)->values();
 
-        $rincianPaginated = new \Illuminate\Pagination\LengthAwarePaginator(
+        $rincianPaginated = new LengthAwarePaginator(
             $itemHalaman,
             $rincianSemua->count(),
             $perHalaman,

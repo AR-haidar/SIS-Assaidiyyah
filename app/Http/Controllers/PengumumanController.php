@@ -35,14 +35,14 @@ class PengumumanController extends Controller
                 if (ctype_digit($kategoriFilter)) {
                     $q->where('kategori_id', (int) $kategoriFilter);
                 } else {
-                    $q->whereHas('kategori', fn($kategori) => $kategori->where('label', $kategoriFilter));
+                    $q->whereHas('kategori', fn ($kategori) => $kategori->where('label', $kategoriFilter));
                 }
             })
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('judul', 'like', '%' . $cari . '%')
-                        ->orWhere('nomor_surat', 'like', '%' . $cari . '%')
-                        ->orWhere('isi', 'like', '%' . $cari . '%');
+                    $sub->where('judul', 'like', '%'.$cari.'%')
+                        ->orWhere('nomor_surat', 'like', '%'.$cari.'%')
+                        ->orWhere('isi', 'like', '%'.$cari.'%');
                 });
             })
             ->orderByDesc('tanggal_terbit')
@@ -76,7 +76,7 @@ class PengumumanController extends Controller
                     if ($row->jenis_sasaran === 'rombel' && $row->rombel_id) {
                         $namaRombel = $rombelNamaMap->get($row->rombel_id);
 
-                        return $namaRombel ? 'Rombel ' . $namaRombel : 'Rombel';
+                        return $namaRombel ? 'Rombel '.$namaRombel : 'Rombel';
                     }
 
                     return null;
@@ -165,7 +165,7 @@ class PengumumanController extends Controller
         );
 
         return redirect()
-            ->route($this->prefixRoute($request) . 'pengumuman.index')
+            ->route($this->prefixRoute($request).'pengumuman.index')
             ->with('status', 'Pengumuman berhasil disimpan.');
     }
 
@@ -323,7 +323,7 @@ class PengumumanController extends Controller
     private function simpanSasaranPengumuman(Pengumuman $pengumuman, array $daftarSasaran): void
     {
         $normal = collect($daftarSasaran)
-            ->map(static fn($item): string => is_scalar($item) ? trim((string) $item) : '')
+            ->map(static fn ($item): string => is_scalar($item) ? trim((string) $item) : '')
             ->filter()
             ->unique()
             ->values();
@@ -337,8 +337,8 @@ class PengumumanController extends Controller
         }
 
         $kodePeran = $normal
-            ->filter(static fn(string $val): bool => ! str_starts_with($val, 'rombel:') && $val !== 'semua')
-            ->map(static fn(string $val): string => $val === 'murid' ? 'siswa' : $val)
+            ->filter(static fn (string $val): bool => ! str_starts_with($val, 'rombel:') && $val !== 'semua')
+            ->map(static fn (string $val): string => $val === 'murid' ? 'siswa' : $val)
             ->values();
 
         $mapPeranId = $kodePeran->isNotEmpty()
@@ -409,7 +409,7 @@ class PengumumanController extends Controller
         return $rows->map(static function ($row) use ($peranKodeMap): ?string {
             return match ($row->jenis_sasaran) {
                 'publik' => 'semua',
-                'rombel' => $row->rombel_id ? 'rombel:' . $row->rombel_id : null,
+                'rombel' => $row->rombel_id ? 'rombel:'.$row->rombel_id : null,
                 'peran' => $row->peran_id
                     ? (($peranKodeMap->get($row->peran_id) === 'siswa') ? 'murid' : $peranKodeMap->get($row->peran_id))
                     : null,
