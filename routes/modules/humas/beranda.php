@@ -1,4 +1,5 @@
 <?php
+
 use App\Http\Controllers\Humas\KontenLandingController;
 use Illuminate\Support\Facades\Route;
 

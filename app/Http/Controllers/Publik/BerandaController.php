@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
 use App\Models\Berkas;
+use App\Models\KontenBeranda;
 use App\Models\MisiSekolah;
 use App\Models\PesanKontak;
 use App\Models\PrestasiSekolah;
@@ -23,28 +24,48 @@ class BerandaController extends Controller
 {
     public function index(Request $request): View
     {
-        $profilGuruPublik = Schema::hasTable('profil_guru_publik') ? ProfilGuruPublik::query()
-            ->with(['pegawai', 'foto'])
-            ->where('aktif', true)
-            ->orderBy('urutan')
-            ->orderBy('id')
-            ->get() : collect();
+        $profilGuruPublik = Schema::hasTable('profil_guru_publik')
+            ? ProfilGuruPublik::query()
+                ->with(['pegawai', 'foto'])
+                ->where('aktif', true)
+                ->orderBy('urutan')
+                ->orderBy('id')
+                ->get()
+            : collect();
 
-        $prestasiSekolah = Schema::hasTable('prestasi_sekolah') ? PrestasiSekolah::query()
-            ->with('foto')
-            ->where('aktif', true)
-            ->orderBy('urutan')
-            ->orderByDesc('id')
-            ->get() : collect();
+        $prestasiSekolah = Schema::hasTable('prestasi_sekolah')
+            ? PrestasiSekolah::query()
+                ->with('foto')
+                ->where('aktif', true)
+                ->orderBy('urutan')
+                ->orderByDesc('id')
+                ->get()
+            : collect();
+
+        $programUnggulan = Schema::hasTable('program_unggulan')
+            ? ProgramUnggulan::query()
+                ->with('foto')
+                ->where('aktif', true)
+                ->orderBy('urutan')
+                ->orderBy('id')
+                ->get()
+            : collect();
+
+        $kontenBeranda = Schema::hasTable('konten_beranda')
+            ? KontenBeranda::query()
+                ->where('status', 'terbit')
+                ->latest('id')
+                ->first()
+            : null;
 
         return view('home', [
             'portal' => route(PortalPublik::rute($request)),
             'sekolah' => Schema::hasTable('sekolah') ? Sekolah::with('fotoGedung')->first() : null,
-            'misiSekolah' => Schema::hasTable('misi_sekolah') ? MisiSekolah::orderBy('urutan')->get() : collect(),
-            'programUnggulan' => Schema::hasTable('program_unggulan') ? ProgramUnggulan::with('foto')
-                ->where('aktif', true)->orderBy('urutan')->orderBy('id')->get() : collect(),
+            'misiSekolah' => Schema::hasTable('misi_sekolah') ? MisiSekolah::query()->orderBy('urutan')->get() : collect(),
+            'programUnggulan' => $programUnggulan,
             'profilGuruPublik' => $profilGuruPublik,
             'prestasiSekolah' => $prestasiSekolah,
+            'kontenBeranda' => $kontenBeranda,
         ]);
     }
 
@@ -82,20 +103,30 @@ class BerandaController extends Controller
     public function foto(string $jenis, int $id): StreamedResponse
     {
         $berkas = match ($jenis) {
-            'gedung' => Sekolah::findOrFail($id)->fotoGedung,
-            'program' => ProgramUnggulan::where('aktif', true)->findOrFail($id)->foto,
-            'guru' => ProfilGuruPublik::where('aktif', true)->findOrFail($id)->foto,
-            'prestasi' => PrestasiSekolah::where('aktif', true)->findOrFail($id)->foto,
+            'gedung' => Sekolah::query()->findOrFail($id)->fotoGedung,
+            'program' => ProgramUnggulan::query()->where('aktif', true)->findOrFail($id)->foto,
+            'guru' => ProfilGuruPublik::query()->where('aktif', true)->findOrFail($id)->foto,
+            'prestasi' => PrestasiSekolah::query()->where('aktif', true)->findOrFail($id)->foto,
             default => null,
         };
 
         abort_unless($berkas instanceof Berkas && in_array($berkas->mime, ['image/jpeg', 'image/png', 'image/webp'], true), 404);
 
         $disk = Storage::disk('local');
-        abort_unless($disk->fileExists($berkas->path), 404);
+        abort_unless($disk->exists($berkas->path), 404);
 
-        return $disk->response($berkas->path, null, [
+        return new StreamedResponse(function () use ($disk, $berkas): void {
+            $stream = $disk->readStream($berkas->path);
+            abort_unless(is_resource($stream), 404);
+
+            fpassthru($stream);
+
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }, 200, [
             'Content-Type' => $berkas->mime,
+            'Content-Disposition' => 'inline; filename="'.str_replace(['"', "\r", "\n"], '', $berkas->nama_asli ?: basename($berkas->path)).'"',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }

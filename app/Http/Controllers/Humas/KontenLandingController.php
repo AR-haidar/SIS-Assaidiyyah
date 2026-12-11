@@ -16,10 +16,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
-use Illuminate\Support\Facades\Route;
-
 
 class KontenLandingController extends Controller
 {
@@ -94,12 +93,12 @@ class KontenLandingController extends Controller
         $daftarPrestasi = PrestasiSekolah::query()
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('judul', 'like', '%' . $cari . '%')
-                        ->orWhere('deskripsi', 'like', '%' . $cari . '%');
+                    $sub->where('judul', 'like', '%'.$cari.'%')
+                        ->orWhere('deskripsi', 'like', '%'.$cari.'%');
                 });
             })
-            ->when($kategori !== '', fn($q) => $q->where('kategori', $kategori))
-            ->when($tingkat !== '', fn($q) => $q->where('tingkat', $tingkat))
+            ->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori))
+            ->when($tingkat !== '', fn ($q) => $q->where('tingkat', $tingkat))
             ->when($aktifParam !== '', function ($q) use ($aktifParam): void {
                 if (in_array($aktifParam, ['Published', '1', 'aktif', 'true'], true)) {
                     $q->where('aktif', true);
@@ -176,10 +175,10 @@ class KontenLandingController extends Controller
             ->with('pegawai')
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('nama_tampil', 'like', '%' . $cari . '%')
-                        ->orWhere('jabatan_tampil', 'like', '%' . $cari . '%')
-                        ->orWhere('bio_singkat', 'like', '%' . $cari . '%')
-                        ->orWhereHas('pegawai', fn($p) => $p->where('nama_lengkap', 'like', '%' . $cari . '%'));
+                    $sub->where('nama_tampil', 'like', '%'.$cari.'%')
+                        ->orWhere('jabatan_tampil', 'like', '%'.$cari.'%')
+                        ->orWhere('bio_singkat', 'like', '%'.$cari.'%')
+                        ->orWhereHas('pegawai', fn ($p) => $p->where('nama_lengkap', 'like', '%'.$cari.'%'));
                 });
             })
             ->when($aktifFilter !== '', function ($q) use ($aktifFilter): void {
@@ -225,13 +224,13 @@ class KontenLandingController extends Controller
 
         $bentrok = ProfilGuruPublik::query()
             ->where('urutan', '>=', $urutan)
-            ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
+            ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
             ->exists();
 
         if ($bentrok) {
             ProfilGuruPublik::query()
                 ->where('urutan', '>=', $urutan)
-                ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
+                ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
                 ->increment('urutan');
         }
 
@@ -448,12 +447,12 @@ class KontenLandingController extends Controller
         $query = ProgramUnggulan::query()
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('nama', 'like', '%' . $cari . '%')
-                        ->orWhere('deskripsi', 'like', '%' . $cari . '%');
+                    $sub->where('nama', 'like', '%'.$cari.'%')
+                        ->orWhere('deskripsi', 'like', '%'.$cari.'%');
                 });
             })
-            ->when($kelompok === 'unggulan', fn($q) => $q->where('nama', 'like', '%Unggulan%'))
-            ->when($kelompok === 'ekstrakurikuler', fn($q) => $q->where('nama', 'like', '%Ekstrakurikuler%'))
+            ->when($kelompok === 'unggulan', fn ($q) => $q->where('nama', 'like', '%Unggulan%'))
+            ->when($kelompok === 'ekstrakurikuler', fn ($q) => $q->where('nama', 'like', '%Ekstrakurikuler%'))
             ->when($status !== '', function ($q) use ($status): void {
                 if (in_array($status, ['terbit', '1', 'aktif', 'published'], true)) {
                     $q->where('aktif', true);
@@ -604,13 +603,13 @@ class KontenLandingController extends Controller
 
         $bentrok = ProgramUnggulan::query()
             ->where('urutan', '>=', $urutan)
-            ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
+            ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
             ->exists();
 
         if ($bentrok) {
             ProgramUnggulan::query()
                 ->where('urutan', '>=', $urutan)
-                ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
+                ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
                 ->increment('urutan');
         }
 
@@ -648,8 +647,8 @@ class KontenLandingController extends Controller
 
         if (Schema::hasTable('misi_sekolah')) {
             $butirMisi = collect($validated['misi'] ?? [])
-                ->map(fn($item) => trim((string) $item))
-                ->filter(fn($item) => $item !== '')
+                ->map(fn ($item) => trim((string) $item))
+                ->filter(fn ($item) => $item !== '')
                 ->values();
 
             DB::transaction(function () use ($butirMisi): void {
@@ -728,7 +727,7 @@ class KontenLandingController extends Controller
                 'diubah_pada' => now()->toDateTimeString(),
             ]));
             $sekolah = Sekolah::query()->first();
-            if ($sekolah && !empty($validated['intro'])) {
+            if ($sekolah && ! empty($validated['intro'])) {
                 $sekolah->update(['deskripsi_singkat' => $validated['intro']]);
             }
         }
@@ -842,7 +841,7 @@ class KontenLandingController extends Controller
                 'alamat' => $dataSimpan['alamat'] ?? $sekolah->alamat,
                 'telepon' => $dataSimpan['telepon'] ?? $sekolah->telepon,
                 'email' => $dataSimpan['email'] ?? $sekolah->email,
-            ], fn($val) => $val !== null));
+            ], fn ($val) => $val !== null));
         }
 
         $pesan = $status === 'draft'
@@ -889,7 +888,6 @@ class KontenLandingController extends Controller
         ];
     }
 
-
     public function dashboard(Request $request): View
     {
         $cari = strtolower(trim((string) $request->query('q', '')));
@@ -911,7 +909,7 @@ class KontenLandingController extends Controller
         }
 
         $sekolah = Sekolah::query()->first();
-        if ($sekolah && !empty($sekolah->visi)) {
+        if ($sekolah && ! empty($sekolah->visi)) {
             $aktivitas->push((object) [
                 'bagian' => 'Profil & Visi Misi',
                 'judul' => $sekolah->visi,
