@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
                 PresensiSeeder::class,
                 KeuanganSeeder::class,
                 PengumumanPerpustakaanSeeder::class,
+                LandingHumasSeeder::class,
             ]);
         }
     }
