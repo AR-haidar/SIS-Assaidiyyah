@@ -17,19 +17,21 @@
         @method('DELETE')
     </form>
 </section>
-@if ($errors->any())
-    @include('perpustakaan.partials.notifikasi-kategori', [
-        'judul' => 'Gagal',
-        'pesan' => $errors->first('simpan') ?: 'Kategori buku gagal diperbarui. Periksa kembali isian yang ditandai.',
-    ])
-@endif
 <x-confirmation-dialog
     id="konfirmasi-edit-kategori"
+    class="perpustakaan-category-update-dialog"
     title="Simpan perubahan kategori?"
-    message="Periksa kembali nama, deskripsi, dan status kategori sebelum menyimpan."
-    confirm-label="Simpan Perubahan"
-    cancel-label="Periksa Kembali"
-/>
+    message="Perubahan nama, deskripsi, dan status kategori akan disimpan di katalog Perpustakaan Digital."
+    confirm-label="Perbarui"
+>
+    <x-slot name="leadingIcon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-6"/>
+            <path d="M10 16l.7-3.7 7.5-7.5a2.1 2.1 0 0 1 3 3l-7.5 7.5L10 16Z"/>
+        </svg>
+    </x-slot>
+</x-confirmation-dialog>
 <x-confirmation-dialog
     id="konfirmasi-hapus-kategori"
     title="Hapus kategori buku?"
@@ -37,5 +39,6 @@
     confirm-label="Hapus Kategori"
     cancel-label="Batal"
     tone="danger"
+    icon="trash"
 />
 @endsection

@@ -1,15 +1,61 @@
 <?php
 
+use App\Enums\JenisSasaran;
 use App\Enums\StatusPresensiPegawai;
 use App\Models\Berkas;
+use App\Models\Pengumuman;
 use App\Models\PresensiPegawai;
+use App\Models\Referensi;
 use App\Models\TahunAjaran;
+use App\Support\PencarianPustakawan;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 Route::get('/dashboard', function (Request $request) {
+    $filter = $request->validate([
+        'search' => ['nullable', 'string', 'max:200'],
+        'category' => ['nullable', 'integer', 'min:1'],
+        'status' => ['nullable', Rule::in(['terbit'])],
+    ]);
+    $kategoriId = $filter['category'] ?? null;
+    $pengumuman = Pengumuman::terbit()->whereHas('sasaran', function (Builder $sasaran): void {
+        $sasaran->where(fn (Builder $pilihan) => $pilihan->where('jenis_sasaran', JenisSasaran::Publik)
+            ->orWhere(fn (Builder $guru) => $guru->where('jenis_sasaran', JenisSasaran::Peran)
+                ->whereRelation('peran', 'kode', 'guru')));
+    });
+    $hasil = (clone $pengumuman)->with('kategori:id,label')
+        ->when($kategoriId !== null, fn (Builder $query) => $query->where('kategori_id', $kategoriId));
+    PencarianPustakawan::terapkanPadaKolom(
+        $hasil,
+        trim($filter['search'] ?? ''),
+        ['judul', 'isi'],
+        hurufHilangDanTertukar: true,
+    );
+    $daftarPengumuman = $hasil->orderByDesc('disematkan')
+        ->orderByRaw('tanggal_terbit DESC NULLS LAST')->orderByDesc('id')->get();
+    $dataPengumuman = [
+        'daftarPengumuman' => $daftarPengumuman,
+        'adaPengumumanAktif' => $daftarPengumuman->isNotEmpty() || $pengumuman->exists(),
+    ];
+
+    if ($request->header('X-Guru-Announcement-Fragment') === '1') {
+        return response()->view('guru.partials.hasil-pengumuman', $dataPengumuman)
+            ->header('Vary', 'X-Guru-Announcement-Fragment');
+    }
+
+    $jumlahKategori = (clone $pengumuman)->selectRaw('kategori_id, count(*) as jumlah')
+        ->groupBy('kategori_id')->toBase()->pluck('jumlah', 'kategori_id');
+    $kategori = Referensi::kelompok('kategori_pengumuman')
+        ->whereKey($jumlahKategori->keys()->filter()->all())->get(['id', 'label']);
+    $tab = $kategori->map(fn (Referensi $item) => [
+        'value' => (string) $item->id,
+        'label' => $item->label,
+        'count' => $jumlahKategori->get($item->id),
+    ])->prepend(['value' => 'all', 'label' => 'Semua Warta', 'count' => $jumlahKategori->sum()]);
+
     $jumlah = PresensiPegawai::query()
         ->whereHas('pegawai', fn ($query) => $query->where('pengguna_id', $request->user()->getAuthIdentifier()))
         ->selectRaw('status, count(*) as jumlah')
@@ -19,13 +65,16 @@ Route::get('/dashboard', function (Request $request) {
     $hadir = (int) $jumlah->get(StatusPresensiPegawai::Hadir->value, 0);
     $total = $jumlah->sum();
 
-    return view('guru.dashboard', [
+    return response()->view('guru.dashboard', $dataPengumuman + [
+        'tabPengumuman' => $tab,
+        'tabAktif' => $kategoriId ?? 'all',
+        'daftarKategori' => $kategori,
         'peran' => 'guru',
         'tingkatKehadiran' => $total > 0 ? round($hadir * 100 / $total) : null,
         'hariHadir' => $hadir,
         'hariIzin' => (int) $jumlah->get(StatusPresensiPegawai::IzinTugasLuar->value, 0),
         'hariSakit' => (int) $jumlah->get(StatusPresensiPegawai::Sakit->value, 0),
-    ]);
+    ])->header('Vary', 'X-Guru-Announcement-Fragment');
 })->name('dashboard');
 
 $pasfotoTersedia = static fn (?Berkas $berkas): bool => $berkas !== null

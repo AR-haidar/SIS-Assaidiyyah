@@ -45,9 +45,4 @@
         </div>
     </section>
 </section>
-@if (session('status'))
-    @include('perpustakaan.partials.notifikasi-kategori', ['judul' => 'Berhasil', 'pesan' => session('status')])
-@elseif ($errors->has('kategori_buku'))
-    @include('perpustakaan.partials.notifikasi-kategori', ['judul' => 'Gagal', 'pesan' => $errors->first('kategori_buku')])
-@endif
 @endsection

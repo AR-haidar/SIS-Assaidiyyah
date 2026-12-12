@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Operator;
 
 use App\Enums\JenisAkun;
+use App\Enums\JenisKelamin;
 use App\Models\Pegawai;
 use App\Models\Pengguna;
 use App\Models\Referensi;
@@ -49,6 +50,7 @@ class SimpanPegawaiRequest extends FormRequest
             'nuptk' => ['nullable', 'string', 'digits:16', $uniquePegawai('nuptk')],
             'nik' => ['nullable', 'string', 'digits:16', $uniquePegawai('nik')],
             'nama_lengkap' => ['required', 'string', 'max:150'],
+            'jenis_kelamin' => ['nullable', Rule::enum(JenisKelamin::class)],
             'tempat_lahir' => ['nullable', 'string', 'max:80'],
             'tanggal_lahir' => ['nullable', 'date'],
             'pendidikan_terakhir_id' => ['nullable', 'integer', 'exists:referensi,id'],
@@ -125,6 +127,7 @@ class SimpanPegawaiRequest extends FormRequest
             'nuptk' => 'NUPTK',
             'nik' => 'NIK',
             'nama_lengkap' => 'nama lengkap',
+            'jenis_kelamin' => 'jenis kelamin',
             'tempat_lahir' => 'tempat lahir',
             'tanggal_lahir' => 'tanggal lahir',
             'pendidikan_terakhir_id' => 'pendidikan terakhir',

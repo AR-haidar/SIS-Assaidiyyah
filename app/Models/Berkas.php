@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Berkas extends Model
 {
@@ -29,5 +30,10 @@ class Berkas extends Model
     public function pengunggah(): BelongsTo
     {
         return $this->belongsTo(Pengguna::class, 'diunggah_oleh');
+    }
+
+    public function tersediaDiPenyimpanan(): bool
+    {
+        return Storage::disk('local')->fileExists($this->path);
     }
 }

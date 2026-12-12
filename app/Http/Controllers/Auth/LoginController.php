@@ -79,12 +79,19 @@ class LoginController extends Controller
 
     public function destroy(Request $request): RedirectResponse
     {
+        $peranAktif = $request->session()->get('peran_aktif');
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        $response = redirect()->route('login');
+
+        if (in_array($peranAktif, ['guru', 'pustakawan'], true)) {
+            $response->with('logout_status', 'Anda berhasil keluar dari sistem.');
+        }
+
+        return $response;
     }
 
     /**

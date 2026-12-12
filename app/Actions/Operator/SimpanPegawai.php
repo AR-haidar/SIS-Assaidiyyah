@@ -51,6 +51,10 @@ class SimpanPegawai
                 'nomor_sk_pengangkatan' => $normalisasiNullable('nomor_sk_pengangkatan'),
             ];
 
+            if (array_key_exists('jenis_kelamin', $data)) {
+                $atribut['jenis_kelamin'] = $normalisasiNullable('jenis_kelamin');
+            }
+
             if ($target instanceof Pegawai) {
                 $pegawai = $target;
                 $pasfotoLama = $pegawai->pasfoto;

@@ -9,7 +9,6 @@
         <p>Perbarui data, sampul, atau berkas naskah digital perpustakaan</p>
     </header>
 
-    @include('perpustakaan.partials.book-form-errors')
 
     <form class="perpustakaan-book-grid" action="{{ route('pustakawan.data-buku.update', $buku) }}" method="POST"
         enctype="multipart/form-data" data-confirm-dialog="konfirmasi-edit-buku" data-inline-validation>
@@ -215,6 +214,8 @@
     id="batalkan-edit-buku"
     title="Batalkan perubahan buku?"
     message="Jika Anda keluar, perubahan pada formulir akan hilang."
+    tone="warning"
+    icon="warning"
     confirm-label="Batalkan Perubahan"
     cancel-label="Lanjut Mengisi"
     tone="danger"
@@ -223,6 +224,7 @@
     id="konfirmasi-hapus-buku"
     title="Hapus buku ini?"
     message="Buku akan dikeluarkan dari daftar koleksi perpustakaan."
+    icon="trash"
     confirm-label="Hapus Buku"
     cancel-label="Kembali"
     tone="danger"

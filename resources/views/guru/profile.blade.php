@@ -23,7 +23,7 @@
             : null;
         $ttl = $tempatLahir || $tanggalLahir ? ($tempatLahir ?? '-') . ', ' . ($tanggalLahir ?? '-') : '-';
 
-        $jenisKelamin = $pegawai->jenis_kelamin ?? '-';
+        $jenisKelamin = $pegawai?->jenis_kelamin?->label() ?? '—';
         $telepon = $pegawai->no_whatsapp ?? ($pegawai->no_hp ?? ($pegawai->telepon ?? '-'));
         $email = $pegawai->email ?? ($user?->email ?? '-');
         $alamat = $pegawai->alamat ?? '-';
@@ -57,7 +57,7 @@
             </div></section>
             <section class="guru-profile-section"><h2>Informasi Pribadi &amp; Kontak Resmi</h2><div class="guru-profile-fields">
                 <article><span>Tempat, Tanggal Lahir</span><strong>{{ $tempatTanggalLahir ?: '-' }}</strong></article>
-                <article><span>Jenis Kelamin</span><strong>-</strong></article>
+                <article><span>Jenis Kelamin</span><strong>{{ $jenisKelamin }}</strong></article>
                 <article><span>Nomor Telepon / WhatsApp</span><strong>{{ $pegawai?->no_hp_wa ?: '-' }}</strong></article>
                 <article><span>Alamat Email Resmi</span><strong>{{ $pegawai?->email ?: '-' }}</strong></article>
                 <article class="guru-field-wide"><span>Alamat Domisili Lengkap</span><strong>{{ $pegawai?->alamat_domisili ?: '-' }}</strong></article>

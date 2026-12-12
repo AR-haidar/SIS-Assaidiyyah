@@ -72,4 +72,5 @@
     confirm-label="Keluar"
     cancel-label="Tetap di Sini"
     tone="danger"
+    icon="logout"
 />
