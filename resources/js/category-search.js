@@ -1,7 +1,4 @@
 const form = document.getElementById('pencarian-kategori');
-const notice = document.querySelector('[data-category-notice]');
-
-notice?.showModal();
 
 if (form) {
     const results = document.querySelector('[data-category-results]');

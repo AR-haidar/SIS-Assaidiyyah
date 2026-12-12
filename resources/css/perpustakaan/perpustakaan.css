@@ -1204,4 +1204,53 @@ body.siswa-page.perpustakaan-page {
 .perpustakaan-category-form-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
 .perpustakaan-category-form-actions>a,.perpustakaan-category-form-actions>button{min-height:34px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:4px;font:inherit;font-size:11px;text-decoration:none}
 .perpustakaan-category-form-actions>button{box-shadow:0 1px 2px rgba(15,23,42,.15)}
+
+.perpustakaan-category-update-dialog {
+    width: min(442px, calc(100% - 32px));
+    padding: clamp(20px, 6vw, 28px);
+    border-color: #b9d2ef;
+    border-radius: 9px;
+}
+
+.perpustakaan-category-update-dialog .confirmation-dialog__icon {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 20px;
+}
+
+.perpustakaan-category-update-dialog .confirmation-dialog__icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.perpustakaan-category-update-dialog h2 {
+    font-size: 19px;
+}
+
+.perpustakaan-category-update-dialog p {
+    color: #475569;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.perpustakaan-category-update-dialog .confirmation-dialog__actions {
+    gap: 12px;
+    margin-top: 30px;
+    padding-top: 18px;
+    border-top: 1px solid #e7eef6;
+}
+
+.perpustakaan-category-update-dialog .confirmation-dialog__actions button {
+    min-height: 44px;
+    padding-inline: 18px;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.perpustakaan-category-update-dialog button[value="confirm"] {
+    --action-hover: var(--dialog-hover);
+    --action-text: #fff;
+}
+
 @media(max-width:560px){.perpustakaan-add-category-page>h1{font-size:19px}.perpustakaan-category-form-heading{padding:12px 15px}.perpustakaan-category-form-heading h2{font-size:15px}.perpustakaan-category-form-heading p{font-size:9px}.perpustakaan-category-fields{padding:6px 15px 16px;gap:14px}.perpustakaan-category-field{font-size:11px}.perpustakaan-category-field>span small{font-size:8px}.perpustakaan-category-status label{width:100%;margin-bottom:6px;min-height:62px}.perpustakaan-category-form-actions{justify-content:stretch}.perpustakaan-category-form-actions>*{flex:1}}

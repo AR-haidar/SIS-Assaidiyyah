@@ -9,6 +9,11 @@
 @include('perpustakaan.partials.topbar')
 <div class="siswa-layout">@include('perpustakaan.partials.sidebar')
 <main class="siswa-main perpustakaan-main">@yield('content')</main></div>
+@if ($errors->any())
+    <x-feedback-toast :message="$errors->first('simpan') ?: $errors->first()" tone="error" />
+@elseif (session('status'))
+    <x-feedback-toast :message="session('status')" />
+@endif
 <script>
     const sidebarToggle = document.getElementById('sidebarToggle');
     const perpustakaanSidebar = document.getElementById('perpustakaanSidebar');

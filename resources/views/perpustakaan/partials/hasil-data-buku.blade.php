@@ -32,7 +32,7 @@
             @empty
                 <tr>
                     <td colspan="6" class="perpustakaan-list-empty">
-                        @if ($totalBuku)
+                        @if ($adaFilter || $buku->total())
                             <strong>Buku Tidak Ditemukan</strong>
                             <p>Coba ubah kata kunci atau filter.</p>
                         @else

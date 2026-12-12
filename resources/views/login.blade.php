@@ -172,6 +172,9 @@
 </head>
 
 <body class="login-page">
+    @if (session('logout_status'))
+        <x-feedback-toast :message="session('logout_status')" />
+    @endif
 
     @php
         $tabAwal = old('jenis_akun') === 'siswa' ? 'wali' : 'staf';

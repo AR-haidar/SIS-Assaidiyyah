@@ -1,0 +1,64 @@
+.feedback-toast {
+    --feedback-accent: #15803d;
+    --feedback-border: #c8ead3;
+    --feedback-text: #173c2a;
+    position: fixed;
+    z-index: 10000;
+    inset-inline: 0;
+    bottom: max(24px, env(safe-area-inset-bottom));
+    width: min(420px, calc(100% - 32px));
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 1px solid var(--feedback-border);
+    border-inline-start: 4px solid var(--feedback-accent);
+    border-radius: 6px;
+    color: var(--feedback-text);
+    background: #fff;
+    box-shadow: 0 8px 24px rgb(15 23 42 / 14%);
+    font: 600 13px/1.45 Inter, sans-serif;
+}
+
+.feedback-toast--error {
+    --feedback-accent: #dc2626;
+    --feedback-border: #f3cdcd;
+    --feedback-text: #7f1d1d;
+}
+
+.feedback-toast__message {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.feedback-toast__message svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--feedback-accent);
+}
+
+.feedback-toast__close {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    padding: 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #536b89;
+    cursor: pointer;
+}
+
+.feedback-toast__close:hover {
+    background: #f1f5f9;
+}
+
+.feedback-toast__close:focus-visible {
+    outline: 2px solid var(--feedback-accent);
+}

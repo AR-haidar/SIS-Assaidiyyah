@@ -73,4 +73,10 @@ class Buku extends Model
     {
         return $query->where('status_publikasi', StatusPublikasiBuku::Aktif);
     }
+
+    public function scopeUntukKatalog(Builder $query): Builder
+    {
+        return $query->aktif()
+            ->whereHas('naskah', fn (Builder $naskah) => $naskah->whereIn('mime', ['application/pdf', 'application/epub+zip']));
+    }
 }

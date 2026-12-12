@@ -13,7 +13,6 @@
         <h1>Data Buku</h1>
     </header>
 
-    @include('perpustakaan.partials.book-form-errors')
 
     <form id="form-tambah-buku" class="perpustakaan-book-grid" method="POST" enctype="multipart/form-data"
         action="{{ route('pustakawan.data-buku.store') }}"
@@ -207,6 +206,8 @@
     id="batalkan-tambah-buku"
     title="Batalkan penambahan buku?"
     message="Jika Anda keluar, isian dan berkas yang sudah dipilih akan hilang."
+    tone="warning"
+    icon="warning"
     confirm-label="Batalkan Penambahan"
     cancel-label="Lanjut Mengisi"
     tone="danger"

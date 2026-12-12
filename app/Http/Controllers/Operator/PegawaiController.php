@@ -40,7 +40,6 @@ class PegawaiController extends Controller
                 'status_kepegawaian_id',
                 'mata_pelajaran_diampu',
                 'jenis_gtk_id',
-                'penempatan',
             ])
             ->with([
                 'pengguna:id,username',

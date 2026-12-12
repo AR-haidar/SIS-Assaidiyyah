@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -27,24 +28,37 @@ class PerpustakaanDigitalController extends Controller
 
         $kata = trim($filter['q'] ?? '');
         if ($kata !== '') {
-            $pola = '%'.addcslashes($kata, '\\%_').'%';
+            [$sebagian, $parameter] = $this->kecocokanSebagian($kata);
             $typo = $this->polaTypo($kata);
-            $query->where(function (Builder $query) use ($pola, $typo): void {
-                $query->whereLike('judul', $pola)->orWhereLike('penulis', $pola);
-                if ($typo !== null) {
-                    $query->orWhereRaw('judul ~* ? OR penulis ~* ?', [$typo, $typo]);
+            $query->where(function (Builder $query) use ($sebagian, $parameter, $typo): void {
+                $query->whereRaw($sebagian, $parameter);
+                if ($typo === null) {
+                    return;
+                }
+
+                foreach (['judul', 'penulis'] as $kolom) {
+                    if ($typo['potongan'] === []) {
+                        $query->orWhereRaw("{$kolom} ~* ?", [$typo['regex']]);
+
+                        continue;
+                    }
+
+                    $query->orWhereRaw(
+                        "CASE WHEN {$kolom} ILIKE ANY (ARRAY[?, ?, ?]) THEN {$kolom} ~* ? ELSE false END",
+                        [...$typo['potongan'], $typo['regex']],
+                    );
                 }
             })->orderByRaw(
-                'CASE WHEN lower(judul) = lower(?) OR lower(penulis) = lower(?) THEN 0
-                      WHEN judul ILIKE ? OR penulis ILIKE ? THEN 1 ELSE 2 END',
-                [$kata, $kata, $pola, $pola],
+                "CASE WHEN lower(judul) = lower(?) OR lower(penulis) = lower(?) THEN 0
+                      WHEN ({$sebagian}) THEN 1 ELSE 2 END",
+                [$kata, $kata, ...$parameter],
             );
         }
 
         $katalog = $query->latest(Buku::CREATED_AT)
             ->orderByDesc('id')
             ->get()
-            ->filter(fn (Buku $buku) => $this->tersedia($buku->naskah))
+            ->filter(fn (Buku $buku) => $buku->naskah?->tersediaDiPenyimpanan())
             ->each(fn (Buku $buku) => $buku->setRelation('sampul', $this->sampulTersedia($buku->sampul)));
 
         $data = ['katalog' => $katalog, 'filter' => $filter];
@@ -59,44 +73,90 @@ class PerpustakaanDigitalController extends Controller
         ])->header('Vary', 'X-Public-Library-Fragment');
     }
 
-    private function polaTypo(string $kata): ?string
+    /** @return array{string, list<string>} */
+    private function kecocokanSebagian(string $kata): array
     {
-        if (! preg_match('/\A\p{L}{4,32}\z/u', $kata)) {
+        $pola = $this->polaSebagian($kata);
+        $sql = 'judul ILIKE ? OR penulis ILIKE ?';
+        $parameter = [$pola, $pola];
+        $bagian = preg_split('/\s+/u', $kata, -1, PREG_SPLIT_NO_EMPTY) ?: [$kata];
+
+        if (count($bagian) > 1) {
+            // Kata yang disingkat boleh dilengkapi, tetapi urutan katanya tetap.
+            $awalKata = preg_match('/\A[\p{L}\p{N}]/u', $kata) === 1 ? '\\m' : '';
+            $frasa = $awalKata.implode('[[:alnum:]]*[[:space:]]+', array_map(preg_quote(...), $bagian));
+            $potonganAwal = $this->polaSebagian($bagian[0]);
+            $sql .= ' OR CASE WHEN judul ILIKE ? THEN judul ~* ? ELSE false END'
+                .' OR CASE WHEN penulis ILIKE ? THEN penulis ~* ? ELSE false END';
+            array_push($parameter, $potonganAwal, $frasa, $potonganAwal, $frasa);
+        }
+
+        return [$sql, $parameter];
+    }
+
+    private function polaSebagian(string $kata): string
+    {
+        return '%'.addcslashes($kata, '\\%_').'%';
+    }
+
+    /** @return array{regex: string, potongan: list<string>}|null */
+    private function polaTypo(string $kata): ?array
+    {
+        $huruf = mb_str_split($kata);
+        if (count($huruf) > 64 || preg_match_all('/[\p{L}\p{N}]/u', $kata) < 4) {
             return null;
         }
 
-        $huruf = mb_str_split($kata);
-        $varian = [$kata.'[[:alpha:]]'];
-        // Pertukaran huruf pada awalan panjang boleh diikuti maksimal dua huruf.
-        $akhiran = count($huruf) >= 8 ? '[[:alpha:]]{0,2}' : '';
+        $literal = array_map(preg_quote(...), $huruf);
+        $alfanumerik = array_map(static fn (string $karakter): bool => preg_match('/[\p{L}\p{N}]/u', $karakter) === 1, $huruf);
+        $varian = [];
 
-        foreach ($huruf as $i => $karakter) {
-            $awal = implode('', array_slice($huruf, 0, $i));
-            $sisa = implode('', array_slice($huruf, $i + 1));
-            $varian[] = $awal.$sisa;
-            $varian[] = $awal.'[[:alpha:]]'.$sisa;
-            $varian[] = $awal.'[[:alpha:]]'.$karakter.$sisa;
-            if (isset($huruf[$i + 1]) && $karakter !== $huruf[$i + 1]) {
-                $varian[] = $awal.$huruf[$i + 1].$karakter.implode('', array_slice($huruf, $i + 2)).$akhiran;
+        foreach ($literal as $i => $karakter) {
+            $awal = implode('', array_slice($literal, 0, $i));
+            $sisa = implode('', array_slice($literal, $i + 1));
+            $varian[] = $awal.'[[:alnum:]]'.$karakter.$sisa;
+
+            if ($alfanumerik[$i]) {
+                $varian[] = $awal.$sisa;
+                $varian[] = $awal.'[[:alnum:]]'.$sisa;
+                if ($alfanumerik[$i + 1] ?? false) {
+                    $varian[] = $awal.$literal[$i + 1].$karakter.implode('', array_slice($literal, $i + 2));
+                }
             }
         }
 
-        return '\\m(?:'.implode('|', array_unique($varian)).')\\M';
+        $varian[] = implode('', $literal).'[[:alnum:]]';
+        $awalKata = $alfanumerik[0] ? '\\m' : '';
+        // Awalan pendek boleh dicocokkan jika didahului kata lain dalam frasa.
+        $cariAwalan = preg_match('/(?:[\p{L}\p{N}]{4}|[\p{L}\p{N}]\s+[\p{L}\p{N}]{2,3})\z/u', $kata) === 1;
+        $akhirKata = end($alfanumerik) && ! $cariAwalan ? '\\M' : '';
+
+        // Satu perubahan, termasuk pertukaran huruf, menyisakan minimal satu potongan utuh.
+        $panjangPotongan = intdiv(count($huruf), 3);
+        $potongan = $panjangPotongan >= 3 ? array_slice(array_chunk($huruf, $panjangPotongan), 0, 3) : [];
+
+        return [
+            'regex' => $awalKata.'(?:'.implode('|', array_unique($varian)).')'.$akhirKata,
+            'potongan' => array_map(fn (array $bagian): string => $this->polaSebagian(implode('', $bagian)), $potongan),
+        ];
     }
 
-    public function detail(int $bookId): View
+    public function detail(Request $request, int $bookId): View
     {
+        abort_unless($request->user()->aktif, 403);
+
         $buku = $this->buku($bookId);
         $buku->setRelation('sampul', $this->sampulTersedia($buku->sampul));
 
         return view('detail-buku', ['buku' => $buku]);
     }
 
-    public function baca(Request $request, int $bookId): View
+    public function baca(Request $request, int $bookId): Response
     {
         abort_unless($request->user()->aktif, 403);
 
-        return view('halaman-baca-buku', ['buku' => $this->buku($bookId)]);
+        return response()->view('halaman-baca-buku', ['buku' => $this->buku($bookId)])
+            ->header('Referrer-Policy', 'same-origin');
     }
 
     public function sampul(int $bookId): BinaryFileResponse
@@ -114,6 +174,14 @@ class PerpustakaanDigitalController extends Controller
         $naskah = $this->buku($bookId)->naskah;
         abort_unless($naskah->mime === 'application/pdf', 404);
 
+        $asal = Str::before($request->header('Referer', ''), '?');
+        abort_unless(
+            rtrim($asal, '/') === route('publik.perpustakaan.buku.baca', $bookId)
+                && $request->header('Sec-Fetch-Dest', 'empty') === 'empty'
+                && $request->header('Sec-Fetch-Mode') !== 'navigate',
+            403
+        );
+
         return response()->file(Storage::disk('local')->path($naskah->path), $this->headerBerkas($naskah))
             ->setContentDisposition('inline', 'buku-'.$bookId.'.pdf')
             ->setPrivate();
@@ -121,28 +189,22 @@ class PerpustakaanDigitalController extends Controller
 
     private function katalog(): Builder
     {
-        return Buku::aktif()
-            ->whereHas('naskah', fn ($query) => $query->whereIn('mime', ['application/pdf', 'application/epub+zip']))
+        return Buku::untukKatalog()
             ->with(['kategori:id,nama', 'sampul', 'naskah']);
     }
 
     private function buku(int $id): Buku
     {
         $buku = $this->katalog()->findOrFail($id);
-        abort_unless($this->tersedia($buku->naskah), 404, 'Naskah buku tidak tersedia.');
+        abort_unless($buku->naskah?->tersediaDiPenyimpanan(), 404, 'Naskah buku tidak tersedia.');
 
         return $buku;
-    }
-
-    private function tersedia(?Berkas $berkas): bool
-    {
-        return $berkas !== null && Storage::disk('local')->fileExists($berkas->path);
     }
 
     private function sampulTersedia(?Berkas $sampul): ?Berkas
     {
         return $sampul && in_array($sampul->mime, ['image/jpeg', 'image/png', 'image/webp'], true)
-            && $this->tersedia($sampul) ? $sampul : null;
+            && $sampul->tersediaDiPenyimpanan() ? $sampul : null;
     }
 
     private function headerBerkas(Berkas $berkas): array

@@ -16,6 +16,57 @@ class ProfilGuruTest extends TestCase
 {
     use DatabaseTransactions;
 
+    public function test_jenis_kelamin_yang_disimpan_operator_tampil_di_profil_guru(): void
+    {
+        $operator = $this->akun('operator');
+        $guruL = $this->akun('guru');
+        $guruP = $this->akun('guru');
+        $status = Referensi::create(['kelompok' => 'status_kepegawaian', 'kode' => 'uji-'.Str::random(8), 'label' => 'Guru Tetap Uji']);
+        $jenisGtk = Referensi::create(['kelompok' => 'jenis_gtk', 'kode' => 'uji-'.Str::random(8), 'label' => 'Guru Kelas Uji']);
+        $isian = ['status_kepegawaian_id' => $status->id, 'jenis_gtk_id' => $jenisGtk->id];
+
+        $this->actingAs($operator)->withSession(['peran_aktif' => 'operator']);
+        $this->get(route('operator.pegawai.create'))->assertOk()
+            ->assertSee('name="jenis_kelamin" value="L"', false)
+            ->assertSee('name="jenis_kelamin" value="P"', false);
+
+        foreach (['L' => $guruL, 'P' => $guruP] as $nilai => $guru) {
+            $this->post(route('operator.pegawai.store'), $isian + [
+                'pengguna_id' => $guru->id, 'nama_lengkap' => 'Guru Contoh '.$nilai, 'jenis_kelamin' => $nilai,
+            ])->assertRedirectToRoute('operator.pegawai.index');
+            $this->assertDatabaseHas('pegawai', ['pengguna_id' => $guru->id, 'jenis_kelamin' => $nilai]);
+            $this->get(route('operator.pegawai.edit', $guru->pegawai()->firstOrFail()))
+                ->assertOk()->assertSee('name="jenis_kelamin" value="'.$nilai.'" checked', false);
+        }
+        $this->get(route('operator.pegawai.index'))->assertOk()->assertSee('Guru Contoh L')->assertSee('Guru Contoh P');
+
+        foreach ([[$guruL, 'Laki-laki'], [$guruP, 'Perempuan']] as [$guru, $label]) {
+            $this->actingAs($guru)->withSession(['peran_aktif' => 'guru']);
+            $this->get('/guru/profile')->assertOk()
+                ->assertSee('<span>Jenis Kelamin</span><strong>'.$label.'</strong>', false);
+        }
+
+        $pegawai = $guruL->pegawai()->firstOrFail();
+        $ubah = $isian + ['nama_lengkap' => 'Guru Contoh L'];
+        $this->put(route('operator.pegawai.update', $pegawai), $ubah + ['jenis_kelamin' => 'P'])->assertForbidden();
+
+        $this->actingAs($operator)->withSession(['peran_aktif' => 'operator']);
+        $this->put(route('operator.pegawai.update', $pegawai), $ubah + ['jenis_kelamin' => 'X'])
+            ->assertSessionHasErrors('jenis_kelamin');
+        $this->assertDatabaseHas('pegawai', ['id' => $pegawai->id, 'jenis_kelamin' => 'L']);
+        $this->put(route('operator.pegawai.update', $pegawai), $ubah + ['jenis_kelamin' => 'P'])
+            ->assertRedirectToRoute('operator.pegawai.index');
+        $this->assertDatabaseHas('pegawai', ['id' => $pegawai->id, 'jenis_kelamin' => 'P']);
+        $this->get(route('operator.pegawai.edit', $pegawai))->assertOk()
+            ->assertSee('name="jenis_kelamin" value="P" checked', false)
+            ->assertDontSee('name="jenis_kelamin" value="L" checked', false);
+        $this->put(route('operator.pegawai.update', $pegawai), $ubah)->assertRedirectToRoute('operator.pegawai.index');
+        $this->assertDatabaseHas('pegawai', ['id' => $pegawai->id, 'jenis_kelamin' => 'P']);
+
+        $this->actingAs($guruL)->withSession(['peran_aktif' => 'guru']);
+        $this->get('/guru/profile')->assertOk()->assertSee('<span>Jenis Kelamin</span><strong>Perempuan</strong>', false);
+    }
+
     public function test_guru_hanya_melihat_profil_dan_pasfoto_milik_akunnya(): void
     {
         Storage::fake('local');
@@ -82,6 +133,7 @@ class ProfilGuruTest extends TestCase
         Storage::disk('local')->delete($foto->path);
         Pegawai::create(['pengguna_id' => $guru->id, 'pasfoto_berkas_id' => $foto->id]);
         $this->get('/guru/profile')->assertOk()->assertSee('Pasfoto Pendidik')
+            ->assertSee('<span>Jenis Kelamin</span><strong>—</strong>', false)
             ->assertDontSee('src="'.route('guru.profil.pasfoto').'"', false);
         $this->get(route('guru.profil.pasfoto'))->assertNotFound();
     }
@@ -101,7 +153,7 @@ class ProfilGuruTest extends TestCase
         $akun = Pengguna::create([
             'username' => (string) Str::uuid(),
             'password_hash' => Str::random(),
-            'jenis_akun' => $kodePeran === 'guru' ? 'staf' : 'siswa',
+            'jenis_akun' => $kodePeran === 'siswa' ? 'siswa' : 'staf',
         ]);
         $peran = Peran::firstOrCreate(['kode' => $kodePeran], ['nama' => ucfirst($kodePeran)]);
         $akun->peran()->attach($peran->id);

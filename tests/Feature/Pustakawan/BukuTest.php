@@ -221,7 +221,9 @@ class BukuTest extends TestCase
             return $buku;
         };
         $persis = $buatBuku('Petualang', $kategori);
-        $sebagian = $buatBuku('Kisah Petualang', $kategori);
+        $sebagian = $buatBuku('Kisah: Perjalanan Panjang Sang Petualang', $kategori);
+        $awalan = $buatBuku('Petualangan di Hutan', $kategori);
+        $akidah = $buatBuku('Akidah Siswa terhadap Guru', $kategori, penulis: 'Muhammad Ramadhan');
         $typo = $buatBuku('Petualeng', $kategori);
         $bedaStatus = $buatBuku('Petualang Aktif', $kategori, 'aktif');
         $bedaKategori = $buatBuku('Petualang Lain', $kategoriLain);
@@ -239,11 +241,22 @@ class BukuTest extends TestCase
             ->assertDontSee($judul($bedaStatus), false)->assertDontSee($judul($bedaKategori), false)
             ->assertDontSee($judul($tidakCocok), false)->assertDontSee('<html', false);
 
-        foreach (['petualagn', 'petualangg', 'petualan', 'petualng', 'petualanx'] as $kata) {
-            $cari($kata)->assertOk()->assertSee($judul($persis), false);
+        foreach (['petualagn', 'petualangg', 'petualan', 'petualng', 'petualamg'] as $kata) {
+            $cari($kata)->assertOk()
+                ->assertSee($judul($persis), false)
+                ->assertSee($judul($awalan), false);
         }
+        $cari('KISAH: perjalanan panjang sang petualagn')->assertOk()
+            ->assertSee($judul($sebagian), false)
+            ->assertDontSee($judul($persis), false);
+        $cari('petualang di hutan')->assertOk()->assertSee($judul($awalan), false);
+        $cari('akidah siswa tr')->assertOk()->assertSee($judul($akidah), false);
+        $cari('muhammad rm')->assertOk()->assertSee($judul($akidah), false);
+        $cari('pEtUaL')->assertOk()->assertSee($judul($persis), false)->assertSee($judul($sebagian), false);
+        $cari('NAFISA')->assertOk()->assertSee($judul($persis), false)->assertDontSee($judul($tidakCocok), false);
         $cari('fisa')->assertOk()->assertSee($judul($persis), false)->assertDontSee($judul($tidakCocok), false);
         $cari('nafias')->assertOk()->assertSee($judul($persis), false);
+        $cari('zzzzzzzzzz')->assertOk()->assertSee('Buku Tidak Ditemukan');
         $cari('   ')->assertOk()->assertSee($judul($tidakCocok), false)->assertDontSee($judul($bedaStatus), false);
         $this->get($url)->assertOk()->assertSee($judul($bedaKategori), false)->assertSee($judul($bedaStatus), false);
 

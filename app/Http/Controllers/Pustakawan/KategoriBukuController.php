@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pustakawan;
 
 use App\Http\Controllers\Controller;
 use App\Models\KategoriBuku;
+use App\Support\PencarianPustakawan;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
@@ -27,16 +28,7 @@ class KategoriBukuController extends Controller
             ->when(isset($filter['status']), fn ($query) => $query->where('aktif', $filter['status'] === 'active'));
 
         $kata = trim($filter['q'] ?? '');
-        if ($kata !== '') {
-            $pola = '%'.addcslashes($kata, '\\%_').'%';
-            $typo = $this->polaTypo($kata);
-            $kategori->where(function ($query) use ($pola, $typo): void {
-                $query->whereLike('nama', $pola);
-                if ($typo !== null) {
-                    $query->orWhereRaw('nama ~* ?', [$typo]);
-                }
-            })->orderByRaw('CASE WHEN lower(nama) = lower(?) THEN 0 WHEN nama ILIKE ? THEN 1 ELSE 2 END', [$kata, $pola]);
-        }
+        PencarianPustakawan::terapkan($kategori, $kata, 'nama');
 
         $data = [
             'kategoriBuku' => $kategori
@@ -56,31 +48,6 @@ class KategoriBukuController extends Controller
         return response()->view('perpustakaan.kategori-buku', $data + [
             'totalAktif' => KategoriBuku::where('aktif', true)->count(),
         ])->header('Vary', 'X-Category-List-Fragment');
-    }
-
-    private function polaTypo(string $kata): ?string
-    {
-        if (! preg_match('/\A\p{L}{4,32}\z/u', $kata)) {
-            return null;
-        }
-
-        $huruf = mb_str_split($kata);
-        $varian = [$kata.'[[:alpha:]]'];
-        // Awalan yang panjang boleh kurang hingga dua huruf di akhir, khusus untuk typo pertukaran.
-        $akhiran = count($huruf) >= 8 ? '[[:alpha:]]{0,2}' : '';
-
-        foreach ($huruf as $i => $karakter) {
-            $awal = implode('', array_slice($huruf, 0, $i));
-            $sisa = implode('', array_slice($huruf, $i + 1));
-            $varian[] = $awal.$sisa;
-            $varian[] = $awal.'[[:alpha:]]'.$sisa;
-            $varian[] = $awal.'[[:alpha:]]'.$karakter.$sisa;
-            if (isset($huruf[$i + 1]) && $karakter !== $huruf[$i + 1]) {
-                $varian[] = $awal.$huruf[$i + 1].$karakter.implode('', array_slice($huruf, $i + 2)).$akhiran;
-            }
-        }
-
-        return '\\m(?:'.implode('|', array_unique($varian)).')\\M';
     }
 
     public function store(Request $request): RedirectResponse

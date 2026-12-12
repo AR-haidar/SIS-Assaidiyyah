@@ -32,9 +32,12 @@
         @foreach ($announcementTabs as $tab)
             @php
                 $tabVal = $tab['value'] ?? 'all';
-                $isActiveTab = request('status', '') === '' ? $loop->first : request('status') === $tabVal;
+                $isActiveTab = isset($announcementActiveTab)
+                    ? (string) $announcementActiveTab === (string) $tabVal
+                    : (request('status', '') === '' ? $loop->first : request('status') === $tabVal);
             @endphp
-            <button type="button" class="{{ $isActiveTab ? 'active' : '' }}" data-announcement-tab="{{ $tabVal }}">
+            <button type="button" class="{{ $isActiveTab ? 'active' : '' }}" data-announcement-tab="{{ $tabVal }}"
+                @isset($announcementActiveTab) aria-pressed="{{ $isActiveTab ? 'true' : 'false' }}" @endisset>
                 {{ $tab['label'] }} (<span data-announcement-tab-count>{{ $tab['count'] ?? 0 }}</span>)
             </button>
         @endforeach
@@ -49,6 +52,7 @@
                 <path d="m20 20-4-4" />
             </svg>
             <input type="search" name="search" value="{{ request('search', request('q', '')) }}"
+                @isset($announcementSearchMax) maxlength="{{ $announcementSearchMax }}" @endisset
                 placeholder="{{ $announcementSearch ?? 'Cari judul pengumuman atau kata kunci' }}">
         </label>
 
