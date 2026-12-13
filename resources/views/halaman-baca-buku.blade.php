@@ -17,23 +17,8 @@
         <div class="digital-reader-pdf-page" @if ($pdf) tabindex="0" aria-label="Area naskah PDF" @endif>
             @if ($pdf)
                 <p class="digital-reader-paper digital-reader-message" data-pdf-status role="status">Memuat naskah PDF…</p>
-                <div class="digital-reader-error" data-pdf-error hidden>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M10.25 4.5 2.6 18a1.5 1.5 0 0 0 1.3 2.25h16.2A1.5 1.5 0 0 0 21.4 18L13.75 4.5a2 2 0 0 0-3.5 0ZM12 9v4m0 3h.01" />
-                    </svg>
-                    <div role="alert">
-                        <strong>Gagal memuat buku</strong>
-                        <p>Buku tidak dapat dimuat. Silakan coba kembali.</p>
-                    </div>
-                    <button type="button" data-pdf-retry>Coba Lagi</button>
-                </div>
+                <x-reader-load-error format="pdf" data-pdf-error />
                 <canvas class="digital-reader-paper" data-pdf-canvas aria-label="Halaman PDF {{ $buku->judul }}" hidden></canvas>
-            @else
-                <div class="digital-reader-paper digital-reader-message">
-                    <x-landing-icon name="book" :size="29" />
-                    <p>Pembaca EPUB belum tersedia.</p>
-                </div>
             @endif
         </div>
 
