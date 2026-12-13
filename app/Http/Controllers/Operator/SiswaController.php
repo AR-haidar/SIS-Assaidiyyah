@@ -76,6 +76,7 @@ class SiswaController extends Controller
     {
         return view('operator.tambah-siswa', [
             'siswa' => new Siswa(['status_data' => StatusDataSiswa::Draft]),
+            'opsiStatusMasuk' => Referensi::query()->kelompok('status_masuk')->where('aktif', true)->orderBy('label')->pluck('label', 'id'),
             ...$this->dataFormulir(),
         ]);
     }

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <link rel="icon" href="{{ asset('images/logo-assaidiyyah.png') }}" type="image/png">
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title') - SIS MI Assa'idiyyah</title>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,8 +14,5 @@
         @include('humas.partials.sidebar')
         <main class="siswa-main operator-main humas-main">@yield('content')</main>
     </div>
-    <script>
-        document.getElementById('sidebarToggle')?.addEventListener('click', () => document.getElementById('humasSidebar')?.classList.toggle('collapsed'));
-    </script>
 </body>
 </html>

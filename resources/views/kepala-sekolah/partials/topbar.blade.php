@@ -16,7 +16,14 @@
             <span>Tahun Ajaran</span><span class="semester-badge">Semester Ganjil</span>
         </div>
         <div class="topbar-divider"></div>
-        <div class="topbar-user-info"><span class="topbar-user-role">Kepala Sekolah</span><span class="topbar-user-nip">NIP.NIP. 198204122010011008</span></div>
+        @php($pengguna = auth()->user())
+        <div class="topbar-user-info">
+            <strong>{{ $pengguna?->nama_tampil }}</strong>
+            <span>Kepala Sekolah</span>
+            @if (filled($nip = $pengguna?->pegawai?->nip))
+                <small class="ks-user-nip">NIP {{ $nip }}</small>
+            @endif
+        </div>
         <div class="topbar-avatar-box" title="Profil Kepala Sekolah">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
         </div>

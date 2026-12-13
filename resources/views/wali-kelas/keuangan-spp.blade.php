@@ -2,12 +2,13 @@
 <html lang="id">
 
 <head>
+    <link rel="icon" href="{{ asset('images/logo-assaidiyyah.png') }}" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Keuangan & Tagihan - SIS MI Assa'idiyyah</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/js/app.js'])
 </head>
 
@@ -58,12 +59,12 @@
                     <path d="M6 12v5c3 3 9 3 12 0v-5" />
                 </svg>
                 <span>Tahun Ajaran</span>
-                <span class="semester-badge">{{ $taAktif?->kode ?? 'Aktif' }}</span>
+                <span class="semester-badge">Semester Ganjil</span>
             </div>
             <div class="topbar-divider"></div>
             <div class="topbar-user-info">
-                <span class="topbar-user-role">Wali Kelas</span>
-                <span class="topbar-user-nip">NIP. {{ $pegawai?->nip ?? '—' }}</span>
+                <span class="topbar-user-role">{{ $pegawai?->nama_lengkap ?? auth()->user()?->nama_tampil ?? '—' }}</span>
+                <span class="topbar-user-nip">Wali Kelas{{ in_array(trim($rombelDiampu?->nama ?? ''), ['', '-', 'Kelas -'], true) ? '' : ' · ' . $rombelDiampu->nama }}</span>
             </div>
             <div class="topbar-avatar-box" title="{{ $pegawai?->nama_lengkap ?? 'Wali Kelas' }}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -133,22 +134,7 @@
                     Keuangan &amp; Tagihan
                 </a>
             </nav>
-            <div class="sidebar-footer">
-                <div class="sidebar-user-card">
-                    <div class="sidebar-user-avatar">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="8" r="4" />
-                            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="sidebar-user-name">{{ $pegawai?->nama_lengkap ?? 'Wali Kelas' }}</div>
-                        <div class="sidebar-user-meta">Kelas {{ $rombelDiampu?->nama ?? '-' }}</div>
-                    </div>
-                </div>
-            </div>
+            <x-sidebar-logout />
         </aside>
 
         <main class="siswa-main wali-main wali-finance-main">
@@ -214,8 +200,16 @@
                     </select>
                 </label>
                 <div class="wali-finance-filter-actions">
-                    <a href="{{ url('/wali-kelas/keuangan-spp') }}" class="wali-finance-reset"
-                        id="resetFinanceFilters">Reset</a>
+                    <a href="{{ url('/wali-kelas/keuangan-spp') }}" class="wali-finance-reset wali-filter-reset"
+                        id="resetFinanceFilters">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 3-6.7" />
+                            <path d="M3 4v5h5" />
+                        </svg>
+                        Reset
+                    </a>
                     <button type="submit" class="wali-finance-apply">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
                             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -245,7 +239,7 @@
                                 <th>Nama Siswa</th>
                                 <th>NISN</th>
                                 <th>Kelas</th>
-                                <th>Total Tagihan</th>
+                                <th class="wali-finance-amount">Total Tagihan</th>
                                 <th>Status Tagihan</th>
                             </tr>
                         </thead>
@@ -271,14 +265,14 @@
                                     <td><strong>{{ $siswaItem->nama_lengkap }}</strong></td>
                                     <td>{{ $siswaItem->nisn ?? '—' }}</td>
                                     <td>{{ $rombelDiampu?->nama ?? '-' }}</td>
-                                    <td>Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
+                                    <td class="wali-finance-amount">Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
                                     <td>
                                         @if ($semuaLunas)
-                                            <span>Lunas</span>
+                                            <span class="wali-bill-status is-paid">Lunas</span>
                                         @elseif ($adaMenunggu)
-                                            <span>Menunggu Verifikasi</span>
+                                            <span class="wali-bill-status is-pending">Menunggu Verifikasi</span>
                                         @else
-                                            <span>Belum Lunas</span>
+                                            <span class="wali-bill-status is-unpaid">Belum Lunas</span>
                                         @endif
                                     </td>
                                 </tr>
@@ -307,15 +301,7 @@
         </main>
     </div>
 
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('waliSidebar');
-        if (toggleBtn && sidebar) {
-            toggleBtn.addEventListener('click', function() {
-                sidebar.classList.toggle('collapsed');
-            });
-        }
-    </script>
+
 </body>
 
 </html>

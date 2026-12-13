@@ -55,7 +55,7 @@
             </label>
             <select name="aktif" aria-label="Filter visibilitas">
                 <option value="">Semua Visibilitas</option>
-                <option value="1" @selected(request('aktif') === '1')>Published / Aktif</option>
+                <option value="1" @selected(request('aktif') === '1')>Terbit / Aktif</option>
                 <option value="0" @selected(request('aktif') === '0')>Draf / Disembunyikan</option>
             </select>
             <button type="submit"><span aria-hidden="true">&#9661;</span> Terapkan Filter</button>
@@ -94,10 +94,10 @@
                             <td><strong>{{ $namaGuru }}</strong></td>
                             <td>{{ $profil->jabatan_tampil ?? '—' }}</td>
                             <td>{{ $profil->bio_singkat ?? '—' }}</td>
-                            <td>{{ $profil->aktif ?? ($profil->tampil ?? false) ? 'Published' : 'Draft' }}</td>
+                            <td>{{ $profil->aktif ?? ($profil->tampil ?? false) ? 'Terbit' : 'Draf' }}</td>
                             <td>
                                 <a href="{{ $urlEdit }}">Edit</a>
-                                <form method="POST" action="{{ $urlDestroy }}" class="inline">
+                                <form method="POST" action="{{ $urlDestroy }}" class="inline" data-confirm-dialog="hapus-profil-guru">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit">Hapus</button>
@@ -138,4 +138,7 @@
             </div>
         </section>
     </section>
+
+    <x-confirmation-dialog id="hapus-profil-guru" title="Hapus profil guru?"
+        message="Profil guru publik akan dihapus. Lanjutkan?" confirm-label="Hapus" cancel-label="Batal" tone="danger" />
 @endsection

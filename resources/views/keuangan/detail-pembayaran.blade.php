@@ -199,7 +199,7 @@
                     </header>
 
                     <form method="POST" action="{{ route('keuangan.pembayaran.verifikasi', $pembayaran) }}"
-                        class="space-y-3">
+                        class="space-y-3" data-submit-busy data-confirm-dialog="konfirmasi-setujui-pembayaran">
                         @csrf
                         <input type="hidden" name="status_verifikasi" value="disetujui">
                         <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-700">
@@ -209,7 +209,7 @@
                                 class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                         </label>
                         <button type="submit"
-                            class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition">
+                            class="action-button action-button--primary inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold">
                             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" aria-hidden="true">
@@ -222,17 +222,22 @@
 
                     <div class="border-t border-slate-100 pt-4">
                         <form method="POST" action="{{ route('keuangan.pembayaran.verifikasi', $pembayaran) }}"
-                            class="space-y-3">
+                            class="space-y-3" data-submit-busy data-confirm-dialog="konfirmasi-tolak-pembayaran" data-inline-validation>
                             @csrf
                             <input type="hidden" name="status_verifikasi" value="ditolak">
                             <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-700">
                                 <span>Alasan Penolakan / Revisi</span>
-                                <textarea name="alasan_penolakan" rows="2" required
+                                <textarea name="alasan_penolakan" rows="2" required maxlength="1000"
+                                    data-validation-error="alasan-penolakan-error"
+                                    data-required-message="Alasan penolakan wajib diisi."
+                                    aria-describedby="alasan-penolakan-error"
+                                    @error('alasan_penolakan') aria-invalid="true" @enderror
                                     placeholder="Tuliskan alasan penolakan atau catatan revisi..."
                                     class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600/20">{{ old('alasan_penolakan', $pembayaran->alasan_penolakan) }}</textarea>
                             </label>
+                            <x-form-field-message id="alasan-penolakan-error" :message="$errors->first('alasan_penolakan')" />
                             <button type="submit"
-                                class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 transition">
+                                class="action-button action-button--danger inline-flex w-full items-center justify-center gap-2 rounded-lg border border-rose-300 px-4 py-2.5 text-sm font-semibold">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -247,4 +252,15 @@
             </aside>
         </div>
     </section>
+    <x-confirmation-dialog
+        id="konfirmasi-setujui-pembayaran"
+        title="Setujui pembayaran?"
+        :message="'Pembayaran #'.$pembayaran->id.' atas nama '.($siswa?->nama_lengkap ?? '—').' sebesar Rp '.number_format((float) $pembayaran->nominal, 0, ',', '.').' akan disetujui. Status verifikasi tidak dapat diubah lagi.'"
+        confirm-label="Setujui Pembayaran" />
+    <x-confirmation-dialog
+        id="konfirmasi-tolak-pembayaran"
+        title="Tolak pembayaran?"
+        :message="'Pembayaran #'.$pembayaran->id.' atas nama '.($siswa?->nama_lengkap ?? '—').' sebesar Rp '.number_format((float) $pembayaran->nominal, 0, ',', '.').' akan ditolak dengan alasan yang diisi. Status verifikasi tidak dapat diubah lagi.'"
+        confirm-label="Tolak Pembayaran"
+        tone="danger" />
 @endsection

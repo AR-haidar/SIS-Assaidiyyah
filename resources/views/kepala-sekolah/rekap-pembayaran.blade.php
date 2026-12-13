@@ -13,9 +13,7 @@
             'per_kategori' => [],
         ];
         $perKategori = $ringkasan['per_kategori'] ?? [];
-        $urlIndex = \Illuminate\Support\Facades\Route::has('kepala.rekap-pembayaran.index')
-            ? route('kepala.rekap-pembayaran.index')
-            : url('/kepala-sekolah/rekap-pembayaran');
+        $urlIndex = route('kepala.rekap_pembayaran.index');
         $urlPdf = \Illuminate\Support\Facades\Route::has('kepala.rekap-pembayaran.pdf')
             ? route('kepala.rekap-pembayaran.pdf', request()->query())
             : url('/kepala-sekolah/rekap-pembayaran/pdf');
@@ -26,9 +24,9 @@
             <p>Rekap seluruh kategori tagihan siswa</p>
         </div>
         <a href="{{ $urlPdf }}" class="ks-outline-button">
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 0-2-2v-4" />
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
@@ -96,6 +94,7 @@
             </svg>
             Terapkan Filter
         </button>
+        <a href="{{ $urlIndex }}" class="ks-outline-button">Reset</a>
     </form>
 
     <section class="ks-payment-kpis">
@@ -109,7 +108,7 @@
         </article>
     </section>
 
-    <section class="ks-payment-kpis">
+    <section class="ks-payment-kpis ks-payment-kpis--categories">
         @foreach (['Infaq', 'Uang Buku', 'Wisata', 'Seragam', 'Tagihan Lainnya'] as $labelKat)
             @php $nominalKat = $perKategori[$labelKat] ?? null; @endphp
             <article>
@@ -163,7 +162,7 @@
                             <td>Rp {{ number_format((float) $realisasi, 0, ',', '.') }}</td>
                             <td>Rp {{ number_format((float) $tunggakan, 0, ',', '.') }}</td>
                             <td>{{ number_format((float) $rasio, 1) }}%</td>
-                            <td>{{ $statusLabel }}</td>
+                            <td><span class="ks-status {{ match ($statusLabel) { 'Tercapai' => 'ks-status--positive', 'Berjalan' => 'ks-status--warning', default => 'ks-status--neutral' } }}">{{ $statusLabel }}</span></td>
                         </tr>
                     @empty
                         <tr>

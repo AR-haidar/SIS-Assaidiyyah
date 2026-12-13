@@ -2,173 +2,14 @@
 <html lang="id">
 
 <head>
+    <link rel="icon" href="{{ asset('images/logo-assaidiyyah.png') }}" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk — SIS Assaidiyyah</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/css/login.css', 'resources/js/app.js'])
-    <style>
-        /* Penyesuaian alert validasi & responsif lintas ukuran layar */
-        .alert-error-box {
-            background-color: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #991b1b;
-            border-radius: 10px;
-            padding: 10px 14px;
-            font-size: 0.85rem;
-            line-height: 1.45;
-            margin-bottom: 16px;
-        }
-
-        .alert-status-box {
-            background-color: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-            border-radius: 10px;
-            padding: 10px 14px;
-            font-size: 0.85rem;
-            line-height: 1.45;
-            margin-bottom: 16px;
-        }
-
-        .field-error-text {
-            display: block;
-            color: #dc2626;
-            font-size: 0.78rem;
-            margin-top: 5px;
-            font-weight: 500;
-        }
-
-        .input-wrapper.is-invalid {
-            border-color: #ef4444 !important;
-        }
-
-        .btn-submit:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-        }
-
-        /* Tablet (<= 960px) */
-        @media (max-width: 960px) {
-            .login-main {
-                padding: 24px 16px;
-                align-items: flex-start;
-            }
-
-            .login-card {
-                flex-direction: column;
-                max-width: 540px;
-                width: 100%;
-                min-height: auto;
-            }
-
-            .panel-left,
-            .panel-right {
-                width: 100%;
-                max-width: 100%;
-            }
-
-            .panel-left {
-                padding: 28px 24px;
-            }
-
-            .panel-right {
-                min-height: auto;
-                padding: 28px 24px;
-            }
-
-            .panel-right-content {
-                padding: 0;
-            }
-        }
-
-        /* Mobile (<= 640px) */
-        @media (max-width: 640px) {
-            .login-topbar {
-                padding: 12px 16px;
-            }
-
-            .topbar-brand {
-                font-size: 0.9rem;
-            }
-
-            .topbar-help-btn span:last-child {
-                font-size: 0.8rem;
-            }
-
-            .login-main {
-                padding: 16px 12px;
-            }
-
-            .panel-left {
-                padding: 22px 16px;
-            }
-
-            .login-logo {
-                font-size: 1.15rem;
-            }
-
-            .login-logo span {
-                font-size: 0.82rem;
-            }
-
-            .input-wrapper input {
-                font-size: 16px;
-                /* Cegah auto-zoom pada iOS/Android */
-            }
-
-            .form-label-row {
-                flex-wrap: wrap;
-                gap: 4px;
-            }
-
-            .panel-right {
-                padding: 22px 16px;
-            }
-
-            .panel-tagline {
-                font-size: 1.15rem;
-            }
-
-            .panel-desc {
-                font-size: 0.82rem;
-            }
-
-            .panel-badges {
-                flex-wrap: wrap;
-                gap: 8px;
-            }
-
-            .login-bottombar {
-                flex-direction: column;
-                gap: 8px;
-                text-align: center;
-                padding: 14px 16px;
-            }
-
-            .bottombar-right {
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 6px;
-            }
-        }
-
-        /* Layar sangat kecil (<= 380px) */
-        @media (max-width: 380px) {
-            .tab-btn {
-                font-size: 0.8rem;
-                padding: 9px 8px;
-                gap: 5px;
-            }
-
-            .tab-icon svg {
-                width: 15px;
-                height: 15px;
-            }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    @vite('resources/css/login.css')
 </head>
 
 <body class="login-page">
@@ -181,16 +22,10 @@
          TOPBAR
          ======================== --}}
     <header class="login-topbar">
-        <div class="topbar-left">
-            <div class="logo-placeholder" title="Logo MI Assa'idiyyah">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                    <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                </svg>
-            </div>
+        <a class="topbar-left" href="{{ route('publik.beranda') }}" aria-label="Beranda MI Assa'idiyyah">
+            <img src="{{ asset('images/logo-assaidiyyah.png') }}" width="60" height="26" alt="">
             <span class="topbar-brand">MI ASSA'IDIYYAH</span>
-        </div>
+        </a>
         <div class="topbar-right">
             <a href="#helpdeskInfo" class="topbar-help-btn">
                 <span class="help-badge-icon">
@@ -219,10 +54,9 @@
             <div class="panel-left">
 
                 {{-- Tab Switch: Staf & Guru | Wali Murid --}}
-                <div class="tab-switch" data-active="{{ $tabAwal }}" id="tabSwitch">
-                    <div class="tab-indicator"></div>
-
+                <div class="tab-switch" data-active="{{ $tabAwal }}" id="tabSwitch" role="group" aria-label="Pilih jenis akun">
                     <button type="button" class="tab-btn {{ $tabAwal === 'staf' ? 'active' : '' }}" id="tabStaf"
+                        aria-pressed="{{ $tabAwal === 'staf' ? 'true' : 'false' }}"
                         onclick="switchTab('staf')">
                         <span class="tab-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
@@ -238,6 +72,7 @@
                     </button>
 
                     <button type="button" class="tab-btn {{ $tabAwal === 'wali' ? 'active' : '' }}" id="tabWali"
+                        aria-pressed="{{ $tabAwal === 'wali' ? 'true' : 'false' }}"
                         onclick="switchTab('wali')">
                         <span class="tab-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
@@ -258,7 +93,7 @@
                 {{-- Header --}}
                 <div class="login-header">
                     <div class="login-logo">
-                        <div id="loginTitle">Masuk Portal Tenaga Pendidik &amp; Staf</div>
+                        <h1 id="loginTitle">{{ $tabAwal === 'wali' ? 'Masuk Portal Orang Tua / Wali Murid' : 'Masuk Portal Tenaga Pendidik & Staf' }}</h1>
                         <span id="loginSubtitle">Silakan masukkan kredensial akun resmi Anda untuk mengelola
                             pembelajaran,
                             presensi, dan administrasi.</span>
@@ -287,7 +122,7 @@
                     <div class="form-group">
                         <div class="form-label-row">
                             <label class="form-label" for="username" id="usernameLabel">
-                                Masukkan Nama Pengguna
+                                {{ $tabAwal === 'wali' ? 'NISN Santri' : 'Nama Pengguna' }}
                             </label>
                         </div>
                         <div class="input-wrapper @error('username') is-invalid @enderror">
@@ -300,10 +135,11 @@
                                 </svg>
                             </span>
                             <input type="text" id="username" name="username" value="{{ old('username') }}"
-                                placeholder="Masukkan Nama Pengguna" autocomplete="username" required autofocus>
+                                placeholder="Masukkan Nama Pengguna" autocomplete="username" required
+                                @error('username') aria-invalid="true" aria-describedby="username-error" @enderror>
                         </div>
                         @error('username')
-                            <span class="field-error-text">{{ $message }}</span>
+                            <span class="field-error-text" id="username-error" role="status">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -324,9 +160,10 @@
                                 </svg>
                             </span>
                             <input type="password" id="password" name="password"
-                                placeholder="Masukkan kata sandi anda" autocomplete="current-password" required>
+                                placeholder="Masukkan kata sandi anda" autocomplete="current-password" required
+                                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
                             <button type="button" class="btn-eye" id="togglePassword"
-                                title="Lihat/sembunyikan kata sandi">
+                                aria-controls="password" aria-label="Tampilkan kata sandi atau PIN">
                                 <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                     stroke-linejoin="round">
@@ -344,7 +181,7 @@
                             </button>
                         </div>
                         @error('password')
-                            <span class="field-error-text">{{ $message }}</span>
+                            <span class="field-error-text" id="password-error" role="status">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -398,18 +235,19 @@
                  ======================== --}}
             <div class="panel-right">
 
-                <div class="panel-right-bg"></div>
+                <img class="school-photo" src="{{ asset("images/Login/MI Assa'idiyyah School Courtyard.png") }}" alt="">
                 <div class="panel-right-overlay"></div>
 
                 <div class="panel-right-content">
                     <p class="panel-tagline">
-                        Membentuk generasi qurani,<br>cerdas &amp; berakhlak mulia
+                        Membentuk Generasi Qur’ani,<br>Cerdas &amp; Berakhlak Mulia
                     </p>
                     <p class="panel-desc">
                         Sistem Informasi Madrasah Terpadu mengintegrasikan kurikulum Kemenag,
                         kurikulum nasional, Tahfidzul Qur'an, serta komunikasi orang tua
                         secara digital real-time.
                     </p>
+                    <div class="panel-divider"></div>
                     <div class="panel-badges">
                         <span class="panel-badge">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
@@ -439,31 +277,6 @@
         {{-- /login-card --}}
     </main>
 
-    {{-- ========================
-         BOTTOMBAR
-         ======================== --}}
-    <footer class="login-bottombar">
-        <div class="bottombar-left">
-            <span class="bottombar-icon" title="Koneksi Aman">
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                </svg>
-            </span>
-            <span class="bottombar-copy-icon">©</span>
-            <span>2026 MI Assa'idiyyah Cipanas</span>
-        </div>
-        <div class="bottombar-right">
-            <a href="#helpdeskInfo" class="bottombar-link">Kebijakan Privasi</a>
-            <span class="bottombar-dot">•</span>
-            <a href="#helpdeskInfo" class="bottombar-link">Panduan Penggunaan</a>
-            <span class="bottombar-dot">•</span>
-            <a href="#helpdeskInfo" class="bottombar-link">Bantuan Teknis</a>
-        </div>
-    </footer>
-
     <script>
         function switchTab(tab) {
             const wrap = document.getElementById('tabSwitch');
@@ -481,6 +294,8 @@
             const isiperingatan = document.getElementById('isiperingatan');
 
             wrap.setAttribute('data-active', tab);
+            btnStaf.setAttribute('aria-pressed', String(tab === 'staf'));
+            btnWali.setAttribute('aria-pressed', String(tab === 'wali'));
 
             if (tab === 'staf') {
                 btnStaf.classList.add('active');
@@ -489,7 +304,7 @@
                 loginTitle.textContent = 'Masuk Portal Tenaga Pendidik & Staf';
                 loginSubtitle.textContent =
                     'Silakan masukkan kredensial akun resmi Anda untuk mengelola pembelajaran, presensi, dan administrasi.';
-                usernameLabel.textContent = 'Masukkan Nama Pengguna';
+                usernameLabel.textContent = 'Nama Pengguna';
                 usernameInput.placeholder = 'Masukkan Nama Pengguna';
                 usernameInput.setAttribute('inputmode', 'text');
                 passwordLabel.textContent = 'Masukkan Kata Sandi Anda';
@@ -529,6 +344,7 @@
             toggleBtn.addEventListener('click', function() {
                 const isHidden = passwordInput.type === 'password';
                 passwordInput.type = isHidden ? 'text' : 'password';
+                toggleBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi atau PIN' : 'Tampilkan kata sandi atau PIN');
                 eyeOpen.style.display = isHidden ? 'none' : '';
                 eyeClosed.style.display = isHidden ? '' : 'none';
             });

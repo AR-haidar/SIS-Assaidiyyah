@@ -34,7 +34,7 @@
                 $tabVal = $tab['value'] ?? 'all';
                 $isActiveTab = request('status', '') === '' ? $loop->first : request('status') === $tabVal;
             @endphp
-            <button type="button" class="{{ $isActiveTab ? 'active' : '' }}" data-announcement-tab="{{ $tabVal }}">
+            <button type="button" class="{{ $isActiveTab ? 'active' : '' }}" data-announcement-tab="{{ $tabVal }}" aria-pressed="{{ $isActiveTab ? 'true' : 'false' }}">
                 {{ $tab['label'] }} (<span data-announcement-tab-count>{{ $tab['count'] ?? 0 }}</span>)
             </button>
         @endforeach

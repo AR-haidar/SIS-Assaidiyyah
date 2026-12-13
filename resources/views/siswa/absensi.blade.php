@@ -2,6 +2,7 @@
 <html lang="id">
 
 <head>
+    <link rel="icon" href="{{ asset('images/logo-assaidiyyah.png') }}" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Absensi Siswa — SIS MI Assa'idiyyah</title>
@@ -168,6 +169,7 @@
                     </div>
                 </div>
             </div>
+            <x-sidebar-logout />
         </aside>
 
         {{-- MAIN CONTENT --}}
@@ -337,7 +339,7 @@
                                     @endphp
                                     <tr>
                                         <td>{{ \Carbon\Carbon::parse($log->tanggal)->translatedFormat('d M Y') }}</td>
-                                        <td>{{ $labelStatus }}</td>
+                                        <td><span class="attendance-status {{ $kodeStatus }}">{{ $labelStatus }}</span></td>
                                         <td>{{ $log->keterangan ?: '—' }}</td>
                                     </tr>
                                 @endforeach
@@ -345,7 +347,7 @@
                         @endif
                     </table>
                     @if ($riwayatPresensi->isEmpty())
-                        <div class="abs-table-empty-area"></div>
+                        <p class="abs-table-empty-area">Belum ada catatan kehadiran untuk periode ini.</p>
                     @endif
                 </div>
             </div>
@@ -353,13 +355,7 @@
         </main>
     </div>
 
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('siswaSidebar');
-        toggleBtn.addEventListener('click', function() {
-            sidebar.classList.toggle('collapsed');
-        });
-    </script>
+
 </body>
 
 </html>

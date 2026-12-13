@@ -109,11 +109,12 @@
                                 <td>{{ $item->status?->label() ?? ucfirst($statusVal) }}</td>
                                 <td>
                                     <a href="{{ $urlEdit }}">Edit</a>
-                                    <form method="POST" action="{{ $urlDestroy }}" class="inline">
+                                    <form method="POST" action="{{ $urlDestroy }}" class="inline" data-confirm-dialog="hapus-pengumuman-{{ $item->id }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit">Hapus</button>
+                                        <button type="submit" class="action-button action-button--danger rounded-lg border border-rose-300 px-3 py-1.5 text-sm font-semibold">Hapus</button>
                                     </form>
+                                    <x-confirmation-dialog id="hapus-pengumuman-{{ $item->id }}" title="Hapus pengumuman?" :message="'Pengumuman “'.$item->judul.'” akan dihapus dari daftar pengumuman.'" confirm-label="Hapus Pengumuman" tone="danger" />
                                 </td>
                             </tr>
                         @empty

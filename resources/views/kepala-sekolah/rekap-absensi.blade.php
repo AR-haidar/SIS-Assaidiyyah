@@ -12,9 +12,7 @@
             'presensi_pendidik' => null,
             'hari_efektif' => null,
         ];
-        $urlIndex = \Illuminate\Support\Facades\Route::has('kepala.rekap-absensi.index')
-            ? route('kepala.rekap-absensi.index')
-            : url('/kepala-sekolah/rekap-absensi');
+        $urlIndex = route('kepala.rekap_absensi.index');
     @endphp
     <header class="ks-page-heading">
         <h1>Rekapitulasi Presensi MI Assaidiyyah</h1>
@@ -35,7 +33,7 @@
         </div>
         <div class="ks-attendance-filter-row">
             <label>
-                Periode Kalender <b>*</b>
+                <span>Periode Kalender <b>*</b></span>
                 <select name="periode" aria-label="Periode Kalender">
                     <option value="">Pilih periode</option>
                     @foreach ($daftarPeriode as $periode)
@@ -64,6 +62,7 @@
                 </svg>
                 Terapkan Filter
             </button>
+            <a href="{{ $urlIndex }}" class="ks-outline-button">Reset</a>
         </div>
     </form>
 

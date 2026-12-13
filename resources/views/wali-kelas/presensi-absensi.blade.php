@@ -2,12 +2,13 @@
 <html lang="id">
 
 <head>
+    <link rel="icon" href="{{ asset('images/logo-assaidiyyah.png') }}" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Presensi & Absensi - SIS MI Assa'idiyyah</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/js/app.js'])
 </head>
 
@@ -61,12 +62,12 @@
                     <path d="M6 12v5c3 3 9 3 12 0v-5" />
                 </svg>
                 <span>Tahun Ajaran</span>
-                <span class="semester-badge">{{ $semesterAktif ?? 'Semester Ganjil' }}</span>
+                <span class="semester-badge">Semester Ganjil</span>
             </div>
             <div class="topbar-divider"></div>
             <div class="topbar-user-info">
-                <span class="topbar-user-role">Wali Kelas</span>
-                <span class="topbar-user-nip">{{ auth()->user()?->nama_lengkap ?? 'NIP. 198204122010011008' }}</span>
+                <span class="topbar-user-role">{{ auth()->user()?->nama_lengkap ?? auth()->user()?->nama_tampil ?? '—' }}</span>
+                <span class="topbar-user-nip">Wali Kelas{{ in_array(trim($rombelAktif?->nama ?? ''), ['', '-', 'Kelas -'], true) ? '' : ' · ' . $rombelAktif->nama }}</span>
             </div>
             <div class="topbar-avatar-box" title="Profil Wali Kelas">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -137,22 +138,7 @@
                     Keuangan &amp; Tagihan
                 </a>
             </nav>
-            <div class="sidebar-footer">
-                <div class="sidebar-user-card">
-                    <div class="sidebar-user-avatar">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="8" r="4" />
-                            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="sidebar-user-name">Wali Kelas</div>
-                        <div class="sidebar-user-meta">Kelas {{ $rombelAktif?->nama ?? '-' }}</div>
-                    </div>
-                </div>
-            </div>
+            <x-sidebar-logout />
         </aside>
 
         <main class="siswa-main wali-main wali-attendance-main">
@@ -163,11 +149,10 @@
             </header>
 
             <form method="GET" action="{{ url('/wali-kelas/presensi-absensi') }}"
-                class="flex flex-wrap items-end gap-3 mb-5 bg-white border border-slate-200 rounded-xl p-4">
+                class="wali-attendance-filter" aria-label="Filter rekap kehadiran">
                 <div>
-                    <label for="bulan" class="block text-xs font-semibold text-slate-600 mb-1">Bulan</label>
-                    <select id="bulan" name="bulan"
-                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800">
+                    <label for="bulan">Bulan</label>
+                    <select id="bulan" name="bulan">
                         <option value="">Semua Bulan</option>
                         @foreach (['01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April', '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus', '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'] as $kodeBulan => $namaBulan)
                             <option value="{{ $kodeBulan }}" @selected($bulanTerpilih === $kodeBulan)>{{ $namaBulan }}
@@ -176,15 +161,22 @@
                     </select>
                 </div>
                 <div>
-                    <label for="tahun" class="block text-xs font-semibold text-slate-600 mb-1">Tahun</label>
+                    <label for="tahun">Tahun</label>
                     <input id="tahun" type="number" name="tahun" value="{{ $tahunTerpilih }}"
-                        min="2020" max="2035"
-                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 w-28">
+                        min="2020" max="2035">
                 </div>
-                <button type="submit"
-                    class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
-                    Terapkan Filter
-                </button>
+                <div class="wali-attendance-actions">
+                    <a href="{{ url('/wali-kelas/presensi-absensi') }}" class="wali-filter-reset">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 3-6.7" />
+                            <path d="M3 4v5h5" />
+                        </svg>
+                        Reset
+                    </a>
+                    <button type="submit" class="wali-attendance-apply">Terapkan Filter</button>
+                </div>
             </form>
 
             <section class="wali-attendance-stats" aria-label="Ringkasan kehadiran kelas">
@@ -249,35 +241,19 @@
                     </div>
                     @if ($rekapSiswa->isEmpty())
                         <div class="wali-attendance-empty">
-                            <strong>Belum Ada Data Rekapitulasi Terpilih</strong>
-                            <p>Pilih rentang bulan untuk mengkalkulasi kehadiran siswa<br
-                                    class="attendance-desktop-break"> kelas binaan secara menyeluruh.</p>
+                            <strong>Belum ada rekap kehadiran kelas</strong>
+                            <p>Coba pilih bulan atau tahun lain.</p>
                         </div>
                     @endif
                     <footer class="wali-attendance-pagination">
-                        <span>Menampilkan {{ $rekapSiswa->count() }} dari {{ $rekapSiswa->count() }} data</span>
-                        <nav aria-label="Navigasi halaman tabel">
-                            <button type="button" aria-label="Halaman pertama" disabled>|<< /button>
-                                    <button type="button" aria-label="Halaman sebelumnya" disabled>
-                                        << /button>
-                                            <span class="current-page">1</span>
-                                            <button type="button" aria-label="Halaman selanjutnya"
-                                                disabled>></button>
-                                            <button type="button" aria-label="Halaman terakhir" disabled>>|</button>
-                        </nav>
+                        <span>Menampilkan {{ $rekapSiswa->count() }} data kehadiran</span>
                     </footer>
                 </section>
             </div>
         </main>
     </div>
 
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('waliSidebar');
-        toggleBtn.addEventListener('click', function() {
-            sidebar.classList.toggle('collapsed');
-        });
-    </script>
+
 </body>
 
 </html>

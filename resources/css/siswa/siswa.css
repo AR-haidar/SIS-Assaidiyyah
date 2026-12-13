@@ -228,6 +228,12 @@ body.siswa-page {
     width: 0;
     overflow: hidden;
     border-right: none;
+    visibility: hidden;
+}
+
+.sidebar-toggle-btn:focus-visible {
+    outline: 2px solid #206bc7;
+    outline-offset: 3px;
 }
 
 .sidebar-nav {
@@ -596,10 +602,11 @@ body.siswa-page {
     line-height: 1;
 }
 
-.presensi-stat-item.hadir .presensi-stat-value { color: #059669; }
-.presensi-stat-item.izin .presensi-stat-value { color: #d97706; }
-.presensi-stat-item.sakit .presensi-stat-value { color: #206BC7; }
-.presensi-stat-item.alpa .presensi-stat-value { color: #dc2626; }
+.siswa-main .hadir { --attendance-color: #047857; }
+.siswa-main .izin { --attendance-color: #1d4ed8; }
+.siswa-main .sakit { --attendance-color: #b45309; }
+.siswa-main .alpa { --attendance-color: #b91c1c; }
+.presensi-stat-item :is(.presensi-stat-label, .presensi-stat-value) { color: var(--attendance-color); }
 
 /* Kotak Progress Kehadiran */
 .presensi-progress-box {
@@ -992,4 +999,144 @@ body.siswa-page {
 
 .sidebar-home-link svg {
     flex-shrink: 0;
+}
+
+body.siswa-page .siswa-main {
+    min-width: 0;
+}
+
+body.siswa-page :is(.siswa-main, .siswa-sidebar, .siswa-topbar) :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid #206bc7;
+    outline-offset: 2px;
+}
+
+.siswa-page .siswa-main h1 {
+    font-size: clamp(26px, 2.5vw, 36px) !important;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    overflow-wrap: anywhere;
+}
+
+.siswa-page .siswa-main :is(h2, .card-section-title, .abs-table-title) {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.siswa-page .siswa-main h3 {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.siswa-page .siswa-main :is(.wali-stat-card, .keuangan-status-card, .perpustakaan-summary-card) h2 {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.siswa-page .siswa-main :is(p, td) {
+    line-height: 1.6;
+}
+
+.siswa-page .siswa-main :is(th, td) {
+    font-size: 13px;
+}
+
+.siswa-page .siswa-main :is(small, .shared-announcement-stats article > span, .shared-announcement-empty > p, .card-section-sub, .field-key, .spp-field-key) {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.siswa-page .siswa-main :is(.shared-announcement-stats article > strong, .presensi-stat-value, .wali-stat-card > p, .wali-attendance-stat-card > p, .abs-stat-value-text) {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.siswa-page .siswa-main :is(.dashboard-two-col, .identitas-data-grid) {
+    min-width: 0;
+}
+
+.siswa-page .siswa-main :is(.dashboard-two-col, .identitas-data-grid) > * {
+    min-width: 0;
+}
+
+.siswa-page .siswa-main :is(.field-value, .spp-field-value, .shared-announcement-item) {
+    overflow-wrap: anywhere;
+}
+
+.siswa-page .siswa-main :is(.announcement-table-scroll, .operator-table-scroll, .operator-teacher-table-scroll, .operator-student-table-scroll, .operator-announcement-table-scroll, .keuangan-table-scroll, .keuangan-payment-table-scroll, .ks-table-scroll, .guru-table-scroll, .wali-table-scroll, .wali-data-table-scroll, .wali-attendance-table-scroll, .wali-finance-table-scroll, .perpustakaan-book-table-scroll, .perpustakaan-category-table-scroll, .spp-table-container, .abs-table-container) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+}
+
+.siswa-page .siswa-main thead th {
+    line-height: 1.4;
+    padding-block: 12px;
+}
+
+.siswa-page .siswa-main tbody td {
+    vertical-align: middle;
+}
+
+@media (max-width: 768px) {
+    .siswa-page .card-identitas-body {
+        flex-wrap: wrap;
+    }
+    .siswa-page .identitas-data-grid {
+        flex-basis: 100%;
+    }
+    .siswa-page .identitas-field {
+        border-right: 0;
+        border-bottom: 1px solid #dfe7f1;
+    }
+    .siswa-page .identitas-field:nth-child(odd) {
+        border-right: 1px solid #dfe7f1;
+    }
+    .siswa-page .identitas-field:nth-last-child(-n+2) {
+        border-bottom: 0;
+    }
+    .siswa-page .presensi-stat-item:nth-child(2) {
+        border-right: 0;
+    }
+    .siswa-page .presensi-stat-item:nth-child(-n+2) {
+        border-bottom: 1px solid #edf3fa;
+    }
+}
+
+@media (max-width: 480px) {
+    .siswa-page .identitas-field:nth-child(n) {
+        border-right: 0;
+        border-bottom: 1px solid #dfe7f1;
+    }
+    .siswa-page .identitas-field:last-child {
+        border-bottom: 0;
+    }
+    .siswa-page :is(.dashboard-header-right, .progress-header, .progress-footer, .spp-actions, .pengumuman-header, .pengumuman-footer) {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .siswa-page .spp-row-two {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.siswa-page .siswa-main thead th {
+    font-weight: 700;
+}
+
+.siswa-page .siswa-main tbody td {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+    body.siswa-page .siswa-main h1 {
+        font-size: clamp(22px, 5vw, 28px) !important;
+        overflow-wrap: anywhere;
+    }
+    .dashboard-header, .card-section-header, .presensi-info-row {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
 }

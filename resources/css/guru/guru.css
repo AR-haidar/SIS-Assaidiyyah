@@ -1,605 +1,115 @@
-/* Tema role Guru */
-.guru-page {
-     font-family: 'Inter', sans-serif;
-     background: #f5f8fc;
-     color: #206BC7;
-
-}
-.guru-main {
-     width: 100%;
-     min-width: 0;
-     padding: 24px 16px 40px;
-     color: #206BC7;
-
-}
-.guru-page-heading {
-     margin-bottom: 16px;
-
-}
-.guru-page-heading h1 {
-     color: #206BC7;
-     font-size: 24px;
-     line-height: 1.25;
-     font-weight: 400;
-     letter-spacing: -.35px;
-
-}
-.guru-page-heading p {
-     margin-top: 12px;
-     color: #536b89;
-     font-size: 10px;
-
-}
-.guru-dashboard-stats {
-     display: grid;
-     grid-template-columns: repeat(4,minmax(0,1fr));
-     gap: 10px;
-     margin-bottom: 24px;
-
-}
-.guru-dashboard-stats article {
-     min-height: 78px;
-     padding: 11px 12px;
-     border: 1px solid #dfe7f1;
-     border-radius: 7px;
-     background: #fff;
-
-}
-.guru-dashboard-stats article span {
-     display: block;
-     min-height: 27px;
-     color: #7185a1;
-     font-size: 8px;
-     line-height: 1.35;
-     letter-spacing: .25px;
-
-}
-.guru-dashboard-stats article strong {
-     display: block;
-     margin-top: 3px;
-     color: #206BC7;
-     font-size: 20px;
-     line-height: 1;
-     font-weight: 400;
-
-}
-.guru-dashboard-stats article small {
-     font-size: 10px;
-     font-weight: 400;
-
-}
-.guru-shortcuts {
-     display: grid;
-     grid-template-columns: repeat(2,minmax(0,1fr));
-     gap: 12px;
-
-}
-.guru-shortcut-card {
-     min-height: 154px;
-     padding: 15px;
-     border: 1px solid #dfe7f1;
-     border-radius: 7px;
-     background: #fff;
-     box-shadow: 0 1px 2px rgba(32,107,199,.03);
-
-}
-.guru-shortcut-icon {
-     width: 25px;
-     height: 25px;
-     display: flex;
-     align-items: center;
-     justify-content: center;
-     border-radius: 3px;
-     background: #eaf2ff;
-     color: #206BC7;
-
-}
-.guru-shortcut-card h2 {
-     margin-top: 8px;
-     color: #206BC7;
-     font-size: 10px;
-     font-weight: 400;
-
-}
-.guru-shortcut-card p {
-     min-height: 32px;
-     margin: 7px 0 10px;
-     color: #7185a1;
-     font-size: 9px;
-     line-height: 1.5;
-
-}
-.guru-shortcut-card > a {
-     min-height: 26px;
-     padding: 0 10px;
-     display: inline-flex;
-     align-items: center;
-     gap: 5px;
-     border-radius: 2px;
-     background: #206BC7;
-     color: #fff;
-     font-size: 9px;
-     text-decoration: none;
-
-}
-.guru-shortcut-card > a:hover, .guru-filter-button:hover {
-     background: #1956a3;
-
-}
-/* Profile */
-.guru-profile-page .guru-page-heading {
-     margin-bottom: 14px;
-
-}
-.guru-profile-layout {
-     display: grid;
-     grid-template-columns: 147px minmax(0,1fr);
-     align-items: start;
-     gap: 14px;
-
-}
-.guru-profile-card {
-     min-height: 421px;
-     padding: 14px;
-     border: 1px solid #dfe7f1;
-     border-radius: 7px;
-     background: #fff;
-
-}
-.guru-photo-placeholder {
-     min-height: 121px;
-     margin-bottom: 10px;
-     padding: 10px 5px;
-     display: flex;
-     flex-direction: column;
-     align-items: center;
-     justify-content: center;
-     background: #f5f8fc;
-     text-align: center;
-
-}
-.guru-photo-placeholder > span {
-     width: 40px;
-     height: 40px;
-     margin-bottom: 6px;
-     display: flex;
-     align-items: center;
-     justify-content: center;
-     border-radius: 8px;
-     background: #eaf2ff;
-     color: #206BC7;
-
-}
-.guru-photo-placeholder strong {
-     color: #206BC7;
-     font-size: 9px;
-     font-weight: 400;
-
-}
-.guru-photo-placeholder small {
-     margin-top: 3px;
-     color: #7185a1;
-     font-size: 8px;
-     line-height: 1.4;
-
-}
-.guru-profile-summary {
-     min-height: 43px;
-     margin-top: 9px;
-     padding: 7px 6px;
-     display: flex;
-     flex-direction: column;
-     justify-content: center;
-     background: #f5f8fc;
-     text-align: center;
-
-}
-.guru-profile-summary span {
-     color: #7185a1;
-     font-size: 8px;
-     line-height: 1.35;
-
-}
-.guru-profile-summary strong {
-     color: #206BC7;
-     font-size: 9px;
-     font-weight: 400;
-
-}
-.guru-profile-details {
-     display: flex;
-     flex-direction: column;
-     gap: 14px;
-
-}
-.guru-profile-section {
-     padding: 14px;
-     border: 1px solid #dfe7f1;
-     border-radius: 7px;
-     background: #fff;
-
-}
-.guru-profile-section > h2 {
-     min-height: 31px;
-     margin-bottom: 10px;
-     padding: 8px 10px;
-     border-radius: 3px;
-     background: #f5f8fc;
-     color: #206BC7;
-     font-size: 9px;
-     font-weight: 400;
-
-}
-.guru-profile-fields {
-     display: grid;
-     grid-template-columns: repeat(2,minmax(0,1fr));
-     gap: 10px;
-
-}
-.guru-profile-fields article {
-     min-height: 39px;
-     padding: 7px 10px;
-     display: flex;
-     flex-direction: column;
-     justify-content: center;
-     border-radius: 3px;
-     background: #f5f8fc;
-
-}
-.guru-profile-fields article span {
-     color: #7185a1;
-     font-size: 8px;
-     line-height: 1.4;
-
-}
-.guru-profile-fields article strong {
-     color: #206BC7;
-     font-size: 9px;
-     font-weight: 400;
-
-}
-.guru-profile-fields .guru-field-wide {
-     grid-column: 1 / -1;
-
-}
-/* Rekap absensi */
-.guru-attendance-page .guru-page-heading {
-     margin-bottom: 14px;
-
-}
-.guru-attendance-filter {
-     margin-bottom: 10px;
-     padding: 13px 14px;
-     display: grid;
-     grid-template-columns: repeat(3,minmax(0,1fr)) 142px;
-     align-items: end;
-     gap: 12px;
-     border: 1px solid #dfe7f1;
-     border-radius: 7px;
-     background: #fff;
-
-}
-.guru-attendance-filter label {
-     display: flex;
-     flex-direction: column;
-     gap: 5px;
-     color: #536b89;
-     font-size: 8px;
-
-}
-.guru-attendance-filter select {
-     width: 100%;
-     height: 28px;
-     padding: 0 8px;
-     border: 0;
-     border-radius: 3px;
-     background: #f5f8fc;
-     color: #7185a1;
-     font: inherit;
-     font-size: 8px;
-
-}
-.guru-filter-button {
-     min-height: 28px;
-     display: inline-flex;
-     align-items: center;
-     justify-content: center;
-     gap: 5px;
-     border: 0;
-     border-radius: 3px;
-     background: #206BC7;
-     color: #fff;
-     font: inherit;
-     font-size: 8px;
-     cursor: pointer;
-
-}
-.guru-attendance-stats {
-     display: grid;
-     grid-template-columns: repeat(4,minmax(0,1fr));
-     gap: 9px;
-     margin-bottom: 10px;
-
-}
-.guru-attendance-stats article {
-     min-height: 70px;
-     padding: 10px;
-     border: 1px solid #dfe7f1;
-     border-radius: 7px;
-     background: #fff;
-
-}
-.guru-attendance-stats article > div {
-     display: flex;
-     align-items: center;
-     justify-content: space-between;
-     gap: 5px;
-
-}
-.guru-attendance-stats article > div span {
-     color: #7185a1;
-     font-size: 8px;
-
-}
-.guru-stat-icon {
-     width: 19px;
-     height: 19px;
-     display: inline-flex;
-     align-items: center;
-     justify-content: center;
-     border-radius: 3px;
-     background: #eaf2ff;
-     color: #206BC7;
-     font-size: 9px;
-     font-style: normal;
-
-}
-.guru-attendance-stats article > strong {
-     display: block;
-     margin-top: 4px;
-     color: #206BC7;
-     font-size: 12px;
-     font-weight: 400;
-
-}
-.guru-attendance-stats article > small {
-     display: block;
-     margin-top: 3px;
-     color: #7185a1;
-     font-size: 8px;
-
-}
-.guru-attendance-table-card {
-     overflow: hidden;
-     border: 1px solid #dfe7f1;
-     border-radius: 7px;
-     background: #fff;
-
-}
-.guru-attendance-table-heading {
-     min-height: 47px;
-     padding: 0 15px;
-     display: flex;
-     align-items: center;
-     justify-content: space-between;
-     gap: 10px;
-
-}
-.guru-attendance-table-heading h2 {
-     color: #206BC7;
-     font-size: 10px;
-     font-weight: 400;
-
-}
-.guru-attendance-table-heading span {
-     padding: 5px 8px;
-     border-radius: 3px;
-     background: #f5f8fc;
-     color: #7185a1;
-     font-size: 8px;
-
-}
-.guru-table-scroll {
-     overflow-x: auto;
-
-}
-.guru-attendance-table {
-     width: 100%;
-     border-collapse: collapse;
-     text-align: left;
-
-}
-.guru-attendance-table thead {
-     background: #f5f8fc;
-
-}
-.guru-attendance-table th {
-     height: 35px;
-     padding: 0 14px;
-     color: #206BC7;
-     font-size: 8px;
-     font-weight: 400;
-     letter-spacing: .3px;
-     text-transform: uppercase;
-     white-space: nowrap;
-
-}
-.guru-attendance-empty {
-     min-height: 136px;
-     padding: 22px 12px;
-     display: flex;
-     flex-direction: column;
-     align-items: center;
-     justify-content: center;
-     text-align: center;
-
-}
-.guru-attendance-empty strong {
-     color: #206BC7;
-     font-size: 9px;
-     font-weight: 400;
-
-}
-.guru-attendance-empty p {
-     margin-top: 6px;
-     color: #7185a1;
-     font-size: 9px;
-     line-height: 1.55;
-
-}
-@media (max-width: 900px) {
-     .guru-profile-layout {
-         grid-template-columns: 130px minmax(0,1fr);
-
-    }
-    .guru-attendance-filter {
-         grid-template-columns: repeat(2,minmax(0,1fr));
-
-    }
-}
-@media (max-width: 700px) {
-     .guru-main {
-         padding: 22px 14px 32px;
-
-    }
-    .guru-dashboard-stats, .guru-attendance-stats {
-         grid-template-columns: repeat(2,minmax(0,1fr));
-
-    }
-    .guru-profile-layout {
-         grid-template-columns: 1fr;
-
-    }
-    .guru-profile-card {
-         min-height: 0;
-         display: grid;
-         grid-template-columns: repeat(2,minmax(0,1fr));
-         gap: 8px;
-
-    }
-    .guru-photo-placeholder {
-         grid-row: span 3;
-         margin: 0;
-
-    }
-    .guru-profile-summary {
-         margin: 0;
-
-    }
-    .guru-profile-table {
-         min-width: 650px;
-
-    }
-    .guru-attendance-table {
-         min-width: 620px;
-
-    }
-}
-@media (max-width: 480px) {
-     .guru-page-heading h1 {
-         font-size: 21px;
-
-    }
-    .guru-shortcuts {
-         grid-template-columns: 1fr;
-
-    }
-    .guru-attendance-filter {
-         grid-template-columns: 1fr;
-
-    }
-    .guru-profile-fields {
-         grid-template-columns: 1fr;
-
-    }
-    .guru-profile-fields .guru-field-wide {
-         grid-column: auto;
-
-    }
-    .guru-desktop-break {
-         display: none;
-
-    }
-}
-.guru-stat-icon svg {
-     display: block;
-
-}
-
-/* Consistent readable scale for the Guru role. */
-.guru-page :is(p,span,small,label,button,a,th,td,input,select,textarea){font-size:12px!important}
-.guru-page .guru-page-heading h1{font-size:24px!important;line-height:1.25}
-.guru-page .guru-page-heading p{margin-top:7px;font-size:14px!important;line-height:1.5}
-.guru-page .guru-dashboard-stats article{min-height:88px;padding:14px 16px;border-radius:9px}
-.guru-page .guru-dashboard-stats article span{min-height:32px;font-size:11px!important;line-height:1.4;letter-spacing:.3px}
-.guru-page .guru-dashboard-stats article strong{margin-top:5px;font-size:22px;line-height:1.1}
-.guru-page .guru-dashboard-stats article small{font-size:11px!important}
-.guru-page .guru-shortcuts{gap:16px}
-.guru-page .guru-shortcut-card{min-height:190px;padding:21px;border-radius:10px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:0 3px 10px rgba(32,107,199,.055)}
-.guru-page .guru-shortcut-icon{width:44px;height:44px;border-radius:10px}
-.guru-page .guru-shortcut-icon svg{width:22px;height:22px}
-.guru-page .guru-shortcut-card h2{margin:14px 0 0;font-size:16px!important;line-height:1.4;font-weight: 400}
-.guru-page .guru-shortcut-card p{min-height:0;margin:7px 0 16px;font-size:13px!important;line-height:1.55}
-.guru-page .guru-shortcut-card>a{min-height:40px;margin-top:auto;padding:0 15px;gap:8px;border-radius:7px;background:#206BC7;font-size:12px!important;font-weight: 400;box-shadow:0 2px 5px rgba(32,107,199,.16);transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
-.guru-page .guru-shortcut-card>a svg{width:15px;height:15px}
-.guru-page .guru-shortcut-card>a:hover{background:#1956a3;transform:translateY(-1px);box-shadow:0 4px 9px rgba(32,107,199,.2)}
-.guru-page .dashboard-announcement-panel>h2{font-size:16px!important}
-.guru-page .shared-announcement-tabs button{font-size:12px!important}
-.guru-page .shared-announcement-search input,.guru-page .shared-announcement-filters select,.guru-page .shared-announcement-filter-button{font-size:12px!important}
-.guru-page .shared-announcement-empty>strong{font-size:15px!important}
-.guru-page .shared-announcement-empty>p{font-size:13px!important}
-@media(max-width:700px){.guru-page .guru-shortcut-card{min-height:178px;padding:17px}}
-@media(max-width:480px){.guru-page .guru-shortcut-card{min-height:0}.guru-page .guru-page-heading h1{font-size:22px!important}}
-
-/* Guru profile: clearer hierarchy and more room for identity details. */
-.guru-profile-page .guru-page-heading{margin-bottom:20px}
-.guru-profile-page .guru-page-heading h1{font-size:27px!important}
-.guru-profile-layout{grid-template-columns:250px minmax(0,1fr);gap:18px}
-.guru-profile-card{min-height:0;padding:18px;border-radius:10px;box-shadow:0 2px 8px rgba(32,107,199,.045)}
-.guru-photo-placeholder{min-height:172px;margin-bottom:14px;padding:16px;border-radius:8px;background:#f5f8fc}
-.guru-photo-placeholder>span{width:58px;height:58px;margin-bottom:10px;border-radius:15px}
-.guru-photo-placeholder>span svg{width:30px;height:30px}
-.guru-photo-placeholder strong{font-size:14px!important;font-weight: 400}
-.guru-photo-placeholder small{font-size:12px!important;line-height:1.5}
-.guru-profile-summary{min-height:64px;margin-top:10px;padding:10px;border:1px solid #e7edf5;border-radius:7px;text-align:left}
-.guru-profile-summary span{font-size:11px!important;line-height:1.4}
-.guru-profile-summary strong{margin-top:3px;font-size:14px!important;font-weight: 400}
-.guru-profile-details{gap:16px}
-.guru-profile-section{padding:18px;border-radius:10px;box-shadow:0 2px 8px rgba(32,107,199,.045)}
-.guru-profile-section>h2{min-height:42px;margin-bottom:14px;padding:11px 14px;border-radius:6px;font-size:14px!important;font-weight: 400}
-.guru-profile-fields{gap:12px}
-.guru-profile-fields article{min-height:60px;padding:11px 14px;border:1px solid #edf1f6;border-radius:7px}
-.guru-profile-fields article span{font-size:12px!important;line-height:1.45}
-.guru-profile-fields article strong{margin-top:3px;font-size:14px!important;font-weight: 400}
-@media(max-width:900px){.guru-profile-layout{grid-template-columns:220px minmax(0,1fr);gap:14px}}
-@media(max-width:700px){.guru-profile-layout{grid-template-columns:1fr}.guru-profile-card{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.guru-photo-placeholder{grid-column:1/-1;grid-row:auto}.guru-profile-summary{margin-top:0}}
-@media(max-width:480px){.guru-profile-card,.guru-profile-fields{grid-template-columns:1fr}.guru-profile-summary{min-height:55px}.guru-profile-section{padding:13px}.guru-profile-fields .guru-field-wide{grid-column:auto}}
-
-/* Teacher attendance recap: clearer controls, summary cards, and empty state. */
-.guru-attendance-page .guru-page-heading{margin-bottom:20px}
-.guru-attendance-page .guru-page-heading h1{font-size:27px!important;line-height:1.25}
-.guru-attendance-filter{margin-bottom:18px;padding:18px;grid-template-columns:repeat(3,minmax(0,1fr)) 160px;gap:14px;border-radius:10px;box-shadow:0 2px 8px rgba(32,107,199,.045)}
-.guru-attendance-filter label{gap:7px;font-size:12px!important;font-weight: 400}
-.guru-attendance-filter select{height:42px;padding:0 12px;border:1px solid #e2eaf3;border-radius:7px;background:#f8fafc;color:#405875;font-size:13px!important}
-.guru-filter-button{min-height:42px;padding:0 14px;gap:8px;border-radius:7px;font-size:12px!important;font-weight: 400;box-shadow:0 2px 5px rgba(32,107,199,.16);transition:background .18s ease,transform .18s ease}
-.guru-filter-button svg{width:17px;height:17px}
-.guru-filter-button:hover{transform:translateY(-1px)}
-.guru-attendance-stats{gap:12px;margin-bottom:18px}
-.guru-attendance-stats article{min-height:108px;padding:15px 16px;border-radius:10px;box-shadow:0 2px 8px rgba(32,107,199,.04)}
-.guru-attendance-stats article>div{gap:10px}
-.guru-attendance-stats article>div span{font-size:12px!important;line-height:1.4;font-weight: 400}
-.guru-stat-icon{width:34px;height:34px;flex:none;border-radius:8px;font-size:15px!important}
-.guru-stat-icon svg{width:17px;height:17px}
-.guru-attendance-stats article>strong{margin-top:10px;font-size:22px;font-weight: 400;line-height:1.15}
-.guru-attendance-stats article>small{margin-top:5px;font-size:12px!important;line-height:1.4}
-.guru-attendance-table-card{border-radius:10px;box-shadow:0 2px 8px rgba(32,107,199,.045)}
-.guru-attendance-table-heading{min-height:60px;padding:0 18px}
-.guru-attendance-table-heading h2{font-size:16px!important;font-weight: 400}
-.guru-attendance-table-heading span{padding:7px 10px;border-radius:6px;font-size:12px!important}
-.guru-attendance-table th{height:46px;padding:0 16px;font-size:12px!important;letter-spacing:.35px}
-.guru-attendance-empty{min-height:190px;padding:28px 18px}
-.guru-attendance-empty strong{font-size:15px!important;font-weight: 400;line-height:1.45}
-.guru-attendance-empty p{max-width:560px;margin-top:8px;font-size:13px!important;line-height:1.6}
-@media(max-width:900px){.guru-attendance-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.guru-filter-button{min-height:42px}}
-@media(max-width:700px){.guru-attendance-stats{gap:9px}.guru-attendance-stats article{min-height:100px;padding:13px}.guru-attendance-table-heading{align-items:flex-start;flex-direction:column;padding:14px 16px;gap:8px}}
-@media(max-width:480px){.guru-attendance-filter{grid-template-columns:1fr;padding:13px}.guru-attendance-stats{grid-template-columns:1fr 1fr}.guru-attendance-stats article{min-height:100px}.guru-attendance-table-heading h2{font-size:15px!important}}
+.guru-page{font-family:'Inter',sans-serif;font-size:14px;font-weight:400;background:#f5f8fc;color:#263b53}
+.guru-page :is(p,span,small,td,input,select,textarea){font-size:14px;font-weight:400}
+.guru-page :is(label,button,a,th){font-size:14px;font-weight:600}
+.guru-page :is(button,a){transition:color .15s ease,background-color .15s ease,border-color .15s ease}
+.guru-page button:active,.guru-page [role="button"]:active{transform:none!important}
+.guru-page :is(.siswa-topbar,.siswa-sidebar,.guru-shortcut-card,.guru-profile-card,.guru-profile-section,.guru-attendance-filter,.guru-attendance-stats article,.guru-attendance-table-card){box-shadow:none}
+.guru-page .siswa-topbar{height:68px;padding:0 24px;border-bottom:1px solid #dce5ef}
+.guru-page .siswa-layout{min-height:calc(100vh - 68px)}
+.guru-page .siswa-sidebar{top:68px;height:calc(100vh - 68px)}
+@media (width > 768px){.guru-page .siswa-sidebar:not(.collapsed){width:224px}}
+.guru-page .sidebar-toggle-btn,.guru-page .topbar-avatar-box{width:42px;height:42px;border-radius:8px}
+.guru-page .topbar-brand-wrap{min-height:44px;border-radius:8px}
+.guru-page .topbar-brand-wrap:hover{background:#f5f8fc}
+.guru-page .topbar-avatar-box{cursor:default;transition:none}
+.guru-page .topbar-avatar-box:hover{background:#eaf3ff}
+.guru-page .topbar-semester-box span{font-size:12px;font-weight:600}
+.guru-page .topbar-school-name{font-size:15px;font-weight:700}
+.guru-page .topbar-system-name,.guru-page .topbar-user-nip{font-size:12px}
+.guru-page .topbar-user-role{font-size:14px;font-weight:600}
+.guru-page .topbar-semester-box{min-height:40px;font-weight:500}
+.guru-page .sidebar-nav{padding:18px 12px;gap:6px}
+.guru-page .sidebar-nav-item,.guru-page .sidebar-home-link{min-height:44px;border:1px solid transparent;border-radius:8px;font-weight:600}
+.guru-page .sidebar-nav-item:hover{background:#edf4fc;color:#1956a3!important}
+.guru-page .sidebar-nav-item.active:hover{background:#1956a3!important;color:#fff!important}
+.guru-page .sidebar-user-name{font-weight:600}
+.guru-page .sidebar-user-card{padding:10px;border-radius:9px}
+.guru-page .sidebar-footer form{flex:none}
+.guru-page .topbar-right{min-width:0}
+.guru-page .topbar-user-info{min-width:0}
+.guru-page .topbar-user-info .topbar-user-nip{display:block!important}
+.guru-page .topbar-avatar-box{flex:none}
+@media(max-width:768px){.guru-page :is(.topbar-semester-box,.topbar-divider){display:none}.guru-page .topbar-user-info>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.guru-page .topbar-right{gap:8px}}
+@media(max-width:480px){.guru-page .topbar-brand-text{display:none}}
+.guru-page .sidebar-footer{padding:0;border:0}
+.guru-logout{margin:0 12px 16px}
+.guru-logout > form > .action-button{width:100%;min-height:42px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #cbd8e7;border-radius:8px;background:#fff;color:#405875;font-size:14px;font-weight:600;box-shadow:none;--action-focus:#206bc7}
+.guru-logout > form > .action-button::before{content:'';width:18px;height:18px;display:block;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 17l5-5-5-5'/%3E%3Cpath d='M15 12H3'/%3E%3Cpath d='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4'/%3E%3C/svg%3E") center/contain no-repeat}
+.guru-logout > form > .action-button:is(:hover,:focus-visible){background:#edf4fc;border-color:#9eb8d5;color:#206bc7;box-shadow:none;transform:none}
+.guru-page .guru-main{width:100%;min-width:0;padding:28px clamp(16px,3vw,36px) 44px;color:#263b53;gap:22px}
+.guru-dashboard-page > :is(header,section){width:100%;max-width:1120px;margin-inline:auto}
+.guru-page-heading{margin:0}
+body.guru-page .guru-main .guru-page-heading h1{margin:0;color:#173b66!important;font-size:clamp(24px,2.4vw,28px)!important;line-height:1.25;font-weight:700!important;letter-spacing:-.4px}
+.guru-page-heading p{margin-top:6px;color:#60758d;font-size:14px!important}
+.guru-dashboard-stats,.guru-attendance-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.guru-dashboard-stats article,.guru-attendance-stats article{padding:16px;border:1px solid #dce5ef;border-radius:10px;background:#fff}
+.guru-dashboard-stats article{min-height:102px}
+.guru-dashboard-stats article span{display:block;min-height:38px;color:#60758d;font-size:12px!important;font-weight:600;line-height:1.4;letter-spacing:.25px}
+.guru-dashboard-stats article strong{display:block;margin-top:6px;color:#206bc7;font-size:24px;font-weight:700;line-height:1.1}
+.guru-dashboard-stats article small{font-size:12px!important;font-weight:600}
+.guru-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.guru-shortcut-card{min-height:160px;padding:18px;display:grid;grid-template-columns:42px 1fr;column-gap:14px;align-items:start;border:1px solid #dce5ef;border-radius:10px;background:#fff}
+.guru-shortcut-icon{grid-row:1/4;width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#eaf2ff;color:#206bc7}
+.guru-shortcut-card h2{margin:0;color:#173b66!important;font-size:17px!important;font-weight:600!important;line-height:1.4}
+.guru-shortcut-card p{min-height:0;margin:5px 0 14px;color:#60758d;font-size:14px!important;line-height:1.55}
+.guru-shortcut-card>a,.guru-filter-button{min-height:42px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #206bc7;border-radius:8px;background:#206bc7;color:#fff;text-decoration:none;font-weight:600;box-shadow:none}
+.guru-shortcut-card>a{width:max-content}
+.guru-page .guru-shortcut-card>a:hover,.guru-page .guru-filter-button:hover{background:#1956a3!important;border-color:#1956a3!important;box-shadow:none!important;transform:none}
+.guru-page .dashboard-announcement-panel>h2,.guru-page .guru-profile-section>h2,.guru-page .guru-attendance-table-heading h2{font-size:18px!important;font-weight:600!important}
+.guru-page .shared-announcement-tabs{padding:10px 12px;gap:8px}
+body.guru-page .shared-announcement-tabs button{min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:8px;background:transparent!important;color:#60758d!important;font-weight:500!important;box-shadow:none!important;filter:none!important;transform:none!important}
+body.guru-page .shared-announcement-tabs button:not(.active):hover{background:#f1f6fc!important;color:#206bc7!important}
+body.guru-page .shared-announcement-tabs button.active{background:#eaf2ff!important;border-color:#c8dcf7!important;color:#206bc7!important;font-weight:600!important}
+body.guru-page .shared-announcement-tabs button.active:hover{background:#e2edfc!important;color:#174b86!important}
+body.guru-page .shared-announcement-tabs button:focus-visible{outline:2px solid #206bc7;outline-offset:2px}
+.guru-page .shared-announcement-filter-button{min-height:42px;padding-inline:16px;white-space:nowrap;font-weight:600!important;box-shadow:none!important}
+.guru-page .shared-announcement-filter-button svg{flex-shrink:0}
+@media(min-width:761px){.guru-page .shared-announcement-filters{grid-template-columns:minmax(180px,1.5fr) minmax(130px,.85fr) minmax(110px,.7fr) max-content}}
+@media(min-width:761px) and (max-width:1100px){.guru-page .shared-announcement-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.guru-page .guru-main .shared-announcement-filter-button:hover{box-shadow:none!important;transform:none}
+.guru-page .shared-announcement-filters>label{height:42px;border-radius:8px}
+.guru-page .shared-announcement-filters :is(input,select){font-size:14px}
+body.guru-page .guru-main .shared-announcement-empty>p{font-size:14px}
+.guru-page .shared-announcement-empty>strong,.guru-page .shared-announcement-stats article>span{font-weight:600}
+body.guru-page .guru-main .shared-announcement-item h3{font-weight:600}
+.guru-page .dashboard-announcement-panel{margin-block:0;box-shadow:none}
+.guru-profile-layout{display:grid;grid-template-columns:280px minmax(0,1fr);align-items:start;gap:18px}
+.guru-profile-card,.guru-profile-section{border:1px solid #dce5ef;border-radius:10px;background:#fff}
+.guru-profile-card{padding:20px}
+.guru-photo-placeholder{min-height:220px;margin-bottom:18px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #e2e9f1;border-radius:9px;background:#f7f9fc;text-align:center}
+.guru-photo-placeholder>span{width:60px;height:60px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#eaf2ff;color:#206bc7}
+.guru-photo-placeholder strong{font-size:14px;font-weight:600}
+.guru-photo-placeholder small{margin-top:4px;color:#60758d;font-size:12px!important}
+.guru-profile-summary{padding:13px 0;border-top:1px solid #e5ebf2;text-align:left}
+.guru-profile-summary span,.guru-profile-fields article span{display:block;color:#60758d;font-size:12px!important;font-weight:500;line-height:1.4}
+.guru-profile-summary strong{display:block;margin-top:4px;color:#173b66;font-size:15px;font-weight:700;line-height:1.4}
+.guru-profile-details{display:flex;flex-direction:column;gap:16px}
+.guru-profile-section{padding:20px}
+.guru-profile-section>h2{min-height:auto;margin:0 0 16px;padding:0 0 12px;border-bottom:1px solid #e5ebf2;background:none}
+.guru-profile-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.guru-profile-fields article{min-height:72px;padding:13px 14px;border:1px solid #e5ebf2;border-radius:8px;background:#f8fafc}
+.guru-profile-fields article strong{display:block;margin-top:5px;color:#263b53;font-size:14px;font-weight:600;line-height:1.45}
+.guru-profile-fields .guru-field-wide{grid-column:1/-1}
+.guru-attendance-filter{padding:18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 170px;align-items:end;gap:14px;border:1px solid #dce5ef;border-radius:10px;background:#fff}
+.guru-attendance-filter label{display:flex;flex-direction:column;gap:7px;color:#405875;font-weight:600}
+.guru-attendance-filter select{width:100%;height:42px;padding:0 12px;border:1px solid #cfdbe8;border-radius:8px;background:#fff;color:#405875;font:400 14px 'Inter',sans-serif}
+.guru-attendance-stats article{min-height:116px}
+.guru-attendance-stats article>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.guru-attendance-stats article>div span{color:#526a84;font-size:13px!important;font-weight:600}
+.guru-stat-icon{width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:#eaf2ff;color:#206bc7;font-size:15px!important;font-weight:700!important}
+.guru-attendance-stats article>strong{display:block;margin-top:11px;color:#173b66;font-size:23px;font-weight:700;line-height:1.15}
+.guru-attendance-stats article>small{display:block;margin-top:5px;color:#60758d;font-size:12px!important}
+.guru-attendance-table-card{overflow:hidden;border:1px solid #dce5ef;border-radius:10px;background:#fff}
+.guru-attendance-table-heading{min-height:64px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e5ebf2}
+.guru-attendance-table-heading span{padding:6px 10px;border-radius:6px;background:#edf4fc;color:#526a84;font-size:12px!important;font-weight:600}
+.guru-table-scroll{overflow-x:auto}
+.guru-attendance-table{width:100%;border-collapse:collapse;text-align:left}
+.guru-attendance-table thead{background:#f4f7fa}
+.guru-attendance-table th{height:46px;padding:0 16px;color:#405875;font-size:12px!important;font-weight:600;letter-spacing:.25px;text-transform:uppercase;white-space:nowrap}
+.guru-attendance-table td{color:#344b63}
+.guru-attendance-empty{min-height:180px;padding:28px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.guru-attendance-empty strong{color:#173b66;font-size:16px;font-weight:600}
+.guru-attendance-empty p{max-width:560px;margin-top:7px;color:#60758d;line-height:1.6}
+@media(max-width:900px){.guru-dashboard-stats,.guru-attendance-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.guru-profile-layout{grid-template-columns:220px minmax(0,1fr)}.guru-attendance-filter{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.guru-page .siswa-topbar{padding:0 14px}.guru-page .guru-main{padding:22px 14px 34px}.guru-shortcuts,.guru-profile-layout{grid-template-columns:1fr}.guru-profile-card{display:grid;grid-template-columns:160px 1fr;gap:0 16px}.guru-photo-placeholder{grid-row:1/4;margin:0}.guru-attendance-table-heading{padding:14px 16px;align-items:flex-start;flex-direction:column}.guru-attendance-table{min-width:620px}}
+@media(max-width:480px){.guru-dashboard-stats,.guru-attendance-stats,.guru-attendance-filter,.guru-profile-fields,.guru-profile-card{grid-template-columns:1fr}.guru-shortcut-card{grid-template-columns:38px 1fr;padding:15px}.guru-shortcut-icon{width:38px;height:38px}.guru-photo-placeholder{grid-row:auto;margin-bottom:12px}.guru-profile-fields .guru-field-wide{grid-column:auto}.guru-page .topbar-semester-box{display:none}}

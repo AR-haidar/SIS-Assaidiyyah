@@ -14,13 +14,10 @@
             'arsip' => 0,
         ];
 
-        $statusAktif = request('status', '');
-        $urlIndex = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.index')
-            ? route('kepala.pengumuman.index')
-            : url('/kepala-sekolah/pengumuman');
-        $urlCreate = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.create')
-            ? route('kepala.pengumuman.create')
-            : url('/kepala-sekolah/pengumuman/tambah');
+        $statusAktif = request('status') ?? '';
+        $urlIndex = route('kepala.pengumuman.index');
+        $canEdit = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.edit');
+        $canDelete = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.destroy');
     @endphp
 
     <header class="ks-page-heading ks-heading-with-action">
@@ -28,7 +25,9 @@
             <h1>Manajemen &amp; Publikasi Pengumuman</h1>
             <p>Kanal resmi penerbitan instruksi, surat edaran, dan warta akademik Kepala Madrasah.</p>
         </div>
-        <a href="{{ $urlCreate }}" class="ks-primary-button">+ Buat Pengumuman Baru</a>
+        @if (\Illuminate\Support\Facades\Route::has('kepala.pengumuman.create'))
+            <a href="{{ route('kepala.pengumuman.create') }}" class="ks-primary-button">+ Buat Pengumuman Baru</a>
+        @endif
     </header>
 
     <section class="ks-announcement-stats" aria-label="Ringkasan publikasi">
@@ -82,18 +81,12 @@
 
     <section class="ks-announcement-controls">
         <div class="ks-filter-tabs">
-            <a href="{{ $urlIndex }}" class="{{ $statusAktif === '' ? 'selected' : '' }}">
-                Semua Warta ({{ $statistik['total'] ?? 0 }})
-            </a>
-            <a href="{{ $urlIndex . '?status=terbit' }}" class="{{ $statusAktif === 'terbit' ? 'selected' : '' }}">
-                Aktif / Terbit ({{ $statistik['terbit'] ?? 0 }})
-            </a>
-            <a href="{{ $urlIndex . '?status=draft' }}" class="{{ $statusAktif === 'draft' ? 'selected' : '' }}">
-                Draf Internal ({{ $statistik['draft'] ?? 0 }})
-            </a>
-            <a href="{{ $urlIndex . '?status=arsip' }}" class="{{ $statusAktif === 'arsip' ? 'selected' : '' }}">
-                Arsip Surat ({{ $statistik['arsip'] ?? 0 }})
-            </a>
+            @foreach (['' => 'Semua Warta', 'terbit' => 'Aktif / Terbit', 'draft' => 'Draf Internal', 'arsip' => 'Arsip Surat'] as $status => $label)
+                <a href="{{ $status === '' ? $urlIndex : route('kepala.pengumuman.index', ['status' => $status]) }}"
+                    @class(['selected' => $statusAktif === $status]) @if ($statusAktif === $status) aria-current="page" @endif>
+                    {{ $label }} ({{ $statistik[$status ?: 'total'] ?? 0 }})
+                </a>
+            @endforeach
         </div>
 
         <form method="GET" action="{{ $urlIndex }}" class="ks-announcement-filter-row">
@@ -137,6 +130,7 @@
                 </svg>
                 <span>Terapkan Filter</span>
             </button>
+            <a href="{{ $urlIndex }}" class="ks-outline-button">Reset</a>
         </form>
     </section>
 
@@ -152,7 +146,9 @@
                         <th>Tanggal Terbit</th>
                         <th>Sasaran</th>
                         <th>Status</th>
-                        <th>Aksi</th>
+                        @if ($canEdit || $canDelete)
+                            <th>Aksi</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -160,12 +156,11 @@
                         @php
                             $nomor = $isPaginator ? $daftarPengumuman->firstItem() + $index : $index + 1;
                             $statusVal = $item->status?->value ?? (string) ($item->status ?? 'draft');
-                            $urlEdit = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.edit')
-                                ? route('kepala.pengumuman.edit', $item)
-                                : url('/kepala-sekolah/pengumuman/' . $item->id . '/edit');
-                            $urlDestroy = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.destroy')
-                                ? route('kepala.pengumuman.destroy', $item)
-                                : url('/kepala-sekolah/pengumuman/' . $item->id);
+                            $statusClass = match ($statusVal) {
+                                'terbit' => 'ks-status--positive',
+                                'draft' => 'ks-status--warning',
+                                default => 'ks-status--neutral',
+                            };
                         @endphp
                         <tr>
                             <td>{{ $nomor }}</td>
@@ -175,19 +170,32 @@
                             <td>{{ $item->tanggal_terbit ? \Carbon\Carbon::parse($item->tanggal_terbit)->format('d/m/Y') : '—' }}
                             </td>
                             <td>{{ $item->sasaran ?? 'Umum' }}</td>
-                            <td>{{ $item->status?->label() ?? ucfirst($statusVal) }}</td>
-                            <td>
-                                <a href="{{ $urlEdit }}">Edit</a>
-                                <form method="POST" action="{{ $urlDestroy }}" class="inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit">Hapus</button>
-                                </form>
-                            </td>
+                            <td><span class="ks-status {{ $statusClass }}">{{ $item->status?->label() ?? ucfirst($statusVal) }}</span></td>
+                            @if ($canEdit || $canDelete)
+                                <td>
+                                    <div class="ks-row-actions">
+                                        @if ($canEdit)
+                                            <a href="{{ route('kepala.pengumuman.edit', $item) }}" class="ks-icon-button" aria-label="Edit pengumuman {{ $item->judul }}" title="Edit">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m16 3 5 5-13 13H3v-5Z"/><path d="m14 5 5 5"/></svg>
+                                            </a>
+                                        @endif
+                                        @if ($canDelete)
+                                            <form method="POST" action="{{ route('kepala.pengumuman.destroy', $item) }}" class="inline" data-confirm-dialog="hapus-pengumuman-{{ $item->id }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="ks-icon-button ks-icon-button--danger" aria-label="Hapus pengumuman {{ $item->judul }}" title="Hapus">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>
+                                                </button>
+                                            </form>
+                                            <x-confirmation-dialog id="hapus-pengumuman-{{ $item->id }}" title="Hapus pengumuman?" :message="'Pengumuman “'.$item->judul.'” akan dihapus dari daftar pengumuman.'" confirm-label="Hapus Pengumuman" tone="danger" />
+                                        @endif
+                                    </div>
+                                </td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8">
+                            <td colspan="{{ 7 + (int) ($canEdit || $canDelete) }}">
                                 <div class="ks-empty-state">
                                     <div class="shared-announcement-empty">
                                         <span class="shared-announcement-icon" aria-hidden="true">
@@ -200,8 +208,6 @@
                                         </span>
                                         <strong>Belum Ada Pengumuman Diterbitkan</strong>
                                         <p>Seluruh pengumuman dan surat edaran resmi yang dibuat akan terdaftar di sini.</p>
-                                        <a href="{{ $urlCreate }}" class="ks-primary-button">+ Buat Pengumuman
-                                            Baru</a>
                                     </div>
                                 </div>
                             </td>

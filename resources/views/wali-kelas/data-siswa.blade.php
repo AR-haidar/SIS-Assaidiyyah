@@ -1,5 +1,5 @@
 @php
-    $waliNama = $waliNama ?? (auth()->user()?->nama ?? 'Wali Kelas');
+    $waliNama = $waliNama ?? auth()->user()?->nama_tampil ?? '—';
     $waliNip = $waliNip ?? ($pegawai->nip ?? ($pegawai->nuptk ?? '-'));
     $rombelLabel = $rombelLabel ?? ($rombel->nama ?? 'Kelas -');
     $tahunAjaranLabel = $tahunAjaranLabel ?? ($tahunAjaran->nama ?? 'Semester Ganjil');
@@ -7,10 +7,10 @@
     $statistik = $statistik ?? [
         'total' => $daftarSiswa->count(),
         'laki_laki' => $daftarSiswa
-            ->filter(fn($s) => strtolower((string) ($s->jenis_kelamin ?? '')) === 'laki-laki')
+            ->filter(fn($s) => $s->jenis_kelamin === \App\Enums\JenisKelamin::L)
             ->count(),
         'perempuan' => $daftarSiswa
-            ->filter(fn($s) => strtolower((string) ($s->jenis_kelamin ?? '')) === 'perempuan')
+            ->filter(fn($s) => $s->jenis_kelamin === \App\Enums\JenisKelamin::P)
             ->count(),
     ];
     $filterSearch = (string) request('search', '');
@@ -26,12 +26,13 @@
 <html lang="id">
 
 <head>
+    <link rel="icon" href="{{ asset('images/logo-assaidiyyah.png') }}" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Siswa - SIS MI Assa'idiyyah</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/js/app.js'])
 </head>
 
@@ -72,12 +73,12 @@
                     <path d="M6 12v5c3 3 9 3 12 0v-5" />
                 </svg>
                 <span>Tahun Ajaran</span>
-                <span class="semester-badge">{{ $tahunAjaranLabel }}</span>
+                <span class="semester-badge">Semester Ganjil</span>
             </div>
             <div class="topbar-divider"></div>
             <div class="topbar-user-info">
-                <span class="topbar-user-role">Wali Kelas</span>
-                <span class="topbar-user-nip">NIP. {{ $waliNip }}</span>
+                <span class="topbar-user-role">{{ $waliNama }}</span>
+                <span class="topbar-user-nip">Wali Kelas{{ in_array(trim($rombelLabel), ['', '-', 'Kelas -'], true) ? '' : ' · ' . $rombelLabel }}</span>
             </div>
             <div class="topbar-avatar-box" title="Profil Wali Kelas">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -150,22 +151,7 @@
                     Keuangan &amp; Tagihan
                 </a>
             </nav>
-            <div class="sidebar-footer">
-                <div class="sidebar-user-card">
-                    <div class="sidebar-user-avatar">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                            stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="8" r="4" />
-                            <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="sidebar-user-name">{{ $waliNama }}</div>
-                        <div class="sidebar-user-meta">{{ $rombelLabel }}</div>
-                    </div>
-                </div>
-            </div>
+            <x-sidebar-logout />
         </aside>
 
         <main class="siswa-main wali-main wali-data-main">
@@ -214,15 +200,25 @@
                         <option value="perempuan" @selected($filterGender === 'perempuan')>Perempuan</option>
                     </select>
                 </label>
-                <button class="wali-data-apply" type="submit">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-                    </svg>
-                    Terapkan Filter
-                </button>
-                <a class="wali-data-reset" id="resetStudentFilters" href="{{ $indexUrl }}">Reset</a>
+                <div class="wali-data-actions">
+                    <button class="wali-data-apply" type="submit">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                        </svg>
+                        Terapkan Filter
+                    </button>
+                    <a class="wali-data-reset wali-filter-reset" id="resetStudentFilters" href="{{ $indexUrl }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 1 0 3-6.7" />
+                            <path d="M3 4v5h5" />
+                        </svg>
+                        Reset
+                    </a>
+                </div>
             </form>
 
             <section class="wali-data-table-card" aria-label="Daftar siswa kelas binaan">
@@ -302,15 +298,7 @@
         </main>
     </div>
 
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('waliSidebar');
-        if (toggleBtn && sidebar) {
-            toggleBtn.addEventListener('click', function() {
-                sidebar.classList.toggle('collapsed');
-            });
-        }
-    </script>
+
 </body>
 
 </html>

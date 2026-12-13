@@ -20,6 +20,14 @@
     --action-text: #fff;
 }
 
+.action-button--warning {
+    --action-background: #fef3c7;
+    --action-hover: #fde68a;
+    --action-text: #92400e;
+    --action-hover-text: #92400e;
+    --action-focus: #b45309;
+}
+
 .action-button--quiet {
     --action-background: transparent;
 }

@@ -6,7 +6,7 @@
         ? route('humas.dashboard')
         : url('/humas/dashboard');
 @endphp
-<section class="humas-content">
+<section class="humas-content" data-humas-demo>
     <div class="humas-breadcrumb">CMS Humas › Pengelolaan Landing Page › <strong>{{ $title }}</strong></div>
     <header class="humas-heading">
         <div>
@@ -40,15 +40,15 @@
                 @if (in_array($slug, ['program', 'prestasi'], true))
                     <label>Status Publikasi
                         <select name="status">
-                            <option value="Draft">Draft</option>
-                            <option value="Published">Published</option>
+                            <option value="Draft">Draf</option>
+                            <option value="Published">Terbit</option>
                         </select>
                     </label>
                 @endif
                 <div class="humas-actions">
                     <a href="{{ $dashboardHumasUrl }}">Batal</a>
-                    <button type="button" data-humas-save="Draft">Simpan Draft</button>
-                    <button type="button" class="primary" data-humas-save="Published">Publikasikan</button>
+                    <button type="button" data-humas-save="Draft">Simpan Draf</button>
+                    <button type="button" class="primary" data-humas-save="Published">Tandai Terbit (Simulasi)</button>
                 </div>
             </form>
         </div>

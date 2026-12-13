@@ -45,6 +45,7 @@
 <html lang="id">
 
 <head>
+    <link rel="icon" href="{{ asset('images/logo-assaidiyyah.png') }}" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Diri Siswa — SIS MI Assa'idiyyah</title>
@@ -182,6 +183,7 @@
                     </div>
                 </div>
             </div>
+            <x-sidebar-logout />
         </aside>
 
         <main class="siswa-main">
@@ -518,14 +520,6 @@
     </div>
 
     <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('siswaSidebar');
-        if (toggleBtn && sidebar) {
-            toggleBtn.addEventListener('click', function() {
-                sidebar.classList.toggle('collapsed');
-            });
-        }
-
         const parentEditor = document.querySelector('[data-parent-editor]');
         const parentEditToggle = document.querySelector('[data-parent-edit-toggle]');
         const parentCancelBtn = parentEditor?.querySelector('[data-parent-edit-cancel]');

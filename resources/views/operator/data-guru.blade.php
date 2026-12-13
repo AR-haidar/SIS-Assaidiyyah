@@ -131,11 +131,11 @@
                                         <a href="{{ route('operator.pegawai.edit', $pegawai) }}"
                                             class="text-xs font-semibold text-emerald-700 hover:underline">Edit</a>
                                         <form method="POST" action="{{ route('operator.pegawai.destroy', $pegawai) }}"
-                                            onsubmit="return confirm('Arsipkan data pegawai ini?')">
+                                            data-confirm-dialog="arsip-pegawai">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
-                                                class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>
+                                                class="text-xs font-semibold text-rose-600 hover:underline">Arsipkan</button>
                                         </form>
                                     </div>
                                 </td>
@@ -143,8 +143,13 @@
                         @empty
                             <tr>
                                 <td colspan="17" class="operator-teacher-empty">
-                                    <strong>Belum Ada Data Guru Dimuat</strong>
-                                    <p>Daftar pendidik dan tenaga kependidikan akan ditampilkan di sini.</p>
+                                    @if (request()->anyFilled(['search', 'cari', 'status_kepegawaian_id']))
+                                        <strong>Guru Tidak Ditemukan</strong>
+                                        <p>Ubah kata kunci atau hapus filter status kepegawaian.</p>
+                                        <a class="action-button action-button--quiet" href="{{ url()->current() }}">Hapus Filter</a>
+                                    @else
+                                        <strong>Belum Ada Data Guru</strong>
+                                        <p>Tambahkan pendidik atau tenaga kependidikan untuk mulai mengisi daftar.</p>
                                     <a class="operator-primary-button" href="{{ route('operator.pegawai.create') }}">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
                                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -153,6 +158,7 @@
                                         </svg>
                                         Tambah Guru Baru
                                     </a>
+                                    @endif
                                 </td>
                             </tr>
                         @endforelse
@@ -180,4 +186,7 @@
             </footer>
         </section>
     </section>
+
+    <x-confirmation-dialog id="arsip-pegawai" title="Arsipkan data pegawai?"
+        message="Data pegawai akan diarsipkan. Lanjutkan?" confirm-label="Arsipkan" cancel-label="Batal" tone="danger" />
 @endsection

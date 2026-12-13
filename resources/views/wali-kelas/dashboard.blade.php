@@ -1,5 +1,5 @@
 @php
-    $waliNama = $waliNama ?? auth()->user()?->nama ?? 'Wali Kelas';
+    $waliNama = $waliNama ?? auth()->user()?->nama_tampil ?? '—';
     $waliNip = $waliNip ?? ($pegawai->nip ?? $pegawai->nuptk ?? '-');
     $rombelLabel = $rombelLabel ?? ($rombel->nama ?? '-');
     $tahunAjaranLabel = $tahunAjaranLabel ?? ($tahunAjaran->nama ?? '-');
@@ -30,12 +30,13 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <link rel="icon" href="{{ asset('images/logo-assaidiyyah.png') }}" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Wali Kelas - SIS MI Assa'idiyyah</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/js/app.js'])
 </head>
 <body class="siswa-page wali-page">
@@ -64,12 +65,12 @@
                     <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
                 </svg>
                 <span>Tahun Ajaran</span>
-                <span class="semester-badge">{{ $semesterLabel }}</span>
+                <span class="semester-badge">Semester Ganjil</span>
             </div>
             <div class="topbar-divider"></div>
             <div class="topbar-user-info">
-                <span class="topbar-user-role">Wali Kelas</span>
-                <span class="topbar-user-nip">NIP. {{ $waliNip }}</span>
+                <span class="topbar-user-role">{{ $waliNama }}</span>
+                <span class="topbar-user-nip">Wali Kelas{{ in_array(trim($rombelLabel), ['', '-', 'Kelas -'], true) ? '' : ' · ' . $rombelLabel }}</span>
             </div>
             <div class="topbar-avatar-box" title="Profil Wali Kelas">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -113,22 +114,10 @@
                     Keuangan &amp; Tagihan
                 </a>
             </nav>
-            <div class="sidebar-footer">
-                <div class="sidebar-user-card">
-                    <div class="sidebar-user-avatar">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="sidebar-user-name">{{ $waliNama }}</div>
-                        <div class="sidebar-user-meta">{{ $rombelLabel !== '-' ? $rombelLabel : 'Kelas -' }}</div>
-                    </div>
-                </div>
-            </div>
+            <x-sidebar-logout />
         </aside>
 
-        <main class="siswa-main wali-main">
+        <main class="siswa-main wali-main wali-dashboard">
             <header class="wali-page-heading">
                 <h1>Dashboard Wali Kelas</h1>
                 <p>Pengelolaan presensi, rekapitulasi akademik, dan aktivitas kelas binaan</p>
@@ -231,7 +220,7 @@
                                         <td>{{ $nomor }}</td>
                                         <td>{{ $siswa->nisn ?? '-' }}</td>
                                         <td>{{ $siswa->nama_lengkap ?? '-' }}</td>
-                                        <td>{{ $siswa->jenis_kelamin ?? '-' }}</td>
+                                        <td>{{ $siswa->jenis_kelamin?->label() ?? '—' }}</td>
                                         <td>{{ $persenHadirSiswa !== null ? number_format((float) $persenHadirSiswa, 1) . ' %' : '- %' }}</td>
                                         <td>{{ $siswa->status_tagihan ?? 'Lunas' }}</td>
                                     </tr>
@@ -259,14 +248,6 @@
         </main>
     </div>
 
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('waliSidebar');
-        if (toggleBtn && sidebar) {
-            toggleBtn.addEventListener('click', function () {
-                sidebar.classList.toggle('collapsed');
-            });
-        }
-    </script>
+
 </body>
 </html>

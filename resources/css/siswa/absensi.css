@@ -116,6 +116,7 @@
 .abs-select-input:focus {
     border-color: #206BC7;
     background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(32, 107, 199, 0.15);
 }
 
 .abs-select-icon {
@@ -147,7 +148,7 @@
 }
 
 .btn-terapkan-filter:hover {
-    background-color: #206BC7;
+    background-color: #1956a3;
 }
 
 .btn-terapkan-filter:active {
@@ -196,17 +197,9 @@
 }
 
 /* Variasi Warna Sesuai Foto */
-.abs-stat-box.hadir .abs-status-dot { background-color: #059669; }
-.abs-stat-box.hadir .abs-status-title { color: #059669; }
-
-.abs-stat-box.izin .abs-status-dot { background-color: #206BC7; }
-.abs-stat-box.izin .abs-status-title { color: #206BC7; }
-
-.abs-stat-box.sakit .abs-status-dot { background-color: #d97706; }
-.abs-stat-box.sakit .abs-status-title { color: #d97706; }
-
-.abs-stat-box.alpa .abs-status-dot { background-color: #dc2626; }
-.abs-stat-box.alpa .abs-status-title { color: #dc2626; }
+.abs-stat-box .abs-status-dot { background-color: var(--attendance-color); }
+.abs-stat-box :is(.abs-status-title, .abs-stat-value-text) { color: var(--attendance-color); }
+.abs-stat-box .abs-stat-value-text { font-size: 20px; }
 
 .abs-stat-value-text {
     font-size: 15px;
@@ -284,8 +277,22 @@
 
 /* Area Tabel Kosong Sesuai Foto */
 .abs-table-empty-area {
-    min-height: 220px;
-    background-color: #ffffff;
+    display: grid;
+    place-items: center;
+    min-height: 140px;
+    padding: 20px;
+    color: #536b89;
+    text-align: center;
+}
+
+.abs-table td {
+    padding: 12px clamp(12px, 2vw, 24px);
+    color: #405875;
+    font-size: 13px;
+}
+
+.siswa-main > :is(.abs-page-header, .abs-student-info-card, .abs-filter-card, .abs-stat-grid) {
+    margin-bottom: 0;
 }
 
 /* =============================================

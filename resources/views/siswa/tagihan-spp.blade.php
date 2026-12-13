@@ -2,6 +2,7 @@
 <html lang="id">
 
 <head>
+    <link rel="icon" href="{{ asset('images/logo-assaidiyyah.png') }}" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tagihan — SIS MI Assa'idiyyah</title>
@@ -157,6 +158,7 @@
                     </div>
                 </div>
             </div>
+            <x-sidebar-logout />
         </aside>
 
         {{-- MAIN CONTENT --}}
@@ -346,6 +348,8 @@
                                             ? $tagihan->pembayaran->sortByDesc('id')->first()
                                             : $tagihan->pembayaran;
                                     $statusBayar = $pembayaran?->status_verifikasi?->value;
+                                    $bag = 'tagihan_'.$tagihan->id;
+                                    $rowErrors = $errors->getBag($bag);
                                 @endphp
                                 <tr class="hover:bg-slate-50/80 transition">
                                     <td class="px-4 py-3 whitespace-nowrap">
@@ -386,24 +390,34 @@
                                         @if (!$pembayaran || $statusBayar === 'ditolak')
                                             <form method="POST"
                                                 action="{{ route('siswa.tagihan.ajukan-pembayaran', $tagihan) }}"
-                                                enctype="multipart/form-data"
+                                                enctype="multipart/form-data" data-inline-validation data-submit-busy
                                                 class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 min-w-60">
                                                 @csrf
-                                                <input type="number" name="nominal" min="1" step="1"
+                                                <input type="hidden" name="_error_bag" value="{{ $bag }}">
+                                                @foreach (collect($rowErrors->messages())->except(['metode_pembayaran_id', 'bukti_berkas'])->flatten() as $message)
+                                                    <p role="alert" class="text-rose-700">{{ $message }}</p>
+                                                @endforeach
+                                                <input type="number" name="nominal" readonly step="0.01"
                                                     value="{{ (float) $tagihan->nominal }}" required
                                                     aria-label="Nominal bayar"
                                                     class="w-full sm:w-28 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none">
-                                                <select name="metode_pembayaran_id" required
-                                                    aria-label="Metode pembayaran"
+                                                <select name="metode_pembayaran_id" required aria-describedby="{{ $bag }}-metode" data-validation-error="{{ $bag }}-metode"
+                                                    aria-label="Metode pembayaran" @if ($rowErrors->has('metode_pembayaran_id')) aria-invalid="true" @endif
                                                     class="w-full sm:w-auto rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none">
                                                     @foreach ($opsiMetodePembayaran as $metode)
-                                                        <option value="{{ $metode->id }}">{{ $metode->label }}
+                                                        <option value="{{ $metode->id }}" @selected(old('_error_bag') === $bag && (string) old('metode_pembayaran_id') === (string) $metode->id)>{{ $metode->label }}
                                                         </option>
                                                     @endforeach
                                                 </select>
-                                                <input type="file" name="bukti_berkas"
+                                                <x-form-field-message :id="$bag.'-metode'" :message="$rowErrors->first('metode_pembayaran_id')" />
+                                                <input type="file" name="bukti_berkas" required
                                                     accept=".jpg,.jpeg,.png,.webp,.pdf" aria-label="Bukti transfer"
+                                                    data-file-max-bytes="52428800" data-file-type-message="Pilih bukti dalam format JPG, PNG, WebP, atau PDF."
+                                                    data-file-size-message="Ukuran bukti maksimal 50 MB." data-validation-error="{{ $bag }}-bukti"
+                                                    data-required-message="Bukti pembayaran wajib diunggah."
+                                                    aria-describedby="{{ $bag }}-bukti" @if ($rowErrors->has('bukti_berkas')) aria-invalid="true" @endif
                                                     class="w-full sm:w-44 text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-slate-100 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200">
+                                                <x-form-field-message :id="$bag.'-bukti'" :message="$rowErrors->first('bukti_berkas')" />
                                                 <button type="submit"
                                                     class="inline-flex w-full sm:w-auto items-center justify-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition">
                                                     Ajukan
@@ -441,13 +455,7 @@
     </div>
 
     <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('siswaSidebar');
-        if (toggleBtn && sidebar) {
-            toggleBtn.addEventListener('click', function() {
-                sidebar.classList.toggle('collapsed');
-            });
-        }
+
     </script>
 </body>
 

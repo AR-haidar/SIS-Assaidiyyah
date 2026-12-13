@@ -128,7 +128,7 @@
                                         <td>{{ $prestasi->tahun ?? ($prestasi->tanggal?->format('Y') ?? '—') }}</td>
                                         <td>
                                             <a href="{{ $urlEdit }}">Edit</a>
-                                            <form method="POST" action="{{ $urlDestroy }}" class="inline">
+                                            <form method="POST" action="{{ $urlDestroy }}" class="inline" data-confirm-dialog="hapus-prestasi">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit">Hapus</button>
@@ -240,7 +240,7 @@
                     <legend>Status Publikasi ke Landing Page</legend>
                     @php $aktifVal = (string) old('aktif', isset($prestasiEdit) ? ($prestasiEdit->aktif ? '1' : '0') : '1'); @endphp
                     <label><input type="radio" name="aktif" value="1"
-                            @checked($aktifVal === '1')><span><strong>Published / Aktif</strong><small>Tampil di portal
+                            @checked($aktifVal === '1')><span><strong>Terbit / Aktif</strong><small>Tampil di portal
                                 publik</small></span></label>
                     <label><input type="radio" name="aktif" value="0"
                             @checked($aktifVal === '0')><span><strong>Draf</strong><small>Disembunyikan dari
@@ -255,4 +255,7 @@
             </form>
         </div>
     </section>
+
+    <x-confirmation-dialog id="hapus-prestasi" title="Hapus data prestasi?"
+        message="Data prestasi akan dihapus. Lanjutkan?" confirm-label="Hapus" cancel-label="Batal" tone="danger" />
 @endsection

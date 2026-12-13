@@ -24,15 +24,11 @@
         ];
         $bulanTerpilih = (string) request('bulan', '');
 
-        $dashboardUrl = \Illuminate\Support\Facades\Route::has('kepala.dashboard')
-            ? route('kepala.dashboard')
-            : url('/kepala-sekolah/dashboard');
-        $pengumumanIndexUrl = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.index')
-            ? route('kepala.pengumuman.index')
-            : url('/kepala-sekolah/pengumuman');
+        $dashboardUrl = route('kepala.dashboard');
+        $pengumumanIndexUrl = route('kepala.pengumuman.index');
         $pengumumanCreateUrl = \Illuminate\Support\Facades\Route::has('kepala.pengumuman.create')
             ? route('kepala.pengumuman.create')
-            : $pengumumanIndexUrl;
+            : null;
 
         $progressKeuangan = min(100, max(0, (float) ($keuangan['persentase'] ?? 0)));
     @endphp
@@ -164,13 +160,7 @@
         </div>
 
         <section class="ks-panel ks-announcement-summary">
-            <div class="ks-panel-heading"><h2>Pengumuman</h2><a href="{{ route('kepala.pengumuman.index') }}">Kelola</a></div>
-            <div class="ks-announcement-empty">
-                <span class="shared-announcement-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a2 2 0 0 0 2 2h2l8 5V4l-8 5H5a2 2 0 0 0-2 2Z"/><path d="M18 9a4 4 0 0 1 0 6"/></svg></span>
-                <strong>Belum Ada Pengumuman Diterbitkan</strong>
-                <p>Pengumuman dan instruksi resmi Kepala Madrasah akan tampil di sini untuk siswa dan dewan guru.</p>
-                <a class="ks-primary-button" href="{{ route('kepala.pengumuman.index') }}"><span>+</span> Buat Pengumuman Baru</a>
-            </div>
+            <div class="ks-panel-heading"><h2>Pengumuman</h2><a href="{{ $pengumumanIndexUrl }}">Lihat Semua</a></div>
 
             @if ($daftarPengumuman->isNotEmpty())
                 <div class="ks-announcement-list">
@@ -179,11 +169,10 @@
                             <strong>{{ $item->judul }}</strong>
                             <small>{{ !empty($item->tanggal_terbit) ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : '-' }}
                                 &bull;
-                                {{ $item->status?->label() ?? ucfirst((string) ($item->status ?? 'Terbit')) }}</small>
+                                <span class="ks-status {{ match ($item->status?->value ?? 'terbit') { 'terbit' => 'ks-status--positive', 'draft' => 'ks-status--warning', default => 'ks-status--neutral' } }}">{{ $item->status?->label() ?? ucfirst((string) ($item->status ?? 'Terbit')) }}</span></small>
                         </article>
                     @endforeach
                 </div>
-                <a class="ks-primary-button" href="{{ $pengumumanCreateUrl }}"><span>+</span> Buat Pengumuman Baru</a>
             @else
                 <div class="ks-announcement-empty">
                     <span class="shared-announcement-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg"
@@ -194,8 +183,10 @@
                         </svg></span>
                     <strong>Belum Ada Pengumuman Diterbitkan</strong>
                     <p>Pengumuman dan instruksi resmi Kepala Madrasah akan tampil di sini untuk siswa dan dewan guru.</p>
-                    <a class="ks-primary-button" href="{{ $pengumumanCreateUrl }}"><span>+</span> Buat Pengumuman Baru</a>
                 </div>
+            @endif
+            @if ($pengumumanCreateUrl)
+                <a class="ks-primary-button" href="{{ $pengumumanCreateUrl }}"><span aria-hidden="true">+</span> Buat Pengumuman Baru</a>
             @endif
         </section>
     </div>

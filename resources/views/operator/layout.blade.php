@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <link rel="icon" href="{{ asset('images/logo-assaidiyyah.png') }}" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title') - SIS MI Assa'idiyyah</title>
@@ -17,12 +18,5 @@
             @yield('content')
         </main>
     </div>
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('operatorSidebar');
-        toggleBtn.addEventListener('click', function () {
-            sidebar.classList.toggle('collapsed');
-        });
-    </script>
 </body>
 </html>

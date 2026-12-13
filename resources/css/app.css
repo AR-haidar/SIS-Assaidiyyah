@@ -14,6 +14,14 @@
     --font-sans: 'Inter', sans-serif;
 }
 
+.siswa-sidebar > form[data-confirm-dialog] {
+    margin: 0 12px 16px;
+}
+
+.siswa-sidebar > form[data-confirm-dialog] .action-button {
+    width: 100%;
+}
+
 /* Consistent separators and readable rows for data tables across every role. */
 body :is(.keuangan-table-scroll,.keuangan-payment-table-scroll,.announcement-table-scroll,.operator-table-scroll,.operator-activity,.operator-student-table-card,.operator-teacher-table-card,.operator-announcement-table-card,.ks-table-scroll,.wali-table-scroll,.guru-table-scroll,.perpustakaan-book-table-scroll,.perpustakaan-category-table-scroll,.spp-table-container,.abs-table-container) table{border-collapse:separate;border-spacing:0}
 body :is(.keuangan-table-scroll,.keuangan-payment-table-scroll,.announcement-table-scroll,.operator-table-scroll,.operator-activity,.operator-student-table-card,.operator-teacher-table-card,.operator-announcement-table-card,.ks-table-scroll,.wali-table-scroll,.guru-table-scroll,.perpustakaan-book-table-scroll,.perpustakaan-category-table-scroll,.spp-table-container,.abs-table-container) thead th{border-bottom:1px solid #dce5f0}
@@ -31,9 +39,6 @@ body :is(.operator-teacher-table-scroll,.operator-student-table-scroll,.operator
 body :is(.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll,.wali-attendance-table-scroll,.wali-finance-table-scroll,.wali-data-table-scroll) tbody tr:nth-child(even) td{background:#fbfcfe}
 body :is(.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll,.wali-attendance-table-scroll,.wali-finance-table-scroll,.wali-data-table-scroll) tbody tr:hover td{background:#f2f7ff}
 body :is(.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll,.wali-attendance-table-scroll,.wali-finance-table-scroll,.wali-data-table-scroll) tbody tr:last-child td{border-bottom:0}
-
-/* Minimum readable type size on roles called out in the UI revision. */
-body:is(.operator-page,.keuangan-page,.kepala-sekolah-page) :is(p,span,small,label,button,a,th,td,input,select,textarea){font-size:12px!important}
 
 .shared-announcement-empty{min-height:190px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fff;text-align:center}
 .shared-announcement-icon{width:44px;height:44px;margin-bottom:3px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #dce8f6;border-radius:12px;background:#edf4fc;color:#206BC7}
@@ -79,15 +84,15 @@ body:is(.operator-page,.keuangan-page,.kepala-sekolah-page) :is(p,span,small,lab
 @media(max-width:520px){.shared-announcement-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shared-announcement-stats article{min-height:60px;padding:10px 36px 9px 10px}.shared-announcement-stats article>span{font-size:8px}.shared-announcement-stats article>strong{font-size:17px}.shared-announcement-filters{grid-template-columns:1fr;padding:9px}.shared-announcement-search,.shared-announcement-filter-button{grid-column:auto}.shared-announcement-tabs{padding-left:7px;padding-right:7px}.shared-announcement-tabs button{padding:0 9px;font-size:9px}}
 .topbar-user-info .topbar-user-nip{display:none!important}
 /* Use the shared brand blue for every native button across the application. */
-:where(body:not(.perpustakaan-page)) button,:where(body:not(.perpustakaan-page)) [role="button"],:where(body:not(.perpustakaan-page)) input[type="button"],:where(body:not(.perpustakaan-page)) input[type="submit"],:where(body:not(.perpustakaan-page)) input[type="reset"],:where(body:not(.perpustakaan-page)) a.primary,:where(body:not(.perpustakaan-page)) a.operator-primary-button,:where(body:not(.perpustakaan-page)) a.btn,:where(body:not(.perpustakaan-page)) a[class*="-button"]{background-color:#206BC7!important;border-color:#206BC7!important;color:#fff!important}
-:where(body:not(.perpustakaan-page)) button,:where(body:not(.perpustakaan-page)) [role="button"],:where(body:not(.perpustakaan-page)) input[type="button"],:where(body:not(.perpustakaan-page)) input[type="submit"],:where(body:not(.perpustakaan-page)) input[type="reset"],:where(body:not(.perpustakaan-page)) a.primary,:where(body:not(.perpustakaan-page)) a.operator-primary-button,:where(body:not(.perpustakaan-page)) a.btn,:where(body:not(.perpustakaan-page)) a[class*="-button"]{border-radius:6px!important;font-family: 'Inter', sans-serif; font-weight: 400;cursor:pointer;transition:filter .15s ease,box-shadow .15s ease,transform .15s ease}
-:where(body:not(.perpustakaan-page)) button:hover:not(:disabled),:where(body:not(.perpustakaan-page)) [role="button"]:hover,:where(body:not(.perpustakaan-page)) input[type="button"]:hover,:where(body:not(.perpustakaan-page)) input[type="submit"]:hover,:where(body:not(.perpustakaan-page)) input[type="reset"]:hover,:where(body:not(.perpustakaan-page)) a.primary:hover,:where(body:not(.perpustakaan-page)) a.operator-primary-button:hover,:where(body:not(.perpustakaan-page)) a.btn:hover,:where(body:not(.perpustakaan-page)) a[class*="-button"]:hover{background-color:#1956a3!important;border-color:#1956a3!important;color:#fff!important;filter:none;box-shadow:0 2px 5px rgba(25,86,163,.2)}
+:where(body:not(.perpustakaan-page)) :is(.primary,.operator-primary-button,.shared-announcement-action,.shared-announcement-filter-button):not(.action-button){background-color:#206BC7!important;border-color:#206BC7!important;color:#fff!important}
+:where(body:not(.perpustakaan-page)) :is(.primary,.operator-primary-button,.shared-announcement-action,.shared-announcement-filter-button):not(.action-button){border-radius:6px!important;font-family: 'Inter', sans-serif; font-weight: 400;cursor:pointer;transition:filter .15s ease,box-shadow .15s ease,transform .15s ease}
+:where(body:not(.perpustakaan-page)) :is(.primary,.operator-primary-button,.shared-announcement-action,.shared-announcement-filter-button):not(.action-button):hover:not(:disabled){background-color:#1956a3!important;border-color:#1956a3!important;color:#fff!important;filter:none;box-shadow:0 2px 5px rgba(25,86,163,.2)}
 :where(body:not(.perpustakaan-page)) button:active:not(:disabled),:where(body:not(.perpustakaan-page)) [role="button"]:active,:where(body:not(.perpustakaan-page)) input[type="button"]:active,:where(body:not(.perpustakaan-page)) input[type="submit"]:active,:where(body:not(.perpustakaan-page)) input[type="reset"]:active{transform:translateY(1px)}
 :where(body:not(.perpustakaan-page)) button:focus-visible,:where(body:not(.perpustakaan-page)) [role="button"]:focus-visible,:where(body:not(.perpustakaan-page)) input[type="button"]:focus-visible,:where(body:not(.perpustakaan-page)) input[type="submit"]:focus-visible,:where(body:not(.perpustakaan-page)) input[type="reset"]:focus-visible,:where(body:not(.perpustakaan-page)) a.primary:focus-visible,:where(body:not(.perpustakaan-page)) a.operator-primary-button:focus-visible,:where(body:not(.perpustakaan-page)) a.btn:focus-visible,:where(body:not(.perpustakaan-page)) a[class*="-button"]:focus-visible{outline:3px solid rgba(32,107,199,.28);outline-offset:2px}
 :where(body:not(.perpustakaan-page)) button:disabled,:where(body:not(.perpustakaan-page)) input[type="button"]:disabled,:where(body:not(.perpustakaan-page)) input[type="submit"]:disabled,:where(body:not(.perpustakaan-page)) input[type="reset"]:disabled{opacity:.55;cursor:not-allowed}
 
 /* Project-wide typography: Inter regular, with 36px bold page titles. */
-html:not(:has(body.perpustakaan-page)), :where(body:not(.perpustakaan-page)), :where(body:not(.perpustakaan-page)) * { font-family: 'Inter', sans-serif !important; font-weight: 400 !important; }
+body:not(.perpustakaan-page) { font-family: 'Inter', sans-serif; font-weight: 400; }
 :where(body:not(.perpustakaan-page)) h1 { font-size: 36px !important; font-weight: 700 !important; line-height: 1.2; }
 
 /* Keep the topbar sidebar toggle in its original neutral style. */
@@ -120,3 +125,16 @@ body.kepala-sekolah-page .ks-school-fields .ks-document-field button:hover { col
 :where(body:not(.perpustakaan-page)) :is(.topbar-school-name,.topbar-brand,.topbar-user-role,.topbar-logo-slot,.topbar-avatar-box) { color: #206BC7 !important; }
 :where(body:not(.perpustakaan-page)) .topbar-semester-box .semester-badge { background-color: #206BC7 !important; border-color: #206BC7 !important; color: #fff !important; }
 :where(body:not(.perpustakaan-page)) .nav-link.active { color: #206BC7 !important; }
+
+.shared-announcement-controls :is(button,input,select,a):focus-visible{outline:3px solid rgba(32,107,199,.32);outline-offset:2px}
+.shared-announcement-tabs button{font-weight:700!important}
+.shared-announcement-tabs button:not(.active){background:#f5f7fa!important;border-color:transparent!important;color:#536b89!important}
+.shared-announcement-filters :is(input,select){font-size:12px}
+.shared-announcement-filter-button{font-size:12px;font-weight:700!important}
+.attendance-status,.status-presensi{display:inline-flex;align-items:center;gap:6px;font-weight:700!important}
+.attendance-status::before,.status-presensi::before{width:8px;height:8px;border-radius:50%;background:currentColor;content:""}
+:is(.attendance-status,.status-presensi).hadir{color:#047857}
+:is(.attendance-status,.status-presensi):is(.izin,.izin_tugas_luar){color:#1d4ed8}
+:is(.attendance-status,.status-presensi).sakit{color:#b45309}
+:is(.attendance-status,.status-presensi).alpa{color:#b91c1c}
+@media(max-width:600px){.shared-announcement-filters{grid-template-columns:1fr}.shared-announcement-search,.shared-announcement-filter-button{grid-column:auto}.shared-announcement-filters>label,.shared-announcement-filter-button{width:100%}.shared-announcement-tabs{scroll-padding-inline:7px}}

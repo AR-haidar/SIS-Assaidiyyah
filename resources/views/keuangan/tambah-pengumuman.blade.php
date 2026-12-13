@@ -90,11 +90,12 @@
         </form>
 
         @if ($isEdit && $urlDestroy)
-            <form method="POST" action="{{ $urlDestroy }}" class="keuangan-delete-form">
+            <form method="POST" action="{{ $urlDestroy }}" class="keuangan-delete-form" data-confirm-dialog="hapus-pengumuman">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="keuangan-button keuangan-delete-announcement">Hapus Pengumuman</button>
+                <button type="submit" class="action-button action-button--danger rounded-lg border border-rose-300 px-4 py-2 text-sm font-semibold">Hapus Pengumuman</button>
             </form>
+            <x-confirmation-dialog id="hapus-pengumuman" title="Hapus pengumuman?" :message="'Pengumuman “'.$pengumuman->judul.'” akan dihapus dari daftar pengumuman.'" confirm-label="Hapus Pengumuman" tone="danger" />
         @endif
     </section>
 @endsection

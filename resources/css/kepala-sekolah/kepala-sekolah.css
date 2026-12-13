@@ -1,4 +1,4 @@
-/* Palet dan struktur konten Kepala Sekolah */
+﻿/* Palet dan struktur konten Kepala Sekolah */
 .kepala-sekolah-page {
      font-family: 'Inter', sans-serif;
      background: #f5f8fc;
@@ -394,7 +394,7 @@
      margin-bottom: 12px;
 
 }
-.ks-filter-tabs button {
+.ks-filter-tabs a {
      padding: 5px 10px;
      border: 0;
      border-radius: 20px;
@@ -405,7 +405,7 @@
      cursor: pointer;
 
 }
-.ks-filter-tabs button.selected {
+.ks-filter-tabs a.selected {
      background: #eaf2ff;
      color: #206BC7;
 
@@ -979,4 +979,1284 @@
      align-items: center;
      gap: 5px;
 
+}
+
+
+
+/* ============================================================================
+   KEPALA SEKOLAH — SELURUH POLESAN UI MENGIKUTI ACUAN ROLE GURU & WALI KELAS
+   Di-scope ke body.kepala-sekolah-page agar aturan .ks-* bersama di operator/humas aman.
+   ============================================================================ */
+body.kepala-sekolah-page {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    background: #f5f8fc;
+    color: #263b53;
+}
+
+.kepala-sekolah-page :is(p, span, small, td, input, select, textarea) {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.kepala-sekolah-page :is(label, button, a, th) {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page :is(button, a) {
+    transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+
+.kepala-sekolah-page button:active,
+.kepala-sekolah-page [role="button"]:active {
+    transform: none !important;
+}
+
+.kepala-sekolah-page :is(
+    .siswa-topbar,
+    .siswa-sidebar,
+    .ks-summary-card,
+    .ks-panel,
+    .ks-attendance-kpis article,
+    .ks-payment-kpis article,
+    .ks-announcement-stat,
+    .ks-announcement-controls,
+    .ks-announcement-table-card,
+    .ks-matrix-card,
+    .ks-payment-table-card,
+    .ks-school-section,
+    .ks-primary-button,
+    .ks-filter-button,
+    .ks-outline-button,
+    .ks-icon-button
+),
+.kepala-sekolah-page :is(
+    .ks-primary-button,
+    .ks-filter-button,
+    .ks-outline-button,
+    .ks-icon-button,
+    .shared-announcement-filter-button,
+    .shared-announcement-action
+):is(:hover, :focus-visible, :active) {
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+/* ---------- Topbar & Sidebar (identik dengan Guru & Wali Kelas) ---------- */
+.kepala-sekolah-page .siswa-topbar {
+    height: 68px;
+    padding: 0 24px;
+    border-bottom: 1px solid #dce5ef;
+}
+
+.kepala-sekolah-page .siswa-layout {
+    min-height: calc(100vh - 68px);
+}
+
+.kepala-sekolah-page .siswa-sidebar {
+    top: 68px;
+    height: calc(100vh - 68px);
+}
+
+@media (width > 768px) {
+    .kepala-sekolah-page .siswa-sidebar:not(.collapsed) {
+        width: 224px;
+    }
+}
+
+.kepala-sekolah-page .sidebar-toggle-btn,
+.kepala-sekolah-page .topbar-avatar-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+}
+
+.kepala-sekolah-page .topbar-brand-wrap {
+    min-height: 44px;
+    border-radius: 8px;
+}
+
+.kepala-sekolah-page .topbar-brand-wrap:hover {
+    background: #f5f8fc;
+}
+
+.kepala-sekolah-page .topbar-avatar-box {
+    flex: none;
+    cursor: default;
+    transition: none;
+}
+
+.kepala-sekolah-page .topbar-avatar-box:hover {
+    background: #eaf3ff;
+}
+
+.kepala-sekolah-page .topbar-school-name {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.kepala-sekolah-page .topbar-system-name,
+.kepala-sekolah-page .ks-user-nip {
+    font-size: 12px;
+}
+
+.kepala-sekolah-page .topbar-semester-box {
+    min-height: 40px;
+    font-weight: 500;
+}
+
+.kepala-sekolah-page .topbar-semester-box span {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .topbar-right {
+    min-width: 0;
+    gap: 10px;
+}
+
+.kepala-sekolah-page .topbar-user-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+}
+
+.kepala-sekolah-page .topbar-user-info strong {
+    max-width: 220px;
+    overflow: hidden;
+    color: #173b66;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kepala-sekolah-page .topbar-user-info > span {
+    color: #60758d;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.kepala-sekolah-page .ks-user-nip {
+    max-width: 100%;
+    overflow: hidden;
+    color: #7185a1;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kepala-sekolah-page .sidebar-nav {
+    padding: 18px 12px;
+    gap: 6px;
+}
+
+.kepala-sekolah-page .sidebar-nav-item,
+.kepala-sekolah-page .sidebar-home-link {
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .sidebar-nav-item:hover {
+    background: #edf4fc;
+    color: #1956a3 !important;
+}
+
+.kepala-sekolah-page .sidebar-nav-item.active:hover {
+    background: #1956a3 !important;
+    color: #fff !important;
+}
+
+.kepala-sekolah-page .sidebar-footer {
+    padding: 10px 12px 16px;
+    border: 0;
+}
+
+.kepala-sekolah-page .sidebar-footer form {
+    margin: 0;
+}
+
+.kepala-sekolah-page .sidebar-footer form > .action-button {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #cbd8e7;
+    border-radius: 8px;
+    background: #fff;
+    color: #405875;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: none;
+    --action-focus: #206bc7;
+}
+
+.kepala-sekolah-page .sidebar-footer form > .action-button::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    display: block;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 17l5-5-5-5'/%3E%3Cpath d='M15 12H3'/%3E%3Cpath d='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+.kepala-sekolah-page .sidebar-footer form > .action-button:is(:hover, :focus-visible) {
+    background: #edf4fc;
+    border-color: #9eb8d5;
+    color: #206bc7;
+    box-shadow: none;
+    transform: none;
+}
+
+/* ---------- Main Canvas & Headings (skala font guru.css) ---------- */
+.kepala-sekolah-page .kepala-main {
+    width: 100%;
+    min-width: 0;
+    padding: 28px clamp(16px, 3vw, 36px) 44px;
+    color: #263b53;
+}
+
+.kepala-sekolah-page .ks-content {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.kepala-sekolah-page .ks-page-heading {
+    margin: 0;
+}
+
+body.kepala-sekolah-page .kepala-main .ks-page-heading h1 {
+    margin: 0;
+    color: #173b66 !important;
+    font-size: clamp(24px, 2.4vw, 28px) !important;
+    line-height: 1.25;
+    font-weight: 700 !important;
+    letter-spacing: -.4px;
+}
+
+.kepala-sekolah-page .ks-page-heading p {
+    margin-top: 6px;
+    color: #60758d;
+    font-size: 14px !important;
+    line-height: 1.5;
+}
+
+.kepala-sekolah-page .ks-heading-with-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* ---------- Buttons, Badges & Status Pills ---------- */
+body.kepala-sekolah-page .ks-primary-button,
+body.kepala-sekolah-page .ks-filter-button {
+    min-height: 42px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #206bc7 !important;
+    border-radius: 8px !important;
+    background-color: #206bc7 !important;
+    color: #fff !important;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+body.kepala-sekolah-page .ks-primary-button:is(:hover, :focus-visible),
+body.kepala-sekolah-page .ks-filter-button:is(:hover, :focus-visible) {
+    background-color: #1956a3 !important;
+    border-color: #1956a3 !important;
+    color: #fff !important;
+}
+
+body.kepala-sekolah-page .ks-outline-button {
+    min-height: 42px;
+    padding: 0 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid #cbd8e7 !important;
+    border-radius: 8px;
+    background-color: #fff !important;
+    color: #405875 !important;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+body.kepala-sekolah-page .ks-outline-button:is(:hover, :focus-visible) {
+    background-color: #edf4fc !important;
+    border-color: #9eb8d5 !important;
+    color: #206bc7 !important;
+}
+
+.kepala-sekolah-page .ks-outline-button svg {
+    color: currentColor;
+}
+
+.kepala-sekolah-page .ks-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    padding: 0 10px;
+    border-radius: 20px;
+    background: #eef2f7;
+    color: #405875;
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.kepala-sekolah-page .ks-status--positive {
+    background: #e6f6ec;
+    color: #166534;
+}
+
+.kepala-sekolah-page .ks-status--warning {
+    background: #fef4e2;
+    color: #92400e;
+}
+
+.kepala-sekolah-page .ks-status--neutral {
+    background: #eef2f7;
+    color: #405875;
+}
+
+.kepala-sekolah-page .ks-status--danger {
+    background: #fdeaea;
+    color: #991b1b;
+}
+
+/* ---------- Kartu KPI & Ringkasan (pola guru-dashboard-stats & guru-attendance-stats) ---------- */
+.kepala-sekolah-page .ks-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.kepala-sekolah-page .ks-summary-card {
+    min-height: 102px;
+    padding: 16px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.kepala-sekolah-page .ks-summary-card span {
+    display: block;
+    min-height: 36px;
+    color: #60758d;
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .25px;
+}
+
+.kepala-sekolah-page .ks-summary-card strong {
+    display: block;
+    margin-top: 6px;
+    color: #206bc7;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Dashboard Grid & Panels ---------- */
+.kepala-sekolah-page .ks-dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, .95fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.kepala-sekolah-page .ks-dashboard-primary {
+    gap: 16px;
+}
+
+.kepala-sekolah-page .ks-panel {
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.kepala-sekolah-page .ks-attendance-panel,
+.kepala-sekolah-page .ks-finance-summary-panel,
+.kepala-sekolah-page .ks-announcement-summary {
+    padding: 20px;
+}
+
+.kepala-sekolah-page .ks-panel h2 {
+    color: #173b66 !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    line-height: 1.35;
+}
+
+.kepala-sekolah-page .ks-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.kepala-sekolah-page .ks-panel-heading p {
+    margin-top: 4px;
+    color: #60758d;
+    font-size: 13px !important;
+    line-height: 1.45;
+}
+
+.kepala-sekolah-page .ks-panel-heading > a {
+    color: #206bc7;
+    font-size: 13px !important;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.kepala-sekolah-page .ks-panel-heading > a:hover {
+    text-decoration: underline;
+}
+
+.kepala-sekolah-page .ks-compact-select {
+    width: 148px;
+}
+
+.kepala-sekolah-page .ks-compact-select select {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #cfdbe8;
+    border-radius: 8px;
+    background: #fff;
+    color: #405875;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.kepala-sekolah-page .ks-attendance-chart {
+    position: relative;
+    height: 176px;
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid #e5ebf2;
+    border-radius: 9px;
+    background: #f8fafc;
+}
+
+.kepala-sekolah-page .ks-chart-lines {
+    inset: 26px 14px 34px;
+}
+
+.kepala-sekolah-page .ks-chart-lines i {
+    border-top: 1px dashed #dce6f2;
+}
+
+.kepala-sekolah-page .ks-chart-lines i:last-child {
+    border-top-style: solid;
+}
+
+.kepala-sekolah-page .ks-chart-caption {
+    top: 12px;
+    right: 14px;
+    color: #60758d;
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.kepala-sekolah-page .ks-chart-weeks {
+    right: 14px;
+    bottom: 10px;
+    left: 14px;
+    color: #60758d;
+    font-size: 12px !important;
+    font-weight: 500;
+}
+
+.kepala-sekolah-page .ks-attendance-legend {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.kepala-sekolah-page .ks-attendance-legend span {
+    min-height: 0;
+    padding: 11px 12px;
+    border: 1px solid #e5ebf2;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #526a84;
+    font-size: 13px !important;
+    font-weight: 500;
+}
+
+.kepala-sekolah-page .ks-attendance-legend b {
+    margin-top: 4px;
+    color: #173b66;
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.kepala-sekolah-page .ks-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.kepala-sekolah-page .ks-dot.hadir { background: #047857; }
+.kepala-sekolah-page .ks-dot.izin { background: #1d4ed8; }
+.kepala-sekolah-page .ks-dot.sakit { background: #b45309; }
+.kepala-sekolah-page .ks-dot.alpa { background: #b91c1c; }
+
+.kepala-sekolah-page .ks-finance-summary-panel h2 {
+    margin: 0 0 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.kepala-sekolah-page .ks-budget-progress {
+    margin-bottom: 16px;
+    padding: 14px;
+    border: 1px solid #e5ebf2;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #526a84;
+    font-size: 13px !important;
+}
+
+.kepala-sekolah-page .ks-budget-progress span {
+    font-size: 13px !important;
+}
+
+.kepala-sekolah-page .ks-budget-progress b {
+    color: #173b66;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.kepala-sekolah-page .ks-progress-track {
+    height: 8px;
+    margin: 9px 0;
+    border-radius: 999px;
+    background: #e1ebf7;
+}
+
+.kepala-sekolah-page .ks-mini-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e5ebf2;
+    border-radius: 8px;
+}
+
+.kepala-sekolah-page .ks-mini-table th {
+    padding: 10px 12px;
+    background: #f4f7fa;
+    border-bottom: 1px solid #dce5f0;
+    color: #405875;
+    font-size: 12px !important;
+    font-weight: 600;
+    letter-spacing: .25px;
+    text-transform: uppercase;
+}
+
+.kepala-sekolah-page .ks-mini-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e7edf4;
+    color: #344b63;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kepala-sekolah-page .ks-mini-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.kepala-sekolah-page .ks-announcement-list {
+    margin-block: 14px;
+}
+
+.kepala-sekolah-page .ks-announcement-list article {
+    display: grid;
+    gap: 5px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5ebf2;
+    color: #263b53;
+    overflow-wrap: anywhere;
+}
+
+.kepala-sekolah-page .ks-announcement-list article:last-child {
+    border-bottom: 0;
+}
+
+.kepala-sekolah-page .ks-announcement-list strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: #173b66;
+    line-height: 1.4;
+}
+
+.kepala-sekolah-page .ks-announcement-list small {
+    color: #60758d;
+    font-size: 12px !important;
+}
+
+.kepala-sekolah-page .ks-announcement-empty {
+    min-height: 200px;
+    margin-top: 14px;
+    margin-bottom: 14px;
+    padding: 24px 18px;
+    border: 1px solid #e5ebf2;
+    border-radius: 9px;
+    background: #f8fafc;
+}
+
+.kepala-sekolah-page .ks-announcement-empty strong {
+    color: #173b66;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .ks-announcement-empty p {
+    max-width: 280px;
+    margin: 6px 0 0;
+    color: #60758d;
+    font-size: 14px !important;
+    line-height: 1.55;
+}
+
+.kepala-sekolah-page .ks-announcement-summary > .ks-primary-button {
+    width: 100%;
+}
+
+/* ---------- Filter Panels (Rekap Absensi, Rekap Pembayaran, Pengumuman) ---------- */
+.kepala-sekolah-page .ks-attendance-filters,
+.kepala-sekolah-page .ks-payment-filters,
+.kepala-sekolah-page .ks-announcement-controls {
+    margin: 0;
+    padding: 18px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.kepala-sekolah-page .ks-filter-heading {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e5ebf2;
+    color: #173b66;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .ks-filter-heading > span {
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .ks-filter-heading small {
+    color: #60758d;
+    font-size: 12px !important;
+    font-weight: 500;
+}
+
+.kepala-sekolah-page .ks-attendance-filter-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.kepala-sekolah-page .ks-payment-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.kepala-sekolah-page .ks-attendance-filter-row label,
+.kepala-sekolah-page .ks-payment-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #405875;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .ks-attendance-filter-row label > span,
+.kepala-sekolah-page .ks-payment-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #405875;
+    line-height: 1.35;
+}
+
+.kepala-sekolah-page .ks-attendance-filter-row label b {
+    color: #c62828;
+    font-weight: 700;
+}
+
+.kepala-sekolah-page .ks-attendance-filter-row select,
+.kepala-sekolah-page .ks-payment-filters select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #cfdbe8;
+    border-radius: 8px;
+    background: #fff;
+    color: #405875;
+    font: 400 14px 'Inter', sans-serif;
+}
+
+.kepala-sekolah-page .ks-attendance-filter-row select:focus,
+.kepala-sekolah-page .ks-payment-filters select:focus {
+    outline: 2px solid rgba(32, 107, 199, .28);
+    border-color: #206bc7;
+}
+
+/* ---------- Rekap Absensi & Pembayaran KPIs ---------- */
+.kepala-sekolah-page .ks-attendance-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.kepala-sekolah-page .ks-attendance-kpis article {
+    min-height: 112px;
+    padding: 16px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.kepala-sekolah-page .ks-attendance-kpis article > span {
+    display: block;
+    color: #526a84;
+    font-size: 12px !important;
+    font-weight: 600;
+    letter-spacing: .25px;
+}
+
+.kepala-sekolah-page .ks-attendance-kpis article > small {
+    display: block;
+    margin-top: 4px;
+    color: #60758d;
+    font-size: 12px !important;
+    line-height: 1.4;
+}
+
+.kepala-sekolah-page .ks-attendance-kpis article > strong {
+    display: block;
+    margin-top: 10px;
+    color: #173b66;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.kepala-sekolah-page .ks-attendance-kpis article > strong small {
+    margin-left: 4px;
+    color: #60758d;
+    font-size: 13px !important;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .ks-payment-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+.kepala-sekolah-page .ks-payment-kpis--categories {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.kepala-sekolah-page .ks-payment-kpis article {
+    min-height: 92px;
+    padding: 16px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.kepala-sekolah-page .ks-payment-kpis article span {
+    display: block;
+    color: #60758d;
+    font-size: 12px !important;
+    font-weight: 600;
+    letter-spacing: .25px;
+    text-transform: uppercase;
+}
+
+.kepala-sekolah-page .ks-payment-kpis article strong {
+    display: block;
+    margin-top: 8px;
+    color: #173b66;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.kepala-sekolah-page .ks-payment-kpis--categories article strong {
+    font-size: 17px;
+    color: #206bc7;
+}
+
+/* ---------- Tables (pola guru-attendance-table-card) ---------- */
+.kepala-sekolah-page .ks-matrix-card,
+.kepala-sekolah-page .ks-payment-table-card,
+.kepala-sekolah-page .ks-announcement-table-card {
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.kepala-sekolah-page .ks-matrix-title,
+.kepala-sekolah-page .ks-payment-table-heading {
+    min-height: 60px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.kepala-sekolah-page .ks-matrix-title > span {
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #edf4fc;
+    color: #526a84;
+    font-size: 12px !important;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.kepala-sekolah-page .ks-matrix-title i {
+    background: #206bc7;
+}
+
+.kepala-sekolah-page .ks-payment-table-heading strong {
+    color: #173b66;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .ks-payment-table-heading span {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #edf4fc;
+    color: #526a84;
+    font-size: 12px !important;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .ks-payment-table-heading small {
+    color: #60758d;
+    font-size: 12px !important;
+}
+
+.kepala-sekolah-page .ks-data-table thead {
+    background: #f4f7fa;
+}
+
+.kepala-sekolah-page .ks-data-table th {
+    height: 46px;
+    padding: 0 16px;
+    color: #405875;
+    font-size: 12px !important;
+    font-weight: 600;
+    letter-spacing: .25px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.kepala-sekolah-page .ks-data-table td {
+    padding: 12px 16px;
+    color: #344b63;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kepala-sekolah-page .ks-data-table td strong {
+    color: #173b66;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .ks-empty-state {
+    min-height: 180px;
+    padding: 28px 18px;
+}
+
+.kepala-sekolah-page .ks-empty-state .shared-announcement-empty {
+    min-height: 140px;
+    padding: 8px 12px;
+    background: transparent;
+}
+
+.kepala-sekolah-page .ks-empty-state strong,
+.kepala-sekolah-page .ks-empty-state .shared-announcement-empty > strong {
+    color: #173b66;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .ks-empty-state p,
+.kepala-sekolah-page .ks-empty-state .shared-announcement-empty > p {
+    margin: 7px 0 0;
+    max-width: 520px;
+    color: #60758d;
+    font-size: 14px !important;
+    line-height: 1.6;
+}
+
+.kepala-sekolah-page .ks-table-footer {
+    min-height: 44px;
+    padding: 10px 18px;
+    border-top: 1px solid #e5ebf2;
+    background: #f8fafc;
+    color: #60758d;
+    font-size: 13px !important;
+}
+
+.kepala-sekolah-page .ks-table-footer span {
+    font-size: 13px !important;
+}
+
+/* ---------- Pengumuman (pola guru.css shared-announcement) ---------- */
+.kepala-sekolah-page .ks-announcement-stats {
+    gap: 12px;
+    margin: 0;
+}
+
+.kepala-sekolah-page .ks-announcement-stat {
+    min-height: 92px;
+    padding: 16px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.kepala-sekolah-page .ks-announcement-stat span {
+    color: #60758d;
+    font-size: 12px !important;
+    font-weight: 600;
+    letter-spacing: .25px;
+}
+
+.kepala-sekolah-page .ks-announcement-stat strong {
+    margin-top: 6px;
+    color: #173b66;
+    font-size: 23px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.kepala-sekolah-page .ks-stat-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #eaf2ff;
+    color: #206bc7;
+}
+
+.kepala-sekolah-page .ks-filter-tabs {
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #e5ebf2;
+    gap: 8px;
+}
+
+.kepala-sekolah-page .ks-filter-tabs a {
+    min-height: 40px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: #60758d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.kepala-sekolah-page .ks-filter-tabs a:hover {
+    background: #f1f6fc;
+    color: #206bc7;
+}
+
+.kepala-sekolah-page .ks-filter-tabs a.selected,
+.kepala-sekolah-page .ks-filter-tabs a[aria-current] {
+    background: #eaf2ff;
+    border-color: #c8dcf7;
+    color: #206bc7;
+    font-weight: 600;
+}
+
+.kepala-sekolah-page .ks-filter-tabs a.selected:hover,
+.kepala-sekolah-page .ks-filter-tabs a[aria-current]:hover {
+    background: #e2edfc;
+    color: #174b86;
+}
+
+.kepala-sekolah-page .ks-announcement-filter-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.5fr) minmax(130px, .8fr) minmax(120px, .7fr) auto auto;
+    align-items: center;
+    gap: 10px;
+}
+
+.kepala-sekolah-page .ks-search-field,
+.kepala-sekolah-page .ks-select-field {
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #cfdbe8;
+    border-radius: 8px;
+    background: #fff;
+    color: #60758d;
+}
+
+.kepala-sekolah-page .ks-search-field input,
+.kepala-sekolah-page .ks-select-field select {
+    font-size: 14px;
+    color: #405875;
+}
+
+.kepala-sekolah-page .ks-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.kepala-sekolah-page .ks-icon-button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dce5ef;
+    border-radius: 8px;
+    background: #fff !important;
+    color: #526a84 !important;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.kepala-sekolah-page .ks-icon-button:hover {
+    background: #eaf2ff !important;
+    border-color: #c8dcf7 !important;
+    color: #206bc7 !important;
+}
+
+.kepala-sekolah-page .ks-icon-button--danger:hover {
+    background: #fdeaea !important;
+    border-color: #f5c2c2 !important;
+    color: #b91c1c !important;
+}
+
+/* ---------- Data Sekolah (pola guru-profile-section & guru-profile-fields) ---------- */
+.kepala-sekolah-page fieldset[disabled] {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.kepala-sekolah-page .ks-school-section {
+    margin: 0;
+    padding: 20px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.kepala-sekolah-page .ks-school-section > h2 {
+    min-height: auto;
+    margin: 0 0 16px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid #e5ebf2;
+    background: none;
+    color: #173b66 !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+}
+
+.kepala-sekolah-page .ks-school-fields {
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.kepala-sekolah-page .ks-school-fields article {
+    min-height: 72px;
+    padding: 13px 14px;
+    border: 1px solid #e5ebf2;
+    border-radius: 8px;
+    background: #f8fafc;
+    justify-content: flex-start;
+    gap: 5px;
+}
+
+.kepala-sekolah-page .ks-school-fields article > span {
+    color: #60758d;
+    font-size: 12px !important;
+    font-weight: 500;
+    letter-spacing: .2px;
+}
+
+.kepala-sekolah-page .ks-school-fields article input[type="text"],
+.kepala-sekolah-page .ks-school-fields article input[type="email"] {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #263b53;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.kepala-sekolah-page fieldset[disabled] .ks-school-fields article input {
+    opacity: 1;
+    cursor: default;
+}
+
+.kepala-sekolah-page .ks-school-fields article input[type="file"] {
+    font-size: 13px;
+    color: #60758d;
+}
+
+.kepala-sekolah-page .ks-school-fields .ks-document-field small {
+    font-size: 13px !important;
+    color: #206bc7;
+    font-weight: 600;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 1050px) {
+    .kepala-sekolah-page .ks-payment-kpis--categories {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .kepala-sekolah-page .ks-payment-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kepala-sekolah-page .ks-announcement-filter-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .kepala-sekolah-page .ks-dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kepala-sekolah-page .ks-summary-grid,
+    .kepala-sekolah-page .ks-announcement-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .kepala-sekolah-page .ks-attendance-filter-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .kepala-sekolah-page .siswa-topbar {
+        padding: 0 14px;
+        gap: 8px;
+    }
+
+    .kepala-sekolah-page .kepala-main {
+        padding: 22px 14px 34px;
+    }
+
+    .kepala-sekolah-page :is(.topbar-semester-box, .topbar-divider, .topbar-avatar-box) {
+        display: none;
+    }
+
+    .kepala-sekolah-page .topbar-user-info > span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .kepala-sekolah-page .topbar-user-info strong {
+        max-width: 46vw;
+    }
+}
+
+@media (max-width: 600px) {
+    .kepala-sekolah-page .ks-summary-grid,
+    .kepala-sekolah-page .ks-announcement-stats,
+    .kepala-sekolah-page .ks-attendance-kpis,
+    .kepala-sekolah-page .ks-payment-kpis,
+    .kepala-sekolah-page .ks-payment-kpis--categories,
+    .kepala-sekolah-page .ks-attendance-filter-row,
+    .kepala-sekolah-page .ks-payment-filters,
+    .kepala-sekolah-page .ks-announcement-filter-row,
+    .kepala-sekolah-page .ks-school-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .kepala-sekolah-page .ks-attendance-legend {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .kepala-sekolah-page .topbar-brand-text {
+        display: none;
+    }
+
+    .kepala-sekolah-page .topbar-user-info strong {
+        max-width: 40vw;
+    }
 }

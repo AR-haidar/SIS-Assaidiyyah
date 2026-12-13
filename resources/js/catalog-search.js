@@ -38,7 +38,14 @@ if (form) {
                 initializeCoverPreviews(results);
                 history.replaceState(history.state, '', url);
             } catch {
-                if (submitted && !request.signal.aborted) window.location.assign(url);
+                if (request.signal.aborted) return;
+                if (submitted) window.location.assign(url);
+                else {
+                    const message = document.createElement('p');
+                    message.setAttribute('role', 'alert');
+                    message.textContent = 'Katalog gagal dimuat. Tekan Enter untuk mencoba lagi.';
+                    results.replaceChildren(message);
+                }
             }
         }, delay);
     }

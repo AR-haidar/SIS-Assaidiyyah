@@ -137,11 +137,6 @@ body.siswa-page.perpustakaan-page {
     --action-text: #536b89;
 }
 
-@media (max-width: 768px) {
-    .perpustakaan-page .siswa-layout {
-        padding-inline-start: 53px;
-    }
-}
 
 @media (max-width: 600px) {
     .perpustakaan-page .siswa-topbar {

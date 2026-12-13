@@ -87,7 +87,7 @@
 
             <footer class="humas-profile-actions">
                 <a href="{{ $urlDashboard }}">Batal</a>
-                <button type="submit" name="status" value="draft" data-profile-save="Draft">Simpan Draft</button>
+                <button type="submit" name="status" value="draft" data-profile-save="Draft">Simpan Draf</button>
                 <button type="submit" name="status" value="terbit" class="primary"
                     data-profile-save="Published">Publikasikan ke Landing Page</button>
             </footer>

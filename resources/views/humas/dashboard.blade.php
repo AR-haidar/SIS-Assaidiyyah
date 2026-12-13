@@ -29,9 +29,7 @@
         <aside class="humas-notice">
             <div>
                 <strong>Catatan Batasan &amp; Kewenangan Humas</strong>
-                <p>Peran Humas difokuskan pada pembaruan teks deskripsi, kurasi foto/galeri, publikasi pengumuman, dan
-                    transparansi prestasi landing page. Struktur tata letak grid dan desain visual antarmuka publik bersifat
-                    permanen. Modul Perpustakaan Digital dikelola secara mandiri oleh staf Admin Perpustakaan.</p>
+                <p>Formulir demo hanya menyimpan perubahan di peramban ini. Formulir yang terhubung ke server menyimpan konten di madrasah; pilih status Terbit untuk publikasi atau Draf untuk menyimpan tanpa menerbitkan.</p>
             </div>
         </aside>
 
@@ -41,8 +39,9 @@
                     <strong id="humas-activity-title">Aktivitas Pembaruan Terakhir</strong>
                     <p>Log penyuntingan konten landing page oleh tim Humas</p>
                 </div>
-            </section>
-        </div>
+            </header>
+            <p>Riwayat pembaruan belum tersedia. Buka modul konten untuk mengelola publikasi server.</p>
+        </section>
         <section class="ks-panel ks-announcement-summary">
             <div class="ks-panel-heading"><h2>Pengumuman</h2><a href="{{ route('humas.pengumuman.index') }}">Kelola</a></div>
             <div class="ks-announcement-empty">

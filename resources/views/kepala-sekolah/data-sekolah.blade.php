@@ -4,11 +4,7 @@
 @section('content')
     @php
         $sekolah = $sekolah ?? null;
-        $formAction = \Illuminate\Support\Facades\Route::has('kepala.sekolah.update')
-            ? route('kepala.sekolah.update')
-            : (\Illuminate\Support\Facades\Route::has('sekolah.update')
-                ? route('sekolah.update')
-                : url('/kepala-sekolah/data-sekolah'));
+        $formAction = \Illuminate\Support\Facades\Route::has('kepala.sekolah.update') ? route('kepala.sekolah.update') : null;
     @endphp
     <header class="ks-page-heading">
         <h1>Kelola Data Pokok &amp; Profil MI Assaidiyyah</h1>
@@ -29,9 +25,13 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data">
-        @csrf
-        @method('PUT')
+    @if ($formAction)
+        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
+    @else
+        <fieldset disabled aria-label="Profil madrasah (hanya baca)">
+    @endif
 
         <section class="ks-school-section">
             <h2>Identitas Satuan Pendidikan</h2>
@@ -131,8 +131,12 @@
             </div>
         </section>
 
-        <div class="ks-form-actions">
-            <button type="submit" class="ks-filter-button">Simpan Data Sekolah</button>
-        </div>
-    </form>
+        @if ($formAction)
+            <div class="ks-form-actions">
+                <button type="submit" class="ks-filter-button">Simpan Data Sekolah</button>
+            </div>
+            </form>
+        @else
+            </fieldset>
+        @endif
 @endsection

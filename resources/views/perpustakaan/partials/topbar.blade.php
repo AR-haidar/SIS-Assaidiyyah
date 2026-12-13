@@ -1,5 +1,11 @@
 <header class="siswa-topbar">
     <div class="topbar-left">
+        <button type="button" class="sidebar-toggle-btn" id="sidebarToggle" aria-label="Menu navigasi" aria-controls="perpustakaanSidebar" aria-expanded="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+        </button>
         <a href="{{ url('/') }}" class="topbar-brand-wrap">
             <img class="perpustakaan-logo" src="{{ asset('images/logo-assaidiyyah.png') }}" width="1269" height="542" alt="">
             <span class="topbar-brand-text">

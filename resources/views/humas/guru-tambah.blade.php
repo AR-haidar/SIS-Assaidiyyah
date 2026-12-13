@@ -99,14 +99,14 @@
             <fieldset class="humas-teacher-create-visibility">
                 <legend>Status Visibilitas</legend>
                 <label><input type="radio" name="aktif" value="1" @checked($aktifVal === '1')><span>Tampilkan di
-                        Landing Page (Published)</span></label>
+                        Landing Page (Terbit)</span></label>
                 <label><input type="radio" name="aktif" value="0" @checked($aktifVal === '0')><span>Simpan sebagai
                         Draf (Disembunyikan)</span></label>
             </fieldset>
 
             <footer>
                 <a href="{{ $urlIndex }}">Batal</a>
-                <button type="submit" name="aktif" value="0">Simpan Draft</button>
+                <button type="submit" name="aktif" value="0">Simpan Draf</button>
                 <button type="submit" class="primary" name="aktif" value="1">Publikasikan Sorotan</button>
             </footer>
         </form>

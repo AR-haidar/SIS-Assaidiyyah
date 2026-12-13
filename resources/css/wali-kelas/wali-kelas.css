@@ -43,16 +43,17 @@
 }
 .wali-class-title span {
      display: block;
-     color: #7185a1;
-     font-size: 10px;
-     letter-spacing: 1px;
+     color: #6b809b;
+     font-size: 11px;
+     font-weight: 600;
+     letter-spacing: .8px;
 
 }
 .wali-class-title h2 {
      margin-top: 3px;
-     color: #206BC7;
-     font-size: 15px;
-     font-weight: 400;
+     color: #173b66;
+     font-size: 17px;
+     font-weight: 600;
 
 }
 .wali-class-meta {
@@ -64,8 +65,9 @@
 .wali-class-meta span {
      min-width: 80px;
      padding: 7px 12px;
-     border-radius: 5px;
-     background: #f5f8fc;
+     border: 1px solid #dfe7f1;
+     border-radius: 7px;
+     background: #f8fafd;
      color: #70839e;
      font-size: 10px;
      text-align: center;
@@ -73,12 +75,12 @@
 
 }
 .wali-class-meta span:first-child {
-     background: #eaf2ff;
+     background: #f8fafd;
 
 }
 .wali-class-meta strong {
-     color: #206BC7;
-     font-weight: 400;
+     color: #173b66;
+     font-weight: 600;
 
 }
 .wali-stat-grid {
@@ -99,8 +101,8 @@
 }
 .wali-stat-card h2 {
      color: #637895;
-     font-size: 11px;
-     font-weight: 400;
+     font-size: 12px;
+     font-weight: 600;
 
 }
 .wali-stat-card p {
@@ -108,7 +110,7 @@
      color: #206BC7;
      font-size: 32px;
      line-height: 1;
-     font-weight: 400;
+     font-weight: 700;
 
 }
 .wali-students-card {
@@ -202,12 +204,12 @@
 
 }
 .wali-students-table th {
-     height: 46px;
+     height: 44px;
      padding: 0 15px;
-     color: #206BC7;
-     font-size: 10px;
-     font-weight: 400;
-     letter-spacing: .25px;
+     color: #405875;
+     font-size: 11px;
+     font-weight: 600;
+     letter-spacing: .35px;
      text-transform: uppercase;
      white-space: nowrap;
 
@@ -375,17 +377,18 @@
 }
 .wali-data-stat-card span {
      display: block;
-     color: #7185a1;
-     font-size: 10px;
-     letter-spacing: .6px;
+     color: #6b809b;
+     font-size: 11px;
+     font-weight: 600;
+     letter-spacing: .5px;
 
 }
 .wali-data-stat-card p {
      margin-top: 38px;
      color: #206BC7;
-     font-size: 23px;
+     font-size: 25px;
      line-height: 1;
-     font-weight: 400;
+     font-weight: 700;
 
 }
 .wali-data-filter {
@@ -493,12 +496,12 @@
 
 }
 .wali-data-table th {
-     height: 36px;
+     height: 42px;
      padding: 0 20px;
      border-bottom: 1px solid #e5ebf3;
-     color: #206BC7;
-     font-size: 11px;
-     font-weight: 400;
+     color: #405875;
+     font-size: 12px;
+     font-weight: 600;
      text-transform: uppercase;
      white-space: nowrap;
 
@@ -638,10 +641,11 @@
 }
 .wali-attendance-stat-card span {
      display: block;
-     color: #7185a1;
-     font-size: 10px;
+     color: #6b809b;
+     font-size: 11px;
+     font-weight: 600;
      line-height: 1.4;
-     letter-spacing: .6px;
+     letter-spacing: .5px;
 
 }
 .wali-attendance-stat-card p {
@@ -649,7 +653,7 @@
      color: #206BC7;
      font-size: 30px;
      line-height: 1.1;
-     font-weight: 400;
+     font-weight: 700;
 
 }
 .wali-attendance-workspace {
@@ -739,22 +743,57 @@
      display: inline-block;
 
 }
-.legend-hadir {
-     background: #206BC7;
+.legend-hadir { background: #047857; }
+.legend-izin { background: #1d4ed8; }
+.legend-sakit { background: #b45309; }
+.legend-alpa { background: #b91c1c; }
 
+.wali-attendance-table td {
+     padding: 10px 9px;
+     color: #405875;
+     font-size: 13px;
+     line-height: 1.45;
 }
-.legend-izin {
-     background: #206BC7;
 
-}
-.legend-sakit {
-     background: #9bbcff;
+.wali-attendance-table td:nth-child(3) { color: #047857; font-weight: 700; }
+.wali-attendance-table td:nth-child(4) { color: #1d4ed8; font-weight: 700; }
+.wali-attendance-table td:nth-child(5) { color: #b45309; font-weight: 700; }
+.wali-attendance-table td:nth-child(6) { color: #b91c1c; font-weight: 700; }
+.wali-attendance-table td:nth-child(7) { color: #206BC7; font-weight: 700; }
 
+@media (max-width: 768px) {
+     .wali-class-meta span,
+     .wali-finance-semester {
+         white-space: normal;
+     }
+     .wali-page-heading p,
+     .wali-data-heading p,
+     .wali-attendance-heading p {
+         overflow-wrap: anywhere;
+     }
+     :is(.wali-students-table, .wali-data-table, .wali-attendance-table, .wali-finance-table) th,
+     :is(.wali-students-table, .wali-data-table, .wali-attendance-table, .wali-finance-table) td {
+         padding-inline: 12px;
+     }
 }
-.legend-alpa {
-     background: #c62828;
 
+.wali-attendance-heading { margin-bottom: 18px; }
+
+.wali-attendance-chart-card,
+.wali-attendance-table-card {
+     box-shadow: 0 1px 2px rgba(19, 52, 91, .025);
 }
+
+.wali-attendance-pagination button:not(:disabled) { cursor: pointer; }
+.wali-attendance-pagination button:not(:disabled):hover { background: #eaf3ff; color: #206BC7; border-radius: 4px; }
+.wali-attendance-pagination button:focus-visible { outline: 2px solid rgba(32, 107, 199, .3); outline-offset: 1px; }
+
+.wali-export-button { cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+.wali-export-button:hover { border-color: #9dc5f4; background: #eaf3ff; box-shadow: none; }
+.wali-export-button:focus-visible { outline: 2px solid #206bc7; outline-offset: 2px; }
+
+.wali-search-box { transition: border-color .15s ease, background-color .15s ease; }
+.wali-search-box:focus-within { border-color: #9dc5f4; background: #fff; outline: 2px solid rgba(32, 107, 199, .3); outline-offset: 1px; }
 .wali-attendance-table-card {
      padding: 22px 22px 15px;
 
@@ -989,25 +1028,28 @@
 
 }
 .wali-finance-stat-card {
-     min-height: 70px;
-     padding: 14px 16px;
+     min-height: 78px;
+     padding: 16px 18px;
+     border: 1px solid #dfe7f1;
      border-radius: 9px;
      background: #fff;
+     box-shadow: 0 1px 2px rgba(19, 52, 91, .03);
 
 }
 .wali-finance-stat-card > span {
      display: block;
-     color: #7185a1;
-     font-size: 10px;
-     letter-spacing: .6px;
+     color: #6b809b;
+     font-size: 11px;
+     font-weight: 600;
+     letter-spacing: .5px;
 
 }
 .wali-finance-stat-card p {
-     margin-top: 5px;
+     margin-top: 6px;
      color: #206BC7;
-     font-size: 20px;
+     font-size: 24px;
      line-height: 1;
-     font-weight: 400;
+     font-weight: 700;
 
 }
 .wali-finance-stat-card small {
@@ -1120,9 +1162,9 @@
 
 }
 .wali-finance-category-list{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #e7edf5;background:#f8fafc}
-.wali-finance-category-label{color:#52657d;font-size:11px;font-weight: 400;white-space:nowrap}
+.wali-finance-category-label{color:#52657d;font-size:12px;font-weight:600;white-space:nowrap}
 .wali-finance-category-pills{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
-.wali-finance-category-pills span{padding:5px 10px;border:1px solid #dce7f4;border-radius:16px;background:#fff;color:#206BC7;font-size:10px;font-weight: 400;white-space:nowrap}
+.wali-finance-category-pills span{padding:5px 11px;border:1px solid #dce7f4;border-radius:16px;background:#f8fbff;color:#206BC7;font-size:11px;font-weight:600;white-space:nowrap}
 @media(max-width:640px){.wali-finance-category-list{align-items:flex-start;flex-direction:column;gap:9px}.wali-finance-category-pills{justify-content:flex-start}}
 .wali-finance-table-scroll {
      overflow-x: auto;
@@ -1139,12 +1181,12 @@
 
 }
 .wali-finance-table th {
-     height: 36px;
+     height: 42px;
      padding: 0 16px;
-     color: #206BC7;
-     font-size: 10px;
-     font-weight: 400;
-     letter-spacing: .25px;
+     color: #405875;
+     font-size: 12px;
+     font-weight: 600;
+     letter-spacing: .3px;
      text-transform: uppercase;
      white-space: nowrap;
 
@@ -1281,3 +1323,120 @@
 
     }
 }
+.wali-page .siswa-topbar{height:68px;padding:0 24px;border-bottom:1px solid #dce5ef;box-shadow:none}
+.wali-page .siswa-layout{min-height:calc(100vh - 68px)}
+.wali-page .siswa-sidebar{top:68px;height:calc(100vh - 68px);box-shadow:none}
+@media (width > 768px){.wali-page .siswa-sidebar:not(.collapsed){width:224px}}
+.wali-page .sidebar-toggle-btn,.wali-page .topbar-avatar-box{width:42px;height:42px;border-radius:8px}
+.wali-page .topbar-brand-wrap{min-height:44px;border-radius:8px}
+.wali-page .topbar-brand-wrap:hover{background:#f5f8fc}
+.wali-page .topbar-avatar-box{cursor:default;transition:none}
+.wali-page .topbar-avatar-box:hover{background:#eaf3ff}
+.wali-page .topbar-semester-box{min-height:40px;font-weight:500}
+.wali-page .topbar-semester-box span{font-size:12px;font-weight:600}
+.wali-page .topbar-school-name{font-size:15px;font-weight:700}
+.wali-page .topbar-system-name,.wali-page .topbar-user-nip{font-size:12px}
+.wali-page .topbar-user-role{font-size:14px;font-weight:600}
+.wali-page .sidebar-nav{padding:18px 12px;gap:6px}
+.wali-page .sidebar-nav-item,.wali-page .sidebar-home-link{min-height:44px;border:1px solid transparent;border-radius:8px;font-weight:600}
+.wali-page .sidebar-nav-item:hover{background:#edf4fc;color:#1956a3!important}
+.wali-page .sidebar-nav-item.active:hover{background:#1956a3!important;color:#fff!important}
+.wali-page .sidebar-home-link{border-color:#e5edf6}
+.wali-page :is(.topbar-right,.topbar-user-info){min-width:0}
+.wali-page .topbar-user-info .topbar-user-nip{display:block!important}
+.wali-page .topbar-avatar-box{flex:none}
+@media(max-width:768px){.wali-page :is(.topbar-semester-box,.topbar-divider){display:none}.wali-page .topbar-user-info>span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wali-page .topbar-right{gap:8px}}
+@media(max-width:480px){.wali-page .topbar-brand-text{display:none}}
+body.wali-page .wali-main{width:100%;min-width:0;padding:28px clamp(16px,3vw,36px) 44px;color:#263b53;gap:22px}
+.wali-dashboard > :is(header,section){width:100%;max-width:1120px;margin:0 auto}
+body.wali-page :is(.wali-data-main,.wali-attendance-main,.wali-finance-main) > :is(header,form,section,div){width:100%;max-width:1120px;margin-inline:auto}
+body.wali-page .wali-main .wali-page-heading h1{margin:0;color:#173b66!important;font-size:clamp(24px,2.4vw,28px)!important;line-height:1.25;font-weight:700!important;letter-spacing:-.4px}
+body.wali-page .wali-main .wali-page-heading p{margin-top:6px;color:#60758d;font-size:14px}
+body.wali-page .wali-main .wali-finance-titlebar{margin-bottom:24px}
+body.wali-page .wali-main :is(.wali-table-heading h2,.wali-attendance-chart-card h2,.wali-attendance-table-card h2,.dashboard-announcement-panel>h2){color:#173b66;font-size:18px;font-weight:600;line-height:1.35}
+body.wali-page .wali-main :is(.wali-class-title span,.wali-stat-card h2,.wali-data-stat-card>span,.wali-attendance-stat-card>span,.wali-finance-stat-card>span){font-size:12px;letter-spacing:.3px}
+body.wali-page .wali-main :is(button,.wali-data-reset,.wali-finance-reset){font-size:14px;font-weight:600;white-space:nowrap}
+body.wali-page .wali-main :is(.wali-export-button,.wali-data-apply,.wali-finance-apply,.wali-finance-download,.wali-attendance-apply){font-size:14px;font-weight:600;white-space:nowrap}
+body.wali-page .wali-main :is(.wali-search-box input,.wali-data-search input,.wali-data-select-label select,.wali-finance-search-control input,.wali-finance-field select){font-size:14px}
+body.wali-page .wali-main :is(.wali-search-box,.wali-export-button,.wali-data-search,.wali-data-select-label,.wali-data-apply,.wali-finance-search-control,.wali-finance-field select,.wali-finance-apply,.wali-finance-download){height:42px}
+body.wali-page .wali-main :is(.wali-finance-apply,.wali-finance-download){min-height:42px}
+body.wali-page .wali-main :is(.wali-search-box,.wali-export-button,.wali-data-search,.wali-data-select-label,.wali-data-apply,.wali-finance-search-control,.wali-finance-field select,.wali-finance-apply,.wali-finance-download){border-radius:8px}
+body.wali-page .wali-main :is(.wali-data-empty p,.wali-attendance-empty p,.wali-finance-empty p,.wali-table-heading p){font-size:14px;line-height:1.6}
+body.wali-page .wali-main :is(.wali-students-table,.wali-data-table,.wali-attendance-table,.wali-finance-table) :is(th,td){font-size:13px}
+body.wali-page .wali-main :is(.wali-students-table,.wali-data-table,.wali-attendance-table,.wali-finance-table) th{font-size:11px;font-weight:600;letter-spacing:.4px}
+body.wali-page .wali-main .wali-students-table :is(th,td):first-child{width:64px;padding-inline:12px;text-align:center}
+body.wali-page .wali-main :is(.wali-data-table,.wali-attendance-table,.wali-finance-table) td{padding:11px 14px}
+body.wali-page .wali-main :is(.wali-attendance-chart-card,.wali-attendance-table-card,.wali-data-table-card,.wali-finance-table-card,.wali-students-card){box-shadow:0 1px 2px rgba(19,52,91,.03)}
+body.wali-page .wali-main :is(.wali-export-button,.wali-data-apply,.wali-finance-apply,.wali-finance-download,.wali-attendance-apply):focus-visible{outline:2px solid #206bc7;outline-offset:2px}
+.wali-page .siswa-sidebar > form[data-confirm-dialog]{margin:0 12px 16px}
+.wali-page .siswa-sidebar > form[data-confirm-dialog] .action-button{width:100%;min-height:42px;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #cbd8e7;border-radius:8px;background:#fff;color:#405875;font-size:14px;font-weight:600;box-shadow:none;--action-background:#fff;--action-text:#405875;--action-hover:#dc2626;--action-hover-text:#fff;--action-focus:#dc2626}
+.wali-page .siswa-sidebar > form[data-confirm-dialog] .action-button::before{content:'';width:18px;height:18px;display:block;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 17l5-5-5-5'/%3E%3Cpath d='M15 12H3'/%3E%3Cpath d='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4'/%3E%3C/svg%3E") center/contain no-repeat}
+.wali-page .siswa-sidebar > form[data-confirm-dialog] .action-button:is(:hover,:focus-visible){border-color:#dc2626;background:#dc2626;color:#fff;box-shadow:none;transform:none}
+body.wali-page .wali-main .wali-attendance-filter{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin:0 0 20px;padding:16px;border:1px solid #dce5ef;border-radius:10px;background:#fff}
+body.wali-page .wali-main .wali-attendance-filter>div{display:flex;flex-direction:column;gap:7px;min-width:140px}
+body.wali-page .wali-main .wali-attendance-filter label{color:#405875;font-size:12px;font-weight:600}
+body.wali-page .wali-main .wali-attendance-filter :is(select,input){height:42px;padding:0 12px;border:1px solid #cfdbe8;border-radius:8px;background:#fff;color:#405875;font:400 14px 'Inter',sans-serif}
+body.wali-page .wali-main .wali-attendance-filter input{width:120px}
+body.wali-page .wali-main .wali-attendance-apply{min-height:42px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #206bc7;border-radius:8px;background:#206bc7;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+body.wali-page .wali-main .wali-attendance-apply:hover{background:#1956a3;border-color:#1956a3}
+@media (max-width:768px){
+.wali-page .siswa-topbar{padding:0 14px}
+body.wali-page .wali-main{padding:22px 14px 34px;gap:16px}
+body.wali-page .wali-main :is(.wali-data-table,.wali-attendance-table,.wali-finance-table,.wali-students-table) td{padding-inline:12px}
+body.wali-page .wali-main .wali-attendance-filter>div{flex:1 1 140px}
+}
+
+.wali-page .shared-announcement-tabs{padding:10px 12px;gap:8px}
+body.wali-page .wali-main .shared-announcement-tabs button{min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:8px;background:transparent!important;color:#60758d!important;font-weight:500!important;box-shadow:none!important;filter:none!important;transform:none!important}
+body.wali-page .wali-main .shared-announcement-tabs button:not(.active):hover{background:#f1f6fc!important;color:#206bc7!important}
+body.wali-page .wali-main .shared-announcement-tabs button.active{background:#eaf2ff!important;border-color:#c8dcf7!important;color:#206bc7!important;font-weight:600!important}
+body.wali-page .wali-main .shared-announcement-tabs button.active:hover{background:#e2edfc!important;color:#174b86!important}
+body.wali-page .wali-main .shared-announcement-tabs button:focus-visible{outline:2px solid #206bc7;outline-offset:2px}
+body.wali-page .wali-main .shared-announcement-filter-button{min-height:42px;padding-inline:16px;border-color:#206bc7!important;background:#206bc7!important;color:#fff!important;white-space:nowrap;font-weight:600!important;box-shadow:none!important}
+body.wali-page .wali-main .shared-announcement-filter-button:hover{border-color:#1956a3!important;background:#1956a3!important;color:#fff!important;filter:none!important;box-shadow:none!important;transform:none}
+.wali-page .shared-announcement-filter-button svg{flex-shrink:0}
+.wali-page .shared-announcement-filters>label{height:42px;border-radius:8px}
+.wali-page .shared-announcement-filters :is(input,select){font-size:14px}
+body.wali-page .wali-main .shared-announcement-empty>p{font-size:14px}
+.wali-page .shared-announcement-empty>strong,.wali-page .shared-announcement-stats article>span{font-weight:600}
+body.wali-page .wali-main .shared-announcement-item h3{font-weight:600}
+.wali-page .dashboard-announcement-panel{margin-block:0;box-shadow:none}
+body.wali-page .wali-main .wali-data-filter{grid-template-columns:minmax(180px,1.2fr) minmax(140px,1fr) minmax(140px,.9fr) max-content}
+body.wali-page .wali-main :is(.wali-data-actions,.wali-finance-filter-actions,.wali-attendance-filter>.wali-attendance-actions){display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0}
+body.wali-page .wali-main .wali-filter-reset{height:42px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #cbd8e7;border-radius:8px;background:#fff;color:#405875;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+body.wali-page .wali-main .wali-filter-reset:hover{border-color:#a9c5e8;background:#f1f6fc;color:#206bc7;text-decoration:none}
+body.wali-page .wali-main .wali-filter-reset:focus-visible{outline:2px solid #206bc7;outline-offset:2px}
+.wali-page .wali-filter-reset svg{flex-shrink:0}
+body.wali-page .wali-main .wali-attendance-filter{display:grid;grid-template-columns:minmax(160px,1fr) minmax(120px,.6fr) max-content}
+body.wali-page .wali-main .wali-attendance-filter :is(input,select){width:100%;min-width:0}
+body.wali-page .wali-main :is(.wali-data-table,.wali-finance-table,.wali-attendance-table,.wali-students-table) th{font-size:12px;font-weight:600;letter-spacing:.3px}
+body.wali-page .wali-main :is(.wali-class-title h2,.wali-data-empty strong,.wali-attendance-empty strong,.wali-finance-empty strong){font-weight:600}
+body.wali-page .wali-main :is(.wali-data-table td:nth-child(2),.wali-students-table td:nth-child(3),.wali-attendance-table td:nth-child(2),.wali-finance-table td:first-child strong){font-weight:600}
+body.wali-page .wali-main .wali-finance-table .wali-finance-amount{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+body.wali-page .wali-main .wali-bill-status{display:inline-flex;align-items:center;padding:4px 10px;border:1px solid;border-radius:999px;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap}
+body.wali-page .wali-main .wali-bill-status.is-paid{border-color:#a7f3d0;background:#ecfdf5;color:#047857}
+body.wali-page .wali-main .wali-bill-status.is-pending{border-color:#fde68a;background:#fffbeb;color:#92400e}
+body.wali-page .wali-main .wali-bill-status.is-unpaid{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
+@media(min-width:761px){.wali-page .shared-announcement-filters{grid-template-columns:minmax(180px,1.5fr) minmax(130px,.85fr) minmax(110px,.7fr) max-content}}
+@media(min-width:761px) and (max-width:1100px){.wali-page .shared-announcement-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){
+body.wali-page .wali-main :is(.wali-data-filter,.wali-finance-filter,.wali-attendance-filter){grid-template-columns:repeat(2,minmax(0,1fr))}
+body.wali-page .wali-main .wali-attendance-actions{grid-column:1/-1}
+}
+@media(max-width:640px){
+body.wali-page .wali-main :is(.wali-data-filter,.wali-finance-filter,.wali-attendance-filter){grid-template-columns:minmax(0,1fr)}
+body.wali-page .wali-main :is(.wali-data-actions,.wali-finance-filter-actions,.wali-attendance-filter>.wali-attendance-actions){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;grid-column:auto}
+body.wali-page .wali-main :is(.wali-data-actions,.wali-finance-filter-actions,.wali-attendance-actions)>*{width:100%;min-width:0;padding-inline:8px}
+}
+body.wali-page .wali-main{gap:14px}
+body.wali-page .wali-main > :is(header,section,form){margin-block:0}
+body.wali-page .wali-main :is(.wali-finance-titlebar,.wali-attendance-filter){margin-block:0}
+.wali-page :is(.wali-stat-card,.wali-data-stat-card,.wali-attendance-stat-card,.wali-finance-stat-card,.wali-class-summary,.wali-table-toolbar){min-height:0;padding:12px 14px}
+.wali-page :is(.wali-stat-card,.wali-data-stat-card,.wali-attendance-stat-card,.wali-finance-stat-card) p{margin-top:5px}
+body.wali-page .wali-main :is(.wali-data-filter,.wali-finance-filter,.wali-attendance-filter,.wali-attendance-chart-card,.wali-attendance-table-card){padding:12px 14px;gap:10px}
+.wali-page .wali-attendance-workspace{gap:14px;align-items:start}
+.wali-page .wali-attendance-chart{height:clamp(150px,22vw,210px);margin-top:10px}
+.wali-page .wali-attendance-legend{margin-top:10px}
+.wali-page :is(.wali-data-empty,.wali-attendance-empty,.wali-finance-empty,.dashboard-announcement-panel .shared-announcement-empty){min-height:96px;padding:14px}
+body.wali-page .wali-main .shared-announcement-tabs button{min-height:42px}
+.wali-page :is(.wali-finance-pagination,.wali-attendance-pagination) :is(button,a){min-width:42px;min-height:42px;display:inline-grid;place-items:center}

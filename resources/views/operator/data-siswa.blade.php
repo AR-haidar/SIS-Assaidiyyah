@@ -187,7 +187,7 @@
                                             Kelola / Edit
                                         </a>
                                         <form method="POST" action="{{ route('operator.siswa.destroy', $siswa) }}"
-                                            onsubmit="return confirm('Arsipkan data siswa ini?')">
+                                            data-confirm-dialog="arsip-siswa">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
@@ -202,10 +202,13 @@
                             <tr>
                                 <td colspan="9" class="px-4 py-12 text-center">
                                     <div class="mx-auto max-w-md space-y-2">
-                                        <strong class="block text-base font-bold text-slate-800">Belum Ada Data Siswa
-                                            Dimuat</strong>
-                                        <p class="text-sm text-slate-500">Gunakan tombol di bawah untuk menambah siswa baru
-                                            secara manual atau periksa filter pencarian.</p>
+                                        @if (filled($filter['q'] ?? null) || filled($filter['kelas'] ?? null) || filled($filter['rombel'] ?? null) || filled($filter['status_data'] ?? null))
+                                            <strong class="block text-base font-bold text-slate-800">Siswa Tidak Ditemukan</strong>
+                                            <p class="text-sm text-slate-500">Ubah kata kunci atau hapus filter untuk melihat data siswa lainnya.</p>
+                                            <a class="action-button action-button--quiet" href="{{ url()->current() }}">Hapus Filter</a>
+                                        @else
+                                            <strong class="block text-base font-bold text-slate-800">Belum Ada Data Siswa</strong>
+                                            <p class="text-sm text-slate-500">Tambahkan siswa baru secara manual untuk mulai mengisi daftar.</p>
                                         <div class="pt-2">
                                             <a href="{{ route('operator.siswa.create') }}"
                                                 class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 transition">
@@ -219,6 +222,7 @@
                                                 <span>Tambah Siswa Baru</span>
                                             </a>
                                         </div>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -239,4 +243,7 @@
             </footer>
         </section>
     </section>
+
+    <x-confirmation-dialog id="arsip-siswa" title="Arsipkan data siswa?"
+        message="Data siswa akan diarsipkan. Lanjutkan?" confirm-label="Arsipkan" cancel-label="Batal" tone="danger" />
 @endsection

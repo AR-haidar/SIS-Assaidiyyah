@@ -52,7 +52,7 @@
                 <b class="program-stat-icon" aria-hidden="true">&#9734;</b>
             </article>
             <article>
-                <div><span>Status Draft</span><strong
+                <div><span>Status Draf</span><strong
                         data-program-drafts>{{ $statistik['draft'] ?? 0 }}</strong><small>Perlu penyelesaian data</small>
                 </div>
                 <b class="program-stat-icon draft" aria-hidden="true">&#9779;</b>
@@ -76,8 +76,8 @@
             </label>
             <select name="status" data-program-status aria-label="Filter status">
                 <option value="">Semua Status</option>
-                <option value="terbit" @selected(request('status') === 'terbit')>Published</option>
-                <option value="draft" @selected(request('status') === 'draft')>Draft</option>
+                <option value="terbit" @selected(request('status') === 'terbit')>Terbit</option>
+                <option value="draft" @selected(request('status') === 'draft')>Draf</option>
             </select>
             <button class="program-sort" type="submit" data-program-sort aria-label="Terapkan filter dan urutkan"
                 title="Terapkan Filter">&#8597;</button>
@@ -117,7 +117,7 @@
                                 <td>{{ $prog->status?->label() ?? ucfirst((string) ($prog->status ?? 'terbit')) }}</td>
                                 <td>
                                     <a href="{{ $urlEdit }}">Edit</a>
-                                    <form method="POST" action="{{ $urlDestroy }}" class="inline">
+                                    <form method="POST" action="{{ $urlDestroy }}" class="inline" data-confirm-dialog="hapus-program">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit">Hapus</button>
@@ -213,14 +213,14 @@
                         <legend>Status Visibilitas</legend>
                         @php $visVal = old('status', $programEdit->status?->value ?? (string) ($programEdit->status ?? 'terbit')); @endphp
                         <label><input type="radio" name="status" value="terbit"
-                                @checked($visVal === 'terbit')><span><strong>Published (Tayang)</strong><small>Langsung tampil
+                                @checked($visVal === 'terbit')><span><strong>Terbit (Tayang)</strong><small>Langsung tampil
                                     di seksi program landing page madrasah.</small></span></label>
                         <label><input type="radio" name="status" value="draft"
-                                @checked($visVal === 'draft')><span><strong>Simpan sebagai Draft</strong><small>Hanya dapat
+                                @checked($visVal === 'draft')><span><strong>Simpan sebagai Draf</strong><small>Hanya dapat
                                     diakses staf Humas internal.</small></span></label>
                     </fieldset>
                     <div class="program-form-actions">
-                        <button type="submit" name="status" value="draft" data-program-save="Draft">Simpan Draft</button>
+                        <button type="submit" name="status" value="draft" data-program-save="Draft">Simpan Draf</button>
                         <button class="primary" type="submit" name="status" value="terbit"
                             data-program-save="Published">Publikasikan</button>
                     </div>
@@ -228,4 +228,7 @@
             </div>
         </form>
     </section>
+
+    <x-confirmation-dialog id="hapus-program" title="Hapus program?"
+        message="Program atau ekstrakurikuler yang dipilih akan dihapus." confirm-label="Hapus" cancel-label="Batal" tone="danger" />
 @endsection

@@ -95,7 +95,7 @@
             </aside>
             <footer class="humas-home-actions">
                 <a href="{{ $urlDashboard }}">Batal</a>
-                <button type="submit" name="status" value="draft" data-home-save="Draft">&#9647; Simpan Draft</button>
+                <button type="submit" name="status" value="draft" data-home-save="Draft">&#9647; Simpan Draf</button>
                 <button type="submit" name="status" value="terbit" class="primary" data-home-save="Published">Publikasikan
                     Konten</button>
             </footer>

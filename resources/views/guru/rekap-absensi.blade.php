@@ -46,7 +46,7 @@
                     <tr class="[&>td]:px-4 [&>td]:py-3">
                         <td>{{ $loop->iteration }}</td>
                         <td>{{ $catatan->tanggal->format('d-m-Y') }}</td>
-                        <td>{{ $catatan->status->label() }}</td>
+                        <td><span class="attendance-status {{ $catatan->status->value }}">{{ $catatan->status->label() }}</span></td>
                         <td>{{ $catatan->keterangan ?: '—' }}</td>
                     </tr>
                 @endforeach

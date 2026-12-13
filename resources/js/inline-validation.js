@@ -2,7 +2,6 @@ import { getFileValidationMessage } from './file-validation';
 
 const characterCount = new Intl.NumberFormat('id-ID');
 const messageDuration = 4000;
-const errorTimers = new WeakMap();
 
 function bindCharacterLimit(field) {
     const counter = document.getElementById(field.dataset.characterCounter);
@@ -48,19 +47,9 @@ function bindCharacterLimit(field) {
 }
 
 function showFieldMessage(field, feedback, message) {
-    clearTimeout(errorTimers.get(feedback));
-    errorTimers.delete(feedback);
     feedback.textContent = message;
     feedback.hidden = !message;
     field.classList.toggle('form-field-error-visible', Boolean(message));
-
-    if (message) {
-        errorTimers.set(feedback, setTimeout(() => {
-            feedback.hidden = true;
-            field.classList.remove('form-field-error-visible');
-            errorTimers.delete(feedback);
-        }, messageDuration));
-    }
 }
 
 function validateField(field, showAllErrors, revealMessage = false) {
@@ -100,6 +89,31 @@ for (const form of document.querySelectorAll('form[data-inline-validation]')) {
     const fields = Array.from(form.elements).filter((field) => field.willValidate && field.dataset.validationError);
     let attemptedSubmit = fields.some((field) => field.getAttribute('aria-invalid') === 'true');
 
+    if (form.elements.namedItem('siswa_ids[]')) {
+        const rombel = form.elements.namedItem('rombel_id');
+        const siswa = form.elements.namedItem('siswa_ids[]');
+        const jenis = form.elements.namedItem('jenis_tagihan_id');
+        const periode = form.elements.namedItem('periode_bulan');
+
+        function updateTagihanRules() {
+            const tahun = form.elements.namedItem('tahun_ajaran_id');
+            const rombelTahun = rombel.selectedOptions[0]?.dataset.tahunAjaran;
+            siswa.setCustomValidity(!siswa.value && !rombel.value ? 'Pilih minimal satu siswa atau satu rombel tujuan tagihan.' : '');
+            rombel.setCustomValidity(rombel.value && tahun.value !== rombelTahun ? 'Rombel yang dipilih tidak berada pada tahun ajaran tersebut.' : '');
+            periode.required = jenis.selectedOptions[0]?.dataset.bulanan === '1';
+        }
+
+        updateTagihanRules();
+        form.addEventListener('change', () => {
+            updateTagihanRules();
+            if (attemptedSubmit) {
+                validateField(rombel, true);
+                validateField(siswa, true);
+                validateField(periode, true);
+            }
+        });
+    }
+
     for (const field of fields) {
         const feedback = document.getElementById(field.dataset.validationError);
 
@@ -136,3 +150,50 @@ for (const form of document.querySelectorAll('form[data-inline-validation]')) {
 
     form.noValidate = true;
 }
+
+const busyForms = new Map();
+const busyFormSelector = 'form[data-submit-busy], form[data-confirm-dialog="konfirmasi-simpan-buku"], form[data-confirm-dialog="konfirmasi-edit-buku"]';
+
+function setSubmitBusy(form, busy) {
+    if (!busy) {
+        const state = busyForms.get(form);
+        if (!state) return;
+        for (const [button, children] of state) {
+            button.disabled = false;
+            if (children) button.replaceChildren(...children);
+        }
+        form.removeAttribute('aria-busy');
+        busyForms.delete(form);
+        return;
+    }
+
+    const buttons = Array.from(form.elements)
+        .filter((field) => field.type === 'submit' && !field.disabled)
+        .map((button) => [button, Array.from(button.childNodes)]);
+    for (const [button] of buttons) {
+        button.disabled = true;
+        if (button.tagName === 'BUTTON') button.textContent = 'Memproses…';
+    }
+    form.setAttribute('aria-busy', 'true');
+    busyForms.set(form, buttons);
+}
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+
+    if (!(form instanceof HTMLFormElement) || !form.matches(busyFormSelector) || event.defaultPrevented) return;
+    if (busyForms.has(form)) {
+        event.preventDefault();
+        return;
+    }
+
+    setTimeout(() => {
+        if (!event.defaultPrevented && !busyForms.has(form)) setSubmitBusy(form, true);
+    });
+});
+
+window.addEventListener('pageshow', () => {
+    for (const form of busyForms.keys()) {
+        setSubmitBusy(form, false);
+    }
+});

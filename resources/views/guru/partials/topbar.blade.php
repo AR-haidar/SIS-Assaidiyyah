@@ -5,7 +5,7 @@
     </div>
     <div class="topbar-right">
         <div class="topbar-semester-box"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span>Tahun Ajaran</span><span class="semester-badge">Semester Ganjil</span></div>
-        <div class="topbar-divider"></div><div class="topbar-user-info"><span class="topbar-user-role">Guru</span><span class="topbar-user-nip">NIP. 198204122010011008</span></div>
+        <div class="topbar-divider"></div><div class="topbar-user-info"><span class="topbar-user-role">{{ auth()->user()?->nama_tampil ?? '—' }}</span><span class="topbar-user-nip">Guru</span></div>
         <div class="topbar-avatar-box" title="Profil Guru"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
     </div>
 </header>

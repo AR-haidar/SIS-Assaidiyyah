@@ -1,3 +1,25 @@
+document.querySelectorAll('form[method="POST"]').forEach(form => {
+    if (form.closest('[data-humas-demo]')) return;
+    form.querySelectorAll('[data-count-for]').forEach(counter => {
+        const input = form.elements[counter.dataset.countFor];
+        if (input) input.addEventListener('input', () => { counter.textContent = input.value.length; });
+    });
+    form.querySelectorAll('[data-mission-add]').forEach(button => button.addEventListener('click', () => {
+        const list = form.querySelector('[data-mission-list]');
+        if (!list) return;
+        const row = document.createElement('li');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.name = 'misi[]';
+        input.setAttribute('aria-label', `Butir misi ke-${list.children.length + 1}`);
+        row.append(input);
+        list.append(row);
+        input.focus();
+    }));
+});
+
+if (document.querySelector('[data-humas-demo]')) {
+const statusLabel = status => status === 'Draft' ? 'Draf' : status === 'Published' ? 'Terbit' : status;
 const keyFor = section => `humas-demo-${section}`;
 const activityKey = 'humas-demo-activity';
 const defaultActivities = [
@@ -22,7 +44,7 @@ function renderHumasDashboard() {
     const query = (document.querySelector('[data-humas-activity-search]')?.value || '').trim().toLowerCase();
     const all = getActivities();
     const filtered = all.filter(item => {
-        const matchesQuery = `${item.section} ${item.title} ${item.description || ''} ${item.status}`.toLowerCase().includes(query);
+        const matchesQuery = `${item.section} ${item.title} ${item.description || ''} ${item.status} ${statusLabel(item.status)}`.toLowerCase().includes(query);
         return matchesQuery && (!activityStatusFilter || item.status === activityStatusFilter);
     });
     const pageSize = 5;
@@ -43,7 +65,7 @@ function renderHumasDashboard() {
             <td>${start + index + 1}</td>
             <td><span class="humas-activity-section ${slug}"><i aria-hidden="true">●</i>${safeText(item.section)}</span></td>
             <td><strong>${title}</strong>${description}</td>
-            <td><span class="humas-status ${status.toLowerCase()}">${safeText(status)}</span></td>
+            <td><span class="humas-status ${status.toLowerCase()}">${safeText(statusLabel(status))}</span></td>
             <td>${safeText(when)}</td>
             <td class="humas-activity-actions"><a href="/humas/${slug}" title="Edit konten" aria-label="Edit ${title}">✎</a><a href="/humas/${slug}" title="Lihat konten" aria-label="Lihat ${title}">◎</a></td>
         </tr>`;
@@ -68,7 +90,7 @@ function renderHumasDashboard() {
     const filterButton = document.querySelector('[data-humas-activity-filter]');
     if (filterButton) {
         filterButton.classList.toggle('active', Boolean(activityStatusFilter));
-        filterButton.title = activityStatusFilter ? `Filter: ${activityStatusFilter} (klik untuk mengubah)` : 'Filter status';
+        filterButton.title = activityStatusFilter ? `Filter: ${statusLabel(activityStatusFilter)} (klik untuk mengubah)` : 'Filter status';
         filterButton.setAttribute('aria-pressed', String(Boolean(activityStatusFilter)));
     }
 }
@@ -107,7 +129,7 @@ if (programPage) {
         const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
         page = Math.min(page, pages);
         const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
-        rows.innerHTML = visible.length ? visible.map((item,index) => `<tr><td>${String((page - 1) * pageSize + index + 1).padStart(2,'0')}</td><td>${item.image ? `<img class="program-thumb" src="${item.image}" alt="">` : `<span class="program-thumb">${escapeHtml(item.icon || '☆')}</span>`}</td><td>${escapeHtml(item.name)}</td><td><span class="program-category ${item.category.includes('Pilihan') ? 'optional' : ''}">${escapeHtml(item.category)}</span></td><td>${escapeHtml(item.description)}</td><td><span class="program-status ${item.status === 'Draft' ? 'draft' : ''}">${escapeHtml(item.status)}</span></td></tr>`).join('') : '<tr><td colspan="6">Belum ada program yang sesuai filter.</td></tr>';
+        rows.innerHTML = visible.length ? visible.map((item,index) => `<tr><td>${String((page - 1) * pageSize + index + 1).padStart(2,'0')}</td><td>${item.image ? `<img class="program-thumb" src="${item.image}" alt="">` : `<span class="program-thumb">${escapeHtml(item.icon || '☆')}</span>`}</td><td>${escapeHtml(item.name)}</td><td><span class="program-category ${item.category.includes('Pilihan') ? 'optional' : ''}">${escapeHtml(item.category)}</span></td><td>${escapeHtml(item.description)}</td><td><span class="program-status ${item.status === 'Draft' ? 'draft' : ''}">${escapeHtml(statusLabel(item.status))}</span></td></tr>`).join('') : '<tr><td colspan="6">Belum ada program yang sesuai filter.</td></tr>';
         programPage.querySelector('[data-program-count]').textContent = filtered.length ? `Menampilkan ${((page - 1) * pageSize) + 1} - ${Math.min(page * pageSize, filtered.length)} dari ${filtered.length} data program` : 'Tidak ada program yang sesuai filter';
         programPage.querySelector('[data-program-total]').textContent = programs.length;
         programPage.querySelector('[data-program-drafts]').textContent = String(programs.filter(item => item.status === 'Draft').length).padStart(2,'0');
@@ -140,7 +162,7 @@ if (programPage) {
         localStorage.setItem(storageKey, JSON.stringify(programs));
         const activity = getActivities(); activity.unshift({section:'Program & Ekstrakurikuler',slug:'program',title:data.get('name').trim(),status:mode,updatedAt:new Date().toISOString()}); localStorage.setItem(activityKey, JSON.stringify(activity));
         form.reset(); imageData = ''; preview.hidden = true; uploadCopy.hidden = false; description.dispatchEvent(new Event('input')); page = 1; renderPrograms();
-        alert(`Program berhasil disimpan sebagai ${mode} di browser ini.`);
+        alert(`Program berhasil disimpan sebagai ${statusLabel(mode)} di browser ini.`);
     };
     form.querySelector('[data-program-save="Draft"]').addEventListener('click', () => saveProgram('Draft'));
     form.addEventListener('submit', event => { event.preventDefault(); saveProgram('Published'); });
@@ -158,7 +180,7 @@ document.querySelectorAll('[data-humas-form]').forEach(form => {
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
     if (saved) for (const [name, value] of Object.entries(saved.fields || {})) if (form.elements[name]) form.elements[name].value = value;
     const preview = document.querySelector('[data-humas-preview-text]');
-    const updatePreview = () => { if (preview) preview.textContent = [...form.querySelectorAll('input:not([type=file]), textarea, select')].map(input => input.value).filter(Boolean).join('\n') || 'Isi form untuk melihat pratinjau.'; };
+    const updatePreview = () => { if (preview) preview.textContent = [...form.querySelectorAll('input:not([type=file]), textarea, select')].map(input => input.name === 'status' ? statusLabel(input.value) : input.value).filter(Boolean).join('\n') || 'Isi form untuk melihat pratinjau.'; };
     form.addEventListener('input', updatePreview);
     form.querySelector('[data-humas-image]')?.addEventListener('change', event => { const file = event.target.files[0]; const img = form.querySelector('[data-humas-preview]'); if (file && img) { img.src = URL.createObjectURL(file); img.hidden = false; } });
     form.querySelectorAll('[data-humas-save]').forEach(button => button.addEventListener('click', () => {
@@ -170,7 +192,7 @@ document.querySelectorAll('[data-humas-form]').forEach(form => {
         const activity = getActivities();
         activity.unshift({ section, slug: section, title, status: fields.status, updatedAt });
         localStorage.setItem(activityKey, JSON.stringify(activity));
-        alert(`Konten disimpan sebagai ${fields.status} di browser ini. Landing Page publik belum terhubung.`);
+        alert(`Konten disimpan sebagai ${statusLabel(fields.status)} di browser ini. Landing Page publik belum terhubung.`);
     }));
     updatePreview();
 });
@@ -212,7 +234,7 @@ if (homeForm) {
         const activity = getActivities();
         activity.unshift({ section: 'Beranda', slug: 'beranda', title: fields.headline, status: fields.status, updatedAt });
         localStorage.setItem(activityKey, JSON.stringify(activity));
-        alert(`Konten beranda tersimpan sebagai ${fields.status} di browser ini. Perubahan belum diterbitkan ke Landing Page publik.`);
+        alert(`Konten beranda tersimpan sebagai ${statusLabel(fields.status)} di browser ini. Perubahan belum diterbitkan ke Landing Page publik.`);
     }));
 }
 
@@ -265,7 +287,7 @@ if (profileEditor) {
         const fields = { vision: vision.value.trim(), missions: readMissions(), status };
         localStorage.setItem(keyFor('profil'), JSON.stringify({ fields, updatedAt }));
         const activity = getActivities(); activity.unshift({ section: 'Profil & Visi Misi', slug: 'profil', title: 'Pembaruan visi dan misi madrasah', status, updatedAt }); localStorage.setItem(activityKey, JSON.stringify(activity));
-        alert(`Profil & Visi Misi tersimpan sebagai ${status} di browser ini. Landing Page publik belum terhubung.`);
+        alert(`Profil & Visi Misi tersimpan sebagai ${statusLabel(status)} di browser ini. Landing Page publik belum terhubung.`);
     }));
     const saved = JSON.parse(localStorage.getItem(keyFor('profil')) || 'null');
     if (saved?.fields?.vision) { vision.value = saved.fields.vision; refreshVision(); }
@@ -322,7 +344,7 @@ if (teacherEditor) {
         pagination.innerHTML = `<button type="button" data-teacher-page="${page - 1}" aria-label="Halaman sebelumnya" ${page <= 1 ? 'disabled' : ''}>‹</button>${Array.from({length:pageCount},(_,index)=>`<button type="button" class="${index + 1 === page ? 'active' : ''}" data-teacher-page="${index + 1}" ${index + 1 === page ? 'aria-current="page"' : ''}>${index + 1}</button>`).join('')}<button type="button" data-teacher-page="${page + 1}" aria-label="Halaman berikutnya" ${page >= pageCount ? 'disabled' : ''}>›</button>`;
         pagination.querySelectorAll('[data-teacher-page]').forEach(button => button.addEventListener('click', () => { page = Number(button.dataset.teacherPage); renderTeachers(); }));
         const featured = all.filter(item => item.status === 'Published').sort((a, b) => (a.order || 0) - (b.order || 0)).slice(0, 3);
-        teacherEditor.querySelector('[data-teacher-preview-cards]').innerHTML = featured.map(item => `<article>${item.photo ? `<img src="${item.photo}" alt="${safeText(item.name)}">` : '<div class="humas-teacher-photo-placeholder">Foto belum ditambahkan</div>'}<h3>${safeText(item.name)}</h3><span>${safeText(item.role)}</span><p>“${safeText(item.description)}”</p></article>`).join('') || '<p class="humas-teacher-empty">Belum ada profil Published untuk pratinjau.</p>';
+        teacherEditor.querySelector('[data-teacher-preview-cards]').innerHTML = featured.map(item => `<article>${item.photo ? `<img src="${item.photo}" alt="${safeText(item.name)}">` : '<div class="humas-teacher-photo-placeholder">Foto belum ditambahkan</div>'}<h3>${safeText(item.name)}</h3><span>${safeText(item.role)}</span><p>“${safeText(item.description)}”</p></article>`).join('') || '<p class="humas-teacher-empty">Belum ada profil berstatus Terbit untuk pratinjau.</p>';
         rows.querySelectorAll('[data-teacher-edit]').forEach(button => button.addEventListener('click', () => openTeacher(Number(button.dataset.teacherEdit))));
         rows.querySelectorAll('[data-teacher-delete]').forEach(button => button.addEventListener('click', () => { if (!confirm('Hapus profil guru ini?')) return; const items = getTeachers(); items.splice(Number(button.dataset.teacherDelete), 1); setTeachers(items); renderTeachers(); }));
         rows.querySelectorAll('[data-teacher-visibility]').forEach(input => input.addEventListener('change', () => { const items = getTeachers(); items[Number(input.dataset.teacherVisibility)].status = input.checked ? 'Published' : 'Draft'; setTeachers(items); renderTeachers(); }));
@@ -357,7 +379,7 @@ if (teacherEditor) {
     });
     teacherEditor.querySelectorAll('[name="search"], [name="role"], [name="visibility"]').forEach(control => { control.addEventListener('input', () => { page = 1; renderTeachers(); }); control.addEventListener('change', () => { page = 1; renderTeachers(); }); });
     teacherEditor.querySelector('[data-teacher-filter-form]').addEventListener('submit', event => { event.preventDefault(); page = 1; renderTeachers(); });
-    teacherEditor.querySelector('[data-teacher-publish]')?.addEventListener('click', () => { const items = getTeachers(); items.forEach(item => item.status = 'Published'); setTeachers(items); renderTeachers(); alert('Semua profil ditandai Published di browser ini.'); });
+    teacherEditor.querySelector('[data-teacher-publish]')?.addEventListener('click', () => { const items = getTeachers(); items.forEach(item => item.status = 'Published'); setTeachers(items); renderTeachers(); alert('Semua profil ditandai Terbit di browser ini.'); });
     renderTeachers();
 }
 
@@ -392,7 +414,7 @@ if (teacherCreateForm) {
             const item = { name: teacherCreateForm.elements.name.value.trim(), role: teacherCreateForm.elements.role.value.trim(), description: description.value.trim(), status, photo: reader.result, order: teachers.length + 1 };
             teachers.push(item); localStorage.setItem(keyFor('guru'), JSON.stringify(teachers));
             const activity = getActivities(); activity.unshift({ section: 'Profil Guru', slug: 'guru', title: item.name, status, updatedAt: new Date().toISOString() }); localStorage.setItem(activityKey, JSON.stringify(activity));
-            alert(`Profil ${item.name} tersimpan sebagai ${status} di browser ini.`);
+            alert(`Profil ${item.name} tersimpan sebagai ${statusLabel(status)} di browser ini.`);
             window.location.href = '/humas/guru';
         };
         reader.readAsDataURL(file);
@@ -455,7 +477,7 @@ if (achievementPage) {
         const item = {title:data.get('title').trim(),subtitle:`${data.get('level')} • ${data.get('date').trim()}`,category:categoryMap[data.get('category')],winner:data.get('winner').trim(),className:data.get('date').trim(),status,image:imageData,icon:'☆'};
         achievements.unshift(item); localStorage.setItem(achievementKey, JSON.stringify(achievements));
         const activity = getActivities(); activity.unshift({section:'Prestasi Siswa',slug:'prestasi',title:item.title,status,updatedAt:new Date().toISOString()}); localStorage.setItem(activityKey, JSON.stringify(activity));
-        form.reset(); imageData=''; imagePreview.hidden=true; uploadCopy.hidden=false; achievementCurrentPage=1; renderAchievements(); alert(`Prestasi berhasil disimpan sebagai ${status} di browser ini.`);
+        form.reset(); imageData=''; imagePreview.hidden=true; uploadCopy.hidden=false; achievementCurrentPage=1; renderAchievements(); alert(`Prestasi berhasil disimpan sebagai ${statusLabel(status)} di browser ini.`);
     }
     renderAchievements();
 }
@@ -473,9 +495,10 @@ if (contactPage) {
         localStorage.setItem(contactKey, JSON.stringify(values));
         const status = button.dataset.contactSave;
         const activity = getActivities(); activity.unshift({section:'Kontak',slug:'kontak',title:'Informasi kontak & media resmi',status,updatedAt:new Date().toISOString()}); localStorage.setItem(activityKey, JSON.stringify(activity));
-        alert(`Informasi kontak tersimpan sebagai ${status} di browser ini.`);
+        alert(`Informasi kontak tersimpan sebagai ${statusLabel(status)} di browser ini.`);
     }));
     contactForm.querySelector('[type="reset"]').addEventListener('click', event => { event.preventDefault(); fillContactForm(); });
     contactPage.querySelector('[data-contact-preview]').addEventListener('click', () => window.open('/', '_blank', 'noopener'));
     contactPage.querySelector('[data-contact-open-map]').addEventListener('click', () => { const value = contactForm.elements.map.value.trim(); if (value) window.open(/^https?:\/\//i.test(value) ? value : `https://${value}`, '_blank', 'noopener'); });
+}
 }

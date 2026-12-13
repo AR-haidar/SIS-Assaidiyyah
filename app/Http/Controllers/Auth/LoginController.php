@@ -50,7 +50,7 @@ class LoginController extends Controller
             ->first();
 
         $sandiCocok = $pengguna instanceof Pengguna
-            && hash_equals((string) $pengguna->password_hash, (string) $credentials['password']);
+            && $this->sandiCocok($pengguna, (string) $credentials['password']);
 
         if (! $sandiCocok) {
             RateLimiter::hit($this->throttleKey($request));
@@ -68,6 +68,15 @@ class LoginController extends Controller
         $pengguna->forceFill(['terakhir_login' => now()])->save();
 
         return redirect()->route('peran.pilih');
+    }
+
+    private function sandiCocok(Pengguna $pengguna, string $sandi): bool
+    {
+        $tersimpan = $pengguna->getAuthPassword();
+
+        return password_get_info($tersimpan)['algoName'] !== 'unknown'
+            ? ! hash_equals($tersimpan, $sandi) && password_verify($sandi, $tersimpan)
+            : hash_equals($tersimpan, $sandi);
     }
 
     public function destroy(Request $request): RedirectResponse
