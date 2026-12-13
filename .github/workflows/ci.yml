@@ -9,6 +9,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/database/database.sqlite
 
     steps:
       - name: Checkout repository
@@ -18,6 +21,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
+          extensions: pdo_sqlite, sqlite3, gd
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -37,8 +41,11 @@ jobs:
       - name: Setup Laravel env
         run: |
           cp .env.example .env
-          php artisan key:generate --force
-          touch database/database.sqlite
+          php artisan key:generate --force --no-interaction
+
+      - name: Prepare SQLite database
+        run: |
+          touch "$DB_DATABASE"
           php artisan migrate --force --no-interaction
 
       - name: Check code style
