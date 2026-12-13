@@ -20,6 +20,24 @@ return new class extends Migration
             $table->timestamp('diubah_pada')->useCurrent();
         });
 
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            // Older SQLite releases cannot add a table constraint after creation.
+            foreach (['INSERT', 'UPDATE OF jenis_sasaran, peran_id, rombel_id'] as $perubahan) {
+                $nama = $perubahan === 'INSERT' ? 'ck_pengumuman_sasaran_insert' : 'ck_pengumuman_sasaran_update';
+                DB::unprepared(<<<SQL
+                    CREATE TRIGGER {$nama} BEFORE {$perubahan} ON pengumuman_sasaran
+                    WHEN NOT (
+                        (NEW.jenis_sasaran = 'publik' AND NEW.peran_id IS NULL AND NEW.rombel_id IS NULL)
+                        OR (NEW.jenis_sasaran = 'peran' AND NEW.peran_id IS NOT NULL AND NEW.rombel_id IS NULL)
+                        OR (NEW.jenis_sasaran = 'rombel' AND NEW.rombel_id IS NOT NULL AND NEW.peran_id IS NULL)
+                    )
+                    BEGIN SELECT RAISE(ABORT, 'ck_pengumuman_sasaran_konsisten'); END
+                    SQL);
+            }
+
+            return;
+        }
+
         DB::statement("ALTER TABLE pengumuman_sasaran ADD CONSTRAINT ck_pengumuman_sasaran_konsisten CHECK ((jenis_sasaran = 'publik' AND peran_id IS NULL AND rombel_id IS NULL) OR (jenis_sasaran = 'peran' AND peran_id IS NOT NULL AND rombel_id IS NULL) OR (jenis_sasaran = 'rombel' AND rombel_id IS NOT NULL AND peran_id IS NULL))");
     }
 
