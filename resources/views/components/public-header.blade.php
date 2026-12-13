@@ -16,7 +16,7 @@
 <header class="landing-header">
     <div class="landing-wrap landing-header-inner">
         <a class="landing-brand" href="{{ $beranda }}#beranda">
-            <img src="{{ asset('images/logo-assaidiyyah.png') }}" width="1269" height="542" alt="">
+            <img src="{{ asset('images/logo-assaidiyyah-topbar.png') }}" width="1269" height="542" alt="">
             <span><strong>{{ $schoolName }}</strong><small>Sistem Informasi Madrasah</small></span>
         </a>
         <button class="landing-menu" type="button" aria-controls="landing-nav" aria-expanded="false"

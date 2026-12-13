@@ -184,7 +184,7 @@
          TOPBAR
          ======================== --}}
     <header class="login-topbar">
-        <div class="topbar-left">
+        <a href="{{ url('/') }}" class="topbar-left">
             <div class="logo-placeholder" title="Logo MI Assa'idiyyah">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -193,9 +193,9 @@
                 </svg>
             </div>
             <span class="topbar-brand">MI ASSA'IDIYYAH</span>
-        </div>
+        </a>
         <div class="topbar-right">
-            <a href="#helpdeskInfo" class="topbar-help-btn">
+            <a href="{{ url('/#kontak') }}" class="topbar-help-btn">
                 <span class="help-badge-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
