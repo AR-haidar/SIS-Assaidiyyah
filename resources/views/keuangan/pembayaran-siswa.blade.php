@@ -1,14 +1,14 @@
 @extends('keuangan.layout')
 @section('title', 'Pembayaran Siswa')
 @section('content')
-    <section class="w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <section class="keuangan-content keuangan-recap space-y-5">
         <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="space-y-1">
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Pembayaran Siswa</h1>
                 <p class="text-sm text-slate-600">Daftar seluruh tagihan dan status pembayaran siswa</p>
             </div>
             <a href="{{ route('keuangan.tagihan.create') }}"
-                class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition w-full sm:w-auto">
+                class="action-button action-button--primary w-full sm:w-auto">
                 + Buat Tagihan
             </a>
         </header>
@@ -73,11 +73,11 @@
             </article>
         </section>
 
-        <form method="GET" action="{{ route('keuangan.tagihan.index') }}"
+        <form method="GET" action="{{ route('keuangan.pembayaran.index') }}"
             class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                 <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-600">
-                    <span>Pencarian Santri / Tagihan</span>
+                    <span>Cari Siswa</span>
                     <div class="relative flex items-center">
                         <svg class="pointer-events-none absolute left-3 text-slate-400" xmlns="http://www.w3.org/2000/svg"
                             width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -85,7 +85,7 @@
                             <circle cx="11" cy="11" r="7" />
                             <path d="m20 20-4-4" />
                         </svg>
-                        <input type="search" name="q" value="{{ $filter['q'] ?? '' }}"
+                        <input type="search" name="q" maxlength="100" value="{{ $filter['q'] ?? '' }}"
                             placeholder="Cari nama atau NISN siswa..." aria-label="Cari nama siswa"
                             class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm font-normal text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                     </div>
@@ -103,13 +103,25 @@
                     </select>
                 </label>
                 <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-600">
+                    <span>Tahun Ajaran</span>
+                    <select name="tahun_ajaran_id" aria-label="Pilih tahun ajaran"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
+                        <option value="">Semua Tahun Ajaran</option>
+                        @foreach ($daftarTahunAjaran as $tahunAjaran)
+                            <option value="{{ $tahunAjaran->id }}" @selected(($filter['tahun_ajaran_id'] ?? null) === $tahunAjaran->id)>
+                                {{ $tahunAjaran->kode }}
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-600">
                     <span>Kelas/Rombel</span>
                     <select name="rombel_id" aria-label="Pilih kelas dan rombel"
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                         <option value="">Semua Kelas</option>
                         @foreach ($daftarRombel as $rombel)
                             <option value="{{ $rombel->id }}" @selected(($filter['rombel_id'] ?? null) === $rombel->id)>
-                                {{ $rombel->nama }}
+                                {{ $rombel->nama }}{{ $rombel->tahunAjaran ? ' · '.$rombel->tahunAjaran->kode : '' }}
                             </option>
                         @endforeach
                     </select>
@@ -128,7 +140,7 @@
             </div>
 
             <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2 border-t border-slate-100">
-                <a href="{{ route('keuangan.tagihan.index') }}"
+                <a href="{{ route('keuangan.pembayaran.index') }}"
                     class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -139,7 +151,7 @@
                     <span>Reset Filter</span>
                 </a>
                 <button type="submit"
-                    class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
+                    class="action-button action-button--primary">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round" aria-hidden="true">
@@ -152,7 +164,7 @@
 
         <section aria-label="Daftar pembayaran siswa"
             class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div class="w-full overflow-x-auto">
+            <div class="keuangan-payment-table-scroll">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
                         <tr>
@@ -171,11 +183,8 @@
                         @forelse ($daftarTagihan as $index => $tagihan)
                             @php
                                 $siswa = $tagihan->siswa;
-                                $rombelAktif = $siswa?->keanggotaanRombel?->sortByDesc('id')->first()?->rombel;
-                                $pembayaranAktif =
-                                    $tagihan->pembayaran instanceof \Illuminate\Support\Collection
-                                        ? $tagihan->pembayaran->sortByDesc('id')->first()
-                                        : $tagihan->pembayaran;
+                                $rombelTagihan = $siswa?->rombel->firstWhere('tahun_ajaran_id', $tagihan->tahun_ajaran_id);
+                                $pembayaranAktif = $tagihan->pembayaranTerakhir;
                                 $statusVerifikasi = $pembayaranAktif?->status_verifikasi?->value;
                             @endphp
                             <tr class="hover:bg-slate-50/80 transition">
@@ -184,7 +193,7 @@
                                 <td class="px-4 py-3 whitespace-nowrap font-semibold text-slate-900">
                                     {{ $siswa?->nama_lengkap ?? '—' }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap text-slate-600">{{ $siswa?->nisn ?? '—' }}</td>
-                                <td class="px-4 py-3 whitespace-nowrap text-slate-600">{{ $rombelAktif?->nama ?? '—' }}
+                                <td class="px-4 py-3 whitespace-nowrap text-slate-600">{{ $rombelTagihan?->nama ?? '—' }}
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-slate-700">
                                     <span class="font-medium">{{ $tagihan->jenisTagihan?->nama ?? '—' }}</span>
@@ -216,12 +225,13 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    @if ($pembayaranAktif && $statusVerifikasi !== 'ditolak')
+                                    @if ($pembayaranAktif)
                                         <a href="{{ route('keuangan.pembayaran.show', $pembayaranAktif) }}"
                                             class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
                                             Detail
                                         </a>
-                                    @else
+                                    @endif
+                                    @if (in_array($statusVerifikasi, [null, 'ditolak'], true) && $opsiMetodePembayaran->isNotEmpty())
                                         <form method="POST"
                                             action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}" data-confirm-action="payment"
                                             class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 min-w-44">

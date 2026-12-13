@@ -15,6 +15,7 @@ use App\Models\Referensi;
 use App\Models\Siswa;
 use App\Models\Tagihan;
 use App\Models\TahunAjaran;
+use Database\Seeders\ReferensiSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -81,6 +82,9 @@ class KeuanganTest extends TestCase
 
         [$stafKeuangan, $akunSiswa, $siswa, $ta, $metodeTransfer] = $this->siapkanDataKeuangan();
 
+        $this->seed(ReferensiSeeder::class);
+        $metodeQris = Referensi::query()->kelompok('metode_pembayaran')->where('kode', 'qris')->firstOrFail();
+
         $this->actingAs($stafKeuangan)
             ->withSession(['peran_aktif' => 'keuangan'])
             ->post(route('keuangan.jenis-tagihan.store'), [
@@ -118,18 +122,55 @@ class KeuanganTest extends TestCase
         $tagihanNov = Tagihan::query()->firstOrFail();
         $this->assertSame('2026-11-01', $tagihanNov->periode_bulan?->format('Y-m-d'));
 
-        // Siswa mengajukan pembayaran dengan bukti transfer
+        $urlDetail = route('siswa.tagihan.show', $tagihanNov);
+
+        $this->actingAs($akunSiswa)
+            ->withSession(['peran_aktif' => 'siswa'])
+            ->get('/siswa/tagihan-spp')
+            ->assertOk()
+            ->assertSeeText('Periode')
+            ->assertSeeText('Semua Status')
+            ->assertSee($urlDetail)
+            ->assertSeeText('Bayar');
+
+        $this->get($urlDetail)
+            ->assertOk()
+            ->assertSeeText('Pembayaran Tagihan')
+            ->assertSeeText('November 2026')
+            ->assertSeeText('Transfer Bank')
+            ->assertSeeText('Tunai')
+            ->assertSeeText('QRIS')
+            ->assertDontSeeText('E-Wallet')
+            ->assertSeeText('Pilih Bukti Pembayaran')
+            ->assertSee('data-confirm-dialog="konfirmasi-bukti-siswa"', false)
+            ->assertSeeText('Kirim bukti pembayaran?')
+            ->assertSee('accept=".jpg,.jpeg,.png,.webp,.pdf"', false)
+            ->assertSee(route('siswa.tagihan.ajukan-pembayaran', $tagihanNov));
+
+        $this->from($urlDetail)
+            ->post(route('siswa.tagihan.ajukan-pembayaran', $tagihanNov), [
+                'nominal' => 250000,
+                'metode_pembayaran_id' => $metodeQris->getKey(),
+                'bukti_berkas' => UploadedFile::fake()->create('bukti-spp.txt', 10, 'text/plain'),
+            ])
+            ->assertRedirect($urlDetail)
+            ->assertSessionHasErrors('bukti_berkas');
+
+        $this->assertDatabaseCount('pembayaran', 0);
+
+        // Siswa mengajukan pembayaran dengan bukti QRIS
         $this->actingAs($akunSiswa)
             ->withSession(['peran_aktif' => 'siswa'])
             ->post(route('siswa.tagihan.ajukan-pembayaran', $tagihanNov), [
                 'nominal' => 250000,
-                'metode_pembayaran_id' => $metodeTransfer->getKey(),
+                'metode_pembayaran_id' => $metodeQris->getKey(),
                 'bukti_berkas' => UploadedFile::fake()->create('bukti-spp.pdf', 120, 'application/pdf'),
             ])
             ->assertRedirect()
             ->assertSessionHas('status');
 
         $pembayaran = Pembayaran::query()->where('tagihan_id', $tagihanNov->getKey())->firstOrFail();
+        $this->assertSame($metodeQris->getKey(), $pembayaran->metode_pembayaran_id);
         $this->assertSame(SumberPembayaran::PengajuanWali, $pembayaran->sumber);
         $this->assertSame(StatusVerifikasi::Menunggu, $pembayaran->status_verifikasi);
         $this->assertNotNull($pembayaran->bukti_berkas_id);
@@ -147,6 +188,18 @@ class KeuanganTest extends TestCase
         $pembayaran->refresh();
         $this->assertSame(StatusVerifikasi::Disetujui, $pembayaran->status_verifikasi);
         $this->assertSame($stafKeuangan->getKey(), $pembayaran->diverifikasi_oleh);
+
+        $this->actingAs($akunSiswa)
+            ->withSession(['peran_aktif' => 'siswa'])
+            ->get(route('siswa.tagihan.index', ['status' => 'disetujui']))
+            ->assertOk()
+            ->assertSeeText('Lihat Detail');
+
+        $this->get($urlDetail)
+            ->assertOk()
+            ->assertSeeText('Detail Tagihan')
+            ->assertSeeText('Lunas')
+            ->assertDontSeeText('Kirim Bukti Pembayaran');
 
         // Pembayaran kedua pada tagihan yang sudah disetujui harus ditolak validasi
         $this->actingAs($stafKeuangan)
@@ -186,5 +239,14 @@ class KeuanganTest extends TestCase
         $pembayaranDes = Pembayaran::query()->where('tagihan_id', $tagihanDes->getKey())->firstOrFail();
         $this->assertSame(SumberPembayaran::InputPetugas, $pembayaranDes->sumber);
         $this->assertSame(StatusVerifikasi::Disetujui, $pembayaranDes->status_verifikasi);
+
+        $siswaLain = $siswa->replicate(['pengguna_id', 'nis', 'nisn', 'nik']);
+        $siswaLain->save();
+        $tagihanDes->update(['siswa_id' => $siswaLain->getKey()]);
+
+        $this->actingAs($akunSiswa)
+            ->withSession(['peran_aktif' => 'siswa'])
+            ->get(route('siswa.tagihan.show', $tagihanDes))
+            ->assertForbidden();
     }
 }

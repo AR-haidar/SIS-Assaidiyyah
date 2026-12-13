@@ -12,7 +12,7 @@
             $periodeAwal = substr((string) $periodeAwal, 0, 7);
         }
     @endphp
-    <section class="w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <section class="keuangan-content space-y-5">
         <header class="flex flex-wrap items-start justify-between gap-4">
             <div class="space-y-1">
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Input Tagihan</h1>
@@ -33,7 +33,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('keuangan.tagihan.massal') }}" data-confirm-action="bill"
+        <form method="POST" action="{{ route('keuangan.tagihan.massal') }}" data-confirm-action="bill" id="keuangan-tagihan-form"
             class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
             @csrf
 
@@ -57,7 +57,8 @@
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                         <option value="">Pilih jenis tagihan</option>
                         @foreach ($daftarJenisTagihan as $jenis)
-                            <option value="{{ $jenis->id }}" @selected((string) old('jenis_tagihan_id') === (string) $jenis->id)>
+                            <option value="{{ $jenis->id }}" data-bulanan="{{ $jenis->bulanan ? '1' : '0' }}"
+                                @selected((string) old('jenis_tagihan_id') === (string) $jenis->id)>
                                 {{ $jenis->nama }} ({{ $jenis->bulanan ? 'Bulanan' : 'Sekali Bayar' }})
                             </option>
                         @endforeach
@@ -70,7 +71,8 @@
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                         <option value="">— Pilih rombel jika buat massal —</option>
                         @foreach ($daftarRombel as $rombel)
-                            <option value="{{ $rombel->id }}" @selected((string) old('rombel_id') === (string) $rombel->id)>
+                            <option value="{{ $rombel->id }}" data-tahun="{{ $rombel->tahun_ajaran_id }}"
+                                @selected((string) old('rombel_id') === (string) $rombel->id)>
                                 {{ $rombel->nama }} {{ $rombel->tahunAjaran ? '— ' . $rombel->tahunAjaran->kode : '' }}
                             </option>
                         @endforeach
@@ -103,7 +105,7 @@
 
                 <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                     <span>Nominal Tagihan (Rp)</span>
-                    <input name="nominal" type="number" min="1" step="1" required placeholder="Contoh: 250000"
+                    <input name="nominal" type="number" min="1" step="0.01" required placeholder="Contoh: 250000"
                         value="{{ old('nominal') }}"
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                 </label>
@@ -122,10 +124,51 @@
                     Batal
                 </a>
                 <button type="submit"
-                    class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition">
+                    class="action-button action-button--primary">
                     Simpan Tagihan
                 </button>
             </div>
         </form>
     </section>
+
+    @push('scripts')
+        <script>
+            (() => {
+                const form = document.getElementById('keuangan-tagihan-form');
+                const tahun = form.elements.tahun_ajaran_id;
+                const rombel = form.elements.rombel_id;
+                const siswa = form.elements.namedItem('siswa_ids[]');
+                const jenis = form.elements.jenis_tagihan_id;
+                const periode = form.elements.periode_bulan;
+
+                function perbaruiRombel() {
+                    for (const option of rombel.options) {
+                        if (!option.value) continue;
+
+                        const sesuai = option.dataset.tahun === tahun.value;
+                        option.hidden = !sesuai;
+                        option.disabled = !sesuai;
+                        if (!sesuai && option.selected) rombel.value = '';
+                    }
+                }
+
+                function perbaruiPeriode() {
+                    const bulanan = jenis.selectedOptions[0]?.dataset.bulanan === '1';
+                    periode.required = bulanan;
+                    periode.disabled = !bulanan;
+                }
+
+                tahun.addEventListener('change', perbaruiRombel);
+                jenis.addEventListener('change', perbaruiPeriode);
+                rombel.addEventListener('change', () => {
+                    if (rombel.value) siswa.value = '';
+                });
+                siswa.addEventListener('change', () => {
+                    if (siswa.value) rombel.value = '';
+                });
+                perbaruiRombel();
+                perbaruiPeriode();
+            })();
+        </script>
+    @endpush
 @endsection

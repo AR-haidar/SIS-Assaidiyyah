@@ -1,17 +1,4 @@
-@php
-    $user = auth()->user();
-    $namaTampil = $user?->nama_tampil ?? ($user?->nama_lengkap ?? 'Humas');
-    $inisial = mb_strtoupper(mb_substr(trim((string) $namaTampil), 0, 1));
-@endphp
-
 <aside class="siswa-sidebar" id="humasSidebar">
-    <a class="humas-sidebar-brand" href="{{ url('/humas/dashboard') }}">
-        <span class="humas-brand-mark">◈</span>
-        <span>
-            <strong>MI ASSA'IDIYYAH</strong>
-            <small>CMS Humas Portal</small>
-        </span>
-    </a>
     <a href="{{ url('/') }}" class="sidebar-home-link" aria-label="Kembali ke beranda">
         <span aria-hidden="true">←</span>
         <span>Kembali ke Beranda</span>
@@ -40,9 +27,8 @@
             </svg>
             Beranda
         </a>
-        <a href="{{ url('/humas/profil') }}"
-            class="sidebar-nav-item {{ request()->is('humas/profil') ? 'active' : '' }}"
-            @if (request()->is('humas/profil')) aria-current="page" @endif>
+        <a href="{{ route('humas.profil-sekolah.edit') }}" @class(['sidebar-nav-item', 'active' => request()->routeIs('humas.profil-sekolah.edit')])
+            @if (request()->routeIs('humas.profil-sekolah.edit')) aria-current="page" @endif>
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M9 13h.01M9 17h.01M15 9h.01M15 13h.01M15 17h.01" />
@@ -88,12 +74,20 @@
         <x-sidebar-profil peran="humas" />
     </nav>
     <div class="sidebar-footer">
-        <div class="sidebar-user-card">
-            <div class="sidebar-user-avatar">{{ $inisial !== '' ? $inisial : 'H' }}</div>
-            <div>
-                <div class="sidebar-user-name">{{ $namaTampil }}</div>
-                <div class="sidebar-user-meta">MI Assaidiyyah</div>
-            </div>
-        </div>
+        @if (\Illuminate\Support\Facades\Route::has('logout'))
+            <form action="{{ route('logout') }}" method="POST" data-confirm-dialog="konfirmasi-keluar-humas">
+                @csrf
+                <button type="submit" class="action-button action-button--quiet humas-logout-button" style="width: 100%;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Keluar</span>
+                </button>
+            </form>
+        @endif
     </div>
 </aside>

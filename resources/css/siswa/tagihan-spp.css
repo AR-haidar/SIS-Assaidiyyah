@@ -1,4 +1,5 @@
-body.tagihan-page {
+.tagihan-main,
+.tagihan-list {
     --bill-heading: #153e74;
     --bill-text: #12243b;
     --bill-muted: #5d7091;
@@ -7,7 +8,6 @@ body.tagihan-page {
     --bill-border: #dae4f1;
     --bill-soft: #f5f8fb;
     --bill-danger: #ab201b;
-    background: #f5f7fb;
     color: var(--bill-text);
 }
 
@@ -133,6 +133,8 @@ body.tagihan-page {
     padding: 24px 24px 16px;
 }
 
+.tagihan-list > header h2 { font-size: 16px; font-weight: 650 !important; color: var(--bill-heading); }
+
 .tagihan-list > header p,
 .tagihan-panel-header p,
 .tagihan-muted { color: var(--bill-muted); font-size: 12px; }
@@ -148,7 +150,7 @@ body.tagihan-page {
     font: inherit;
 }
 
-.tagihan-main select { min-width: 162px; cursor: pointer; }
+.tagihan-list select.spp-select-input { min-width: 160px; border-radius: 4px; }
 
 .tagihan-table-scroll { overflow-x: auto; }
 
@@ -174,6 +176,7 @@ body.tagihan-page {
 
 .tagihan-list tbody th { font-weight: 600 !important; }
 .tagihan-list :is(th, td):last-child { text-align: right; }
+.tagihan-list thead th:last-child { text-align: center; }
 .tagihan-list .tagihan-empty { text-align: center; color: var(--bill-muted); padding-block: 34px; }
 .tagihan-list .tagihan-table-amount { font-weight: 650 !important; color: var(--bill-heading); white-space: nowrap; }
 .tagihan-list footer { padding: 15px 24px; border-top: 1px solid var(--bill-border); }
@@ -206,7 +209,7 @@ body.tagihan-page {
 .tagihan-badge:is([data-status="belum"], [data-status="ditolak"]) { background: #ffdfdc; color: var(--bill-danger); }
 .tagihan-badge[data-status="menunggu"] { background: #fff2d4; color: #795318; }
 
-.tagihan-main .tagihan-button {
+:is(.tagihan-main, .tagihan-list) .tagihan-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -224,23 +227,23 @@ body.tagihan-page {
 }
 
 .tagihan-button svg { flex-shrink: 0; }
-.tagihan-main .tagihan-button:hover {
+:is(.tagihan-main, .tagihan-list) .tagihan-button:hover {
     border-color: #a8caf7 !important;
     background: var(--bill-light) !important;
     color: var(--bill-blue) !important;
     box-shadow: none !important;
 }
 
-.tagihan-main .tagihan-button-primary {
+:is(.tagihan-main, .tagihan-list) .tagihan-button-primary {
     color: #fff !important;
     background: var(--bill-blue) !important;
     border-color: var(--bill-blue) !important;
 }
 
-.tagihan-main .tagihan-button-primary:hover { color: #fff !important; background: #154e96 !important; border-color: #154e96 !important; }
+:is(.tagihan-main, .tagihan-list) .tagihan-button-primary:hover { color: #fff !important; background: #154e96 !important; border-color: #154e96 !important; }
 .tagihan-button:disabled { opacity: .6; cursor: default; }
 
-.tagihan-main :is(a, button, input, select, [tabindex="0"]):focus-visible,
+:is(.tagihan-main, .tagihan-list) :is(a, button, input, select, [tabindex="0"]):focus-visible,
 .tagihan-method:has(input:focus-visible),
 .tagihan-drop:focus-within { outline: 2px solid var(--bill-blue); outline-offset: 3px; }
 
@@ -289,6 +292,22 @@ body.tagihan-page {
 .tagihan-method strong { color: var(--bill-text); font-size: 16px; font-weight: 650 !important; }
 .tagihan-method .tagihan-icon { margin-bottom: 5px; }
 .tagihan-method:has(input:checked) .tagihan-icon { background: #fff; }
+.tagihan-confirmation { margin-top: 24px; }
+.tagihan-upload-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 10px;
+}
+.tagihan-upload-controls input:focus-visible + label { outline: 2px solid var(--bill-blue); outline-offset: 3px; }
+.tagihan-upload-selection { min-width: 0; overflow-wrap: anywhere; }
+.tagihan-confirmation p { margin-top: 6px; }
+.tagihan-upload-error { color: var(--bill-danger); }
+.tagihan-alert { margin-bottom: 16px; padding: 12px 16px; border-radius: 6px; background: #ecfdf5; color: #166534; }
+.tagihan-alert.is-error { background: #fef2f2; color: var(--bill-danger); }
+.tagihan-alert ul { list-style: disc; padding-left: 18px; }
+
 .tagihan-method input { position: absolute; top: 31px; right: 24px; width: 17px; height: 17px; accent-color: var(--bill-blue); }
 
 .tagihan-actions {

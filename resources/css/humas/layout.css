@@ -10,3 +10,36 @@
 .humas-page .humas-profile-heading>div{width:auto!important;max-width:none;flex:1 1 auto}
 .humas-page .humas-profile-heading p{max-width:900px}
 .humas-page .humas-profile-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+
+:is(.hm-program-page, .hm-guru-page, .hm-prestasi-page) .hm-stat-card {
+    padding: 16px 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+:is(.hm-program-page, .hm-guru-page, .hm-prestasi-page) .hm-stat-card h2 {
+    margin: 0;
+    color: #344a65;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+:is(.hm-program-page, .hm-guru-page, .hm-prestasi-page) .hm-stat-card strong {
+    display: block;
+    margin-top: 6px;
+    color: #163e74;
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+:is(.hm-program-page, .hm-guru-page, .hm-prestasi-page) .hm-stat-card small {
+    display: block;
+    margin-top: 4px;
+    color: #536b89;
+    font-size: 12px;
+}

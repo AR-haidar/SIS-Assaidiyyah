@@ -518,8 +518,8 @@
 
                 <div class="hm-actions">
                     <a href="{{ $urlIndex }}" class="hm-btn-cancel">{{ $isEdit ? 'Batal Edit' : 'Batal' }}</a>
-                    <button type="button" class="hm-btn-draft" id="btn-prestasi-draft">Simpan Draf</button>
-                    <button type="submit" class="hm-btn-publish" id="btn-prestasi-publish">
+                    <button type="submit" class="hm-btn-draft" id="btn-prestasi-draft" data-confirm-action="draft">Simpan Draf</button>
+                    <button type="submit" class="hm-btn-publish" id="btn-prestasi-publish" data-confirm-action="publish">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 19V5" />
@@ -585,18 +585,15 @@
                     if (draftRadio) {
                         draftRadio.checked = true;
                     }
-                    if (typeof form.requestSubmit === 'function') {
-                        form.requestSubmit();
-                    } else {
-                        form.submit();
-                    }
                 });
             }
 
             if (form && btnPublish && aktifHidden) {
                 btnPublish.addEventListener('click', function() {
                     const selectedRadio = form.querySelector('input[name="status_pilihan"]:checked');
-                    if (selectedRadio && selectedRadio.value === '-1') {
+                    const arsipkan = selectedRadio?.value === '-1';
+                    btnPublish.dataset.confirmAction = arsipkan ? 'content-archive' : 'publish';
+                    if (arsipkan) {
                         aktifHidden.value = '-1';
                     } else {
                         aktifHidden.value = '1';

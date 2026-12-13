@@ -102,57 +102,6 @@
             width: 100%;
         }
 
-        .hm-program-page .hm-stat-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 16px 18px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .hm-program-page .hm-stat-card span {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: #64748b;
-        }
-
-        .hm-program-page .hm-stat-card strong {
-            display: block;
-            margin-top: 6px;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .hm-program-page .hm-stat-card small {
-            display: block;
-            margin-top: 4px;
-            font-size: 11.5px;
-            color: #64748b;
-        }
-
-        .hm-program-page .hm-stat-pill {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 46px;
-            height: 32px;
-            padding: 0 10px;
-            border-radius: 8px;
-            background: #eff6ff;
-            color: #1d4ed8;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            flex-shrink: 0;
-        }
-
         .hm-program-page .hm-filter-card {
             display: flex;
             flex-direction: column;
@@ -490,20 +439,14 @@
 
         <div class="hm-stats-grid">
             <article class="hm-stat-card">
-                <div>
-                    <span>Total Program</span>
-                    <strong data-program-total>{{ $statistik['total'] ?? 0 }}</strong>
-                    <small>Semua katalog terdaftar</small>
-                </div>
-                <span class="hm-stat-pill">ALL</span>
+                <h2>Total Program</h2>
+                <strong data-program-total>{{ $statistik['total'] ?? 0 }}</strong>
+                <small>Semua katalog terdaftar</small>
             </article>
             <article class="hm-stat-card">
-                <div>
-                    <span>Status Draft</span>
-                    <strong data-program-drafts>{{ $statistik['draft'] ?? 0 }}</strong>
-                    <small>Perlu penyelesaian data</small>
-                </div>
-                <span class="hm-stat-pill">DRAFT</span>
+                <h2>Program Draf</h2>
+                <strong data-program-drafts>{{ $statistik['draft'] ?? 0 }}</strong>
+                <small>Perlu penyelesaian data</small>
             </article>
         </div>
 
@@ -541,15 +484,15 @@
         <section class="hm-table-card">
             <form method="POST" action="{{ $urlBulk }}" id="form-program-bulk">
                 @csrf
-                <input type="hidden" name="aksi" id="program-bulk-aksi" value="">
-
                 <div class="hm-bulk-bar">
                     <span><strong id="program-selected-count">0</strong> program dipilih</span>
                     <div class="hm-bulk-actions">
-                        <button type="submit" class="hm-btn-bulk-draft" id="btn-program-bulk-draft" disabled>
+                        <button type="submit" class="hm-btn-bulk-draft" id="btn-program-bulk-draft"
+                            name="aksi" value="draft" data-confirm-action="content-draft" disabled>
                             Jadikan Draft
                         </button>
-                        <button type="submit" class="hm-btn-bulk-delete" id="btn-program-bulk-delete" disabled>
+                        <button type="submit" class="hm-btn-bulk-delete" id="btn-program-bulk-delete"
+                            name="aksi" value="delete" data-confirm-action="content-delete" disabled>
                             Hapus Terpilih
                         </button>
                     </div>
@@ -630,7 +573,7 @@
                 </div>
             </form>
 
-            <form method="POST" id="form-program-single-delete" style="display:none;">
+            <form method="POST" id="form-program-single-delete" data-confirm-action="content-delete" hidden>
                 @csrf
                 @method('DELETE')
             </form>
@@ -654,8 +597,6 @@
             const selectedCountEl = document.getElementById('program-selected-count');
             const btnBulkDraft = document.getElementById('btn-program-bulk-draft');
             const btnBulkDelete = document.getElementById('btn-program-bulk-delete');
-            const bulkForm = document.getElementById('form-program-bulk');
-            const bulkAksiInput = document.getElementById('program-bulk-aksi');
             const singleDeleteForm = document.getElementById('form-program-single-delete');
 
             function syncBulkState() {
@@ -665,7 +606,10 @@
                 }
                 const disabled = checkedCount === 0;
                 if (btnBulkDraft) btnBulkDraft.disabled = disabled;
-                if (btnBulkDelete) btnBulkDelete.disabled = disabled;
+                if (btnBulkDelete) {
+                    btnBulkDelete.disabled = disabled;
+                    btnBulkDelete.dataset.confirmMessage = 'Hapus ' + checkedCount + ' program terpilih?';
+                }
 
                 if (selectAll) {
                     selectAll.checked = checkboxes.length > 0 && checkedCount === checkboxes.length;
@@ -686,36 +630,14 @@
                 cb.addEventListener('change', syncBulkState);
             });
 
-            if (btnBulkDraft && bulkAksiInput) {
-                btnBulkDraft.addEventListener('click', function() {
-                    bulkAksiInput.value = 'draft';
-                });
-            }
-
-            if (btnBulkDelete && bulkAksiInput && bulkForm) {
-                btnBulkDelete.addEventListener('click', function(e) {
-                    const checkedCount = checkboxes.filter((cb) => cb.checked).length;
-                    if (checkedCount === 0) {
-                        e.preventDefault();
-                        return;
-                    }
-                    if (!confirm('Yakin ingin menghapus ' + checkedCount + ' program terpilih?')) {
-                        e.preventDefault();
-                        return;
-                    }
-                    bulkAksiInput.value = 'delete';
-                });
-            }
-
             document.querySelectorAll('[data-delete-url]').forEach((btn) => {
                 btn.addEventListener('click', function() {
                     const url = this.getAttribute('data-delete-url');
                     const nama = this.getAttribute('data-delete-nama') || 'program ini';
                     if (!url || !singleDeleteForm) return;
-                    if (confirm('Yakin ingin menghapus program "' + nama + '"?')) {
-                        singleDeleteForm.setAttribute('action', url);
-                        singleDeleteForm.submit();
-                    }
+                    singleDeleteForm.action = url;
+                    singleDeleteForm.dataset.confirmMessage = 'Hapus program ' + nama + ' dari daftar?';
+                    singleDeleteForm.requestSubmit();
                 });
             });
 

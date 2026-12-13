@@ -76,6 +76,31 @@ class ProfilPegawaiTest extends TestCase
         $this->assertSame('foto-rekan', $this->get($urlPasfoto)->assertOk()->streamedContent());
     }
 
+    public function test_humas_hanya_menandai_menu_profil_yang_sedang_dibuka(): void
+    {
+        $this->actingAs($this->akun('humas'))->withSession(['peran_aktif' => 'humas']);
+
+        $profil = route('humas.profil.edit');
+        $visiMisi = route('humas.profil-sekolah.edit');
+        $this->assertSame(url('/humas/profile'), $profil);
+        $this->assertSame(url('/humas/profil'), $visiMisi);
+
+        $this->get($visiMisi)
+            ->assertOk()
+            ->assertSeeText('Kelola Profil & Visi Misi')
+            ->assertSee('href="'.$visiMisi.'" class="sidebar-nav-item active"', false)
+            ->assertDontSee('href="'.$profil.'" class="sidebar-nav-item active"', false);
+
+        $this->get($profil)
+            ->assertOk()
+            ->assertSeeText('Informasi Pribadi & Kontak Resmi')
+            ->assertSee('href="'.$profil.'" class="sidebar-nav-item active"', false)
+            ->assertDontSee('href="'.$visiMisi.'" class="sidebar-nav-item active"', false);
+
+        $this->put(route('humas.profil-sekolah.update'), ['misi' => ['Contoh misi madrasah']])
+            ->assertRedirect($visiMisi);
+    }
+
     public function test_profil_tetap_bisa_dibuka_saat_data_pegawai_atau_pasfoto_belum_tersedia(): void
     {
         Storage::fake('local');

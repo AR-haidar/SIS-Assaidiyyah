@@ -51,13 +51,13 @@ class LoginController extends Controller
 
         $sandiInput = (string) $credentials['password'];
         $sandiTersimpan = $pengguna instanceof Pengguna ? (string) $pengguna->password_hash : '';
+        $sandiSudahDiHash = Hash::isHashed($sandiTersimpan);
 
         $sandiCocok = $pengguna instanceof Pengguna
-            && ($sandiTersimpan !== '')
-            && (
-                Hash::check($sandiInput, $sandiTersimpan)
-                || hash_equals($sandiTersimpan, $sandiInput)
-            );
+            && $sandiTersimpan !== ''
+            && ($sandiSudahDiHash
+                ? password_verify($sandiInput, $sandiTersimpan)
+                : hash_equals($sandiTersimpan, $sandiInput));
 
         if (! $sandiCocok) {
             RateLimiter::hit($this->throttleKey($request));
@@ -65,6 +65,13 @@ class LoginController extends Controller
             throw ValidationException::withMessages([
                 'username' => 'Nama pengguna atau kata sandi salah.',
             ]);
+        }
+
+        if (! $sandiSudahDiHash && strlen($sandiInput) <= 72 && ! str_contains($sandiInput, "\0")) {
+            // Upgrade legacy credentials without replacing a password reset made concurrently.
+            Pengguna::query()->whereKey($pengguna->getKey())->where('password_hash', $sandiTersimpan)
+                ->update(['password_hash' => Hash::make($sandiInput)]);
+            $pengguna->refresh();
         }
 
         RateLimiter::clear($this->throttleKey($request));

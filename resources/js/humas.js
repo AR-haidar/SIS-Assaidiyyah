@@ -1,3 +1,4 @@
+import './humas-editors';
 import { confirmAction, requestText } from './confirmation-dialog';
 import { showFieldMessage } from './inline-validation';
 import { notify } from './notifications';

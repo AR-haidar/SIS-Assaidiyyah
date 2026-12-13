@@ -11,6 +11,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/keuangan/revisi.css', 'resources/js/app.js', 'resources/js/frontend-demo.js'])
     <style>
+        .siswa-student-page .siswa-topbar :is(.topbar-school-name, .topbar-system-name, .topbar-semester-label, .semester-badge, .topbar-user-role, .topbar-user-nip),
+        .siswa-student-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item),
+        .siswa-student-page .siswa-sidebar .sidebar-footer .action-button {
+            font-weight: 600;
+        }
+
+        .siswa-student-page .siswa-sidebar .siswa-logout-button {
+            --action-hover: var(--action-danger-hover);
+            --action-hover-text: #fff;
+            --action-focus: var(--action-danger-hover);
+        }
+
         .siswa-layout {
             display: flex;
             align-items: stretch;
@@ -53,7 +65,7 @@
     @stack('styles')
 </head>
 
-<body class="siswa-page font-sans antialiased text-slate-900 @yield('page-class')">
+<body class="siswa-page siswa-student-page font-sans antialiased text-slate-900 @yield('page-class')">
 
     @include('siswa.partials.topbar')
 
@@ -129,6 +141,18 @@
         })();
     </script>
     @stack('scripts')
+    <x-page-feedback confirmation-class="confirmation-dialog--compact" />
+    <x-confirmation-dialog
+        id="konfirmasi-keluar-siswa"
+        class="confirmation-dialog--compact"
+        title="Keluar dari sistem?"
+        message="Sesi akan diakhiri. Anda dapat masuk kembali melalui halaman login."
+        confirm-label="Keluar"
+        cancel-label="Batal"
+        tone="danger"
+        icon="logout"
+    />
+    @stack('dialogs')
 </body>
 
 </html>

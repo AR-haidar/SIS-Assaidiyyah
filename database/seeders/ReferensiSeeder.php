@@ -67,6 +67,7 @@ class ReferensiSeeder extends Seeder
                 'transfer_bank' => 'Transfer Bank',
                 'tunai' => 'Tunai',
                 'e_wallet' => 'E-Wallet',
+                'qris' => 'QRIS',
             ],
         ];
 

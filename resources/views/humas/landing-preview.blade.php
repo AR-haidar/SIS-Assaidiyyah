@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    @vite(['resources/css/landing.css', 'resources/js/landing.js'])
+    @vite(['resources/css/landing.css', 'resources/css/components/feedback.css', 'resources/js/landing.js', 'resources/js/app.js'])
     <style>
         .hlp-preview-bar {
             position: sticky;
@@ -395,8 +395,8 @@
         $urlDashboard = \Illuminate\Support\Facades\Route::has('humas.dashboard')
             ? route('humas.dashboard')
             : url('/humas/dashboard');
-        $urlEditProfil = \Illuminate\Support\Facades\Route::has('humas.profil.edit')
-            ? route('humas.profil.edit')
+        $urlEditProfil = \Illuminate\Support\Facades\Route::has('humas.profil-sekolah.edit')
+            ? route('humas.profil-sekolah.edit')
             : url('/humas/profil');
         $urlEditProgram = \Illuminate\Support\Facades\Route::has('humas.program.index')
             ? route('humas.program.index')
@@ -761,7 +761,7 @@
                         </div>
                     </div>
                     <form class="landing-card landing-contact-form" method="POST"
-                        action="{{ route('publik.kontak.store') }}" novalidate>
+                        action="{{ route('publik.kontak.store') }}" data-confirm-action="contact" novalidate>
                         @csrf
                         <h3>Kirim Pesan ke Tata Usaha</h3>
                         @if (session('pesan_kontak_status'))
@@ -878,7 +878,7 @@
 
             <footer class="hlp-modal-foot">
                 <button type="button" class="hlp-btn-cancel" id="hlp-modal-cancel">Batal</button>
-                <button type="submit" class="hlp-btn-save">Simpan &amp; Publikasikan</button>
+                <button type="submit" class="hlp-btn-save" data-confirm-action="publish">Simpan &amp; Publikasikan</button>
             </footer>
         </form>
     </dialog>
@@ -986,6 +986,7 @@
             });
         });
     </script>
+    <x-page-feedback confirmation-class="confirmation-dialog--compact" :show-flash="false" />
 </body>
 
 </html>

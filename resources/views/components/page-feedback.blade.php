@@ -1,3 +1,5 @@
+@props(['confirmationClass' => '', 'showFlash' => true])
+
 @php
     $status = session('status') ?? session('success') ?? session('pesan_kontak_status');
     $statusTitle = session('status_title', $status);
@@ -14,10 +16,10 @@
 @endphp
 
 <div class="notification-stack" data-notification-stack>
-    @if (is_string($status) && $status !== '')
+    @if ($showFlash && is_string($status) && $status !== '')
         <x-notification-card :title="$statusTitle" :message="$details" />
     @endif
-    @if (is_string($failure) && $failure !== '')
+    @if ($showFlash && is_string($failure) && $failure !== '')
         <x-notification-card type="error" :title="session('error_title', 'Gagal memproses permintaan')" :message="$failure" />
     @endif
 </div>
@@ -29,7 +31,7 @@
 
 <template data-field-errors data-errors="{{ json_encode(($errors ?? null)?->getBag('default')->getMessages() ?? []) }}"></template>
 
-<x-confirmation-dialog id="site-confirmation" title="Konfirmasi" message="" :dynamic="true" />
+<x-confirmation-dialog id="site-confirmation" title="Konfirmasi" message="" :class="$confirmationClass" :dynamic="true" />
 
 <template data-offline-notification>
     <x-notification-card type="banner" title="Koneksi bermasalah"

@@ -14,7 +14,6 @@
         $waliKelasNama = $waliKelasNama ?? ($rombelAktif?->waliKelas?->nama_lengkap ?? '—');
         $tahunAjaranLabel =
             $tahunAjaranLabel ?? ($rombelAktif?->tahunAjaran?->kode ?? ($rombelAktif?->tahunAjaran?->nama ?? '—'));
-        $semesterLabel = $semesterLabel ?? 'Semester Ganjil';
         $statusAkademik =
             $statusAkademik ?? ($siswa?->statusKesiswaan?->label ?? ($siswa?->statusKesiswaan?->nama ?? 'Siswa Aktif'));
         $pasfotoUrl = $pasfotoUrl ?? ($siswa->pasfoto_url ?? null);
@@ -30,7 +29,7 @@
 
         $ringkasanTagihan = $ringkasanTagihan ?? [];
         $jumlahTagihanBelumLunas = (int) ($ringkasanTagihan['jumlah_belum_lunas'] ?? 0);
-        $statusBulanIni = $ringkasanTagihan['status_bulan_ini'] ?? '—';
+        $statusTagihan = $ringkasanTagihan['status_tagihan'] ?? '—';
         $nominalTagihan = isset($ringkasanTagihan['nominal'])
             ? 'Rp ' . number_format((float) $ringkasanTagihan['nominal'], 0, ',', '.')
             : 'Rp —';
@@ -77,13 +76,12 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            justify-content: space-between;
             gap: 14px 16px;
             width: 100%;
             min-width: 0;
         }
 
-        .siswa-dash .siswa-dash-heading>div {
+        .siswa-dash .siswa-dash-title {
             min-width: 0;
             flex: 1 1 280px;
         }
@@ -106,10 +104,16 @@
 
         .siswa-dash .siswa-dash-actions {
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
+            justify-content: flex-end;
             gap: 10px;
             max-width: 100%;
+            margin-inline-start: auto;
+        }
+
+        .siswa-dash .siswa-dash-actions .siswa-status-pill {
+            min-width: 0;
+            flex: 0 1 auto;
         }
 
         .siswa-dash .siswa-status-pill {
@@ -218,7 +222,7 @@
 
         .siswa-dash .siswa-stat-meta span {
             font-size: 13.5px;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1.35;
             color: #64748b;
         }
@@ -258,7 +262,7 @@
             flex: 1 1 200px;
         }
 
-        .siswa-dash .siswa-card-head h2 {
+        .siswa-dash .siswa-card > .siswa-card-head h2 {
             margin: 0;
             font-size: 18px;
             font-weight: 700;
@@ -374,7 +378,7 @@
 
         .siswa-dash .siswa-info-tile span {
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1.35;
             color: #64748b;
         }
@@ -409,7 +413,7 @@
             gap: 10px;
             margin-bottom: 10px;
             font-size: 14.5px;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1.35;
             color: #0f172a;
         }
@@ -503,7 +507,7 @@
 
         .siswa-dash .siswa-spp-item span {
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1.35;
             color: #64748b;
         }
@@ -857,11 +861,6 @@
                 font-size: 21px;
             }
 
-            .siswa-dash .siswa-dash-actions {
-                width: 100%;
-                justify-content: space-between;
-            }
-
             .siswa-dash .siswa-status-pill {
                 flex: 1 1 auto;
             }
@@ -926,9 +925,9 @@
 
     <section class="siswa-dash" data-siswa-dashboard>
         <header class="siswa-dash-heading">
-            <div>
+            <div class="siswa-dash-title">
                 <h1>Dashboard Siswa</h1>
-                <p>Informasi akademik, presensi harian, dan administrasi kewajiban siswa &bull; {{ $semesterLabel }}</p>
+                <p>Informasi akademik, presensi harian, dan administrasi kewajiban siswa{{ $semesterLabel ? ' • '.$semesterLabel : '' }}</p>
             </div>
             <div class="siswa-dash-actions">
                 <span class="siswa-status-pill">
@@ -1133,14 +1132,14 @@
 
                 <div class="siswa-card-body">
                     <div class="siswa-bill-alert" data-dashboard-bills @if ($jumlahTagihanBelumLunas === 0) hidden @endif>
-                        Ada {{ $jumlahTagihanBelumLunas > 0 ? $jumlahTagihanBelumLunas : '' }} tagihan yang belum
-                        dibayar. <a href="{{ $tagihanUrl }}">Lihat detail tagihan</a>
+                        Ada {{ $jumlahTagihanBelumLunas }} tagihan yang belum lunas.
+                        <a href="{{ $tagihanUrl }}">Lihat detail tagihan</a>
                     </div>
 
                     <div class="siswa-spp-grid">
                         <div class="siswa-spp-item">
-                            <span>Status Pembayaran Bulan Ini</span>
-                            <strong>{{ $statusBulanIni }}</strong>
+                            <span>Status Tagihan</span>
+                            <strong>{{ $statusTagihan }}</strong>
                         </div>
                         <div class="siswa-spp-item">
                             <span>Batas Waktu Jatuh Tempo</span>
@@ -1168,7 +1167,7 @@
                             </svg>
                             <span>Rincian Tagihan</span>
                         </a>
-                        <a href="{{ $tagihanUrl }}" class="siswa-btn-secondary">
+                        <a href="{{ route('siswa.tagihan.index', ['status' => 'disetujui']) }}" class="siswa-btn-secondary">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" aria-hidden="true">

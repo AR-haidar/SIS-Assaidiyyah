@@ -6,13 +6,15 @@
         $siswa = $siswa ?? null;
         $daftarTahunAjaran = $daftarTahunAjaran ?? collect();
         $daftarJenisTagihan = $daftarJenisTagihan ?? collect();
-        $opsiMetodePembayaran = $opsiMetodePembayaran ?? collect();
         $daftarTagihan = $daftarTagihan ?? collect();
         $ringkasan = $ringkasan ?? [];
         $filter = $filter ?? [];
 
+        $parameterDaftar = request()->only(['status', 'jenis_tagihan_id', 'tahun_ajaran_id', 'page']);
         $isPaginator = $daftarTagihan instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator;
-        $rombelAktif = $siswa?->keanggotaanRombel?->sortByDesc('id')->first()?->rombel;
+        $keanggotaan = $siswa?->keanggotaanRombel?->sortByDesc('id');
+        $rombelAktif = ($keanggotaan?->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
+            ?? $keanggotaan?->first())?->rombel;
         $kelasNama = $rombelAktif?->nama ?? '—';
         $namaSiswa = $siswa?->nama_lengkap ?? (auth()->user()?->nama_lengkap ?? (auth()->user()?->nama ?? 'Siswa'));
         $nisnSiswa = $siswa?->nisn ?? '—';
@@ -27,14 +29,15 @@
 
         $statusOptions = [
             '' => 'Semua',
-            'belum' => 'Belum Bayar',
-            'menunggu' => 'Menunggu',
+            'belum' => 'Belum Dibayar',
+            'menunggu' => 'Menunggu Verifikasi',
             'disetujui' => 'Lunas',
             'ditolak' => 'Ditolak',
         ];
     @endphp
 
     @push('styles')
+        @vite('resources/css/siswa/tagihan-spp.css')
         <style>
             .siswa-spp,
             .siswa-spp *,
@@ -98,8 +101,7 @@
             }
 
             .siswa-spp .spp-student-banner,
-            .siswa-spp .spp-filter-card,
-            .siswa-spp .spp-table-card {
+            .siswa-spp .spp-filter-card {
                 border: 1px solid #e2e8f0;
                 border-radius: 14px;
                 background: #ffffff;
@@ -143,7 +145,7 @@
 
             .siswa-spp .spp-banner-key {
                 font-size: 12.5px;
-                font-weight: 600;
+                font-weight: 700;
                 color: #64748b;
             }
 
@@ -239,7 +241,7 @@
 
             .siswa-spp .spp-filter-caption {
                 font-size: 12px;
-                font-weight: 600;
+                font-weight: 700;
                 color: #64748b;
             }
 
@@ -331,212 +333,43 @@
             }
 
             .siswa-spp .spp-chip-strip .spp-filter-chip.is-active {
-                background-color: #059669 !important;
-                border-color: #059669 !important;
+                --spp-active-bg: #2168c6;
+                --spp-active-hover-bg: #1959ad;
+                --spp-active-shadow: rgba(33, 104, 198, 0.25);
+                background-color: var(--spp-active-bg) !important;
+                border-color: var(--spp-active-bg) !important;
                 color: #ffffff !important;
-                box-shadow: 0 1px 2px rgba(5, 150, 105, 0.25) !important;
+                box-shadow: 0 1px 2px var(--spp-active-shadow) !important;
             }
 
             .siswa-spp .spp-chip-strip .spp-filter-chip.is-active:hover {
-                background-color: #047857 !important;
-                border-color: #047857 !important;
+                background-color: var(--spp-active-hover-bg) !important;
+                border-color: var(--spp-active-hover-bg) !important;
                 color: #ffffff !important;
             }
 
-            .siswa-spp .spp-table-card {
-                display: flex;
-                flex-direction: column;
-                overflow: hidden;
+            .siswa-spp .spp-chip-strip .spp-filter-chip.is-active[data-chip-group="status"][data-chip-value="belum"] {
+                --spp-active-bg: #64748b;
+                --spp-active-hover-bg: #475569;
+                --spp-active-shadow: rgba(71, 85, 105, 0.25);
             }
 
-            .siswa-spp .spp-table-head {
-                display: flex;
-                flex-wrap: wrap;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px 16px;
-                padding: 16px 22px;
-                background: #f8fafc;
-                border-bottom: 1px solid #e2e8f0;
+            .siswa-spp .spp-chip-strip .spp-filter-chip.is-active[data-chip-group="status"][data-chip-value="menunggu"] {
+                --spp-active-bg: #d97706;
+                --spp-active-hover-bg: #b45309;
+                --spp-active-shadow: rgba(217, 119, 6, 0.25);
             }
 
-            .siswa-spp .spp-table-head h2 {
-                margin: 0;
-                font-size: 17px;
-                font-weight: 700;
-                line-height: 1.3;
-                color: #0f172a;
+            .siswa-spp .spp-chip-strip .spp-filter-chip.is-active[data-chip-group="status"][data-chip-value="disetujui"] {
+                --spp-active-bg: #059669;
+                --spp-active-hover-bg: #047857;
+                --spp-active-shadow: rgba(5, 150, 105, 0.25);
             }
 
-            .siswa-spp .spp-table-head p {
-                margin: 3px 0 0;
-                font-size: 13px;
-                color: #64748b;
-            }
-
-            .siswa-spp .spp-table-wrap {
-                width: 100%;
-                max-width: 100%;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .siswa-spp .spp-table {
-                width: 100%;
-                min-width: 780px;
-                border-collapse: collapse;
-                text-align: left;
-            }
-
-            .siswa-spp .spp-table th {
-                padding: 12px 16px;
-                border-bottom: 1px solid #e2e8f0;
-                background: #f8fafc;
-                font-size: 12px;
-                font-weight: 700;
-                letter-spacing: 0.04em;
-                line-height: 1.35;
-                color: #64748b;
-                text-transform: uppercase;
-                white-space: nowrap;
-            }
-
-            .siswa-spp .spp-table td {
-                padding: 13px 16px;
-                border-bottom: 1px solid #e2e8f0;
-                font-size: 14px;
-                font-weight: 500;
-                line-height: 1.45;
-                color: #0f172a;
-                vertical-align: top;
-            }
-
-            .siswa-spp .spp-table tbody tr:last-child td {
-                border-bottom: 0;
-            }
-
-            .siswa-spp .spp-table tbody tr:hover td {
-                background: #f8fafc;
-            }
-
-            .siswa-spp .spp-item-title {
-                font-weight: 700;
-                color: #0f172a;
-            }
-
-            .siswa-spp .spp-item-sub {
-                display: block;
-                margin-top: 2px;
-                font-size: 12.5px;
-                color: #64748b;
-            }
-
-            .siswa-spp .spp-badge {
-                display: inline-flex;
-                align-items: center;
-                padding: 4px 10px;
-                border-radius: 999px;
-                font-size: 12.5px;
-                font-weight: 600;
-                line-height: 1.25;
-                white-space: nowrap;
-            }
-
-            .siswa-spp .spp-badge.is-paid {
-                background: #ecfdf5;
-                color: #047857;
-            }
-
-            .siswa-spp .spp-badge.is-pending {
-                background: #fffbeb;
-                color: #b45309;
-            }
-
-            .siswa-spp .spp-badge.is-rejected {
-                background: #fef2f2;
-                color: #b91c1c;
-            }
-
-            .siswa-spp .spp-badge.is-unpaid {
-                background: #f1f5f9;
-                color: #334155;
-            }
-
-            .siswa-spp .spp-reject-note {
-                display: block;
-                margin-top: 6px;
-                max-width: 260px;
-                font-size: 12.5px;
-                color: #b91c1c;
-            }
-
-            .siswa-spp .spp-pay-form {
-                display: flex;
-                flex-wrap: wrap;
-                align-items: center;
-                gap: 8px;
-                min-width: 280px;
-            }
-
-            .siswa-spp .spp-pay-form input[type="number"],
-            .siswa-spp .spp-pay-form select {
-                padding: 7px 10px;
-                border: 1px solid #cbd5e1;
-                border-radius: 8px;
-                background: #ffffff;
-                color: #0f172a;
-                font-size: 13px;
-            }
-
-            .siswa-spp .spp-pay-form input[type="number"] {
-                width: 118px;
-            }
-
-            .siswa-spp .spp-pay-form input[type="file"] {
-                max-width: 190px;
-                font-size: 12.5px;
-                color: #475569;
-            }
-
-            .siswa-spp .spp-btn-pay {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                padding: 7px 14px;
-                border: 0;
-                border-radius: 8px;
-                background: #059669;
-                color: #ffffff;
-                font-size: 13px;
-                font-weight: 600;
-                white-space: nowrap;
-                cursor: pointer;
-                transition: background-color 0.15s ease;
-            }
-
-            .siswa-spp .spp-btn-pay:hover {
-                background: #047857;
-            }
-
-            .siswa-spp .spp-paid-summary {
-                font-size: 13px;
-                font-weight: 600;
-                color: #475569;
-                white-space: nowrap;
-            }
-
-            .siswa-spp .spp-empty {
-                padding: 36px 20px;
-                text-align: center;
-                font-size: 14px;
-                font-weight: 600;
-                color: #64748b;
-            }
-
-            .siswa-spp .spp-pagination {
-                padding: 12px 20px;
-                border-top: 1px solid #e2e8f0;
-                background: #f8fafc;
+            .siswa-spp .spp-chip-strip .spp-filter-chip.is-active[data-chip-group="status"][data-chip-value="ditolak"] {
+                --spp-active-bg: #dc2626;
+                --spp-active-hover-bg: #b91c1c;
+                --spp-active-shadow: rgba(220, 38, 38, 0.25);
             }
 
             @media (max-width: 768px) {
@@ -571,28 +404,8 @@
 
                 .siswa-spp .spp-student-banner,
                 .siswa-spp .spp-summary-box,
-                .siswa-spp .spp-filter-card,
-                .siswa-spp .spp-table-head {
+                .siswa-spp .spp-filter-card {
                     padding: 16px;
-                }
-
-                .siswa-spp .spp-table th,
-                .siswa-spp .spp-table td {
-                    padding: 11px 14px;
-                }
-
-                .siswa-spp .spp-pay-form {
-                    flex-direction: column;
-                    align-items: stretch;
-                    min-width: 220px;
-                }
-
-                .siswa-spp .spp-pay-form input[type="number"],
-                .siswa-spp .spp-pay-form select,
-                .siswa-spp .spp-pay-form input[type="file"],
-                .siswa-spp .spp-btn-pay {
-                    width: 100%;
-                    max-width: none;
                 }
             }
 
@@ -750,94 +563,77 @@
             @endif
         </form>
 
-        <section id="daftar-tagihan" class="spp-table-card" aria-labelledby="sppTableTitle">
-            <header class="spp-table-head">
+        <section id="daftar-tagihan" class="tagihan-card tagihan-list" aria-labelledby="sppTableTitle">
+            <header>
                 <div>
-                    <h2 id="sppTableTitle">Daftar Tagihan &amp; Pembayaran</h2>
-                    <p>Kelola kewajiban administrasi dan unggah bukti transfer/pembayaran</p>
+                    <h2 id="sppTableTitle">Daftar Tagihan</h2>
+                    <p>Menampilkan tagihan terbaru</p>
                 </div>
+
+                <form method="GET" action="{{ $tagihanActionUrl }}#daftar-tagihan">
+                    <input type="hidden" name="jenis_tagihan_id" value="{{ $selectedJenis }}">
+                    <input type="hidden" name="tahun_ajaran_id" value="{{ $selectedTa }}">
+                    <div class="spp-select-wrapper">
+                        <select name="status" class="spp-select-input" aria-label="Status pembayaran"
+                            data-select-filter="status">
+                            @foreach ($statusOptions as $value => $label)
+                                <option value="{{ $value }}" @selected($selectedStatus === $value)>
+                                    {{ $value === '' ? 'Semua Status' : $label }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <span class="spp-select-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </span>
+                    </div>
+                    <noscript><button type="submit" class="tagihan-button">Terapkan</button></noscript>
+                </form>
             </header>
 
-            <div class="spp-table-wrap">
-                <table class="spp-table">
+            <div class="tagihan-table-scroll" role="region" aria-labelledby="sppTableTitle" tabindex="0">
+                <table>
                     <thead>
                         <tr>
-                            <th>JENIS TAGIHAN</th>
-                            <th>NOMINAL</th>
-                            <th>JATUH TEMPO</th>
-                            <th>STATUS</th>
-                            <th>AJUKAN PEMBAYARAN</th>
+                            <th scope="col">Periode<br>Tagihan</th>
+                            <th scope="col">Jenis Tagihan</th>
+                            <th scope="col">Nominal</th>
+                            <th scope="col">Jatuh Tempo</th>
+                            <th scope="col">Status Pembayaran</th>
+                            <th scope="col">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($daftarTagihan as $tagihan)
                             @php
-                                $pembayaran =
-                                    $tagihan->pembayaran instanceof \Illuminate\Support\Collection
-                                        ? $tagihan->pembayaran->sortByDesc('id')->first()
-                                        : $tagihan->pembayaran;
-                                $statusBayar = $pembayaran?->status_verifikasi?->value;
-                                $ajukanUrl = \Illuminate\Support\Facades\Route::has('siswa.tagihan.ajukan-pembayaran')
-                                    ? route('siswa.tagihan.ajukan-pembayaran', $tagihan)
-                                    : url("/siswa/tagihan-spp/{$tagihan->id}/ajukan-pembayaran");
+                                $statusBayar = $tagihan->pembayaranTerakhir?->status_verifikasi?->value ?? 'belum';
+                                $bolehBayar = in_array($statusBayar, ['belum', 'ditolak'], true);
                             @endphp
                             <tr>
-                                <td>
-                                    <span class="spp-item-title">{{ $tagihan->jenisTagihan?->nama ?? '—' }}</span>
-                                    @if ($tagihan->periode_bulan)
-                                        <span
-                                            class="spp-item-sub">{{ $tagihan->periode_bulan->translatedFormat('F Y') }}</span>
-                                    @endif
-                                </td>
-                                <td style="font-weight: 700; white-space: nowrap;">
+                                <th scope="row">
+                                    {{ $tagihan->periode_bulan?->locale('id')->translatedFormat('F Y') ?? $tagihan->tahunAjaran?->kode ?? '–' }}
+                                </th>
+                                <td data-label="Jenis Tagihan">{{ $tagihan->jenisTagihan?->nama ?? '–' }}</td>
+                                <td class="tagihan-table-amount" data-label="Nominal">
                                     Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}
                                 </td>
-                                <td style="color: #475569; white-space: nowrap;">
-                                    {{ $tagihan->jatuh_tempo?->format('d/m/Y') ?? '—' }}
-                                </td>
-                                <td style="white-space: nowrap;">
-                                    @if ($statusBayar === 'disetujui')
-                                        <span class="spp-badge is-paid">Disetujui / Lunas</span>
-                                    @elseif ($statusBayar === 'menunggu')
-                                        <span class="spp-badge is-pending">Menunggu Verifikasi</span>
-                                    @elseif ($statusBayar === 'ditolak')
-                                        <span class="spp-badge is-rejected">Ditolak</span>
-                                        @if ($pembayaran?->alasan_penolakan)
-                                            <span class="spp-reject-note">{{ $pembayaran->alasan_penolakan }}</span>
-                                        @endif
-                                    @else
-                                        <span class="spp-badge is-unpaid">Belum Dibayar</span>
-                                    @endif
-                                </td>
+                                <td data-label="Jatuh Tempo">{{ $tagihan->jatuh_tempo?->locale('id')->translatedFormat('j F Y') ?? '–' }}</td>
+                                <td data-label="Status Pembayaran"><span class="tagihan-badge" data-status="{{ $statusBayar }}">{{ $statusOptions[$statusBayar] }}</span></td>
                                 <td>
-                                    @if (!$pembayaran || $statusBayar === 'ditolak')
-                                        <form method="POST" action="{{ $ajukanUrl }}" enctype="multipart/form-data"
-                                            class="spp-pay-form">
-                                            @csrf
-                                            <input type="number" name="nominal" min="1" step="1"
-                                                value="{{ (float) $tagihan->nominal }}" required
-                                                aria-label="Nominal bayar">
-                                            <select name="metode_pembayaran_id" required aria-label="Metode pembayaran">
-                                                @foreach ($opsiMetodePembayaran as $metode)
-                                                    <option value="{{ $metode->id }}">{{ $metode->label }}</option>
-                                                @endforeach
-                                            </select>
-                                            <input type="file" name="bukti_berkas" accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                                aria-label="Bukti transfer">
-                                            <button type="submit" class="spp-btn-pay">Ajukan</button>
-                                        </form>
-                                    @else
-                                        <span class="spp-paid-summary">
-                                            {{ $pembayaran->metodePembayaran?->label ?? '—' }}
-                                            &bull; Rp {{ number_format((float) $pembayaran->nominal, 0, ',', '.') }}
-                                        </span>
-                                    @endif
+                                    <a href="{{ route('siswa.tagihan.show', ['tagihan' => $tagihan] + $parameterDaftar) }}"
+                                        @class(['tagihan-button', 'tagihan-button-primary' => $bolehBayar])>
+                                        {{ $bolehBayar ? 'Bayar' : 'Lihat Detail' }}
+                                    </a>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="spp-empty">
-                                    Belum ada tagihan yang tercatat untuk akun siswa ini.
+                                <td colspan="6" class="tagihan-empty">
+                                    {{ $selectedStatus !== '' || $selectedTa !== '' || $selectedJenis !== ''
+                                        ? 'Tidak ada tagihan yang cocok dengan filter.'
+                                        : 'Belum ada tagihan yang tercatat untuk akun siswa ini.' }}
                                 </td>
                             </tr>
                         @endforelse
@@ -845,10 +641,24 @@
                 </table>
             </div>
 
-            @if ($isPaginator && $daftarTagihan->hasPages())
-                <div class="spp-pagination">
-                    {{ $daftarTagihan->links() }}
-                </div>
+            @if ($isPaginator)
+                <footer>
+                    <nav class="tagihan-pagination" aria-label="Halaman daftar tagihan">
+                        @if ($daftarTagihan->onFirstPage())
+                            <button type="button" disabled>Sebelumnya</button>
+                        @else
+                            <a rel="prev" href="{{ $daftarTagihan->previousPageUrl() }}#daftar-tagihan">Sebelumnya</a>
+                        @endif
+
+                        <span aria-current="page">{{ $daftarTagihan->currentPage() }}</span>
+
+                        @if ($daftarTagihan->hasMorePages())
+                            <a rel="next" href="{{ $daftarTagihan->nextPageUrl() }}#daftar-tagihan">Berikutnya</a>
+                        @else
+                            <button type="button" disabled>Berikutnya</button>
+                        @endif
+                    </nav>
+                </footer>
             @endif
         </section>
     </section>
@@ -861,7 +671,7 @@
                     return;
                 }
 
-                function submitFilterForm() {
+                function submitFilterForm(form) {
                     if (typeof form.requestSubmit === 'function') {
                         form.requestSubmit();
                     } else {
@@ -885,14 +695,13 @@
                             peer.setAttribute('aria-pressed', active ? 'true' : 'false');
                         });
 
-                        submitFilterForm();
+                        submitFilterForm(form);
                     });
                 });
 
-                form.querySelectorAll('[data-select-filter]').forEach(function(selectEl) {
+                document.querySelectorAll('[data-select-filter]').forEach(function(selectEl) {
                     selectEl.addEventListener('change', function() {
-                        selectEl.classList.toggle('is-active', selectEl.value !== '');
-                        submitFilterForm();
+                        submitFilterForm(selectEl.form);
                     });
                 });
             })();

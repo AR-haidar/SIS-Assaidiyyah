@@ -1,7 +1,7 @@
 @extends('keuangan.layout')
 @section('title', 'Jenis Tagihan')
 @section('content')
-    <section class="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6">
+    <section class="keuangan-content max-w-6xl space-y-5">
         <header class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h1>Jenis Tagihan</h1>

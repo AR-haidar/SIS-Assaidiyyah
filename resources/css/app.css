@@ -20,7 +20,7 @@
 }
 
 /* Minimum readable type size on roles called out in the UI revision. */
-body:is(.operator-page,.keuangan-page,.kepala-sekolah-page) :is(p,span,small,label,button,a,th,td,input,select,textarea){font-size:12px!important}
+body:is(.operator-page,.kepala-sekolah-page) :is(p,span,small,label,button,a,th,td,input,select,textarea){font-size:12px!important}
 
 .shared-announcement-empty{min-height:190px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fff;text-align:center}
 .shared-announcement-icon{width:44px;height:44px;margin-bottom:3px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #dce8f6;border-radius:12px;background:#edf4fc;color:#206BC7}
@@ -111,6 +111,13 @@ html, body {
 /* Keep the topbar sidebar toggle in its original neutral style. */
 :where(body:not(.perpustakaan-page)) button.sidebar-toggle-btn{ background-color: #f5f8fc !important; border-color: #dfe7f1 !important; color: #536b89 !important; }
 :where(body:not(.perpustakaan-page)) button.sidebar-toggle-btn:hover:not(:disabled){ background-color: #edf3fa !important; border-color: #dfe7f1 !important; color: #206BC7 !important; filter: none !important; box-shadow: none !important; }
+
+/* The sidebar stays open when its layout fits beside the content. */
+@media (width > 1023px) {
+    :is(.siswa-student-page, .humas-page, .keuangan-page) :is(.sidebar-toggle-btn, .humas-sidebar-toggle) {
+        display: none;
+    }
+}
 
 /* Primary action colors for Guru and Kepala Sekolah roles. */
 body.guru-page :is(.guru-filter-button,.shared-announcement-filter-button,.shared-announcement-action),

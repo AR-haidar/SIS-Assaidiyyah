@@ -1,20 +1,19 @@
 @php
     $siswa = $siswa ?? null;
-    $nisn = $siswa->nisn ?? '-';
-    $rombelAktif = $siswa?->keanggotaanRombel?->first()?->rombel;
-    $semesterLabel =
-        $semesterLabel ??
-        ($rombelAktif?->tahunAjaran?->kode ?? ($rombelAktif?->tahunAjaran?->nama ?? 'Semester Ganjil'));
+    $namaLengkap = $siswa->nama_lengkap ?? (auth()->user()?->nama_lengkap ?? (auth()->user()?->nama ?? 'Siswa'));
+    $nisn = $siswa?->nisn ?? auth()->user()?->siswa?->nisn ?? '-';
+    $keanggotaan = $siswa?->keanggotaanRombel;
+    $rombelAktif = ($keanggotaan?->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
+        ?? $keanggotaan?->first())?->rombel;
+    $semesterLabel = $semesterLabel ?? $rombelAktif?->tahunAjaran?->kode ?? '—';
 
-    $ringkasanTagihan = $ringkasanTagihan ?? [];
-    $jumlahTagihanBelumLunas = (int) ($ringkasanTagihan['jumlah_belum_lunas'] ?? 0);
-
-    $tagihanUrl = \Illuminate\Support\Facades\Route::has('siswa.tagihan.index')
-        ? route('siswa.tagihan.index')
-        : url('/siswa/tagihan-spp');
 @endphp
 
 <style>
+    .siswa-student-page .siswa-topbar .topbar-user-info .topbar-user-nip {
+        display: block !important;
+    }
+
     :root {
         --siswa-topbar-height: 60px;
     }
@@ -105,7 +104,6 @@
         .siswa-topbar .topbar-school-name,
         .siswa-topbar .topbar-system-name,
         .siswa-topbar .topbar-semester-box,
-        .siswa-topbar .topbar-user-info,
         .siswa-topbar .topbar-divider {
             display: none;
         }
@@ -115,11 +113,17 @@
         }
 
         .siswa-topbar .topbar-logo-slot {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 2;
+            position: static;
+            transform: none;
+        }
+
+        .siswa-student-page .siswa-topbar .topbar-user-info {
+            flex: 0 1 auto;
+            max-width: clamp(7rem, 30vw, 10rem);
+        }
+
+        .siswa-topbar .topbar-user-role {
+            max-width: 100%;
         }
     }
 </style>
@@ -168,19 +172,9 @@
         <div class="topbar-divider"></div>
 
         <div class="topbar-user-info">
-            <span class="topbar-user-role">Siswa</span>
-            <span class="topbar-user-nip">NISN. {{ $nisn }}</span>
+            <span class="topbar-user-role" title="{{ $namaLengkap }}">{{ $namaLengkap }}</span>
+            <span class="topbar-user-nip" title="NISN {{ $nisn }}">NISN. {{ $nisn }}</span>
         </div>
-
-        <a class="student-bell" href="{{ $tagihanUrl }}" aria-label="Notifikasi tagihan">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                aria-hidden="true">
-                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M10 21h4" />
-            </svg>
-            <b data-bill-count>{{ $jumlahTagihanBelumLunas }}</b>
-        </a>
 
         <div class="topbar-avatar-box" title="Profil Saya">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"

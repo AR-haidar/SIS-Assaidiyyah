@@ -29,4 +29,304 @@
 @media(max-width:560px){.keuangan-attendance-page .attendance-filters{grid-template-columns:1fr}.attendance-filter-submit{grid-column:auto}}
 
 /* Announcement controls: match the reference cards and compact filter panel. */
-.keuangan-page .shared-announcement-controls{margin:18px 0 14px;color:#206BC7}.keuangan-page .shared-announcement-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}.keuangan-page .shared-announcement-stats article{position:relative;min-height:82px;padding:16px 52px 12px 18px;border:1px solid #e5ebf3;border-radius:9px;background:#fff;box-shadow:0 2px 5px rgba(32,107,199,.04)}.keuangan-page .shared-announcement-stats article>span{display:block;color:#718096;font-size:10px;letter-spacing:.45px;text-transform:uppercase}.keuangan-page .shared-announcement-stats article>strong{display:block;margin-top:5px;color:#206BC7;font-size:25px;line-height:1.05;font-weight: 400}.keuangan-page .shared-announcement-stats article>i{position:absolute;top:16px;right:15px;width:30px;height:30px;display:grid;place-items:center;border-radius:6px;background:#edf4fc;color:#206BC7;font-size:15px;font-style:normal}.keuangan-page .shared-announcement-tabs{min-height:54px;padding:12px 14px 0;display:flex;align-items:center;gap:7px;overflow-x:auto;border:1px solid #e5ebf3;border-bottom:0;border-radius:9px 9px 0 0;background:#fff}.keuangan-page .shared-announcement-tabs button{min-height:32px;padding:0 14px;border:0;border-radius:18px;background:#f6f8fb;color:#6b7280;font:inherit;font-size:11px;white-space:nowrap;cursor:pointer}.keuangan-page .shared-announcement-tabs button.active{background:#eaf2ff;color:#206BC7;font-weight: 400}.keuangan-page .shared-announcement-filters{padding:14px;display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(150px,.85fr) minmax(130px,.75fr) 145px;gap:10px;align-items:center;border:1px solid #e5ebf3;border-radius:0 0 9px 9px;background:#fff}.keuangan-page .shared-announcement-search,.keuangan-page .shared-announcement-filters>label:not(.shared-announcement-search){height:42px;padding:0 12px;display:flex;align-items:center;gap:9px;border:1px solid #edf1f6;border-radius:5px;background:#f8fafc;color:#718096}.keuangan-page .shared-announcement-search input,.keuangan-page .shared-announcement-filters select{width:100%;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#405875;font:inherit;font-size:12px}.keuangan-page .shared-announcement-filter-button{min-height:42px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:5px;background:#eaf2ff;color:#206BC7;font:inherit;font-size:12px;font-weight: 400;cursor:pointer}.keuangan-page .shared-announcement-filter-button:hover{background:#dceaff}.keuangan-page .announcement-table-card{margin-top:0}.keuangan-page .announcement-table-card footer{padding:12px 14px;color:#718096;font-size:11px;border-top:1px solid #edf1f6;background:#f8fafc}.keuangan-page .announcement-table-scroll th{height:44px;padding:0 14px;color:#52657d;font-size:10px;letter-spacing:.35px}.keuangan-page .announcement-table-scroll td{padding:12px 14px;border-top:1px solid #edf1f6;color:#206BC7;font-size:12px}.keuangan-page .shared-announcement-empty{min-height:220px}.keuangan-page .shared-announcement-empty-compact{min-height:160px}@media(max-width:900px){.keuangan-page .shared-announcement-filters{grid-template-columns:1fr 1fr}.keuangan-page .shared-announcement-search{grid-column:1/-1}}@media(max-width:620px){.keuangan-page .shared-announcement-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.keuangan-page .shared-announcement-stats article{min-height:72px;padding:12px 42px 10px 12px}.keuangan-page .shared-announcement-stats article>strong{font-size:21px}.keuangan-page .shared-announcement-tabs{padding-left:9px;padding-right:9px}.keuangan-page .shared-announcement-tabs button{padding:0 10px}.keuangan-page .shared-announcement-filters{grid-template-columns:1fr}.keuangan-page .shared-announcement-search{grid-column:auto}.keuangan-page .announcement-table-scroll th,.keuangan-page .announcement-table-scroll td{padding-left:9px;padding-right:9px}}
+.keuangan-page .shared-announcement-controls{margin:18px 0 14px;color:#206BC7}.keuangan-page .shared-announcement-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}.keuangan-page .shared-announcement-stats article{position:relative;min-height:82px;padding:16px 52px 12px 18px;border:1px solid #e5ebf3;border-radius:9px;background:#fff;box-shadow:0 2px 5px rgba(32,107,199,.04)}.keuangan-page .shared-announcement-stats article>span{display:block;color:#718096;font-size:10px;letter-spacing:.45px;text-transform:uppercase}.keuangan-page .shared-announcement-stats article>strong{display:block;margin-top:5px;color:#206BC7;font-size:25px;line-height:1.05;font-weight: 400}.keuangan-page .shared-announcement-stats article>i{position:absolute;top:16px;right:15px;width:30px;height:30px;display:grid;place-items:center;border-radius:6px;background:#edf4fc;color:#206BC7;font-size:15px;font-style:normal}.keuangan-page .shared-announcement-tabs{min-height:54px;padding:12px 14px 0;display:flex;align-items:center;gap:7px;overflow-x:auto;border:1px solid #e5ebf3;border-bottom:0;border-radius:9px 9px 0 0;background:#fff}.keuangan-page .shared-announcement-tabs :is(button,a){display:inline-flex;align-items:center;text-decoration:none;min-height:32px;padding:0 14px;border:0;border-radius:18px;background:#f6f8fb;color:#6b7280;font:inherit;font-size:11px;white-space:nowrap;cursor:pointer}.keuangan-page .shared-announcement-tabs :is(button,a).active{background:#eaf2ff;color:#206BC7;font-weight: 400}.keuangan-page .shared-announcement-filters{padding:14px;display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(150px,.85fr) minmax(130px,.75fr) 145px;gap:10px;align-items:center;border:1px solid #e5ebf3;border-radius:0 0 9px 9px;background:#fff}.keuangan-page .shared-announcement-search,.keuangan-page .shared-announcement-filters>label:not(.shared-announcement-search){height:42px;padding:0 12px;display:flex;align-items:center;gap:9px;border:1px solid #edf1f6;border-radius:5px;background:#f8fafc;color:#718096}.keuangan-page .shared-announcement-search input,.keuangan-page .shared-announcement-filters select{width:100%;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#405875;font:inherit;font-size:12px}.keuangan-page .shared-announcement-filter-button{min-height:42px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:5px;background:#eaf2ff;color:#206BC7;font:inherit;font-size:12px;font-weight: 400;cursor:pointer}.keuangan-page .shared-announcement-filter-button:hover{background:#dceaff}.keuangan-page .announcement-table-card{margin-top:0}.keuangan-page .announcement-table-card footer{padding:12px 14px;color:#718096;font-size:11px;border-top:1px solid #edf1f6;background:#f8fafc}.keuangan-page .announcement-table-scroll th{height:44px;padding:0 14px;color:#52657d;font-size:10px;letter-spacing:.35px}.keuangan-page .announcement-table-scroll td{padding:12px 14px;border-top:1px solid #edf1f6;color:#206BC7;font-size:12px}.keuangan-page .shared-announcement-empty{min-height:220px}.keuangan-page .shared-announcement-empty-compact{min-height:160px}@media(max-width:900px){.keuangan-page .shared-announcement-filters{grid-template-columns:1fr 1fr}.keuangan-page .shared-announcement-search{grid-column:1/-1}}@media(max-width:620px){.keuangan-page .shared-announcement-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.keuangan-page .shared-announcement-stats article{min-height:72px;padding:12px 42px 10px 12px}.keuangan-page .shared-announcement-stats article>strong{font-size:21px}.keuangan-page .shared-announcement-tabs{padding-left:9px;padding-right:9px}.keuangan-page .shared-announcement-tabs :is(button,a){padding:0 10px}.keuangan-page .shared-announcement-filters{grid-template-columns:1fr}.keuangan-page .shared-announcement-search{grid-column:auto}.keuangan-page .announcement-table-scroll th,.keuangan-page .announcement-table-scroll td{padding-left:9px;padding-right:9px}}
+
+/* Dashboard Keuangan: spacing and typography */
+.keuangan-page .keuangan-dashboard{width:100%;max-width:1440px;margin:0 auto;display:grid;gap:22px;color:#173f75}
+.keuangan-page .keuangan-dashboard-heading{margin:0;align-items:flex-start;gap:20px}
+.keuangan-page .keuangan-dashboard-heading h1{margin:0;color:#173f75;font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.35px}
+.keuangan-page .keuangan-dashboard-heading p{margin:6px 0 0;color:#53657a;font-size:14px;line-height:1.5;font-weight:500}
+.keuangan-page .keuangan-dashboard-actions{display:flex;flex-wrap:wrap;gap:8px}
+.keuangan-page .keuangan-dashboard-actions .keuangan-button{min-height:38px;padding:0 14px;border-radius:6px;font-size:12px;font-weight:600}
+.keuangan-page .keuangan-status-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}
+.keuangan-page .keuangan-status-card{min-height:140px;padding:20px 22px;gap:6px;border:1px solid #e4eaf2;border-radius:10px;box-shadow:0 2px 7px rgba(15,23,42,.05)}
+.keuangan-page .keuangan-status-card>span{color:#7185a1;font-size:11px;letter-spacing:.35px;font-weight:600}
+.keuangan-page .keuangan-status-card h2{margin:4px 0 0;color:#173f75;font-size:17px;line-height:1.4;font-weight:700}
+.keuangan-page .keuangan-status-card p{margin:auto 0 0;gap:7px;color:#53657a;font-size:13px;line-height:1.35;font-weight:500}
+.keuangan-page .keuangan-status-card p strong{color:#206BC7;font-size:24px;line-height:1.1;font-weight:700}
+.keuangan-page .keuangan-verification-card{margin:0;border-color:#e4eaf2;border-radius:10px;box-shadow:0 2px 7px rgba(15,23,42,.05)}
+.keuangan-page .keuangan-verification-heading{min-height:0;padding:21px 22px;gap:18px}
+.keuangan-page .keuangan-verification-heading h2{color:#173f75;font-size:18px;line-height:1.35;font-weight:700}
+.keuangan-page .keuangan-verification-heading p{margin:5px 0 0;color:#53657a;font-size:13px;line-height:1.5;font-weight:500}
+.keuangan-page .keuangan-verification-heading>a{font-size:13px;font-weight:600}
+.keuangan-page .keuangan-quick-filters{min-height:0;padding:14px 22px;gap:16px;flex-wrap:wrap}
+.keuangan-page .keuangan-filter-pills{gap:8px;flex-wrap:wrap}
+.keuangan-page .keuangan-filter-pills>span{font-size:12px;letter-spacing:0;font-weight:600}
+.keuangan-page .keuangan-filter-pills button{min-height:32px;padding:0 12px;border:1px solid #e3eaf3;border-radius:5px;font-size:12px;font-weight:500}
+.keuangan-page .keuangan-filter-pills button.selected{border-color:#c7dbf5;background:#eaf3ff;color:#206BC7;font-weight:700}
+.keuangan-page .keuangan-sync{gap:6px;font-size:12px;font-weight:500}
+.keuangan-page .keuangan-table-scroll table{width:100%;min-width:760px}
+.keuangan-page .keuangan-table-scroll thead{background:#f5f8fc}
+.keuangan-page .keuangan-table-scroll th{height:48px;padding:12px 14px;border-bottom:1px solid #e3eaf3;color:#52657d;font-size:11px;font-weight:700;letter-spacing:.25px}
+.keuangan-page .keuangan-table-scroll td:not(.keuangan-empty-state){padding:13px 14px;border-bottom:1px solid #edf1f6;color:#53657a;font-size:13px;line-height:1.5;font-weight:500}
+.keuangan-page .keuangan-table-scroll td strong{color:#173f75;font-weight:600}
+.keuangan-page .keuangan-empty-state{min-height:220px;padding:28px}
+.keuangan-page .keuangan-empty-state strong{color:#173f75;font-size:16px;line-height:1.45;font-weight:700}
+.keuangan-page .keuangan-empty-state p{margin:6px 0 0;color:#53657a;font-size:13px;line-height:1.6;font-weight:500}
+@media(max-width:900px){.keuangan-page .keuangan-dashboard-heading{flex-direction:column}.keuangan-page .keuangan-dashboard-actions{width:100%}.keuangan-page .keuangan-dashboard-actions>*{flex:0 1 auto}.keuangan-page .keuangan-status-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.keuangan-page .keuangan-verification-heading{align-items:flex-start}}
+@media(max-width:560px){.keuangan-page .keuangan-dashboard{gap:16px}.keuangan-page .keuangan-dashboard-heading{gap:12px}.keuangan-page .keuangan-dashboard-heading h1{font-size:22px}.keuangan-page .keuangan-dashboard-heading p{font-size:13px}.keuangan-page .keuangan-dashboard-actions{gap:7px}.keuangan-page .keuangan-dashboard-actions>*{flex:1 1 calc(50% - 7px);white-space:normal}.keuangan-page .keuangan-status-cards{grid-template-columns:1fr;gap:12px}.keuangan-page .keuangan-status-card{min-height:116px;padding:17px 18px}.keuangan-page .keuangan-verification-heading{padding:17px;flex-direction:column;gap:10px}.keuangan-page .keuangan-quick-filters{padding:12px;align-items:flex-start;flex-direction:column}.keuangan-page .keuangan-filter-pills{width:100%;gap:7px}.keuangan-page .keuangan-filter-pills button{min-height:34px}.keuangan-page .keuangan-sync{font-size:11px}.keuangan-page .keuangan-table-scroll table{min-width:760px}.keuangan-page .keuangan-empty-state{min-height:190px;padding:20px}.keuangan-page .keuangan-empty-state strong{font-size:14px}.keuangan-page .keuangan-empty-state p{font-size:12px}}
+/* Dashboard title hierarchy */
+.keuangan-page .keuangan-dashboard :is(h1,h2,h3,h4,h5,h6,[role="heading"]){font-weight:700!important}
+.keuangan-page .keuangan-dashboard-heading h1{font-size:28px}
+.keuangan-page .keuangan-status-card>span{font-size:12px;font-weight:700}
+.keuangan-page .keuangan-status-card h2{font-size:19px;font-weight:700}
+.keuangan-page .keuangan-verification-heading h2{font-size:20px;font-weight:700}
+.keuangan-page .keuangan-filter-pills>span{font-weight:700}
+.keuangan-page .keuangan-table-scroll th{font-size:12px;font-weight:700}
+.keuangan-page .keuangan-empty-state strong{font-size:17px;font-weight:700}
+@media(max-width:560px){.keuangan-page .keuangan-dashboard-heading h1{font-size:24px}.keuangan-page .keuangan-status-card h2{font-size:18px}.keuangan-page .keuangan-verification-heading h2{font-size:19px}.keuangan-page .keuangan-table-scroll th{font-size:11px}.keuangan-page .keuangan-empty-state strong{font-size:15px}}
+/* Keuangan quick filters follow the Siswa chip control */
+.keuangan-page .keuangan-quick-filters{padding:14px 22px;align-items:center;background:#fff;border-top:1px solid #edf1f6}
+.keuangan-page .keuangan-filter-pills{min-width:0;flex:1 1 auto;display:flex;align-items:center;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.keuangan-page .keuangan-filter-pills::-webkit-scrollbar{display:none}
+.keuangan-page .keuangan-filter-pills>span{flex:none;color:#64748b;font-size:12px;font-weight:700;white-space:nowrap}
+.keuangan-page .keuangan-filter-pills button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:38px;padding:7px 14px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#334155;font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;box-shadow:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+.keuangan-page .keuangan-dashboard .keuangan-filter-pills button:not(.selected):hover {
+    border-color: #c5d0dc;
+    background-color: #f1f4f7;
+    color: #3b516b;
+}
+.keuangan-page .keuangan-filter-pills button.selected{border-color:#2168c6;background:#2168c6;color:#fff;font-weight:700;box-shadow:0 1px 2px rgba(33,104,198,.25)}
+/* Override the shared selected-button palette for this hover state. */
+.keuangan-page .keuangan-dashboard .keuangan-filter-pills button.selected:hover {
+    border-color: #1b5eac !important;
+    background-color: #1b5eac !important;
+    color: #fff !important;
+}
+.keuangan-page .keuangan-announcement-targets input[type="checkbox"] {
+    min-height: 0;
+    width: 1rem;
+    height: 1rem;
+    accent-color: #206bc7;
+}
+
+.keuangan-page .keuangan-filter-pills button:focus-visible{outline:2px solid rgba(33,104,198,.35);outline-offset:2px}
+@media(max-width:560px){.keuangan-page .keuangan-quick-filters{padding:12px;align-items:flex-start}.keuangan-page .keuangan-filter-pills{width:100%;flex:0 0 auto}.keuangan-page .keuangan-sync{align-self:flex-start}}
+
+/* Shared finance page spacing and surfaces. */
+.keuangan-page .keuangan-main {
+    --keuangan-panel-radius: 12px;
+    --keuangan-panel-shadow: 0 1px 2px rgb(15 23 42 / 5%);
+    color: var(--portal-text);
+}
+
+.keuangan-main > :is(.keuangan-content, .keuangan-dashboard, .keuangan-payments, .profil-pegawai) {
+    width: 100%;
+    min-width: 0;
+    max-width: 1440px;
+    margin-inline: auto;
+}
+
+.keuangan-main > .keuangan-content.max-w-6xl {
+    max-width: 72rem;
+}
+
+.keuangan-main :is(.keuangan-announcement-heading, .keuangan-content > header, .keuangan-payments-heading) {
+    align-items: flex-start;
+    gap: 12px 16px;
+    flex-wrap: wrap;
+}
+
+.keuangan-main > .keuangan-payments > .keuangan-payments-heading {
+    margin-bottom: 20px;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-content, .keuangan-attendance-page, .profil-pegawai) h2 {
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.keuangan-main .keuangan-content header h2 + p {
+    margin-top: 4px;
+    color: var(--portal-muted);
+    font-size: .8125rem;
+    line-height: 1.5;
+}
+
+.keuangan-page .keuangan-main :is(
+    .keuangan-content :is(article, section, form).rounded-xl,
+    .keuangan-status-card, .keuangan-verification-card, .keuangan-revision-form,
+    .keuangan-revision-filters, .attendance-summary article, .shared-announcement-stats article,
+    .announcement-table-card, .keuangan-payment-table-card,
+    .profil-pegawai-panel, .profil-pegawai-ringkasan
+) {
+    border-color: var(--portal-line);
+    border-radius: var(--keuangan-panel-radius);
+    box-shadow: var(--keuangan-panel-shadow);
+}
+
+.keuangan-page .keuangan-main :is(.attendance-summary, .shared-announcement-stats) article {
+    min-width: 0;
+}
+
+.keuangan-main .keuangan-content article.rounded-xl p:first-child,
+.keuangan-page .keuangan-main :is(.attendance-summary, .shared-announcement-stats) article > span {
+    color: var(--portal-muted);
+    font-size: .8125rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.keuangan-main .keuangan-content article.rounded-xl p:last-child,
+.keuangan-page .keuangan-main :is(.attendance-summary, .shared-announcement-stats) article > strong {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.keuangan-main .attendance-summary article small {
+    color: var(--portal-muted);
+    font-size: .75rem;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-content form, .keuangan-revision-form) label {
+    min-width: 0;
+    color: var(--portal-text);
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-content form, .keuangan-revision-form, .keuangan-revision-filters)
+    :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.5rem;
+    border-color: var(--portal-line);
+    border-radius: .5rem;
+    color: var(--portal-text);
+    font-size: .875rem;
+    font-weight: 400;
+    line-height: 1.45;
+}
+
+.keuangan-main .keuangan-revision-form {
+    gap: 16px;
+    padding: clamp(16px, 2vw, 24px);
+}
+
+.keuangan-main .keuangan-revision-form input[type="file"] {
+    max-width: 100%;
+    min-height: 0;
+    padding: 8px;
+    border-radius: .5rem;
+    font-size: .8125rem;
+}
+
+.keuangan-main .keuangan-announcement-targets {
+    min-width: 0;
+    padding: 12px 0 4px;
+}
+
+.keuangan-main .keuangan-revision-form .form-actions {
+    flex-wrap: wrap;
+    padding-top: 14px;
+    border-top: 1px solid var(--portal-line);
+}
+
+.keuangan-main .keuangan-delete-form {
+    margin-top: 16px;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-button, .shared-announcement-filter-button) {
+    min-height: 2.375rem;
+    padding: 6px 12px;
+    border-radius: .5rem;
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.keuangan-main .keuangan-button-primary {
+    background: var(--action-primary-background);
+    border-color: var(--action-primary-background);
+    color: #fff;
+}
+
+.keuangan-main .keuangan-button-primary:hover {
+    background: var(--action-primary-hover);
+    border-color: var(--action-primary-hover);
+}
+
+.keuangan-page .keuangan-main .shared-announcement-tabs :is(button, a) {
+    min-height: 2.125rem;
+    border: 1px solid var(--portal-line);
+    background: #fff;
+    color: var(--portal-muted);
+    font-size: .8125rem;
+}
+
+.keuangan-page .keuangan-main .shared-announcement-tabs :is(button, a):hover {
+    background: var(--portal-surface);
+}
+
+.keuangan-page .keuangan-main .shared-announcement-tabs :is(button, a).active {
+    border-color: #c7dbf5;
+    background: #e8f1fc;
+    color: var(--portal-heading);
+    font-weight: 700;
+}
+
+.keuangan-main .shared-announcement-empty strong {
+    color: var(--portal-heading);
+    font-weight: 700;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-table-scroll, .keuangan-payment-table-scroll, .announcement-table-scroll) {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-table-scroll, .keuangan-payment-table-scroll, .announcement-table-scroll) thead {
+    background: var(--portal-surface);
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-table-scroll, .keuangan-payment-table-scroll, .announcement-table-scroll) :is(th, td) {
+    height: auto;
+    padding: 12px 14px;
+}
+
+.keuangan-main :is(.keuangan-table-scroll, .keuangan-payment-table-scroll, .announcement-table-scroll) :is(th, td):not([colspan]) {
+    overflow-wrap: anywhere;
+}
+
+body.keuangan-page .keuangan-main .keuangan-dashboard form.keuangan-filter-pills button[type="submit"] {
+    border-radius: 999px;
+}
+
+.keuangan-page .keuangan-main .keuangan-recap .keuangan-payment-table-scroll :is(th, td) {
+    padding-inline: 12px;
+}
+
+.keuangan-recap tbody td:is(:nth-child(2), :nth-child(5)) {
+    min-width: 7.5rem;
+    white-space: normal;
+}
+
+.keuangan-page .keuangan-main .keuangan-recap tbody td:last-child form select {
+    min-height: 2.25rem;
+    max-width: 9rem;
+    font-size: .8125rem;
+}
+
+.keuangan-recap tbody td:last-child form button {
+    min-height: 2.25rem;
+}
+
+.keuangan-main .announcement-table-card > footer {
+    padding: 12px 16px;
+    color: var(--portal-muted);
+}
+
+@media (max-width: 640px) {
+    .keuangan-page .keuangan-main :is(.keuangan-table-scroll, .keuangan-payment-table-scroll, .announcement-table-scroll) :is(th, td) {
+        padding: 10px 12px;
+    }
+
+    .keuangan-main .keuangan-revision-form .form-actions > * {
+        flex: 1 1 auto;
+        white-space: normal;
+    }
+}

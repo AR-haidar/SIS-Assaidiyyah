@@ -1,7 +1,6 @@
 @extends('humas.layout')
 @section('title', 'Pengumuman')
 @section('content')
-    <x-page-feedback />
     <section class="space-y-5" data-humas-announcements="{{ auth()->id() }}">
         <header class="flex flex-wrap items-start justify-between gap-4">
             <div>

@@ -117,6 +117,37 @@ class ModulKontenDanPengumumanTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_halaman_humas_memakai_dialog_konfirmasi_yang_sama(): void
+    {
+        $humas = $this->buatPenggunaDenganPeran('humas', 'humas_konfirmasi');
+        $this->actingAs($humas)->withSession(['peran_aktif' => 'humas']);
+
+        foreach ([
+            '/humas/beranda' => 'publish',
+            '/humas/profil' => 'publish',
+            '/humas/guru' => 'content-delete',
+            '/humas/guru/tambah' => 'draft',
+            '/humas/program' => 'content-draft',
+            '/humas/program/tambah' => 'draft',
+            '/humas/prestasi' => 'content-archive',
+            '/humas/prestasi/tambah' => 'draft',
+            '/humas/kontak' => 'publish',
+            '/humas/pengumuman' => null,
+            '/humas/landing-preview' => 'publish',
+        ] as $path => $action) {
+            $response = $this->get($path)
+                ->assertOk()
+                ->assertSee('id="site-confirmation"', false)
+                ->assertSee('confirmation-dialog--compact', false);
+
+            if ($action !== null) {
+                $response->assertSee('data-confirm-action="'.$action.'"', false);
+            }
+
+            $this->assertSame(1, substr_count($response->getContent(), 'id="site-confirmation"'), $path);
+        }
+    }
+
     public function test_pengumuman_dapat_diterbitkan_langsung_tanpa_persetujuan_berjenjang(): void
     {
         $operator = $this->buatPenggunaDenganPeran('operator', 'operator_pengumuman');

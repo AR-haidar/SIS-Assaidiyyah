@@ -436,8 +436,8 @@
 
             <div class="hm-form-footer">
                 <a href="{{ $urlIndex }}" class="hm-btn-cancel">Batal</a>
-                <button type="submit" class="hm-btn-draft" id="btn-guru-save-draft">Simpan Draft</button>
-                <button type="submit" class="hm-btn-publish" id="btn-guru-save-publish">
+                <button type="submit" class="hm-btn-draft" id="btn-guru-save-draft" data-confirm-action="draft">Simpan Draft</button>
+                <button type="submit" class="hm-btn-publish" id="btn-guru-save-publish" data-confirm-action="publish">
                     {{ $isEdit ? 'Simpan Perubahan' : 'Publikasikan Sorotan' }}
                 </button>
             </div>

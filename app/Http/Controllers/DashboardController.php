@@ -380,7 +380,8 @@ class DashboardController extends Controller
             ? Siswa::query()
                 ->with([
                     'keanggotaanRombel.rombel.waliKelas',
-                    'keanggotaanRombel.rombel.tahunAjaran',
+                    'keanggotaanRombel.rombel.tahunAjaran.semester',
+                    'statusKesiswaan',
                 ])
                 ->where('pengguna_id', $pengguna->getKey())
                 ->first()
@@ -434,65 +435,42 @@ class DashboardController extends Controller
 
         // 2. Status tagihan infaq & tagihan siswa
         $jumlahBelumLunas = 0;
-        $statusBulanIni = 'Tidak Ada Tagihan';
+        $statusTagihan = 'Tidak Ada Tagihan';
         $nominalTagihan = null;
         $jatuhTempo = '—';
         $kodePembayaran = $siswa?->nisn ?? '-';
         $totalTagihanNominal = 0.0;
 
         if ($siswa instanceof Siswa) {
-            $tagihanQuery = Tagihan::query()->where('siswa_id', $siswa->getKey());
-
-            if (method_exists(Tagihan::class, 'pembayaran')) {
-                $tagihanQuery->with('pembayaran');
-            }
-
-            $tagihanList = $tagihanQuery
+            $tagihanList = $siswa->tagihan()
+                ->with('pembayaranTerakhir')
+                ->orderByDesc('jatuh_tempo')
                 ->orderByDesc('id')
                 ->get();
-
             $totalTagihanNominal = (float) $tagihanList->sum('nominal');
 
-            $belumLunasItems = $tagihanList->filter(function ($t) {
-                if ($t->relationLoaded('pembayaran') && $t->pembayaran->isNotEmpty()) {
-                    $pStatuses = $t->pembayaran->map(
-                        fn ($p) => strtolower((string) ($p->status?->value ?? $p->status ?? ''))
-                    );
-                    if ($pStatuses->contains(fn ($s) => in_array($s, ['disetujui', 'lunas', 'verified', 'approved'], true))) {
-                        return false;
-                    }
-                }
-
-                $rawStatus = strtolower((string) ($t->status?->value ?? $t->status ?? ''));
-
-                return ! in_array($rawStatus, ['lunas', 'paid', 'disetujui'], true);
-            });
+            $belumLunasItems = $tagihanList->filter(
+                fn (Tagihan $tagihan) => $tagihan->pembayaranTerakhir?->status_verifikasi !== StatusVerifikasi::Disetujui
+            );
 
             $jumlahBelumLunas = $belumLunasItems->count();
             $tagihanAcuan = $belumLunasItems->first() ?? $tagihanList->first();
 
             if ($tagihanAcuan) {
-                $nominalTagihan = (float) ($tagihanAcuan->nominal ?? 0);
-                $rawJt = $tagihanAcuan->jatuh_tempo ?? $tagihanAcuan->tanggal_jatuh_tempo ?? null;
-                if (! empty($rawJt)) {
-                    try {
-                        $jatuhTempo = Carbon::parse($rawJt)->translatedFormat('d M Y');
-                    } catch (\Throwable) {
-                        $jatuhTempo = (string) $rawJt;
-                    }
-                }
-
-                $kodePembayaran = $tagihanAcuan->kode_pembayaran
-                    ?? $tagihanAcuan->nomor_tagihan
-                    ?? ($siswa->nisn ?? '-');
-
-                $statusBulanIni = $jumlahBelumLunas > 0 ? 'Belum Lunas' : 'Lunas';
+                $nominalTagihan = (float) $tagihanAcuan->nominal;
+                $jatuhTempo = $tagihanAcuan->jatuh_tempo?->translatedFormat('d M Y') ?? '—';
+                $statusTagihan = match ($tagihanAcuan->pembayaranTerakhir?->status_verifikasi) {
+                    StatusVerifikasi::Disetujui => 'Lunas',
+                    StatusVerifikasi::Menunggu => 'Menunggu Verifikasi',
+                    StatusVerifikasi::Ditolak => 'Ditolak',
+                    default => 'Belum Dibayar',
+                };
             }
         }
 
         $ringkasanTagihan = [
             'jumlah_belum_lunas' => $jumlahBelumLunas,
-            'status_bulan_ini' => $statusBulanIni,
+            'status_tagihan' => $statusTagihan,
             'nominal' => $nominalTagihan,
             'jatuh_tempo' => $jatuhTempo,
             'kode_pembayaran' => $kodePembayaran,
@@ -509,7 +487,10 @@ class DashboardController extends Controller
             'archive' => 0,
         ];
 
-        $rombelAktif = $siswa?->keanggotaanRombel?->first()?->rombel;
+        $keanggotaan = $siswa?->keanggotaanRombel;
+        $rombelAktif = ($keanggotaan?->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
+            ?? $keanggotaan?->first())?->rombel;
+        $semesterAktif = $rombelAktif?->tahunAjaran?->semester->firstWhere('aktif', true);
 
         if (class_exists(Pengumuman::class)) {
             $pengumumanModel = new Pengumuman;
@@ -574,8 +555,8 @@ class DashboardController extends Controller
             'siswa' => $siswa,
             'kelasNama' => $rombelAktif?->nama ?? 'Kelas -',
             'waliKelasNama' => $rombelAktif?->waliKelas?->nama_lengkap ?? '—',
-            'tahunAjaranLabel' => $rombelAktif?->tahunAjaran?->kode
-                ?? ($rombelAktif?->tahunAjaran?->nama ?? '—'),
+            'tahunAjaranLabel' => $rombelAktif?->tahunAjaran?->kode ?? '—',
+            'semesterLabel' => $semesterAktif ? 'Semester '.$semesterAktif->nama->label() : null,
             'ringkasanPresensi' => $ringkasanPresensi,
             'ringkasanTagihan' => $ringkasanTagihan,
             'daftarPengumuman' => $daftarPengumuman,

@@ -9,6 +9,7 @@ Route::prefix('pengumuman')->name('pengumuman.')->group(function (): void {
     Route::post('/', [PengumumanController::class, 'store'])->name('store');
     Route::delete('/bulk/hapus', [PengumumanController::class, 'bulkDestroy'])->name('bulk.destroy');
     Route::get('/{pengumuman}/edit', [PengumumanController::class, 'edit'])->name('edit');
+    Route::get('/{pengumuman}/lampiran/{berkas}', [PengumumanController::class, 'unduhLampiran'])->name('lampiran');
     Route::put('/{pengumuman}', [PengumumanController::class, 'update'])->name('update');
     Route::delete('/{pengumuman}', [PengumumanController::class, 'destroy'])->name('destroy');
 });

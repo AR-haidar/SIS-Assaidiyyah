@@ -9,6 +9,7 @@ use App\Http\Requests\Presensi\CatatPresensiSiswaRequest;
 use App\Models\Pengguna;
 use App\Models\PresensiSiswa;
 use App\Models\Rombel;
+use App\Models\Semester;
 use App\Models\Siswa;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -129,10 +130,17 @@ class PresensiSiswaController extends Controller
     {
         /** @var Pengguna $pengguna */
         $pengguna = $request->user();
-        $bulan = trim((string) $request->query('bulan', 'all'));
+        $bulan = $request->integer('bulan');
+        $bulanTerpilih = $bulan >= 1 && $bulan <= 12 ? $bulan : null;
+        $daftarSemester = Semester::query()
+            ->whereHas('tahunAjaran', fn ($query) => $query->aktif())
+            ->orderBy('tanggal_mulai')
+            ->get();
+        $kodeSemester = $request->query('semester');
+        $semester = $daftarSemester->first(fn (Semester $item) => $item->nama->value === $kodeSemester);
 
         $siswa = Siswa::query()
-            ->with(['keanggotaanRombel.rombel.waliKelas'])
+            ->with(['keanggotaanRombel.rombel.waliKelas', 'keanggotaanRombel.rombel.tahunAjaran'])
             ->where('pengguna_id', $pengguna->getKey())
             ->first();
 
@@ -140,7 +148,10 @@ class PresensiSiswaController extends Controller
         if ($siswa instanceof Siswa) {
             $riwayatPresensi = PresensiSiswa::query()
                 ->where('siswa_id', $siswa->getKey())
-                ->when($bulan !== '' && $bulan !== 'all' && is_numeric($bulan), fn ($q) => $q->whereMonth('tanggal', (int) $bulan))
+                ->when($semester, fn ($query) => $query
+                    ->whereDate('tanggal', '>=', $semester->tanggal_mulai)
+                    ->whereDate('tanggal', '<=', $semester->tanggal_selesai))
+                ->when($bulanTerpilih, fn ($query) => $query->whereMonth('tanggal', $bulanTerpilih))
                 ->orderByDesc('tanggal')
                 ->get();
         }
@@ -148,6 +159,9 @@ class PresensiSiswaController extends Controller
         return view('siswa.absensi', [
             'siswa' => $siswa,
             'riwayatPresensi' => $riwayatPresensi,
+            'daftarSemester' => $daftarSemester,
+            'semesterTerpilih' => $semester,
+            'bulanTerpilih' => $bulanTerpilih,
         ]);
     }
 

@@ -6,6 +6,7 @@ use App\Enums\StatusVerifikasi;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Tagihan extends Model
@@ -53,6 +54,11 @@ class Tagihan extends Model
     public function pembayaran(): HasMany
     {
         return $this->hasMany(Pembayaran::class, 'tagihan_id');
+    }
+
+    public function pembayaranTerakhir(): HasOne
+    {
+        return $this->hasOne(Pembayaran::class, 'tagihan_id')->latestOfMany();
     }
 
     /**

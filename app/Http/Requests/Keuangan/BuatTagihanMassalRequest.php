@@ -83,6 +83,10 @@ class BuatTagihanMassalRequest extends FormRequest
                 );
             }
 
+            if ($punyaSiswa && $punyaRombel) {
+                $validator->errors()->add('rombel_id', 'Pilih siswa tertentu atau seluruh rombel sebagai target tagihan.');
+            }
+
             if ($punyaRombel && is_numeric($this->input('tahun_ajaran_id'))) {
                 $cocok = Rombel::query()
                     ->whereKey((int) $rombelId)
