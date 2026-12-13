@@ -6,6 +6,7 @@ use App\Enums\StatusDataSiswa;
 use App\Imports\GtkImport;
 use App\Imports\SiswaImport;
 use App\Models\Pegawai;
+use App\Models\Peran;
 use App\Models\Referensi;
 use App\Models\Rombel;
 use App\Models\Siswa;
@@ -19,8 +20,10 @@ class ImportExcelDataTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_mengimpor_data_siswa_ke_status_draft_menempatkan_rombel_dan_mencatat_peringatan_nik(): void
+    public function test_mengimpor_data_siswa_terverifikasi_menempatkan_rombel_dan_mencatat_peringatan_nik(): void
     {
+        Peran::query()->firstOrCreate(['kode' => 'siswa'], ['nama' => 'Siswa']);
+
         TahunAjaran::query()->create([
             'kode' => '2026/2027',
             'tanggal_mulai' => '2026-07-01',
@@ -58,11 +61,13 @@ class ImportExcelDataTest extends TestCase
 
         $this->assertSame(2, $import->jumlahBerhasil);
         $this->assertCount(1, $import->peringatan);
+        $this->assertStringContainsString('bukan 16 digit', $import->peringatan[0]);
 
         $siswaValid = Siswa::query()->where('nisn', '0081122334')->first();
         $this->assertNotNull($siswaValid);
         $this->assertSame('3203010101010001', $siswaValid->nik);
-        $this->assertSame(StatusDataSiswa::Draft, $siswaValid->status_data);
+        $this->assertSame(StatusDataSiswa::Terverifikasi, $siswaValid->status_data);
+        $this->assertNotNull($siswaValid->pengguna_id);
         $this->assertSame('6281234567890', $siswaValid->no_whatsapp_orang_tua);
         $this->assertNotNull($siswaValid->status_kesiswaan_id);
         $this->assertDatabaseHas('referensi', [

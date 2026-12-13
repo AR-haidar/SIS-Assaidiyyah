@@ -90,6 +90,7 @@ async function renderPage() {
 
         canvas.hidden = false;
         status.hidden = true;
+        error.hidden = true;
     } catch {
         showError();
     } finally {

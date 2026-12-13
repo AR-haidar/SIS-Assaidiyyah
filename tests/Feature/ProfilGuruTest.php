@@ -43,7 +43,7 @@ class ProfilGuruTest extends TestCase
         foreach ([[$guruL, 'Laki-laki'], [$guruP, 'Perempuan']] as [$guru, $label]) {
             $this->actingAs($guru)->withSession(['peran_aktif' => 'guru']);
             $this->get('/guru/profile')->assertOk()
-                ->assertSee('<span>Jenis Kelamin</span><strong>'.$label.'</strong>', false);
+                ->assertSeeInOrder(['<dt>Jenis Kelamin</dt>', '<dd>'.$label.'</dd>'], false);
         }
 
         $pegawai = $guruL->pegawai()->firstOrFail();
@@ -64,7 +64,8 @@ class ProfilGuruTest extends TestCase
         $this->assertDatabaseHas('pegawai', ['id' => $pegawai->id, 'jenis_kelamin' => 'P']);
 
         $this->actingAs($guruL)->withSession(['peran_aktif' => 'guru']);
-        $this->get('/guru/profile')->assertOk()->assertSee('<span>Jenis Kelamin</span><strong>Perempuan</strong>', false);
+        $this->get('/guru/profile')->assertOk()
+            ->assertSeeInOrder(['<dt>Jenis Kelamin</dt>', '<dd>Perempuan</dd>'], false);
     }
 
     public function test_guru_hanya_melihat_profil_dan_pasfoto_milik_akunnya(): void
@@ -133,7 +134,7 @@ class ProfilGuruTest extends TestCase
         Storage::disk('local')->delete($foto->path);
         Pegawai::create(['pengguna_id' => $guru->id, 'pasfoto_berkas_id' => $foto->id]);
         $this->get('/guru/profile')->assertOk()->assertSee('Pasfoto Pendidik')
-            ->assertSee('<span>Jenis Kelamin</span><strong>—</strong>', false)
+            ->assertSeeInOrder(['<dt>Jenis Kelamin</dt>', '<dd>—</dd>'], false)
             ->assertDontSee('src="'.route('guru.profil.pasfoto').'"', false);
         $this->get(route('guru.profil.pasfoto'))->assertNotFound();
     }

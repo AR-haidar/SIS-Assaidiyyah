@@ -8,6 +8,7 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
+                'resources/css/components/feedback.css',
                 'resources/css/login.css',
                 'resources/css/home.css',
                 'resources/css/landing.css',
@@ -38,7 +39,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/landing.js',
                 'resources/js/pembaca-pdf.js',
-                'resources/js/frontend-demo.js',
+                'resources/js/tagihan-siswa.js',
                 'resources/js/humas.js'
             ],
             refresh: true,

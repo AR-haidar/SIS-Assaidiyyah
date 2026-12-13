@@ -295,7 +295,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="operator-teacher-create-grid">
+        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="operator-teacher-create-grid" data-confirm-action="{{ $sedangEdit ? 'teacher-update' : 'teacher' }}">
             @csrf
             @if ($sedangEdit)
                 @method('PUT')
@@ -342,7 +342,7 @@
                         <label class="operator-teacher-field wide">Akun Pengguna Pegawai (Opsional)
                             <select name="pengguna_id">
                                 <option value="">Belum ditautkan ke akun login</option>
-                                @foreach ($daftarAkunGuru ?? collect() as $akun)
+                                @foreach ($daftarAkunStaf ?? collect() as $akun)
                                     <option value="{{ $akun->id }}" @selected((string) old('pengguna_id', $pegawai?->pengguna_id) === (string) $akun->id)>
                                         {{ $akun->nama_lengkap }} ({{ $akun->username }})
                                     </option>

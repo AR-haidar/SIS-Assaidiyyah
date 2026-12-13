@@ -469,8 +469,7 @@
         <header class="hm-heading">
             <div>
                 <h1>Kelola Program &amp; Ekstrakurikuler</h1>
-                <p>Manajemen katalog program kurikuler unggulan, keagamaan, dan kegiatan ekstrakurikuler santri yang
-                    disinkronisasi ke portal publik madrasah.</p>
+                <p>Kelola draf dan pratinjau katalog program yang tersimpan di browser ini.</p>
             </div>
             <a href="{{ $urlCreate }}" class="hm-btn-add">+ Tambah Program</a>
         </header>
@@ -514,7 +513,7 @@
                         data-program-all-count>{{ $statistik['total'] ?? 0 }}</span>)</a>
                 <a href="{{ $urlIndex . '?kelompok=unggulan' }}"
                     class="{{ request('kelompok') === 'unggulan' ? 'active' : '' }}">Program Unggulan
-                    ({{ $statistik['unggulan'] ?? 0 }})</a>
+                    (<span data-program-unggulan-count>{{ $statistik['unggulan'] ?? 0 }}</span>)</a>
                 <a href="{{ $urlIndex . '?kelompok=ekstrakurikuler' }}"
                     class="{{ request('kelompok') === 'ekstrakurikuler' ? 'active' : '' }}">Ekstrakurikuler</a>
             </div>

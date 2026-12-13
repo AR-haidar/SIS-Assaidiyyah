@@ -201,6 +201,7 @@
             </svg>
             Keuangan &amp; Tagihan
         </a>
+        <x-sidebar-profil peran="wali_kelas" />
     </nav>
 
     <div class="sidebar-footer">

@@ -69,7 +69,7 @@ class KategoriBukuTest extends TestCase
                 ->assertDontSee('<td>'.$dihapus->nama.'</td>', false)
                 ->assertSee('action="'.$index.'" method="GET"', false)
                 ->assertSee('name="q" value="'.$kata.'"', false)
-                ->assertSee('<header class="perpustakaan-list-toolbar perpustakaan-category-toolbar">', false)
+                ->assertSee('class="perpustakaan-list-toolbar perpustakaan-category-toolbar" role="search"', false)
                 ->assertSee('<label class="perpustakaan-list-select">', false)
                 ->assertSee('<div class="perpustakaan-list-scroll perpustakaan-category-table-scroll"', false);
         }
@@ -103,9 +103,9 @@ class KategoriBukuTest extends TestCase
         $this->get(route('pustakawan.kategori-buku.index', ['q' => $kata, 'status' => '']))
             ->assertOk()->assertSee($sel($aktif), false)->assertSee($sel($nonaktif), false)
             ->assertDontSee($sel($dihapus), false)
-            ->assertSee('aria-label="Status kategori"', false)
+            ->assertSee('<form id="pencarian-kategori"', false)
+            ->assertSee('name="status" aria-label="Status kategori"', false)
             ->assertDontSee('popovertarget="filter-status-kategori"', false)
-            ->assertSee('name="status" form="pencarian-kategori"', false)
             ->assertSee('href="'.route('pustakawan.kategori-buku.index').'" class="perpustakaan-list-filter-action action-button action-button--quiet" data-category-reset', false)
             ->assertSee('Atur Ulang');
 

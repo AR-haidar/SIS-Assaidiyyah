@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Berkas;
 use App\Models\Buku;
 use App\Models\KategoriBuku;
+use App\Support\PencarianPustakawan;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -26,34 +27,7 @@ class PerpustakaanDigitalController extends Controller
         $query = $this->katalog()
             ->when(isset($filter['kategori']), fn ($query) => $query->whereHas('kategori', fn ($query) => $query->whereKey($filter['kategori'])));
 
-        $kata = trim($filter['q'] ?? '');
-        if ($kata !== '') {
-            [$sebagian, $parameter] = $this->kecocokanSebagian($kata);
-            $typo = $this->polaTypo($kata);
-            $query->where(function (Builder $query) use ($sebagian, $parameter, $typo): void {
-                $query->whereRaw($sebagian, $parameter);
-                if ($typo === null) {
-                    return;
-                }
-
-                foreach (['judul', 'penulis'] as $kolom) {
-                    if ($typo['potongan'] === []) {
-                        $query->orWhereRaw("{$kolom} ~* ?", [$typo['regex']]);
-
-                        continue;
-                    }
-
-                    $query->orWhereRaw(
-                        "CASE WHEN {$kolom} ILIKE ANY (ARRAY[?, ?, ?]) THEN {$kolom} ~* ? ELSE false END",
-                        [...$typo['potongan'], $typo['regex']],
-                    );
-                }
-            })->orderByRaw(
-                "CASE WHEN lower(judul) = lower(?) OR lower(penulis) = lower(?) THEN 0
-                      WHEN ({$sebagian}) THEN 1 ELSE 2 END",
-                [$kata, $kata, ...$parameter],
-            );
-        }
+        PencarianPustakawan::terapkan($query, trim($filter['q'] ?? ''), 'judul', 'penulis');
 
         $katalog = $query->latest(Buku::CREATED_AT)
             ->orderByDesc('id')
@@ -71,74 +45,6 @@ class PerpustakaanDigitalController extends Controller
         return response()->view('perpustakaan-digital', $data + [
             'kategoriBuku' => KategoriBuku::where('aktif', true)->orderBy('nama')->get(['id', 'nama']),
         ])->header('Vary', 'X-Public-Library-Fragment');
-    }
-
-    /** @return array{string, list<string>} */
-    private function kecocokanSebagian(string $kata): array
-    {
-        $pola = $this->polaSebagian($kata);
-        $sql = 'judul ILIKE ? OR penulis ILIKE ?';
-        $parameter = [$pola, $pola];
-        $bagian = preg_split('/\s+/u', $kata, -1, PREG_SPLIT_NO_EMPTY) ?: [$kata];
-
-        if (count($bagian) > 1) {
-            // Kata yang disingkat boleh dilengkapi, tetapi urutan katanya tetap.
-            $awalKata = preg_match('/\A[\p{L}\p{N}]/u', $kata) === 1 ? '\\m' : '';
-            $frasa = $awalKata.implode('[[:alnum:]]*[[:space:]]+', array_map(preg_quote(...), $bagian));
-            $potonganAwal = $this->polaSebagian($bagian[0]);
-            $sql .= ' OR CASE WHEN judul ILIKE ? THEN judul ~* ? ELSE false END'
-                .' OR CASE WHEN penulis ILIKE ? THEN penulis ~* ? ELSE false END';
-            array_push($parameter, $potonganAwal, $frasa, $potonganAwal, $frasa);
-        }
-
-        return [$sql, $parameter];
-    }
-
-    private function polaSebagian(string $kata): string
-    {
-        return '%'.addcslashes($kata, '\\%_').'%';
-    }
-
-    /** @return array{regex: string, potongan: list<string>}|null */
-    private function polaTypo(string $kata): ?array
-    {
-        $huruf = mb_str_split($kata);
-        if (count($huruf) > 64 || preg_match_all('/[\p{L}\p{N}]/u', $kata) < 4) {
-            return null;
-        }
-
-        $literal = array_map(preg_quote(...), $huruf);
-        $alfanumerik = array_map(static fn (string $karakter): bool => preg_match('/[\p{L}\p{N}]/u', $karakter) === 1, $huruf);
-        $varian = [];
-
-        foreach ($literal as $i => $karakter) {
-            $awal = implode('', array_slice($literal, 0, $i));
-            $sisa = implode('', array_slice($literal, $i + 1));
-            $varian[] = $awal.'[[:alnum:]]'.$karakter.$sisa;
-
-            if ($alfanumerik[$i]) {
-                $varian[] = $awal.$sisa;
-                $varian[] = $awal.'[[:alnum:]]'.$sisa;
-                if ($alfanumerik[$i + 1] ?? false) {
-                    $varian[] = $awal.$literal[$i + 1].$karakter.implode('', array_slice($literal, $i + 2));
-                }
-            }
-        }
-
-        $varian[] = implode('', $literal).'[[:alnum:]]';
-        $awalKata = $alfanumerik[0] ? '\\m' : '';
-        // Awalan pendek boleh dicocokkan jika didahului kata lain dalam frasa.
-        $cariAwalan = preg_match('/(?:[\p{L}\p{N}]{4}|[\p{L}\p{N}]\s+[\p{L}\p{N}]{2,3})\z/u', $kata) === 1;
-        $akhirKata = end($alfanumerik) && ! $cariAwalan ? '\\M' : '';
-
-        // Satu perubahan, termasuk pertukaran huruf, menyisakan minimal satu potongan utuh.
-        $panjangPotongan = intdiv(count($huruf), 3);
-        $potongan = $panjangPotongan >= 3 ? array_slice(array_chunk($huruf, $panjangPotongan), 0, 3) : [];
-
-        return [
-            'regex' => $awalKata.'(?:'.implode('|', array_unique($varian)).')'.$akhirKata,
-            'potongan' => array_map(fn (array $bagian): string => $this->polaSebagian(implode('', $bagian)), $potongan),
-        ];
     }
 
     public function detail(Request $request, int $bookId): View

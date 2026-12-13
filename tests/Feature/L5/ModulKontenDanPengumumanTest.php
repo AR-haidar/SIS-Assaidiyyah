@@ -129,7 +129,7 @@ class ModulKontenDanPengumumanTest extends TestCase
                 'nomor_surat' => '421.2/015/MI-ASS',
                 'tanggal_terbit' => '2026-11-24',
                 'sasaran' => 'Semua Siswa & Wali',
-                'ringkasan' => 'Pemberitahuan jadwal libur resmi madrasah.',
+                'isi' => 'Pemberitahuan jadwal libur resmi madrasah.',
                 'status' => 'terbit',
             ])
             ->assertRedirect(route('operator.pengumuman.index'));

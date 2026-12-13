@@ -21,12 +21,6 @@
             </a>
         </header>
 
-        @if (session('status'))
-            <div role="status"
-                class="rounded-lg border-l-4 border-emerald-600 bg-emerald-50 p-4 text-sm text-emerald-900 shadow-sm">
-                <strong class="font-semibold">{{ session('status') }}</strong>
-            </div>
-        @endif
 
         @if ($errors->any())
             <div role="alert"
@@ -199,7 +193,7 @@
                     </header>
 
                     <form method="POST" action="{{ route('keuangan.pembayaran.verifikasi', $pembayaran) }}"
-                        class="space-y-3">
+                        class="space-y-3" data-confirm-action="verify-payment">
                         @csrf
                         <input type="hidden" name="status_verifikasi" value="disetujui">
                         <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-700">
@@ -222,7 +216,7 @@
 
                     <div class="border-t border-slate-100 pt-4">
                         <form method="POST" action="{{ route('keuangan.pembayaran.verifikasi', $pembayaran) }}"
-                            class="space-y-3">
+                            class="space-y-3" data-confirm-action="return-payment">
                             @csrf
                             <input type="hidden" name="status_verifikasi" value="ditolak">
                             <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-700">

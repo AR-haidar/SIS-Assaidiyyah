@@ -13,17 +13,14 @@
         }
     @endphp
     <section class="w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <header class="space-y-1">
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Input Tagihan</h1>
-            <p class="text-sm text-slate-600">Buat tagihan siswa per individu maupun massal per rombel</p>
+        <header class="flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-1">
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Input Tagihan</h1>
+                <p class="text-sm text-slate-600">Buat tagihan siswa per individu maupun massal per rombel</p>
+            </div>
+            <a class="action-button" href="{{ route('keuangan.jenis-tagihan.index') }}">Kelola Jenis Tagihan</a>
         </header>
 
-        @if (session('status'))
-            <div role="status"
-                class="rounded-lg border-l-4 border-emerald-600 bg-emerald-50 p-4 text-sm text-emerald-900 shadow-sm">
-                <strong class="font-semibold">{{ session('status') }}</strong>
-            </div>
-        @endif
 
         @if ($errors->any())
             <div role="alert" class="rounded-lg border-l-4 border-rose-600 bg-rose-50 p-4 text-sm text-rose-900 shadow-sm">
@@ -36,7 +33,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('keuangan.tagihan.massal') }}"
+        <form method="POST" action="{{ route('keuangan.tagihan.massal') }}" data-confirm-action="bill"
             class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
             @csrf
 

@@ -1,5 +1,5 @@
 @extends('kepala-sekolah.layout')
-@section('title', 'Kelola Data Sekolah')
+@section('title', 'Data Sekolah')
 @section('page-class', 'ks-school-page')
 
 @section('content')
