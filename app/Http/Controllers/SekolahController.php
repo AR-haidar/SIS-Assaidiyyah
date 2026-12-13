@@ -162,8 +162,8 @@ class SekolahController extends Controller
             }
 
             $butirBersih = collect($validated['misi'] ?? [])
-                ->map(fn ($item): string => trim((string) $item))
-                ->filter(fn (string $item): bool => $item !== '')
+                ->map(fn($item): string => trim((string) $item))
+                ->filter(fn(string $item): bool => $item !== '')
                 ->values();
 
             MisiSekolah::query()->delete();
@@ -179,5 +179,11 @@ class SekolahController extends Controller
         return back()
             ->with('status', 'Visi dan misi sekolah berhasil diperbarui.')
             ->with('active_tab', 'visi-misi');
+    }
+
+
+    public function updateKepala(Request $request, ?BerkasService $berkasService = null): RedirectResponse
+    {
+        return $this->updateOperator($request, $berkasService);
     }
 }
