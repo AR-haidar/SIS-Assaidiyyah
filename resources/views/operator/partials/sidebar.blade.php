@@ -49,35 +49,37 @@
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
             </svg>Pengumuman</a>
+        <a href="{{ route('operator.wali-kelas.index') }}"
+            class="sidebar-nav-item {{ request()->routeIs('operator.wali-kelas.*') ? 'active' : '' }}"
+            @if (request()->routeIs('operator.wali-kelas.*')) aria-current="page" @endif>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16v12H4zm8 12v4m-5 0h10M8 8h8m-8 4h4" />
+            </svg>
+            Penugasan Wali Kelas
+        </a>
+        <a href="{{ route('operator.presensi-pegawai.index') }}"
+            class="sidebar-nav-item {{ request()->routeIs('operator.presensi-pegawai.*') ? 'active' : '' }}"
+            @if (request()->routeIs('operator.presensi-pegawai.*')) aria-current="page" @endif>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <rect x="4" y="5" width="16" height="16" rx="2" />
+                <path d="M8 3v4m8-4v4M4 10h16m-12 5 2 2 5-5" />
+            </svg>
+            Presensi Pegawai
+        </a>
+        <a href="{{ \Illuminate\Support\Facades\Route::has('operator.pesan-kontak.index') ? route('operator.pesan-kontak.index') : url('/operator/pesan-kontak') }}"
+            class="sidebar-nav-item {{ request()->is('operator/pesan-kontak*') || request()->routeIs('operator.pesan-kontak.*') ? 'active' : '' }}"
+            @if (request()->is('operator/pesan-kontak*') || request()->routeIs('operator.pesan-kontak.*')) aria-current="page" @endif>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            Pesan Kontak
+        </a>
+        <x-sidebar-profil peran="operator" />
     </nav>
-    <div class="sidebar-footer">
-        <div class="sidebar-user-card flex items-center gap-3">
-            <div class="sidebar-user-avatar shrink-0">
-                {{ mb_strtoupper(mb_substr(auth()->user()?->nama_tampil ?? 'O', 0, 1)) }}
-            </div>
-
-            <div class="min-w-0 flex-1">
-                <div class="sidebar-user-name truncate">
-                    {{ auth()->user()?->nama_tampil ?? 'Operator' }}
-                </div>
-                <div class="sidebar-user-meta truncate">MI Assaidiyyah</div>
-            </div>
-
-            <form action="{{ route('logout') }}" method="POST" class="shrink-0"
-                onsubmit="return confirm('Yakin ingin keluar dari sistem?')">
-                @csrf
-                <button type="submit" title="Keluar dari sistem" aria-label="Keluar"
-                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-current opacity-65 transition-all duration-150 hover:bg-red-500/15 hover:text-red-500 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-red-500/40">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" class="h-4 w-4"
-                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                        <polyline points="16 17 21 12 16 7" />
-                        <line x1="21" y1="12" x2="9" y2="12" />
-                    </svg>
-                </button>
-            </form>
-        </div>
-    </div>
+    <x-sidebar-account peran="Operator" />
 
 </aside>

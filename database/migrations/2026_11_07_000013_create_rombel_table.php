@@ -23,6 +23,20 @@ return new class extends Migration
             $table->timestamp('dihapus_pada')->nullable();
         });
 
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            // Older SQLite releases cannot add a table constraint after creation.
+            foreach (['INSERT', 'UPDATE OF tingkat'] as $perubahan) {
+                $nama = $perubahan === 'INSERT' ? 'ck_rombel_tingkat_insert' : 'ck_rombel_tingkat_update';
+                DB::unprepared(<<<SQL
+                    CREATE TRIGGER {$nama} BEFORE {$perubahan} ON rombel
+                    WHEN NEW.tingkat NOT BETWEEN 1 AND 6
+                    BEGIN SELECT RAISE(ABORT, 'ck_rombel_tingkat'); END
+                    SQL);
+            }
+
+            return;
+        }
+
         DB::statement('ALTER TABLE rombel ADD CONSTRAINT ck_rombel_tingkat CHECK (tingkat BETWEEN 1 AND 6)');
     }
 

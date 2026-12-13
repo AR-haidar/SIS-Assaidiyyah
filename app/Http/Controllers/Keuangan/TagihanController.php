@@ -122,9 +122,10 @@ class TagihanController extends Controller
 
         return redirect()
             ->route('keuangan.tagihan.index')
-            ->with(
-                'status',
-                "Tagihan berhasil dibuat untuk {$hasil['dibuat']} siswa ({$hasil['dilewati']} dilewati).",
-            );
+            ->with([
+                'status' => "Tagihan berhasil dibuat untuk {$hasil['dibuat']} siswa ({$hasil['dilewati']} dilewati).",
+                'status_title' => $hasil['dibuat'] > 0 ? 'Tagihan berhasil dibuat.' : 'Pembuatan tagihan selesai.',
+                'status_detail' => "{$hasil['dibuat']} tagihan baru dan {$hasil['dilewati']} dilewati.",
+            ]);
     }
 }

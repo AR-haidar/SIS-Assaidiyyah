@@ -96,7 +96,7 @@ class HardeningKeamananTest extends TestCase
                 'nomor_surat' => '421.2/099/MI-ASS',
                 'tanggal_terbit' => '2026-11-24',
                 'sasaran' => 'Semua Guru & Staf',
-                'ringkasan' => 'Uji pencatatan log aktivitas saat menerbitkan pengumuman.',
+                'isi' => 'Uji pencatatan log aktivitas saat menerbitkan pengumuman.',
                 'status' => 'terbit',
             ])
             ->assertRedirect(route('operator.pengumuman.index'));
@@ -227,7 +227,13 @@ class HardeningKeamananTest extends TestCase
                     ['siswa_id' => $siswaLuarRombel->getKey(), 'status' => StatusPresensiSiswa::Alpa->value],
                 ],
             ])
-            ->assertStatus(403);
+            ->assertRedirect()
+            ->assertSessionHasErrors(['presensi' => 'Terdapat siswa di luar kelas binaan Anda.']);
+
+        $this->assertDatabaseMissing('presensi_siswa', [
+            'siswa_id' => $siswaBinaan->getKey(),
+            'tanggal' => $tanggal,
+        ]);
 
         $this->assertDatabaseMissing('presensi_siswa', [
             'siswa_id' => $siswaLuarRombel->getKey(),

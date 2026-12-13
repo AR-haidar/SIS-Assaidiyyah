@@ -6,3 +6,6 @@ import './catalog-search';
 import './book-list-search';
 import './category-search';
 import './guru-announcement-search';
+import './notifications';
+import './portal-tables';
+import './announcement-filters';

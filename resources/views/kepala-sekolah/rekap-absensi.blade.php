@@ -540,7 +540,7 @@
                 <thead>
                     <tr>
                         <th>No</th>
-                        <th>Tingkat / Kelas</th>
+                        <th scope="col" data-table-sort>Tingkat / Kelas</th>
                         <th>Wali Kelas</th>
                         <th>Total Siswa</th>
                         <th>Hadir (%)</th>
@@ -563,7 +563,7 @@
                             $sakitPct = is_array($baris) ? $baris['sakit_persen'] ?? 0 : $baris->sakit_persen ?? 0;
                             $alpaPct = is_array($baris) ? $baris['alpa_persen'] ?? 0 : $baris->alpa_persen ?? 0;
                         @endphp
-                        <tr>
+                        <tr data-table-row>
                             <td>{{ $nomor }}</td>
                             <td><strong>{{ $namaKelas }}</strong></td>
                             <td>{{ $wali }}</td>

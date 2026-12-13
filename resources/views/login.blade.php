@@ -269,11 +269,6 @@
                 </div>
 
                 {{-- Flash Status / Alert Validasi --}}
-                @if (session('status'))
-                    <div class="alert-status-box" role="status">
-                        {{ session('status') }}
-                    </div>
-                @endif
 
                 @error('jenis_akun')
                     <div class="alert-error-box" role="alert">
@@ -547,6 +542,7 @@
         });
     </script>
 
+<x-page-feedback />
 </body>
 
 </html>

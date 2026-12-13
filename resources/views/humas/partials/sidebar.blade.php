@@ -85,6 +85,7 @@
             </svg>
             Kontak
         </a>
+        <x-sidebar-profil peran="humas" />
     </nav>
     <div class="sidebar-footer">
         <div class="sidebar-user-card">

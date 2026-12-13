@@ -100,6 +100,7 @@ async function renderPage(keepPreview = false) {
             canvas = surface;
         }
         status.hidden = true;
+        error.hidden = true;
     } catch {
         showError();
     } finally {

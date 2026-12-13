@@ -50,6 +50,7 @@
                 <path d="M3 11v2a2 2 0 0 0 2 2h2l8 5V4l-8 5H5a2 2 0 0 0-2 2Z" />
                 <path d="M7 15l1.5 5h3L10 15M18 9a4 4 0 0 1 0 6" />
             </svg>Pengumuman Keuangan</a>
+        <x-sidebar-profil peran="keuangan" />
     </nav>
     <div class="sidebar-footer">
         <div class="sidebar-user-card flex items-center gap-3">
@@ -65,7 +66,7 @@
             </div>
 
             <form action="{{ route('logout') }}" method="POST" class="shrink-0"
-                onsubmit="return confirm('Yakin ingin keluar dari sistem?')">
+                data-confirm-action="logout">
                 @csrf
                 <button type="submit" title="Keluar dari sistem" aria-label="Keluar"
                     class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-current opacity-65 transition-all duration-150 hover:bg-red-500/15 hover:text-red-500 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-red-500/40">

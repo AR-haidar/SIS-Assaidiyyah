@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [DashboardController::class, 'kepala'])->name('dashboard');
 Route::get('/rekap-absensi', [RekapController::class, 'absensi'])->name('rekap_absensi.index');
 Route::get('/data-sekolah', [SekolahController::class, 'showKepala'])->name('sekolah.show');
+Route::put('data-sekolah', [SekolahController::class, 'updateKepala'])->name('sekolah.update');
+Route::put('visi-misi', [SekolahController::class, 'updateVisiMisi'])->name('visi-misi.update');
 
 Route::prefix('pengumuman')->name('pengumuman.')->group(function (): void {
     Route::get('/', [PengumumanController::class, 'index'])->name('index');

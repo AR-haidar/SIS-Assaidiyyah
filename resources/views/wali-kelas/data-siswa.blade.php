@@ -757,6 +757,7 @@
                         <span>Alamat</span>
                         <strong id="detailAlamat">-</strong>
                     </div>
+                    <x-sidebar-logout />
                 </div>
             </div>
         </div>

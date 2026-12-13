@@ -88,7 +88,7 @@ class SiswaController extends Controller
 
         $this->sinkronkanRombel($siswa, $aturRombelSiswa, $rombelId);
 
-        $flash = ['status' => 'Draf data siswa berhasil disimpan.'];
+        $flash = ['status' => 'Draf data siswa berhasil disimpan.', 'status_title' => 'Data siswa berhasil ditambahkan.'];
 
         // Otomatis buatkan akun siswa jika NISN sudah valid (10 digit) dan belum punya akun
         $nisn = trim((string) ($siswa->nisn ?? ''));

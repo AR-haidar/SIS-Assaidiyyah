@@ -126,142 +126,6 @@
      background: #1956a3;
 
 }
-/* Profile */
-.guru-profile-page .guru-page-heading {
-     margin-bottom: 14px;
-
-}
-.guru-profile-layout {
-     display: grid;
-     grid-template-columns: 147px minmax(0,1fr);
-     align-items: start;
-     gap: 14px;
-
-}
-.guru-profile-card {
-     min-height: 421px;
-     padding: 14px;
-     border: 1px solid #dfe7f1;
-     border-radius: 7px;
-     background: #fff;
-
-}
-.guru-photo-placeholder {
-     min-height: 121px;
-     margin-bottom: 10px;
-     padding: 10px 5px;
-     display: flex;
-     flex-direction: column;
-     align-items: center;
-     justify-content: center;
-     background: #f5f8fc;
-     text-align: center;
-
-}
-.guru-photo-placeholder > span {
-     width: 40px;
-     height: 40px;
-     margin-bottom: 6px;
-     display: flex;
-     align-items: center;
-     justify-content: center;
-     border-radius: 8px;
-     background: #eaf2ff;
-     color: #206BC7;
-
-}
-.guru-photo-placeholder strong {
-     color: #206BC7;
-     font-size: 9px;
-     font-weight: 400;
-
-}
-.guru-photo-placeholder small {
-     margin-top: 3px;
-     color: #7185a1;
-     font-size: 8px;
-     line-height: 1.4;
-
-}
-.guru-profile-summary {
-     min-height: 43px;
-     margin-top: 9px;
-     padding: 7px 6px;
-     display: flex;
-     flex-direction: column;
-     justify-content: center;
-     background: #f5f8fc;
-     text-align: center;
-
-}
-.guru-profile-summary span {
-     color: #7185a1;
-     font-size: 8px;
-     line-height: 1.35;
-
-}
-.guru-profile-summary strong {
-     color: #206BC7;
-     font-size: 9px;
-     font-weight: 400;
-
-}
-.guru-profile-details {
-     display: flex;
-     flex-direction: column;
-     gap: 14px;
-
-}
-.guru-profile-section {
-     padding: 14px;
-     border: 1px solid #dfe7f1;
-     border-radius: 7px;
-     background: #fff;
-
-}
-.guru-profile-section > h2 {
-     min-height: 31px;
-     margin-bottom: 10px;
-     padding: 8px 10px;
-     border-radius: 3px;
-     background: #f5f8fc;
-     color: #206BC7;
-     font-size: 9px;
-     font-weight: 400;
-
-}
-.guru-profile-fields {
-     display: grid;
-     grid-template-columns: repeat(2,minmax(0,1fr));
-     gap: 10px;
-
-}
-.guru-profile-fields article {
-     min-height: 39px;
-     padding: 7px 10px;
-     display: flex;
-     flex-direction: column;
-     justify-content: center;
-     border-radius: 3px;
-     background: #f5f8fc;
-
-}
-.guru-profile-fields article span {
-     color: #7185a1;
-     font-size: 8px;
-     line-height: 1.4;
-
-}
-.guru-profile-fields article strong {
-     color: #206BC7;
-     font-size: 9px;
-     font-weight: 400;
-
-}
-.guru-profile-fields .guru-field-wide {
-     grid-column: 1 / -1;
-
-}
 /* Rekap absensi */
 .guru-attendance-page .guru-page-heading {
      margin-bottom: 14px;
@@ -448,10 +312,6 @@
 
 }
 @media (max-width: 900px) {
-     .guru-profile-layout {
-         grid-template-columns: 130px minmax(0,1fr);
-
-    }
     .guru-attendance-filter {
          grid-template-columns: repeat(2,minmax(0,1fr));
 
@@ -464,30 +324,6 @@
     }
     .guru-dashboard-stats, .guru-attendance-stats {
          grid-template-columns: repeat(2,minmax(0,1fr));
-
-    }
-    .guru-profile-layout {
-         grid-template-columns: 1fr;
-
-    }
-    .guru-profile-card {
-         min-height: 0;
-         display: grid;
-         grid-template-columns: repeat(2,minmax(0,1fr));
-         gap: 8px;
-
-    }
-    .guru-photo-placeholder {
-         grid-row: span 3;
-         margin: 0;
-
-    }
-    .guru-profile-summary {
-         margin: 0;
-
-    }
-    .guru-profile-table {
-         min-width: 650px;
 
     }
     .guru-attendance-table {
@@ -506,14 +342,6 @@
     }
     .guru-attendance-filter {
          grid-template-columns: 1fr;
-
-    }
-    .guru-profile-fields {
-         grid-template-columns: 1fr;
-
-    }
-    .guru-profile-fields .guru-field-wide {
-         grid-column: auto;
 
     }
     .guru-desktop-break {
@@ -550,30 +378,6 @@
 .guru-page .shared-announcement-empty>p{font-size:13px!important}
 @media(max-width:700px){.guru-page .guru-shortcut-card{min-height:178px;padding:17px}}
 @media(max-width:480px){.guru-page .guru-shortcut-card{min-height:0}.guru-page .guru-page-heading h1{font-size:22px!important}}
-
-/* Guru profile: clearer hierarchy and more room for identity details. */
-.guru-profile-page .guru-page-heading{margin-bottom:20px}
-.guru-profile-page .guru-page-heading h1{font-size:27px!important}
-.guru-profile-layout{grid-template-columns:250px minmax(0,1fr);gap:18px}
-.guru-profile-card{min-height:0;padding:18px;border-radius:10px;box-shadow:0 2px 8px rgba(32,107,199,.045)}
-.guru-photo-placeholder{min-height:172px;margin-bottom:14px;padding:16px;border-radius:8px;background:#f5f8fc}
-.guru-photo-placeholder>span{width:58px;height:58px;margin-bottom:10px;border-radius:15px}
-.guru-photo-placeholder>span svg{width:30px;height:30px}
-.guru-photo-placeholder strong{font-size:14px!important;font-weight: 400}
-.guru-photo-placeholder small{font-size:12px!important;line-height:1.5}
-.guru-profile-summary{min-height:64px;margin-top:10px;padding:10px;border:1px solid #e7edf5;border-radius:7px;text-align:left}
-.guru-profile-summary span{font-size:11px!important;line-height:1.4}
-.guru-profile-summary strong{margin-top:3px;font-size:14px!important;font-weight: 400}
-.guru-profile-details{gap:16px}
-.guru-profile-section{padding:18px;border-radius:10px;box-shadow:0 2px 8px rgba(32,107,199,.045)}
-.guru-profile-section>h2{min-height:42px;margin-bottom:14px;padding:11px 14px;border-radius:6px;font-size:14px!important;font-weight: 400}
-.guru-profile-fields{gap:12px}
-.guru-profile-fields article{min-height:60px;padding:11px 14px;border:1px solid #edf1f6;border-radius:7px}
-.guru-profile-fields article span{font-size:12px!important;line-height:1.45}
-.guru-profile-fields article strong{margin-top:3px;font-size:14px!important;font-weight: 400}
-@media(max-width:900px){.guru-profile-layout{grid-template-columns:220px minmax(0,1fr);gap:14px}}
-@media(max-width:700px){.guru-profile-layout{grid-template-columns:1fr}.guru-profile-card{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.guru-photo-placeholder{grid-column:1/-1;grid-row:auto}.guru-profile-summary{margin-top:0}}
-@media(max-width:480px){.guru-profile-card,.guru-profile-fields{grid-template-columns:1fr}.guru-profile-summary{min-height:55px}.guru-profile-section{padding:13px}.guru-profile-fields .guru-field-wide{grid-column:auto}}
 
 /* Teacher attendance recap: clearer controls, summary cards, and empty state. */
 .guru-attendance-page .guru-page-heading{margin-bottom:20px}

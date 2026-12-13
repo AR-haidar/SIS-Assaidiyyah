@@ -56,7 +56,9 @@ class DashboardPerpustakaanTest extends TestCase
             ->assertDontSee($dihapus->judul);
 
         $this->get(route('pustakawan.dashboard', ['q' => strtoupper($baru->judul)]))
-            ->assertOk()->assertSee($baru->judul)->assertDontSee($lama->judul);
+            ->assertOk()->assertSee($baru->judul)->assertDontSee($lama->judul)
+            ->assertSee('type="search" name="q"', false)
+            ->assertDontSee('perpustakaan-filter-button', false);
         $this->get(route('pustakawan.dashboard', ['q' => $atribut['penulis']]))
             ->assertOk()->assertSee($baru->judul)->assertSee($lama->judul);
         $this->get(route('pustakawan.dashboard', ['q' => $kode.' tidak cocok']))
@@ -66,8 +68,8 @@ class DashboardPerpustakaanTest extends TestCase
     public function test_dashboard_kosong_dan_tautan_tambah_buku_tetap_tersedia(): void
     {
         $this->masukSebagaiPustakawan();
-        DB::statement('CREATE TEMP TABLE buku ON COMMIT DROP AS SELECT * FROM buku WHERE false');
-        DB::statement('CREATE TEMP TABLE kategori_buku ON COMMIT DROP AS SELECT * FROM kategori_buku WHERE false');
+        DB::statement('CREATE TEMP TABLE buku AS SELECT * FROM buku WHERE 1 = 0');
+        DB::statement('CREATE TEMP TABLE kategori_buku AS SELECT * FROM kategori_buku WHERE 1 = 0');
 
         $this->get(route('pustakawan.dashboard'))
             ->assertOk()

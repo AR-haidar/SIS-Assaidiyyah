@@ -27,7 +27,11 @@
                     <p>{{ $buku->sinopsis ?? '—' }}</p>
                 </section>
                 <div class="dlib-panel book-detail-actions">
-                    <a href="{{ route('publik.perpustakaan.buku.baca', $buku->id) }}" class="landing-button"><x-landing-icon name="book" :size="18" /> Baca Buku</a>
+                    @if ($buku->naskah->mime === 'application/pdf')
+                        <a href="{{ route('publik.perpustakaan.buku.baca', $buku->id) }}" class="landing-button"><x-landing-icon name="book" :size="18" /> Baca Buku</a>
+                    @else
+                        <p>Buku ini berformat EPUB. Pembaca web saat ini mendukung PDF.</p>
+                    @endif
                 </div>
             </div>
         </div>

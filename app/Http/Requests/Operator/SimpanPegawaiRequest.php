@@ -106,11 +106,10 @@ class SimpanPegawaiRequest extends FormRequest
                 $akunValid = Pengguna::query()
                     ->where('id', $penggunaId)
                     ->where('jenis_akun', JenisAkun::Staf->value)
-                    ->whereHas('peran', fn ($q) => $q->where('kode', 'guru'))
                     ->exists();
 
                 if (! $akunValid) {
-                    $validator->errors()->add('pengguna_id', 'Akun yang ditautkan harus berjenis staf dan memiliki peran guru.');
+                    $validator->errors()->add('pengguna_id', 'Akun yang ditautkan harus berjenis staf.');
                 }
             }
         });

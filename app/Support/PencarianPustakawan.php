@@ -18,20 +18,35 @@ final class PencarianPustakawan
             return;
         }
 
+        $connection = $query->getQuery()->getConnection();
+        $sqlite = $connection->getDriverName() === 'sqlite';
         $pola = self::polaSebagian($kata);
-        $frasa = self::polaFrasa($kata);
-        $typo = self::polaTypo($kata, $hurufHilangDanTertukar);
+        $batasAwal = $sqlite ? '(?<![[:alnum:]_])(?=[[:alnum:]_])' : '\m';
+        $batasAkhir = $sqlite ? '(?<=[[:alnum:]_])(?![[:alnum:]_])' : '\M';
+        $frasa = self::polaFrasa($kata, $batasAwal);
+        $typo = self::polaTypo($kata, $hurufHilangDanTertukar, $batasAwal, $batasAkhir);
+        $like = $sqlite ? "LIKE ? ESCAPE '\\'" : 'ILIKE ?';
+        if ($sqlite && ($frasa !== null || $typo !== null)) {
+            $connection->getPdo()->sqliteCreateFunction(
+                'sis_regex_match',
+                static fn (?string $value, string $pattern): bool => $value !== null
+                    && preg_match('~(*UCP)'.str_replace('~', '\~', $pattern).'~iu', $value) === 1,
+                2,
+            );
+        }
+
         $persis = $sebagian = $bentukTypo = [];
         $parameterSebagian = $parameterTypo = [];
 
         foreach ($kolom as $nama) {
             $field = $query->getQuery()->getGrammar()->wrap($nama);
+            $matchesRegex = $sqlite ? "sis_regex_match({$field}, ?)" : "{$field} ~* ?";
             $persis[] = "lower({$field}) = lower(?)";
-            $sebagian[] = "{$field} ILIKE ?";
+            $sebagian[] = "{$field} {$like}";
             $parameterSebagian[] = $pola;
 
             if ($frasa !== null) {
-                $sebagian[] = "CASE WHEN {$field} ILIKE ? THEN {$field} ~* ? ELSE false END";
+                $sebagian[] = "CASE WHEN {$field} {$like} THEN {$matchesRegex} ELSE false END";
                 array_push($parameterSebagian, ...$frasa);
             }
 
@@ -40,9 +55,12 @@ final class PencarianPustakawan
             }
 
             if ($typo['potongan'] === []) {
-                $bentukTypo[] = "{$field} ~* ?";
+                $bentukTypo[] = $matchesRegex;
             } else {
-                $bentukTypo[] = "CASE WHEN {$field} ILIKE ANY (ARRAY[?, ?, ?]) THEN {$field} ~* ? ELSE false END";
+                $potongan = $sqlite
+                    ? implode(' OR ', array_fill(0, count($typo['potongan']), "{$field} {$like}"))
+                    : "{$field} ILIKE ANY (ARRAY[?, ?, ?])";
+                $bentukTypo[] = "CASE WHEN ({$potongan}) THEN {$matchesRegex} ELSE false END";
                 array_push($parameterTypo, ...$typo['potongan']);
             }
             $parameterTypo[] = $typo['regex'];
@@ -60,7 +78,7 @@ final class PencarianPustakawan
     }
 
     /** @return array{string, string}|null */
-    private static function polaFrasa(string $kata): ?array
+    private static function polaFrasa(string $kata, string $batasAwal): ?array
     {
         $bagian = preg_split('/\s+/u', $kata, -1, PREG_SPLIT_NO_EMPTY) ?: [$kata];
         if (count($bagian) < 2) {
@@ -68,7 +86,7 @@ final class PencarianPustakawan
         }
 
         // Kata yang disingkat boleh dilengkapi, tetapi urutan katanya tetap.
-        $awalKata = preg_match('/\A[\p{L}\p{N}]/u', $kata) === 1 ? '\\m' : '';
+        $awalKata = preg_match('/\A[\p{L}\p{N}]/u', $kata) === 1 ? $batasAwal : '';
         $frasa = $awalKata.implode('[[:alnum:]]*[[:space:]]+', array_map(preg_quote(...), $bagian));
 
         return [self::polaSebagian($bagian[0]), $frasa];
@@ -80,7 +98,7 @@ final class PencarianPustakawan
     }
 
     /** @return array{regex: string, potongan: list<string>}|null */
-    private static function polaTypo(string $kata, bool $hurufHilangDanTertukar): ?array
+    private static function polaTypo(string $kata, bool $hurufHilangDanTertukar, string $batasAwal, string $batasAkhir): ?array
     {
         $huruf = mb_str_split($kata);
         if (count($huruf) > 64 || preg_match_all('/[\p{L}\p{N}]/u', $kata) < 4) {
@@ -116,10 +134,10 @@ final class PencarianPustakawan
         }
 
         $varian[] = implode('', $literal).'[[:alnum:]]';
-        $awalKata = $alfanumerik[0] ? '\\m' : '';
+        $awalKata = $alfanumerik[0] ? $batasAwal : '';
         // Awalan pendek boleh dicocokkan jika didahului kata lain dalam frasa.
         $cariAwalan = preg_match('/(?:[\p{L}\p{N}]{4}|[\p{L}\p{N}]\s+[\p{L}\p{N}]{2,3})\z/u', $kata) === 1;
-        $akhirKata = end($alfanumerik) && ! $cariAwalan ? '\\M' : '';
+        $akhirKata = end($alfanumerik) && ! $cariAwalan ? $batasAkhir : '';
 
         // Satu perubahan, termasuk pertukaran huruf, menyisakan minimal satu potongan utuh.
         $panjangPotongan = intdiv(count($huruf), 3);
