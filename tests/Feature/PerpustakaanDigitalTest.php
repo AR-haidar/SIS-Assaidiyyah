@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
+use ZipArchive;
 
 class PerpustakaanDigitalTest extends TestCase
 {
@@ -21,7 +22,7 @@ class PerpustakaanDigitalTest extends TestCase
     {
         $katalog = route('publik.perpustakaan.index');
         $this->get($katalog)->assertRedirectToRoute('login');
-        foreach (['detail', 'baca', 'sampul', 'naskah'] as $halaman) {
+        foreach (['detail', 'baca', 'sampul', 'naskah', 'naskah-epub'] as $halaman) {
             $this->get(route('publik.perpustakaan.buku.'.$halaman, 1))->assertRedirectToRoute('login');
         }
 
@@ -114,8 +115,10 @@ class PerpustakaanDigitalTest extends TestCase
         $this->get($naskah, ['Range' => 'bytes=0-3'] + $headerPembaca)->assertStatus(206);
         $this->get(route('publik.perpustakaan.buku.sampul', $buku->id))->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->get(route('publik.perpustakaan.buku.baca', $bukuEpub->id))
-            ->assertOk()->assertSee('Pembaca EPUB belum tersedia.')->assertDontSee('Unduh')
-            ->assertDontSee(route('publik.perpustakaan.buku.naskah', $bukuEpub->id));
+            ->assertOk()->assertSee('Daftar isi')->assertSee('Perbesar huruf')
+            ->assertSee('data-epub-url="'.route('publik.perpustakaan.buku.naskah-epub', $bukuEpub->id).'"', false)
+            ->assertSee('data-epub-progress-key="'.$pengguna->id.':'.$bukuEpub->id.'"', false)
+            ->assertDontSee('Unduh')->assertDontSee(' download', false)->assertDontSee('data-pdf-url', false);
         $this->get(route('publik.perpustakaan.buku.naskah', $bukuEpub->id))
             ->assertNotFound();
 
@@ -140,6 +143,53 @@ class PerpustakaanDigitalTest extends TestCase
         $this->get(route('publik.perpustakaan.buku.detail', $bukuEpub->id))->assertForbidden();
         $this->get(route('publik.perpustakaan.buku.baca', $bukuEpub->id))->assertForbidden();
         $this->get($naskah, $headerPembaca)->assertForbidden();
+    }
+
+    public function test_naskah_epub_memerlukan_akses_pembaca_dan_arsip_yang_valid(): void
+    {
+        $pengguna = $this->buatPengguna();
+        $this->actingAs($pengguna);
+        Storage::fake('local');
+        $naskah = $this->buatBerkas($pengguna, 'application/epub+zip', 'Arsip rusak');
+        $buku = $this->buatBuku($pengguna, $naskah);
+        $baca = route('publik.perpustakaan.buku.baca', $buku->id);
+        $naskahEpub = route('publik.perpustakaan.buku.naskah-epub', $buku->id);
+        $header = ['Referer' => $baca, 'Sec-Fetch-Dest' => 'empty', 'Sec-Fetch-Mode' => 'cors'];
+
+        $this->get(route('publik.perpustakaan.index'))->assertOk()->assertSee($buku->judul);
+        $this->get(route('publik.perpustakaan.buku.detail', $buku->id))->assertOk()->assertSee($baca);
+        $this->get($baca)->assertOk()->assertSee('Gagal memuat buku')->assertSee('Coba Lagi');
+        $this->get($naskahEpub)->assertForbidden();
+        $this->get($naskahEpub, ['Referer' => route('publik.perpustakaan.index')] + $header)->assertForbidden();
+        $this->get($naskahEpub, ['Sec-Fetch-Dest' => 'document', 'Sec-Fetch-Mode' => 'navigate'] + $header)
+            ->assertForbidden();
+        $this->get($naskahEpub, $header)->assertUnprocessable();
+
+        $arsip = new ZipArchive;
+        $path = Storage::disk('local')->path($naskah->path);
+        $this->assertTrue($arsip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+        $arsip->addFromString('mimetype', 'application/epub+zip');
+        $arsip->addFromString('META-INF/container.xml', '<container/>');
+        $this->assertTrue($arsip->close());
+        clearstatcache(true, $path);
+
+        $respons = $this->get($naskahEpub, $header)->assertOk()
+            ->assertHeader('Content-Type', 'application/epub+zip')->assertHeaderMissing('Content-Disposition');
+        $this->assertStringContainsString('private', $respons->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', $respons->headers->get('Cache-Control'));
+        $this->assertSame($path, $respons->baseResponse->getFile()->getPathname());
+
+        $buku->update(['status_publikasi' => 'draft']);
+        $this->get($baca)->assertNotFound();
+        $this->get($naskahEpub, $header)->assertNotFound();
+        $buku->update(['status_publikasi' => 'aktif']);
+        $pengguna->update(['aktif' => false]);
+        $this->get($naskahEpub, $header)->assertForbidden();
+        $pengguna->update(['aktif' => true]);
+        Storage::disk('local')->delete($naskah->path);
+        $this->get($baca)->assertOk()->assertSee('Gagal memuat buku');
+        $this->get($naskahEpub, $header)->assertNotFound();
+        $this->get(route('publik.perpustakaan.index'))->assertDontSee($buku->judul);
     }
 
     public function test_live_search_katalog_memprioritaskan_kecocokan_dan_mematuhi_akses_buku(): void

@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use ZipArchive;
 
 class PerpustakaanDigitalController extends Controller
 {
@@ -155,7 +156,11 @@ class PerpustakaanDigitalController extends Controller
     {
         abort_unless($request->user()->aktif, 403);
 
-        return response()->view('halaman-baca-buku', ['buku' => $this->buku($bookId)])
+        $buku = $this->katalog()->findOrFail($bookId);
+        $epub = $buku->naskah?->mime === 'application/epub+zip';
+        abort_unless($epub || $buku->naskah?->tersediaDiPenyimpanan(), 404, 'Naskah buku tidak tersedia.');
+
+        return response()->view($epub ? 'halaman-baca-epub' : 'halaman-baca-buku', ['buku' => $buku])
             ->header('Referrer-Policy', 'same-origin');
     }
 
@@ -173,7 +178,29 @@ class PerpustakaanDigitalController extends Controller
 
         $naskah = $this->buku($bookId)->naskah;
         abort_unless($naskah->mime === 'application/pdf', 404);
+        $this->pastikanPermintaanPembaca($request, $bookId);
 
+        return response()->file(Storage::disk('local')->path($naskah->path), $this->headerBerkas($naskah))
+            ->setContentDisposition('inline', 'buku-'.$bookId.'.pdf')
+            ->setPrivate();
+    }
+
+    public function naskahEpub(Request $request, int $bookId): BinaryFileResponse
+    {
+        abort_unless($request->user()->aktif, 403);
+
+        $naskah = $this->buku($bookId)->naskah;
+        abort_unless($naskah->mime === 'application/epub+zip', 404);
+        $this->pastikanPermintaanPembaca($request, $bookId);
+
+        $path = Storage::disk('local')->path($naskah->path);
+        $this->pastikanArsipEpubValid($path);
+
+        return response()->file($path, $this->headerBerkas($naskah))->setPrivate();
+    }
+
+    private function pastikanPermintaanPembaca(Request $request, int $bookId): void
+    {
         $asal = Str::before($request->header('Referer', ''), '?');
         abort_unless(
             rtrim($asal, '/') === route('publik.perpustakaan.buku.baca', $bookId)
@@ -181,10 +208,34 @@ class PerpustakaanDigitalController extends Controller
                 && $request->header('Sec-Fetch-Mode') !== 'navigate',
             403
         );
+    }
 
-        return response()->file(Storage::disk('local')->path($naskah->path), $this->headerBerkas($naskah))
-            ->setContentDisposition('inline', 'buku-'.$bookId.'.pdf')
-            ->setPrivate();
+    private function pastikanArsipEpubValid(string $path): void
+    {
+        abort_unless(class_exists(ZipArchive::class), 503);
+        abort_if(filesize($path) > Buku::MAKS_NASKAH_MB * 1024 * 1024, 422);
+        $arsip = new ZipArchive;
+        abort_unless($arsip->open($path, ZipArchive::RDONLY | ZipArchive::CHECKCONS) === true, 422);
+
+        try {
+            abort_if($arsip->numFiles > 4096, 422);
+            abort_unless(
+                $arsip->getFromName('mimetype', 21) === 'application/epub+zip'
+                && $arsip->locateName('META-INF/container.xml') !== false,
+                422
+            );
+
+            // Batasi ukuran sebelum arsip dibuka di browser.
+            $total = 0;
+            for ($i = 0; $i < $arsip->numFiles; $i++) {
+                $entri = $arsip->statIndex($i);
+                abort_if($entri === false || $entri['encryption_method'] !== ZipArchive::EM_NONE, 422);
+                $total += $entri['size'];
+                abort_if($total > 150 * 1024 * 1024, 422);
+            }
+        } finally {
+            $arsip->close();
+        }
     }
 
     private function katalog(): Builder
