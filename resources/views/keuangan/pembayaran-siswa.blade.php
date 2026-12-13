@@ -266,7 +266,7 @@
             </div>
 
             @if ($daftarTagihan->hasPages())
-                <div class="border-t border-slate-200 px-4 py-3">
+                <div class="keuangan-pagination border-t border-slate-200 px-4 py-3">
                     {{ $daftarTagihan->links() }}
                 </div>
             @endif
