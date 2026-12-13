@@ -11,5 +11,6 @@ Route::middleware('auth')
         Route::get('/buku/{buku}', [PerpustakaanDigitalController::class, 'detail'])->name('buku.detail');
         Route::get('/buku/{buku}/baca', [PerpustakaanDigitalController::class, 'baca'])->name('buku.baca');
         Route::get('/buku/{buku}/naskah', [PerpustakaanDigitalController::class, 'naskah'])->name('buku.naskah');
+        Route::get('/buku/{buku}/naskah-epub', [PerpustakaanDigitalController::class, 'naskahEpub'])->name('buku.naskah-epub');
         Route::get('/buku/{buku}/sampul', [PerpustakaanDigitalController::class, 'sampul'])->name('buku.sampul');
     });
