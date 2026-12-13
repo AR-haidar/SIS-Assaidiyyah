@@ -1,3 +1,4 @@
+
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
@@ -40,7 +41,8 @@ export default defineConfig({
                 'resources/js/landing.js',
                 'resources/js/pembaca-pdf.js',
                 'resources/js/tagihan-siswa.js',
-                'resources/js/humas.js'
+                'resources/js/humas.js',
+                'resources/js/frontend-demo.js'
             ],
             refresh: true,
         }),
