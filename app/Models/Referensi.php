@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -34,5 +35,15 @@ class Referensi extends Model
     public function scopeKelompok(Builder $query, string $kelompok): Builder
     {
         return $query->where('kelompok', $kelompok)->where('aktif', true)->orderBy('urutan');
+    }
+
+    /**
+     * @return Attribute<string, never>
+     */
+    protected function nama(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): string => (string) $this->label,
+        );
     }
 }

@@ -38,12 +38,52 @@
     </section>
 
     <section class="guru-attendance-table-card">
-        <div class="guru-attendance-table-heading"><h2>Riwayat Presensi Mandiri Pendidik</h2><span>{{ $riwayat->count() }} data dimuat</span></div>
+        <div class="guru-attendance-table-heading">
+            <h2>Riwayat Presensi Mandiri Pendidik</h2>
+            <div class="guru-attendance-heading-actions">
+                <span data-guru-attendance-count aria-live="polite">{{ $riwayat->count() }} data dimuat</span>
+                <form method="GET" action="{{ route('guru.rekap_absensi.index') }}" class="guru-attendance-search"
+                    role="search">
+                    <input type="hidden" name="bulan" value="{{ $filter['bulan'] ?? '' }}">
+                    <input type="hidden" name="tahun_ajaran_id" value="{{ $filter['tahun_ajaran_id'] ?? '' }}">
+                    <input type="hidden" name="status" value="{{ $filter['status'] ?? '' }}">
+                    <label for="guruAttendanceSearch" class="sr-only">Cari riwayat presensi</label>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-4-4" />
+                    </svg>
+                    <input id="guruAttendanceSearch" type="search" name="q" value="{{ $filter['q'] ?? '' }}"
+                        placeholder="Cari tanggal, status, keterangan..." autocomplete="off"
+                        data-guru-attendance-search>
+                    <button type="submit" class="guru-attendance-search-button">Cari</button>
+                    @if (($filter['q'] ?? '') !== '')
+                        <a href="{{ route('guru.rekap_absensi.index', array_filter([
+                            'bulan' => $filter['bulan'] ?? null,
+                            'tahun_ajaran_id' => $filter['tahun_ajaran_id'] ?? null,
+                            'status' => $filter['status'] ?? null,
+                        ])) }}"
+                            class="guru-attendance-search-reset">Reset</a>
+                    @endif
+                </form>
+            </div>
+        </div>
         <div class="guru-table-scroll"><table class="guru-attendance-table">
             <thead><tr><th>No</th><th>Tanggal</th><th>Status Kehadiran</th><th>Keterangan</th></tr></thead>
             <tbody>
                 @foreach ($riwayat as $catatan)
-                    <tr class="[&>td]:px-4 [&>td]:py-3">
+                    @php
+                        $teksCari = mb_strtolower(implode(' ', [
+                            $catatan->tanggal->format('d-m-Y'),
+                            $catatan->tanggal->format('d/m/Y'),
+                            $catatan->tanggal->format('Y-m-d'),
+                            $catatan->status->label(),
+                            $catatan->status->value,
+                            $catatan->keterangan ?? '',
+                        ]));
+                    @endphp
+                    <tr class="[&>td]:px-4 [&>td]:py-3" data-guru-attendance-row data-search="{{ $teksCari }}">
                         <td>{{ $loop->iteration }}</td>
                         <td>{{ $catatan->tanggal->format('d-m-Y') }}</td>
                         <td><span class="attendance-status {{ $catatan->status->value }}">{{ $catatan->status->label() }}</span></td>
@@ -52,8 +92,6 @@
                 @endforeach
             </tbody>
         </table></div>
-        @if ($riwayat->isEmpty())
-            <div class="guru-attendance-empty"><strong>Belum Ada Catatan Kehadiran untuk Periode Terpilih</strong><p>Catatan presensi yang sesuai akan ditampilkan di sini ketika tersedia.</p></div>
-        @endif
+        <div class="guru-attendance-empty" data-guru-attendance-empty @if ($riwayat->isNotEmpty()) hidden @endif><strong>Belum Ada Catatan Kehadiran untuk Periode Terpilih</strong><p>Catatan presensi yang sesuai akan ditampilkan di sini ketika tersedia.</p></div>
     </section>
 @endsection

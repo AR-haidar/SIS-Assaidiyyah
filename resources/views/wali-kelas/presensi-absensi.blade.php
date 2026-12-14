@@ -104,6 +104,14 @@
                     </svg>
                     Dashboard
                 </a>
+                <a href="{{ route('wali_kelas.profil.index') }}" class="sidebar-nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" /><path d="M4 20a8 8 0 0 1 16 0" />
+                    </svg>
+                    Profil
+                </a>
                 <a href="{{ url('/wali-kelas/data-siswa') }}" class="sidebar-nav-item">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"

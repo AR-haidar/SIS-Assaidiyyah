@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Berkas;
+use App\Models\MisiSekolah;
 use App\Models\Sekolah;
+use App\Services\BerkasService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class SekolahController extends Controller
 {
     public function showKepala(): View
     {
         return view('kepala-sekolah.data-sekolah', [
-            'sekolah' => Sekolah::query()->first(),
+            'sekolah' => Sekolah::query()->with('skBerkas')->first(),
+            'misiSekolah' => MisiSekolah::query()->orderBy('urutan')->orderBy('id')->get(),
         ]);
     }
 
@@ -28,6 +33,16 @@ class SekolahController extends Controller
         return view('operator.data-sekolah', [
             'sekolah' => Sekolah::query()->first(),
         ]);
+    }
+
+    public function skBerkasKepala(Request $request, BerkasService $berkasService): Response
+    {
+        $sekolah = Sekolah::query()->with('skBerkas')->first();
+        $berkas = $sekolah?->skBerkas;
+
+        abort_unless($berkas instanceof Berkas, 404);
+
+        return $berkasService->respons($berkas, $request);
     }
 
     public function updateOperator(Request $request): RedirectResponse

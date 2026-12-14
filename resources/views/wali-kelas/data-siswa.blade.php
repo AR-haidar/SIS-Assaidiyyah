@@ -1,8 +1,8 @@
 @php
     $waliNama = $waliNama ?? auth()->user()?->nama_tampil ?? '—';
-    $waliNip = $waliNip ?? ($pegawai->nip ?? ($pegawai->nuptk ?? '-'));
-    $rombelLabel = $rombelLabel ?? ($rombel->nama ?? 'Kelas -');
-    $tahunAjaranLabel = $tahunAjaranLabel ?? ($tahunAjaran->nama ?? 'Semester Ganjil');
+    $waliNip = $waliNip ?? ($pegawai?->nip ?? ($pegawai?->nuptk ?? '-'));
+    $rombelLabel = $rombelLabel ?? ($rombel?->nama ?? 'Kelas -');
+    $tahunAjaranLabel = $tahunAjaranLabel ?? ($tahunAjaran?->kode ?? ($tahunAjaran?->nama ?? 'Semester Ganjil'));
     $daftarSiswa = $daftarSiswa ?? collect();
     $statistik = $statistik ?? [
         'total' => $daftarSiswa->count(),
@@ -115,6 +115,14 @@
                         <rect x="14" y="14" width="7" height="7" rx="1" />
                     </svg>
                     Dashboard
+                </a>
+                <a href="{{ route('wali_kelas.profil.index') }}" class="sidebar-nav-item">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" /><path d="M4 20a8 8 0 0 1 16 0" />
+                    </svg>
+                    Profil
                 </a>
                 <a href="{{ $indexUrl }}" class="sidebar-nav-item active" aria-current="page">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"

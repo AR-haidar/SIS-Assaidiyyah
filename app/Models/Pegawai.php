@@ -44,7 +44,7 @@ class Pegawai extends Model
 
     protected $casts = [
         'tanggal_lahir' => 'date',
-        'jenis_kelamis' => JenisKelamin::class,
+        'jenis_kelamin' => JenisKelamin::class,
     ];
 
     public function pengguna(): BelongsTo

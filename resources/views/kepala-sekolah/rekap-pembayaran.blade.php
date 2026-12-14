@@ -12,27 +12,81 @@
             'tunggakan' => null,
             'per_kategori' => [],
         ];
-        $perKategori = $ringkasan['per_kategori'] ?? [];
+        $kategori = $ringkasan['kategori'] ?? [];
+        $filter = $filter ?? ['tahun_ajaran_id' => '', 'rombel_id' => '', 'status' => ''];
         $urlIndex = route('kepala.rekap_pembayaran.index');
         $urlPdf = \Illuminate\Support\Facades\Route::has('kepala.rekap-pembayaran.pdf')
-            ? route('kepala.rekap-pembayaran.pdf', request()->query())
-            : url('/kepala-sekolah/rekap-pembayaran/pdf');
+            ? route('kepala.rekap-pembayaran.pdf', array_filter($filter))
+            : url()->query('/kepala-sekolah/rekap-pembayaran/pdf', array_filter($filter));
+        $rupiah = fn ($nilai) => $nilai === null ? 'Rp -' : 'Rp ' . number_format($nilai, 0, ',', '.');
     @endphp
-    <header class="ks-page-heading ks-heading-with-action">
-        <div>
-            <h1>Rekapitulasi Pembayaran MI Assaidiyyah</h1>
-            <p>Rekap seluruh kategori tagihan siswa</p>
-        </div>
-        <a href="{{ $urlPdf }}" class="ks-outline-button">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-            </svg>
-            Cetak Rekap Finansial (PDF)
-        </a>
+    <style>
+        .kepala-sekolah-page .ks-payments-page .ks-payment-kpis--summary {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .kepala-sekolah-page .ks-payments-page .ks-payment-kpis--categories {
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+        }
+        .ks-payments-page .ks-payment-kpis article { min-width: 0; overflow-wrap: anywhere; }
+        .ks-payments-page .ks-payment-kpis--summary article,
+        .ks-payments-page .ks-payment-kpis--categories article { display: flex; flex-direction: column; gap: 8px; }
+        .ks-payments-page .ks-payment-kpis article > :first-child { margin-bottom: auto; }
+        .ks-payments-page .ks-category-amounts { margin: 0; font-variant-numeric: tabular-nums; }
+        .ks-payments-page .ks-category-amounts > div { display: flex; justify-content: space-between; gap: 8px; }
+        .ks-payments-page .ks-category-amounts dd { margin: 0; text-align: right; font-weight: 600; }
+        .ks-payments-page .ks-category-progress { width: 100%; height: 8px; accent-color: #173b66; }
+        .kepala-sekolah-page .ks-payments-page .ks-status { border: 1px solid transparent; }
+        .kepala-sekolah-page .ks-payments-page .ks-status--positive { background: #e6f6ec; color: #166534; }
+        .kepala-sekolah-page .ks-payments-page .ks-status--warning { background: #fef4e2; color: #92400e; }
+        .kepala-sekolah-page .ks-payments-page .ks-status--neutral { background: #eef2f7; color: #526a84; }
+        .ks-payments-page .ks-data-table :is(th, td) {
+            text-align: center;
+            vertical-align: middle;
+            font-variant-numeric: tabular-nums;
+        }
+        @media (max-width: 700px) {
+            .kepala-sekolah-page .ks-payments-page .ks-payment-kpis--summary { grid-template-columns: 1fr; }
+        }
+    </style>
+    <header class="ks-page-heading">
+        <h1>Rekapitulasi Pembayaran MI Assaidiyyah</h1>
+        <p>Rekap seluruh kategori tagihan siswa</p>
     </header>
+
+    <section class="ks-payment-kpis ks-payment-kpis--summary" aria-label="Ringkasan pembayaran">
+        <article>
+            <span>TARGET PAGU ANGGARAN</span>
+            <strong>{{ $rupiah($ringkasan['target'] ?? null) }}</strong>
+        </article>
+        <article>
+            <span>REALISASI TERKUMPUL</span>
+            <strong>{{ $rupiah($ringkasan['realisasi'] ?? null) }}</strong>
+        </article>
+        <article>
+            <span>TOTAL TUNGGAKAN</span>
+            <strong>{{ $rupiah($ringkasan['tunggakan'] ?? null) }}</strong>
+        </article>
+    </section>
+
+    <section class="ks-payment-kpis ks-payment-kpis--categories" aria-label="Realisasi per kategori tagihan">
+        @forelse ($kategori as $labelKat => $nilaiKat)
+            <article>
+                <span>{{ $labelKat }}</span>
+                <dl class="ks-category-amounts">
+                    <div><dt>Target</dt><dd>{{ $rupiah($nilaiKat['target']) }}</dd></div>
+                    <div><dt>Realisasi</dt><dd>{{ $rupiah($nilaiKat['realisasi']) }}</dd></div>
+                </dl>
+                <progress class="ks-category-progress" max="100" value="{{ min(100, (float) $nilaiKat['rasio']) }}"
+                    aria-label="Progres {{ $labelKat }} {{ number_format((float) $nilaiKat['rasio'], 1) }}%"></progress>
+                <small>{{ number_format((float) $nilaiKat['rasio'], 1) }}% terealisasi</small>
+            </article>
+        @empty
+            <article>
+                <span>Kategori Tagihan</span>
+                <strong>Rp -</strong>
+            </article>
+        @endforelse
+    </section>
 
     <form method="GET" action="{{ $urlIndex }}" class="ks-panel ks-payment-filters">
         <label>
@@ -50,7 +104,7 @@
             <select name="tahun_ajaran_id" aria-label="Periode akademik">
                 <option value="">Pilih periode</option>
                 @foreach ($daftarTahunAjaran as $ta)
-                    <option value="{{ $ta->id }}" @selected((string) request('tahun_ajaran_id') === (string) $ta->id)>{{ $ta->kode }}</option>
+                    <option value="{{ $ta->id }}" @selected((string) $filter['tahun_ajaran_id'] === (string) $ta->id)>{{ $ta->kode }}</option>
                 @endforeach
             </select>
         </label>
@@ -67,7 +121,7 @@
             <select name="rombel_id" aria-label="Tingkat">
                 <option value="">Semua Tingkat</option>
                 @foreach ($daftarRombel as $rombel)
-                    <option value="{{ $rombel->id }}" @selected((string) request('rombel_id') === (string) $rombel->id)>{{ $rombel->nama }}</option>
+                    <option value="{{ $rombel->id }}" @selected((string) $filter['rombel_id'] === (string) $rombel->id)>{{ $rombel->nama }}</option>
                 @endforeach
             </select>
         </label>
@@ -83,8 +137,8 @@
             </span>
             <select name="status" aria-label="Status pembayaran">
                 <option value="">Semua Status</option>
-                <option value="lunas" @selected(request('status') === 'lunas')>Lunas</option>
-                <option value="belum_lunas" @selected(request('status') === 'belum_lunas')>Belum Lunas</option>
+                <option value="lunas" @selected($filter['status'] === 'lunas')>Lunas</option>
+                <option value="belum_lunas" @selected($filter['status'] === 'belum_lunas')>Belum Lunas</option>
             </select>
         </label>
         <button class="ks-filter-button" type="submit">
@@ -97,34 +151,21 @@
         <a href="{{ $urlIndex }}" class="ks-outline-button">Reset</a>
     </form>
 
-    <section class="ks-payment-kpis">
-        <article>
-            <span>TARGET PAGU ANGGARAN</span>
-            <strong>{{ isset($ringkasan['target']) ? 'Rp ' . number_format((float) $ringkasan['target'], 0, ',', '.') : 'Rp -' }}</strong>
-        </article>
-        <article>
-            <span>TOTAL TUNGGAKAN</span>
-            <strong>{{ isset($ringkasan['tunggakan']) ? 'Rp ' . number_format((float) $ringkasan['tunggakan'], 0, ',', '.') : 'Rp -' }}</strong>
-        </article>
-    </section>
-
-    <section class="ks-payment-kpis ks-payment-kpis--categories">
-        @foreach (['Infaq', 'Uang Buku', 'Wisata', 'Seragam', 'Tagihan Lainnya'] as $labelKat)
-            @php $nominalKat = $perKategori[$labelKat] ?? null; @endphp
-            <article>
-                <span>{{ $labelKat }}</span>
-                <strong>{{ isset($nominalKat) ? 'Rp ' . number_format((float) $nominalKat, 0, ',', '.') : 'Rp -' }}</strong>
-            </article>
-        @endforeach
-    </section>
-
     <section class="ks-panel ks-payment-table-card">
         <div class="ks-payment-table-heading">
             <div>
                 <strong>Rincian Kolektivitas per Kelas</strong>
-                <span>{{ $daftarTahunAjaran->firstWhere('id', request('tahun_ajaran_id'))?->kode ?? ($daftarTahunAjaran->firstWhere('aktif', true)?->kode ?? 'Periode Akademik') }}</span>
+                <span>{{ $tahunAjaran?->kode ?? 'Periode Akademik' }}</span>
             </div>
-            <small><i class="ks-sync-dot"></i> Sinkronisasi EMIS: Siap Diproses</small>
+            <a href="{{ $urlPdf }}" class="ks-primary-button ks-export-button" target="_blank" rel="noopener">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Export PDF
+            </a>
         </div>
         <div class="ks-table-scroll">
             <table class="ks-data-table">
@@ -153,6 +194,7 @@
                                 : $baris->tunggakan ?? max(0, (float) $target - (float) $realisasi);
                             $rasio = is_array($baris) ? $baris['rasio'] ?? 0 : $baris->rasio ?? 0;
                             $statusLabel = is_array($baris) ? $baris['status'] ?? '—' : $baris->status ?? '—';
+                            $statusLunas = $statusLabel === 'Tercapai';
                         @endphp
                         <tr>
                             <td>{{ $nomor }}</td>
@@ -162,7 +204,7 @@
                             <td>Rp {{ number_format((float) $realisasi, 0, ',', '.') }}</td>
                             <td>Rp {{ number_format((float) $tunggakan, 0, ',', '.') }}</td>
                             <td>{{ number_format((float) $rasio, 1) }}%</td>
-                            <td><span class="ks-status {{ match ($statusLabel) { 'Tercapai' => 'ks-status--positive', 'Berjalan' => 'ks-status--warning', default => 'ks-status--neutral' } }}">{{ $statusLabel }}</span></td>
+                            <td><span class="ks-status {{ $statusLunas ? 'ks-status--positive' : 'ks-status--warning' }}">{{ $statusLunas ? 'Lunas' : 'Belum Lunas' }}</span></td>
                         </tr>
                     @empty
                         <tr>

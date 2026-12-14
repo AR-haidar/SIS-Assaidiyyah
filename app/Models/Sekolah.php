@@ -29,6 +29,19 @@ class Sekolah extends Model
         'email',
         'foto_gedung_berkas_id',
         'target_kehadiran_pegawai',
+        'npsn',
+        'nsm',
+        'status_sekolah',
+        'akreditasi',
+        'yayasan',
+        'nomor_sk_operasional',
+        'sk_berkas_id',
+        'kelurahan',
+        'kecamatan',
+        'kota_kabupaten',
+        'provinsi',
+        'kode_pos',
+        'website',
     ];
 
     protected $casts = [
@@ -38,5 +51,10 @@ class Sekolah extends Model
     public function fotoGedung(): BelongsTo
     {
         return $this->belongsTo(Berkas::class, 'foto_gedung_berkas_id');
+    }
+
+    public function skBerkas(): BelongsTo
+    {
+        return $this->belongsTo(Berkas::class, 'sk_berkas_id');
     }
 }

@@ -22,6 +22,18 @@
                 <rect x="14" y="14" width="7" height="7" rx="1" />
             </svg>Dashboard
         </a>
+        @if ($menuPeran === 'kepala')
+            <a href="{{ route('kepala.profil.index') }}"
+                class="sidebar-nav-item {{ request()->routeIs('kepala.profil.index') ? 'active' : '' }}"
+                @if (request()->routeIs('kepala.profil.index')) aria-current="page" @endif>
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20a8 8 0 0 1 16 0" />
+                </svg>Profil
+            </a>
+        @endif
         <a href="{{ route($menuPeran . '.rekap_absensi.index') }}"
             class="sidebar-nav-item {{ request()->routeIs($menuPeran . '.rekap_absensi.index') ? 'active' : '' }}"
             @if (request()->routeIs($menuPeran . '.rekap_absensi.index')) aria-current="page" @endif>
@@ -70,7 +82,7 @@
             </svg>Pengumuman
         </a>
     </nav>
-    <div class="sidebar-footer">
+    <div class="sidebar-footer ks-logout">
         <x-sidebar-logout />
     </div>
 </aside>

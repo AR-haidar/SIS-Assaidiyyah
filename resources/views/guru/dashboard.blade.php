@@ -109,18 +109,68 @@
         ])
 
         @if ($daftarPengumuman->isNotEmpty())
-            <div class="shared-announcement-list">
-                @foreach ($daftarPengumuman as $item)
-                    <article class="shared-announcement-item">
-                        <div>
-                            <small>{{ $item->kategori?->nama ?? ($item->kategori_nama ?? 'Informasi Umum') }} &bull;
-                                {{ !empty($item->tanggal_terbit) ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : '-' }}</small>
-                            <h3>{{ $item->judul }}</h3>
-                            <p>{{ \Illuminate\Support\Str::limit(strip_tags((string) ($item->isi ?? '')), 180) }}</p>
-                        </div>
-                    </article>
-                @endforeach
+            <div class="guru-table-scroll">
+                <table class="guru-attendance-table guru-announcement-table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Judul Pengumuman</th>
+                            <th>Kategori</th>
+                            <th>Tanggal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($daftarPengumuman as $item)
+                            @php
+                                $detailId = 'guru-announcement-detail-'.$item->id;
+                                $kategoriLabel = $item->kategori?->label ?? ($item->kategori?->nama ?? 'Informasi Umum');
+                                $tanggalTerbit = !empty($item->tanggal_terbit)
+                                    ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y')
+                                    : '-';
+                            @endphp
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
+                                <td><strong>{{ $item->judul }}</strong></td>
+                                <td>{{ $kategoriLabel }}</td>
+                                <td>{{ $tanggalTerbit }}</td>
+                                <td>
+                                    <button type="button" class="guru-announcement-detail-button"
+                                        data-announcement-detail="{{ $detailId }}" aria-haspopup="dialog"
+                                        aria-label="Lihat detail pengumuman {{ $item->judul }}">
+                                        Lihat Detail
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
+
+            @foreach ($daftarPengumuman as $item)
+                @php
+                    $detailId = 'guru-announcement-detail-'.$item->id;
+                    $kategoriLabel = $item->kategori?->label ?? ($item->kategori?->nama ?? 'Informasi Umum');
+                    $tanggalTerbit = !empty($item->tanggal_terbit)
+                        ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y')
+                        : '-';
+                @endphp
+                <dialog id="{{ $detailId }}" class="guru-announcement-dialog"
+                    aria-labelledby="{{ $detailId }}-title">
+                    <div class="guru-announcement-dialog__header">
+                        <div>
+                            <span class="guru-announcement-dialog__meta">{{ $kategoriLabel }} &bull; {{ $tanggalTerbit }}</span>
+                            <h2 id="{{ $detailId }}-title">{{ $item->judul }}</h2>
+                        </div>
+                        <form method="dialog">
+                            <button type="submit" class="guru-announcement-dialog__close">Tutup</button>
+                        </form>
+                    </div>
+                    <div class="guru-announcement-dialog__body">
+                        {!! nl2br(e(strip_tags((string) ($item->isi ?? 'Tidak ada deskripsi.')))) !!}
+                    </div>
+                </dialog>
+            @endforeach
         @endif
 
         <div class="shared-announcement-empty" @if ($daftarPengumuman->isNotEmpty()) hidden @endif>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Keuangan;
 
 use App\Enums\StatusVerifikasi;
 use App\Http\Controllers\Controller;
+use App\Models\JenisTagihan;
 use App\Models\Rombel;
 use App\Models\TahunAjaran;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -15,19 +16,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RekapPembayaranKepalaController extends Controller
 {
-    /** Label kartu di Blade; nama jenis tagihan lain dijumlahkan ke "Tagihan Lainnya". */
-    private const KATEGORI_TETAP = ['Infaq', 'Uang Buku', 'Wisata', 'Seragam'];
-
     public function index(Request $request): View
     {
         $data = $this->susun($request);
 
-        return view('kepala-sekolah.rekap-pembayaran', [
-            'daftarTahunAjaran' => $data['daftarTahunAjaran'],
-            'daftarRombel' => $data['daftarRombel'],
-            'rincianKelas' => $data['rincianKelas'],
-            'ringkasan' => $data['ringkasan'],
-        ]);
+        return view('kepala-sekolah.rekap-pembayaran', $data);
     }
 
     public function pdf(Request $request): Response
@@ -39,7 +32,7 @@ class RekapPembayaranKepalaController extends Controller
             'tahunAjaran' => $data['tahunAjaran'],
             'rincianKelas' => $data['rincianKelas'],
             'ringkasan' => $data['ringkasan'],
-            'statusFilter' => (string) $request->query('status', ''),
+            'statusFilter' => $data['filter']['status'],
             'dicetakPada' => now(),
         ])->setPaper('a4', 'landscape')->stream("rekap-pembayaran-{$kode}.pdf");
     }
@@ -66,12 +59,9 @@ class RekapPembayaranKepalaController extends Controller
                 ->get()
             : collect();
 
-        $rombelId = $request->integer('rombel_id');
-        $rombelDipakai = $daftarRombel->contains('id', $rombelId)
-            ? $daftarRombel->where('id', $rombelId)->values()
-            : $daftarRombel;
+        $rombelId = $daftarRombel->firstWhere('id', $request->integer('rombel_id'))?->getKey();
+        $rombelDipakai = $rombelId === null ? $daftarRombel : $daftarRombel->where('id', $rombelId);
 
-        // Satu query agregat untuk semua rombel: target dan realisasi (pembayaran disetujui).
         $agregat = ($tahun && $rombelDipakai->isNotEmpty())
             ? DB::table('siswa_rombel as sr')
                 ->join('siswa as s', 's.id', '=', 'sr.siswa_id')
@@ -81,24 +71,25 @@ class RekapPembayaranKepalaController extends Controller
                     ->whereNull('t.dihapus_pada'))
                 ->whereIn('sr.rombel_id', $rombelDipakai->pluck('id')->all())
                 ->whereNull('s.dihapus_pada')
-                ->groupBy('sr.rombel_id')
+                ->groupBy('sr.rombel_id', 't.jenis_tagihan_id')
                 ->selectRaw(
-                    'sr.rombel_id, SUM(t.nominal) AS target, '
+                    'sr.rombel_id, t.jenis_tagihan_id, SUM(t.nominal) AS target, '
                     .'SUM(CASE WHEN EXISTS (SELECT 1 FROM pembayaran p WHERE p.tagihan_id = t.id '
                     .'AND p.status_verifikasi = ? AND p.dihapus_pada IS NULL) THEN t.nominal ELSE 0 END) AS realisasi',
                     [StatusVerifikasi::Disetujui->value],
                 )
                 ->get()
-                ->keyBy('rombel_id')
+                ->groupBy('rombel_id')
             : collect();
 
-        $status = (string) $request->query('status', '');
+        $status = $request->query('status');
+        $status = in_array($status, ['lunas', 'belum_lunas'], true) ? $status : '';
 
         $rincianKelas = $rombelDipakai
             ->map(function (Rombel $rombel) use ($agregat): array {
-                $baris = $agregat->get($rombel->getKey());
-                $target = (float) ($baris->target ?? 0);
-                $realisasi = (float) ($baris->realisasi ?? 0);
+                $baris = $agregat->get($rombel->getKey(), collect());
+                $target = (float) $baris->sum('target');
+                $realisasi = (float) $baris->sum('realisasi');
                 $tunggakan = max(0.0, round($target - $realisasi, 2));
 
                 return [
@@ -117,6 +108,7 @@ class RekapPembayaranKepalaController extends Controller
             ->values();
 
         $totalTarget = (float) $rincianKelas->sum('target');
+        $totalRealisasi = (float) $rincianKelas->sum('realisasi');
         $totalTunggakan = (float) $rincianKelas->sum('tunggakan');
 
         return [
@@ -124,43 +116,39 @@ class RekapPembayaranKepalaController extends Controller
             'daftarTahunAjaran' => $daftarTahunAjaran,
             'daftarRombel' => $daftarRombel,
             'rincianKelas' => $rincianKelas,
+            'filter' => [
+                'tahun_ajaran_id' => $tahun?->getKey(),
+                'rombel_id' => $rombelId ?? '',
+                'status' => $status,
+            ],
             'ringkasan' => [
                 'target' => $totalTarget > 0 ? $totalTarget : null,
+                'realisasi' => $totalTarget > 0 ? $totalRealisasi : null,
                 'tunggakan' => $totalTarget > 0 ? $totalTunggakan : null,
-                'per_kategori' => $this->perKategori($rincianKelas->pluck('rombel_id')->all(), $tahun?->getKey()),
+                ...$this->perKategori($agregat->only($rincianKelas->pluck('rombel_id')->all())->collapse()),
             ],
         ];
     }
 
-    /**
-     * Total nominal tagihan per kategori, mengikuti label tetap di Blade.
-     *
-     * @param  list<int>  $rombelIds
-     * @return array<string, float>
-     */
-    private function perKategori(array $rombelIds, ?int $tahunId): array
+    private function perKategori(Collection $agregat): array
     {
-        $perJenis = ($rombelIds === [] || $tahunId === null)
-            ? collect()
-            : DB::table('siswa_rombel as sr')
-                ->join('siswa as s', 's.id', '=', 'sr.siswa_id')
-                ->join('tagihan as t', fn ($j) => $j
-                    ->on('t.siswa_id', '=', 'sr.siswa_id')
-                    ->where('t.tahun_ajaran_id', $tahunId)
-                    ->whereNull('t.dihapus_pada'))
-                ->join('jenis_tagihan as j', 'j.id', '=', 't.jenis_tagihan_id')
-                ->whereIn('sr.rombel_id', $rombelIds)
-                ->whereNull('s.dihapus_pada')
-                ->groupBy('j.nama')
-                ->selectRaw('j.nama, SUM(t.nominal) AS total')
-                ->pluck('total', 'nama');
-
-        $hasil = [];
-        foreach (self::KATEGORI_TETAP as $nama) {
-            $hasil[$nama] = (float) ($perJenis[$nama] ?? 0);
+        $aktif = JenisTagihan::query()->where('aktif', true)->orderBy('nama')->pluck('nama', 'id');
+        $kelompok = $agregat->groupBy(fn ($baris) => $aktif->get($baris->jenis_tagihan_id, 'Tagihan Lainnya'));
+        $kategori = [];
+        foreach ($aktif->values()->merge($kelompok->keys())->unique()->whenEmpty(fn () => collect(['Tagihan Lainnya'])) as $nama) {
+            $baris = $kelompok->get($nama, collect());
+            $target = (float) $baris->sum('target');
+            $realisasi = (float) $baris->sum('realisasi');
+            $kategori[$nama] = [
+                'target' => $target,
+                'realisasi' => $realisasi,
+                'rasio' => $target > 0 ? round($realisasi / $target * 100, 1) : 0.0,
+            ];
         }
-        $hasil['Tagihan Lainnya'] = (float) $perJenis->except(self::KATEGORI_TETAP)->sum();
 
-        return $hasil;
+        return [
+            'per_kategori' => array_map(fn (array $nilai): float => $nilai['target'], $kategori),
+            'kategori' => $kategori,
+        ];
     }
 }

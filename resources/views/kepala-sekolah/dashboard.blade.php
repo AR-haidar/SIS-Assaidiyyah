@@ -6,7 +6,8 @@
         $ringkasan = $ringkasan ?? [];
         $rekapPresensi = $rekapPresensi ?? [];
         $keuangan = $keuangan ?? [];
-        $rekapPerTingkat = $rekapPerTingkat ?? collect();
+        $rekapPerKelas = $rekapPerKelas ?? collect();
+        $trenPresensi = $trenPresensi ?? collect();
         $daftarPengumuman = $daftarPengumuman ?? collect();
         $daftarBulan = $daftarBulan ?? [
             1 => 'Januari',
@@ -78,13 +79,44 @@
                         </label>
                     </form>
                 </div>
-                <div class="ks-attendance-chart" role="img" aria-label="Grafik rekap presensi harian">
-                    <div class="ks-chart-caption">Grafik<br>Harian</div>
-                    <div class="ks-chart-lines"><i></i><i></i><i></i><i></i></div>
-                    <div class="ks-chart-weeks"><span>Minggu 1</span><span>Minggu 2</span><span>Minggu 3</span><span>Minggu
-                            4</span></div>
+                <div class="ks-chart-series-legend" aria-hidden="true">
+                    <span><i class="ks-series-dot ks-series-dot--siswa"></i>Siswa</span>
+                    <span><i class="ks-series-dot ks-series-dot--pendidik"></i>Pendidik</span>
                 </div>
-                <div class="ks-attendance-legend">
+                <p class="ks-chart-caption">Perbandingan harian kehadiran <b class="is-siswa">siswa</b> dan <b class="is-pendidik">pendidik</b> (%)</p>
+                <div class="ks-attendance-chart" role="group" aria-label="Grafik persentase kehadiran harian siswa dan pendidik">
+                    <div class="ks-chart-lines"><i></i><i></i><i></i><i></i><i></i></div>
+                    <div class="ks-chart-bars">
+                        @forelse ($trenPresensi as $titik)
+                            @php
+                                $nilaiSiswa = $titik['siswa'] ?? null;
+                                $nilaiPendidik = $titik['pendidik'] ?? null;
+                                $tooltipSiswa = 'Siswa · '.$titik['label'].' · '.($nilaiSiswa === null ? 'belum ada data' : number_format((float) $nilaiSiswa, 1, ',', '.').'%');
+                                $tooltipPendidik = 'Pendidik · '.$titik['label'].' · '.($nilaiPendidik === null ? 'belum ada data' : number_format((float) $nilaiPendidik, 1, ',', '.').'%');
+                            @endphp
+                            <div class="ks-chart-day">
+                                <div class="ks-chart-columns">
+                                    <i class="ks-chart-bar ks-chart-bar--siswa {{ $nilaiSiswa === null ? 'is-empty' : '' }}"
+                                        style="height: {{ $nilaiSiswa === null ? 0 : max(2, min(100, (float) $nilaiSiswa)) }}%;"
+                                        data-tooltip="{{ $tooltipSiswa }}" aria-label="{{ $tooltipSiswa }}" role="img"
+                                        @if ($nilaiSiswa !== null) tabindex="0" @endif></i>
+                                    <i class="ks-chart-bar ks-chart-bar--pendidik {{ $nilaiPendidik === null ? 'is-empty' : '' }}"
+                                        style="height: {{ $nilaiPendidik === null ? 0 : max(2, min(100, (float) $nilaiPendidik)) }}%;"
+                                        data-tooltip="{{ $tooltipPendidik }}" aria-label="{{ $tooltipPendidik }}" role="img"
+                                        @if ($nilaiPendidik !== null) tabindex="0" @endif></i>
+                                </div>
+                                <span>{{ $titik['label'] }}</span>
+                            </div>
+                        @empty
+                            <div class="ks-chart-empty">Belum ada data presensi untuk periode ini.</div>
+                        @endforelse
+                    </div>
+                </div>
+                <div class="ks-attendance-status-heading">
+                    <strong>Status Kehadiran Siswa</strong>
+                    <span>Komposisi periode terpilih</span>
+                </div>
+                <div class="ks-attendance-legend" aria-label="Komposisi status kehadiran siswa">
                     <span><i class="ks-dot hadir"></i>Hadir
                         (H)<b>{{ isset($rekapPresensi['hadir_persen']) ? number_format((float) $rekapPresensi['hadir_persen'], 1) . ' %' : '- %' }}</b></span>
                     <span><i class="ks-dot izin"></i>Izin
@@ -99,78 +131,169 @@
             <section class="ks-panel ks-finance-summary-panel">
                 <h2>Rekapitulasi Keuangan</h2>
                 <div class="ks-budget-progress">
-                    <div>
-                        <span>Target RAPBM:
-                            <b>{{ isset($keuangan['target']) ? 'Rp ' . number_format((float) $keuangan['target'], 0, ',', '.') : 'Rp -' }}</b></span>
-                        <span>Realisasi Kas:
-                            <b>{{ isset($keuangan['realisasi']) ? 'Rp ' . number_format((float) $keuangan['realisasi'], 0, ',', '.') : 'Rp -' }}</b></span>
+                    <div class="ks-finance-metrics">
+                        <span>
+                            <small>Target RAPBM</small>
+                            <b>{{ isset($keuangan['target']) ? 'Rp ' . number_format((float) $keuangan['target'], 0, ',', '.') : 'Rp -' }}</b>
+                        </span>
+                        <span>
+                            <small>Realisasi Kas</small>
+                            <b>{{ isset($keuangan['realisasi']) ? 'Rp ' . number_format((float) $keuangan['realisasi'], 0, ',', '.') : 'Rp -' }}</b>
+                        </span>
+                        <span>
+                            <small>Sisa Defisit</small>
+                            <b>{{ isset($keuangan['defisit']) ? 'Rp ' . number_format((float) $keuangan['defisit'], 0, ',', '.') : 'Rp -' }}</b>
+                        </span>
                     </div>
-                    <div class="ks-progress-track"><i style="width: {{ $progressKeuangan }}%;"></i></div>
-                    <div>
-                        <span>Progress Pengumpulan:
-                            {{ isset($keuangan['persentase']) ? number_format((float) $keuangan['persentase'], 1) . ' %' : '- %' }}</span>
-                        <span>Sisa Defisit:
-                            {{ isset($keuangan['defisit']) ? 'Rp ' . number_format((float) $keuangan['defisit'], 0, ',', '.') : 'Rp -' }}</span>
+                    <div class="ks-progress-heading">
+                        <span>Progress Pengumpulan</span>
+                        <b>{{ isset($keuangan['persentase']) ? number_format((float) $keuangan['persentase'], 1) . '%' : '-%' }}</b>
+                    </div>
+                    <div class="ks-progress-track" role="progressbar" aria-label="Progress pengumpulan pembayaran"
+                        aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progressKeuangan }}">
+                        <i style="width: {{ $progressKeuangan }}%;"></i>
                     </div>
                 </div>
                 <div class="ks-mini-table-wrap">
                     <table class="ks-mini-table">
                         <thead>
                             <tr>
-                                <th>Tingkat Kelas</th>
-                                <th>Total Santri</th>
+                                <th>Kelas</th>
+                                <th>Santri</th>
                                 <th>Tercapai</th>
-                                <th>Persentase</th>
+                                <th>Rasio</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @if ($rekapPerTingkat->isNotEmpty())
-                                @foreach ($rekapPerTingkat as $baris)
-                                    @php
-                                        $tingkat = is_array($baris) ? $baris['tingkat'] ?? '-' : $baris->tingkat ?? '-';
-                                        $totalSantri = is_array($baris)
-                                            ? $baris['total_santri'] ?? 0
-                                            : $baris->total_santri ?? 0;
-                                        $tercapai = is_array($baris) ? $baris['tercapai'] ?? 0 : $baris->tercapai ?? 0;
-                                        $persen = is_array($baris)
-                                            ? $baris['persentase'] ?? 0
-                                            : $baris->persentase ?? 0;
-                                    @endphp
-                                    <tr>
-                                        <td>Kelas {{ $tingkat }}</td>
-                                        <td>{{ $totalSantri }}</td>
-                                        <td>Rp {{ number_format((float) $tercapai, 0, ',', '.') }}</td>
-                                        <td>{{ number_format((float) $persen, 1) }} %</td>
-                                    </tr>
-                                @endforeach
-                            @else
-                                @foreach (['I', 'II', 'III', 'IV', 'V', 'VI'] as $kelas)
-                                    <tr>
-                                        <td>Kelas {{ $kelas }}</td>
-                                        <td>-</td>
-                                        <td>Rp -</td>
-                                        <td>- %</td>
-                                    </tr>
-                                @endforeach
-                            @endif
+                            @forelse ($rekapPerKelas as $baris)
+                                @php
+                                    $persenKelas = min(100, max(0, (float) ($baris['persentase'] ?? 0)));
+                                @endphp
+                                <tr>
+                                    <td>Kelas {{ $baris['kelas'] ?? '-' }}</td>
+                                    <td>{{ $baris['total_santri'] ?? 0 }}</td>
+                                    <td>Rp {{ number_format((float) ($baris['tercapai'] ?? 0), 0, ',', '.') }}</td>
+                                    <td>
+                                        <div class="ks-mini-progress" title="{{ number_format((float) ($baris['persentase'] ?? 0), 1) }}%">
+                                            <i style="width: {{ $persenKelas }}%;"></i>
+                                        </div>
+                                        <span class="ks-mini-progress-label">{{ number_format((float) ($baris['persentase'] ?? 0), 1) }}%</span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="ks-table-empty">Belum ada data keuangan kelas.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
+                        @if ($rekapPerKelas->isNotEmpty())
+                            <tfoot>
+                                <tr>
+                                    <th>Total</th>
+                                    <th>{{ $rekapPerKelas->sum('total_santri') }}</th>
+                                    <th>Rp {{ number_format((float) $rekapPerKelas->sum('tercapai'), 0, ',', '.') }}</th>
+                                    <th>{{ number_format((float) ($keuangan['persentase'] ?? 0), 1) }}%</th>
+                                </tr>
+                            </tfoot>
+                        @endif
                     </table>
                 </div>
             </section>
         </div>
 
         <section class="ks-panel ks-announcement-summary">
-            <div class="ks-panel-heading"><h2>Pengumuman</h2><a href="{{ $pengumumanIndexUrl }}">Lihat Semua</a></div>
+            <div class="ks-panel-heading">
+                <div>
+                    <h2>Pengumuman</h2>
+                    <p>{{ $daftarPengumuman->count() }} pengumuman terbit untuk seluruh warga madrasah.</p>
+                </div>
+                <a href="{{ $pengumumanIndexUrl }}">Lihat Semua</a>
+            </div>
 
             @if ($daftarPengumuman->isNotEmpty())
                 <div class="ks-announcement-list">
                     @foreach ($daftarPengumuman as $item)
-                        <article>
-                            <strong>{{ $item->judul }}</strong>
-                            <small>{{ !empty($item->tanggal_terbit) ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : '-' }}
-                                &bull;
-                                <span class="ks-status {{ match ($item->status?->value ?? 'terbit') { 'terbit' => 'ks-status--positive', 'draft' => 'ks-status--warning', default => 'ks-status--neutral' } }}">{{ $item->status?->label() ?? ucfirst((string) ($item->status ?? 'Terbit')) }}</span></small>
+                        @php
+                            $detailId = 'ks-announcement-detail-'.$item->id;
+                            $tanggalTerbit = !empty($item->tanggal_terbit)
+                                ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y')
+                                : '-';
+                            $kategoriLabel = $item->kategori?->label ?? ($item->kategori?->nama ?? 'Informasi Umum');
+                            $labelSasaran = $item->sasaran
+                                ->map(function ($sasaran) {
+                                    $jenis = $sasaran->jenis_sasaran?->value ?? $sasaran->jenis_sasaran;
+                                    return match ($jenis) {
+                                        'publik' => 'Semua warga',
+                                        'peran' => $sasaran->peran?->nama ?? 'Peran tertentu',
+                                        'rombel' => $sasaran->rombel?->nama ?? 'Rombel tertentu',
+                                        default => null,
+                                    };
+                                })
+                                ->filter()
+                                ->unique()
+                                ->take(3)
+                                ->implode(', ');
+                            $ringkasan = \Illuminate\Support\Str::limit(strip_tags((string) ($item->isi ?? '')), 130);
+                        @endphp
+                        <article class="ks-dashboard-announcement">
+                            <div class="ks-dashboard-announcement__body">
+                                <div class="ks-dashboard-announcement__meta">
+                                    <span class="ks-status ks-announcement-category">{{ $kategoriLabel }}</span>
+                                    @if ($item->disematkan)
+                                        <span class="ks-pin-badge">Disematkan</span>
+                                    @endif
+                                    <span>{{ $tanggalTerbit }}</span>
+                                </div>
+                                <strong>{{ $item->judul }}</strong>
+                                <p>{{ $ringkasan !== '' ? $ringkasan : 'Tidak ada deskripsi.' }}</p>
+                                <div class="ks-dashboard-announcement__footer">
+                                    <span>{{ $labelSasaran !== '' ? $labelSasaran : 'Semua warga' }}</span>
+                                    @if ($item->lampiran->isNotEmpty())
+                                        <span>{{ $item->lampiran->count() }} lampiran</span>
+                                    @endif
+                                </div>
+                            </div>
+                            <button type="button" class="ks-secondary-button" data-announcement-detail="{{ $detailId }}"
+                                aria-haspopup="dialog" aria-label="Lihat detail pengumuman {{ $item->judul }}">
+                                Lihat Detail
+                            </button>
                         </article>
+
+                        <dialog id="{{ $detailId }}" class="guru-announcement-dialog ks-announcement-dialog"
+                            aria-labelledby="{{ $detailId }}-title">
+                            <div class="guru-announcement-dialog__header">
+                                <div>
+                                    <span class="guru-announcement-dialog__meta">{{ $kategoriLabel }} &bull;
+                                        {{ $tanggalTerbit }}</span>
+                                    <h2 id="{{ $detailId }}-title">{{ $item->judul }}</h2>
+                                </div>
+                                <form method="dialog">
+                                    <button type="submit" class="guru-announcement-dialog__close">Tutup</button>
+                                </form>
+                            </div>
+                            <div class="guru-announcement-dialog__body">
+                                {!! nl2br(e(strip_tags((string) ($item->isi ?? 'Tidak ada deskripsi.')))) !!}
+                                @if ($item->nomor_surat)
+                                    <p class="ks-announcement-dialog__extra">Nomor surat: {{ $item->nomor_surat }}</p>
+                                @endif
+                                @if ($item->tayang_selesai)
+                                    <p class="ks-announcement-dialog__extra">Tayang hingga:
+                                        {{ \Illuminate\Support\Carbon::parse($item->tayang_selesai)->translatedFormat('d M Y') }}
+                                    </p>
+                                @endif
+                                @if ($item->lampiran->isNotEmpty())
+                                    <div class="ks-announcement-dialog__attachments">
+                                        <strong>Lampiran</strong>
+                                        @foreach ($item->lampiran as $lampiran)
+                                            <a href="{{ route('kepala.pengumuman.lampiran', ['pengumuman' => $item, 'berkas' => $lampiran]) }}"
+                                                target="_blank" rel="noopener">
+                                                {{ $lampiran->nama_asli ?? $lampiran->nama ?? 'Berkas lampiran' }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        </dialog>
                     @endforeach
                 </div>
             @else
