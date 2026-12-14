@@ -4,21 +4,22 @@
     @php
         $tagihan = $pembayaran->tagihan;
         $siswa = $tagihan?->siswa;
-        $rombelAktif = $siswa?->keanggotaanRombel?->sortByDesc('id')->first()?->rombel;
+        $rombelAktif = $siswa?->rombel->firstWhere('tahun_ajaran_id', $tagihan?->tahun_ajaran_id);
         $statusValue = $pembayaran->status_verifikasi?->value;
         $berkas = $pembayaran->buktiBerkas;
         $adalahGambar = $berkas && str_starts_with((string) $berkas->mime, 'image/');
     @endphp
-    <section class="w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <section class="keuangan-content space-y-5">
+        @include('keuangan.partials.back-link', [
+            'href' => route('keuangan.pembayaran.index', request()->only(['q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page'])).'#daftar-pembayaran',
+            'label' => 'Kembali ke Pembayaran Siswa',
+        ])
+
         <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="space-y-1">
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Detail Pembayaran</h1>
                 <p class="text-sm text-slate-600">Peninjauan bukti transaksi dan penetapan status pembayaran</p>
             </div>
-            <a href="{{ route('keuangan.tagihan.index') }}"
-                class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition w-full sm:w-auto">
-                &larr; Kembali ke Daftar
-            </a>
         </header>
 
 
@@ -34,8 +35,8 @@
             </div>
         @endif
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
+            <div class="min-w-0 xl:col-span-2 space-y-4 sm:space-y-6">
                 <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
                     <header class="border-b border-slate-100 pb-3">
                         <h2 class="text-base font-bold text-slate-900">Informasi Siswa</h2>
@@ -151,7 +152,7 @@
                         </span>
                     </header>
 
-                    @if ($berkas)
+                    @if ($buktiTersedia)
                         @if ($adalahGambar)
                             <div class="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-2 text-center">
                                 <img src="{{ route('keuangan.pembayaran.bukti', $pembayaran) }}" alt="Bukti pembayaran"
@@ -179,9 +180,9 @@
                     @else
                         <div
                             class="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center space-y-1">
-                            <strong class="block text-sm font-semibold text-slate-700">Tidak ada lampiran bukti</strong>
-                            <span class="block text-xs text-slate-500">Pembayaran dicatat tanpa unggahan berkas
-                                digital</span>
+                            <strong class="block text-sm font-semibold text-slate-700">
+                                {{ $berkas ? 'Bukti pembayaran tidak tersedia' : 'Tidak ada lampiran bukti' }}
+                            </strong>
                         </div>
                     @endif
                 </section>
@@ -192,6 +193,7 @@
                         <p class="text-xs text-slate-500">Otorisasi transaksi kas keuangan</p>
                     </header>
 
+                    @if ($statusValue === 'menunggu')
                     <form method="POST" action="{{ route('keuangan.pembayaran.verifikasi', $pembayaran) }}"
                         class="space-y-3" data-confirm-action="verify-payment">
                         @csrf
@@ -203,7 +205,7 @@
                                 class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                         </label>
                         <button type="submit"
-                            class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition">
+                            class="action-button action-button--primary w-full">
                             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" aria-hidden="true">
@@ -226,7 +228,7 @@
                                     class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600/20">{{ old('alasan_penolakan', $pembayaran->alasan_penolakan) }}</textarea>
                             </label>
                             <button type="submit"
-                                class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-100 transition">
+                                class="action-button action-button--danger w-full">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -237,6 +239,9 @@
                             </button>
                         </form>
                     </div>
+                    @else
+                        <p class="text-sm text-slate-600">Pembayaran sudah diproses dengan status {{ $pembayaran->status_verifikasi?->label() ?? '—' }}.</p>
+                    @endif
                 </section>
             </aside>
         </div>

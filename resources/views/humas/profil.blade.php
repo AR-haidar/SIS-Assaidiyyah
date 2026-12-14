@@ -7,8 +7,8 @@
         $urlDashboard = \Illuminate\Support\Facades\Route::has('humas.dashboard')
             ? route('humas.dashboard')
             : url('/humas/dashboard');
-        $formAction = \Illuminate\Support\Facades\Route::has('humas.profil.update')
-            ? route('humas.profil.update')
+        $formAction = \Illuminate\Support\Facades\Route::has('humas.profil-sekolah.update')
+            ? route('humas.profil-sekolah.update')
             : url('/humas/profil');
         $misiTersimpan = $daftarMisi
             ->map(
@@ -522,117 +522,11 @@
             </div>
 
             <footer class="hm-actions-bar">
-                <button type="submit" name="status" value="draft" class="hm-btn-draft" data-profile-save="Draft">Simpan
+                <button type="submit" name="status" value="draft" class="hm-btn-draft" data-profile-save="Draft" data-confirm-action="draft">Simpan
                     Draft</button>
                 <button type="submit" name="status" value="terbit" class="hm-btn-publish"
-                    data-profile-save="Published">Publikasikan ke Landing Page</button>
+                    data-profile-save="Published" data-confirm-action="publish">Publikasikan ke Landing Page</button>
             </footer>
         </form>
     </section>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const visionInput = document.getElementById('profileVision');
-            const visionCount = document.querySelector('[data-vision-count]');
-            const visionPreview = document.querySelector('[data-vision-preview]');
-            const visionPreviewText = document.querySelector('[data-vision-preview-text]');
-            const missionList = document.querySelector('[data-mission-list]');
-            const addMissionBtn = document.querySelector('[data-mission-add]');
-
-            if (visionInput) {
-                visionInput.addEventListener('input', function() {
-                    const val = this.value;
-                    if (visionCount) {
-                        visionCount.textContent = String(val.length);
-                    }
-                    if (visionPreview && visionPreviewText) {
-                        const trimmed = val.trim();
-                        visionPreviewText.textContent = trimmed;
-                        visionPreview.hidden = trimmed === '';
-                    }
-                });
-            }
-
-            function refreshMissionNumbers() {
-                if (!missionList) return;
-                const items = Array.from(missionList.querySelectorAll('.hm-mission-item'));
-                items.forEach(function(li, index) {
-                    const numBadge = li.querySelector('.hm-mission-num');
-                    const input = li.querySelector('input[name="misi[]"]');
-                    if (numBadge) numBadge.textContent = String(index + 1);
-                    if (input) input.placeholder = 'Butir misi ke-' + (index + 1);
-                });
-            }
-
-            function createMissionItem(value) {
-                const li = document.createElement('li');
-                li.className = 'hm-mission-item';
-                li.innerHTML =
-                    '<span class="hm-mission-num">1</span>' +
-                    '<input type="text" name="misi[]" value="" placeholder="Butir misi">' +
-                    '<div class="hm-mission-controls">' +
-                    '<button type="button" data-mission-up title="Geser ke atas" aria-label="Geser ke atas">&uarr;</button>' +
-                    '<button type="button" data-mission-down title="Geser ke bawah" aria-label="Geser ke bawah">&darr;</button>' +
-                    '<button type="button" class="hm-btn-remove-misi" data-mission-remove title="Hapus butir" aria-label="Hapus butir">&times;</button>' +
-                    '</div>';
-                const input = li.querySelector('input');
-                if (input) input.value = value || '';
-                return li;
-            }
-
-            if (addMissionBtn && missionList) {
-                addMissionBtn.addEventListener('click', function() {
-                    const item = createMissionItem('');
-                    missionList.appendChild(item);
-                    refreshMissionNumbers();
-                    const input = item.querySelector('input');
-                    if (input) input.focus();
-                });
-            }
-
-            if (missionList) {
-                missionList.addEventListener('click', function(e) {
-                    const target = e.target;
-                    if (!(target instanceof HTMLElement)) return;
-                    const item = target.closest('.hm-mission-item');
-                    if (!item) return;
-
-                    if (target.matches('[data-mission-up]') && item.previousElementSibling) {
-                        missionList.insertBefore(item, item.previousElementSibling);
-                        refreshMissionNumbers();
-                    } else if (target.matches('[data-mission-down]') && item.nextElementSibling) {
-                        missionList.insertBefore(item.nextElementSibling, item);
-                        refreshMissionNumbers();
-                    } else if (target.matches('[data-mission-remove]')) {
-                        const input = item.querySelector('input[name="misi[]"]');
-                        const nilaiTeks = input ? input.value.trim() : '';
-                        const items = Array.from(missionList.querySelectorAll('.hm-mission-item'));
-                        const nomorUrut = items.indexOf(item) + 1;
-
-                        if (nilaiTeks !== '') {
-                            const pesanKonfirmasi =
-                                'Yakin ingin menghapus butir misi ke-' +
-                                nomorUrut +
-                                ' ("' +
-                                nilaiTeks +
-                                '")?';
-                            if (!confirm(pesanKonfirmasi)) {
-                                return;
-                            }
-                        }
-
-                        if (items.length <= 1) {
-                            if (input) {
-                                input.value = '';
-                                input.focus();
-                            }
-                        } else {
-                            item.remove();
-                            refreshMissionNumbers();
-                        }
-                    }
-                });
-            }
-        });
-    </script>
 @endsection

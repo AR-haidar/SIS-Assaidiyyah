@@ -1,34 +1,23 @@
 @php
     $siswa = $siswa ?? null;
-    $nisn = $siswa->nisn ?? '-';
-    $rombelAktif = $siswa?->keanggotaanRombel?->first()?->rombel;
-    $semesterLabel =
-        $semesterLabel ??
-        ($rombelAktif?->tahunAjaran?->kode ?? ($rombelAktif?->tahunAjaran?->nama ?? 'Semester Ganjil'));
+    $namaLengkap = $siswa->nama_lengkap ?? (auth()->user()?->nama_lengkap ?? (auth()->user()?->nama ?? 'Siswa'));
+    $nisn = $siswa?->nisn ?? auth()->user()?->siswa?->nisn ?? '-';
+    $keanggotaan = $siswa?->keanggotaanRombel;
+    $rombelAktif = ($keanggotaan?->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
+        ?? $keanggotaan?->first())?->rombel;
+    $semesterLabel = $semesterLabel ?? $rombelAktif?->tahunAjaran?->kode ?? '—';
 
-    $ringkasanTagihan = $ringkasanTagihan ?? [];
-    $jumlahTagihanBelumLunas = (int) ($ringkasanTagihan['jumlah_belum_lunas'] ?? 0);
-
-    $tagihanUrl = \Illuminate\Support\Facades\Route::has('siswa.tagihan.index')
-        ? route('siswa.tagihan.index')
-        : url('/siswa/tagihan-spp');
 @endphp
 
 <style>
-    :root {
-        --siswa-topbar-height: 60px;
+    .siswa-student-page .siswa-topbar .topbar-user-info .topbar-user-nip {
+        display: block !important;
     }
 
-    body {
-        padding-top: var(--siswa-topbar-height);
-    }
-
-    .siswa-topbar {
-        position: fixed;
+    .siswa-student-page .siswa-topbar {
+        position: sticky;
         top: 0;
-        left: 0;
-        right: 0;
-        z-index: 40;
+        z-index: 52;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -49,6 +38,24 @@
         gap: 10px;
         min-width: 0;
         z-index: 1;
+    }
+
+    .siswa-topbar .sidebar-toggle-btn {
+        display: none;
+    }
+
+    .siswa-topbar .sidebar-toggle-btn:focus-visible {
+        outline: 2px solid #206bc7;
+        outline-offset: 2px;
+    }
+
+    .siswa-topbar .sidebar-toggle-btn .siswa-menu-close,
+    .siswa-topbar .sidebar-toggle-btn[aria-expanded="true"] .siswa-menu-open {
+        display: none;
+    }
+
+    .siswa-topbar .sidebar-toggle-btn[aria-expanded="true"] .siswa-menu-close {
+        display: block;
     }
 
     .siswa-topbar .topbar-brand-wrap {
@@ -89,6 +96,18 @@
         white-space: nowrap;
     }
 
+    @media (width < 1024px) {
+        .siswa-student-page .siswa-topbar {
+            padding-inline: 16px;
+        }
+
+        .siswa-student-page .siswa-topbar .sidebar-toggle-btn {
+            display: inline-flex;
+            width: 44px;
+            height: 44px;
+        }
+    }
+
     @media (max-width: 900px) {
         .siswa-topbar .topbar-system-name {
             display: none;
@@ -96,48 +115,74 @@
     }
 
     @media (max-width: 640px) {
-        .siswa-topbar {
-            padding-left: 12px;
-            padding-right: 12px;
+        .siswa-student-page .siswa-topbar {
+            padding-inline: var(--portal-gutter);
             gap: 8px;
         }
 
-        .siswa-topbar .topbar-school-name,
-        .siswa-topbar .topbar-system-name,
+        .siswa-topbar :is(.topbar-left, .topbar-right) {
+            gap: 8px;
+        }
+
         .siswa-topbar .topbar-semester-box,
-        .siswa-topbar .topbar-user-info,
         .siswa-topbar .topbar-divider {
             display: none;
         }
 
-        .siswa-topbar .topbar-brand-wrap {
-            position: static;
+        .siswa-topbar .topbar-logo-slot {
+            width: 48px;
+        }
+
+        .siswa-student-page .siswa-topbar .topbar-right {
+            flex: 1 1 0;
+            justify-content: flex-end;
+        }
+
+        .siswa-student-page .siswa-topbar .topbar-user-info {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .siswa-topbar .topbar-user-info > span {
+            max-width: 100%;
+        }
+
+        .siswa-topbar .topbar-avatar-box {
+            flex: 0 0 34px;
+            height: 34px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .siswa-topbar .topbar-brand-text {
+            display: none;
         }
 
         .siswa-topbar .topbar-logo-slot {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 2;
+            width: 42px;
         }
     }
 </style>
 
 <header class="siswa-topbar">
     <div class="topbar-left">
-        <button type="button" class="sidebar-toggle-btn" id="sidebarToggle" title="Buka/Tutup Sidebar"
-            aria-label="Buka atau tutup sidebar" aria-controls="siswaSidebar" aria-expanded="false">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        <button type="button" class="sidebar-toggle-btn" id="sidebarToggle" title="Buka menu siswa"
+            aria-label="Buka menu siswa" aria-controls="siswaSidebar" aria-expanded="false">
+            <svg class="siswa-menu-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                 aria-hidden="true">
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="12" x2="21" y2="12" />
                 <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
+            <svg class="siswa-menu-close" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
         </button>
 
-        <a href="{{ url('/') }}" class="topbar-brand-wrap">
+        <a href="{{ url('/') }}" class="topbar-brand-wrap" aria-label="Beranda MI Assaidiyyah">
             <div class="topbar-logo-slot" title="Logo MI Assa'idiyyah">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -168,19 +213,9 @@
         <div class="topbar-divider"></div>
 
         <div class="topbar-user-info">
-            <span class="topbar-user-role">Siswa</span>
-            <span class="topbar-user-nip">NISN. {{ $nisn }}</span>
+            <span class="topbar-user-role" title="{{ $namaLengkap }}">{{ $namaLengkap }}</span>
+            <span class="topbar-user-nip" title="NISN {{ $nisn }}">NISN. {{ $nisn }}</span>
         </div>
-
-        <a class="student-bell" href="{{ $tagihanUrl }}" aria-label="Notifikasi tagihan">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                aria-hidden="true">
-                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M10 21h4" />
-            </svg>
-            <b data-bill-count>{{ $jumlahTagihanBelumLunas }}</b>
-        </a>
 
         <div class="topbar-avatar-box" title="Profil Saya">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"

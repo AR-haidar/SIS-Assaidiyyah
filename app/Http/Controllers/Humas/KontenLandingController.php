@@ -667,7 +667,7 @@ class KontenLandingController extends Controller
             : 'Visi & misi berhasil dipublikasikan ke landing page.';
 
         return redirect()
-            ->route('humas.profil.edit')
+            ->route('humas.profil-sekolah.edit')
             ->with('status', $pesan);
     }
 
@@ -915,8 +915,8 @@ class KontenLandingController extends Controller
                 'judul' => $sekolah->visi,
                 'status' => 'Published',
                 'diubah_pada' => $sekolah->diubah_pada ?? $sekolah->dibuat_pada,
-                'tautan' => Route::has('humas.profil.edit')
-                    ? route('humas.profil.edit')
+                'tautan' => Route::has('humas.profil-sekolah.edit')
+                    ? route('humas.profil-sekolah.edit')
                     : url('/humas/profil'),
             ]);
         }

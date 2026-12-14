@@ -51,27 +51,6 @@
             color: #64748b;
         }
 
-        .hm-prestasi-form-page .hm-btn-back {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            min-height: 38px;
-            padding: 0 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #334155;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .hm-prestasi-form-page .hm-btn-back:hover {
-            background: #f8fafc;
-            color: #0f172a;
-        }
-
         .hm-prestasi-form-page .hm-alert-error {
             padding: 12px 16px;
             border-radius: 12px;
@@ -374,12 +353,16 @@
     </style>
 
     <section class="hm-prestasi-form-page">
+        @include('humas.partials.back-link', [
+            'href' => $urlIndex,
+            'label' => 'Kembali ke Prestasi Siswa',
+        ])
+
         <header class="hm-form-top">
             <div>
                 <h1>{{ $isEdit ? 'Edit Prestasi Siswa' : 'Tambah Prestasi Siswa' }}</h1>
                 <p>Formulir publikasi katalog capaian kejuaraan ke Landing Page madrasah.</p>
             </div>
-            <a href="{{ $urlIndex }}" class="hm-btn-back">&larr; Kembali ke Daftar</a>
         </header>
 
         @if ($errors->any())
@@ -518,8 +501,8 @@
 
                 <div class="hm-actions">
                     <a href="{{ $urlIndex }}" class="hm-btn-cancel">{{ $isEdit ? 'Batal Edit' : 'Batal' }}</a>
-                    <button type="button" class="hm-btn-draft" id="btn-prestasi-draft">Simpan Draf</button>
-                    <button type="submit" class="hm-btn-publish" id="btn-prestasi-publish">
+                    <button type="submit" class="hm-btn-draft" id="btn-prestasi-draft" data-confirm-action="draft">Simpan Draf</button>
+                    <button type="submit" class="hm-btn-publish" id="btn-prestasi-publish" data-confirm-action="publish">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 19V5" />
@@ -585,18 +568,15 @@
                     if (draftRadio) {
                         draftRadio.checked = true;
                     }
-                    if (typeof form.requestSubmit === 'function') {
-                        form.requestSubmit();
-                    } else {
-                        form.submit();
-                    }
                 });
             }
 
             if (form && btnPublish && aktifHidden) {
                 btnPublish.addEventListener('click', function() {
                     const selectedRadio = form.querySelector('input[name="status_pilihan"]:checked');
-                    if (selectedRadio && selectedRadio.value === '-1') {
+                    const arsipkan = selectedRadio?.value === '-1';
+                    btnPublish.dataset.confirmAction = arsipkan ? 'content-archive' : 'publish';
+                    if (arsipkan) {
                         aktifHidden.value = '-1';
                     } else {
                         aktifHidden.value = '1';

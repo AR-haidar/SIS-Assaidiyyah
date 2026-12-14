@@ -123,7 +123,9 @@ if (region) {
     }
 
     create.addEventListener('click', () => edit(null, create));
-    region.querySelector('[data-announcement-cancel]').addEventListener('click', closeEditor);
+    editor.querySelectorAll('[data-announcement-cancel]').forEach(button => {
+        button.addEventListener('click', closeEditor);
+    });
     editor.addEventListener('submit', async event => {
         event.preventDefault();
         const data = Object.fromEntries(new FormData(editor));

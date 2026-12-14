@@ -17,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -53,7 +54,7 @@ class PembayaranController extends Controller
     public function show(Pembayaran $pembayaran): View
     {
         $pembayaran->loadMissing([
-            'tagihan.siswa.keanggotaanRombel.rombel',
+            'tagihan.siswa.rombel',
             'tagihan.jenisTagihan',
             'tagihan.tahunAjaran',
             'metodePembayaran',
@@ -61,8 +62,12 @@ class PembayaranController extends Controller
             'verifikator',
         ]);
 
+        $bukti = $pembayaran->buktiBerkas;
+
         return view('keuangan.detail-pembayaran', [
             'pembayaran' => $pembayaran,
+            'buktiTersedia' => $bukti !== null
+                && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->exists($bukti->path),
             'opsiStatusVerifikasi' => StatusVerifikasi::opsi(),
         ]);
     }

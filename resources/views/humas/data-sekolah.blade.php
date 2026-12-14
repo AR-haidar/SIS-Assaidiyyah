@@ -3,6 +3,12 @@
 @section('page-class', 'ks-school-page')
 @section('content')
     @php $sekolah = $sekolah ?? null; @endphp
+
+    @include('humas.partials.back-link', [
+        'href' => route('humas.dashboard'),
+        'label' => 'Kembali ke Dashboard Humas',
+    ])
+
     <header class="ks-page-heading">
         <h1>Data Pokok &amp; Profil MI Assaidiyyah</h1>
         <p>Informasi kelembagaan resmi, perizinan operasional, dan parameter akreditasi MI Assaidiyyah.</p>

@@ -4,16 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Enums\StatusPengumuman;
 use App\Http\Requests\Pengumuman\SimpanPengumumanRequest;
+use App\Models\Berkas;
 use App\Models\Pengumuman;
 use App\Models\Peran;
 use App\Models\Referensi;
 use App\Models\Rombel;
+use App\Services\BerkasService;
 use App\Support\LogAktivitas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class PengumumanController extends Controller
 {
@@ -25,6 +29,7 @@ class PengumumanController extends Controller
         $kategoriFilter = trim((string) $request->query('kategori_id', $request->query('kategori', $request->query('category', ''))));
 
         $daftarPengumuman = Pengumuman::query()->with('kategori')
+            ->when($prefix === 'keuangan', fn ($query) => $query->withCount('lampiran'))
             ->when($statusFilter !== '' && $statusFilter !== 'all' && $statusFilter !== 'published', function ($q) use ($statusFilter): void {
                 $q->where('status', $statusFilter);
             })
@@ -128,7 +133,7 @@ class PengumumanController extends Controller
             'opsiStatus' => StatusPengumuman::opsi(),
             'daftarKategori' => Referensi::query()->kelompok('kategori_pengumuman')
                 ->orderBy('label')->get(),
-            'daftarRombel' => Rombel::query()->orderBy('tingkat')->orderBy('nama')->get(),
+            'daftarRombel' => Rombel::query()->with('tahunAjaran')->orderBy('tingkat')->orderBy('nama')->get(),
             'sasaranTersimpan' => [],
         ]);
     }
@@ -141,7 +146,8 @@ class PengumumanController extends Controller
         $kategoriInput = $data['kategori_id'] ?? ($data['kategori'] ?? null);
         $kategoriId = $this->selesaikanKategoriId($kategoriInput, null);
 
-        $pengumuman = Pengumuman::query()->create([
+        $pengumuman = new Pengumuman;
+        $this->simpanNaskah($pengumuman, [
             'judul' => $data['judul'],
             'kategori_id' => $kategoriId,
             'nomor_surat' => $data['nomor_surat'] ?? null,
@@ -153,9 +159,7 @@ class PengumumanController extends Controller
                 : ($data['tanggal_terbit'] ?? null),
             'tayang_selesai' => $data['tayang_selesai'] ?? null,
             'dibuat_oleh' => $request->user()?->getKey(),
-        ]);
-
-        $this->simpanSasaranPengumuman($pengumuman, $data['sasaran_daftar'] ?? []);
+        ], $data['sasaran_daftar'], $this->prefixPeran($request) === 'keuangan' ? $request->file('lampiran') : null);
 
         LogAktivitas::catat(
             modul: 'pengumuman',
@@ -172,6 +176,10 @@ class PengumumanController extends Controller
     public function edit(Request $request, Pengumuman $pengumuman): View
     {
         $prefix = $this->prefixPeran($request);
+        if ($prefix === 'keuangan') {
+            $pengumuman->load('lampiran');
+        }
+
         $viewName = match ($prefix) {
             'keuangan' => 'keuangan.tambah-pengumuman',
             'kepala' => 'kepala-sekolah.tambah-pengumuman',
@@ -183,7 +191,7 @@ class PengumumanController extends Controller
             'opsiStatus' => StatusPengumuman::opsi(),
             'daftarKategori' => Referensi::query()->kelompok('kategori_pengumuman')
                 ->orderBy('label')->get(),
-            'daftarRombel' => Rombel::query()->orderBy('tingkat')->orderBy('nama')->get(),
+            'daftarRombel' => Rombel::query()->with('tahunAjaran')->orderBy('tingkat')->orderBy('nama')->get(),
             'sasaranTersimpan' => $this->ambilSasaranPengumuman($pengumuman),
         ]);
     }
@@ -200,7 +208,7 @@ class PengumumanController extends Controller
             $pengumuman->kategori_id !== null ? (int) $pengumuman->kategori_id : null,
         );
 
-        $pengumuman->update([
+        $this->simpanNaskah($pengumuman, [
             'judul' => $data['judul'],
             'kategori_id' => $kategoriId,
             'nomor_surat' => $data['nomor_surat'] ?? $pengumuman->nomor_surat,
@@ -211,9 +219,7 @@ class PengumumanController extends Controller
                 : (bool) ($pengumuman->disematkan ?? false),
             'tanggal_terbit' => $data['tanggal_terbit'] ?? $pengumuman->tanggal_terbit,
             'tayang_selesai' => $data['tayang_selesai'] ?? $pengumuman->tayang_selesai,
-        ]);
-
-        $this->simpanSasaranPengumuman($pengumuman, $data['sasaran_daftar'] ?? []);
+        ], $data['sasaran_daftar'], $prefix === 'keuangan' ? $request->file('lampiran') : null);
 
         LogAktivitas::catat(
             modul: 'pengumuman',
@@ -292,6 +298,39 @@ class PengumumanController extends Controller
         return redirect()
             ->route(Route::has($routeIndex) ? $routeIndex : 'operator.pengumuman.index')
             ->with('status', "{$jumlah} pengumuman berhasil dihapus.");
+    }
+
+    public function unduhLampiran(
+        Request $request,
+        Pengumuman $pengumuman,
+        Berkas $berkas,
+        BerkasService $penyimpanan,
+    ): Response {
+        abort_unless($pengumuman->lampiran()->whereKey($berkas->getKey())->exists(), 404);
+
+        return $penyimpanan->respons($berkas, $request, unduh: true);
+    }
+
+    private function simpanNaskah(Pengumuman $pengumuman, array $atribut, array $sasaran, ?UploadedFile $file): void
+    {
+        $penyimpanan = app(BerkasService::class);
+        $lampiran = $file ? $penyimpanan->simpan($file, 'pengumuman/lampiran') : null;
+
+        try {
+            DB::transaction(function () use ($pengumuman, $atribut, $sasaran, $lampiran): void {
+                $pengumuman->fill($atribut)->save();
+                $this->simpanSasaranPengumuman($pengumuman, $sasaran);
+                if ($lampiran) {
+                    $pengumuman->lampiran()->attach($lampiran);
+                }
+            });
+        } catch (\Throwable $exception) {
+            if ($lampiran) {
+                $penyimpanan->hapus($lampiran);
+            }
+
+            throw $exception;
+        }
     }
 
     private function selesaikanKategoriId(mixed $kategoriInput, ?int $fallbackId = null): ?int

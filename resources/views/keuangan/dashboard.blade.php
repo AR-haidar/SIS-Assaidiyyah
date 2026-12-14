@@ -5,7 +5,7 @@
         $statistik = $statistik ?? [];
         $pembayaranMenunggu = $pembayaranMenunggu ?? collect();
         $daftarJenisTagihan = $daftarJenisTagihan ?? collect();
-        $jenisTerpilih = (string) request('jenis', '');
+        $jenisTerpilih = $jenisTerpilih ?? '';
 
         $dashboardUrl = \Illuminate\Support\Facades\Route::has('keuangan.dashboard')
             ? route('keuangan.dashboard')
@@ -13,9 +13,10 @@
         $tambahTagihanUrl = \Illuminate\Support\Facades\Route::has('keuangan.tagihan.create')
             ? route('keuangan.tagihan.create')
             : url('/keuangan/tagihan/tambah');
-        $pembayaranIndexUrl = \Illuminate\Support\Facades\Route::has('keuangan.pembayaran.index')
-            ? route('keuangan.pembayaran.index')
-            : url('/keuangan/pembayaran-siswa');
+        $pembayaranIndexUrl = route('keuangan.pembayaran.index', array_filter([
+            'status' => 'menunggu',
+            'jenis_tagihan_id' => $jenisTerpilih,
+        ]));
     @endphp
     <section class="keuangan-dashboard">
         <header class="keuangan-dashboard-heading">
@@ -54,14 +55,14 @@
                     <h2>Pembayaran Menunggu Verifikasi</h2>
                     <p>Daftar pengajuan pembayaran santri yang membutuhkan konfirmasi petugas keuangan.</p>
                 </div>
-                <a href="{{ $pembayaranIndexUrl }}">Lihat Semua Pembayaran <span aria-hidden="true">&rarr;</span></a>
+                <a href="{{ $pembayaranIndexUrl }}">Lihat Antrean Verifikasi <span aria-hidden="true">&rarr;</span></a>
             </header>
 
             <div class="keuangan-quick-filters">
                 <form method="GET" action="{{ $dashboardUrl }}" class="keuangan-filter-pills">
                     <span>Filter Cepat:</span>
                     <button type="submit" name="jenis" value=""
-                        class="{{ $jenisTerpilih === '' ? 'selected' : '' }}">Semua Tingkat</button>
+                        class="{{ $jenisTerpilih === '' ? 'selected' : '' }}">Semua Jenis</button>
                     @if ($daftarJenisTagihan->isNotEmpty())
                         @foreach ($daftarJenisTagihan as $jenis)
                             @php
@@ -70,11 +71,6 @@
                             @endphp
                             <button type="submit" name="jenis" value="{{ $jenisVal }}"
                                 class="{{ $jenisTerpilih === (string) $jenisVal ? 'selected' : '' }}">{{ $jenisLbl }}</button>
-                        @endforeach
-                    @else
-                        @foreach (['Infaq', 'Uang Buku', 'Wisata', 'Seragam', 'Lainnya'] as $kategoriDefault)
-                            <button type="submit" name="jenis" value="{{ $kategoriDefault }}"
-                                class="{{ $jenisTerpilih === $kategoriDefault ? 'selected' : '' }}">{{ $kategoriDefault }}</button>
                         @endforeach
                     @endif
                 </form>
@@ -85,11 +81,11 @@
                         <path d="M20 7v5h-5M4 17v-5h5" />
                         <path d="M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3" />
                     </svg>
-                    Sinkronisasi otomatis aktif
+                    Data dari sistem pembayaran
                 </span>
             </div>
 
-            <div class="keuangan-table-scroll">
+            <div class="keuangan-table-scroll" role="region" aria-label="Antrean verifikasi pembayaran" tabindex="0">
                 <table>
                     <thead>
                         <tr>

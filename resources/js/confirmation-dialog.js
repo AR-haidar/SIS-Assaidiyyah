@@ -14,6 +14,10 @@ const actions = {
     book: ['Simpan Data Buku?', 'Informasi buku dan kategori akan diperbarui pada katalog Perpustakaan Digital.', 'Simpan Buku', 'book'],
     category: ['Simpan Kategori Buku?', 'Kategori ini akan tersedia untuk pengelompokan buku pada katalog.', 'Simpan Kategori', 'book'],
     'category-delete': ['Hapus Kategori Buku?', 'Kategori akan dihapus dari daftar jika sudah tidak digunakan oleh buku.', 'Hapus Kategori', 'delete', 'danger'],
+    'content-archive': ['Arsipkan Konten?', 'Konten yang dipilih akan disembunyikan dari halaman publik.', 'Arsipkan', 'draft'],
+    'content-draft': ['Jadikan Draf?', 'Konten yang dipilih akan disimpan sebagai draf.', 'Jadikan Draf', 'draft'],
+    'remove-banner': ['Hapus Banner Utama?', 'Banner akan dihapus saat perubahan disimpan.', 'Hapus Banner', 'delete', 'danger'],
+    'remove-mission': ['Hapus Butir Misi?', 'Butir misi akan dihapus saat perubahan disimpan.', 'Hapus Butir', 'delete', 'danger'],
     'content-delete': ['Hapus Konten Landing Page?', 'Konten yang dihapus akan langsung hilang dari tampilan halaman publik sekolah.', 'Hapus Konten', 'delete', 'danger'],
     'local-delete': ['Hapus Konten?', 'Konten akan dihapus dari pratinjau di browser ini.', 'Hapus Konten', 'delete', 'danger'],
     'local-publish': ['Publikasikan Konten?', 'Perubahan akan disimpan sebagai pratinjau pada browser ini.', 'Publikasikan', 'publish'],
@@ -76,8 +80,9 @@ function prepareDialog(title, message, label, icon, tone = 'primary') {
     return dialog;
 }
 
-export function confirmAction(action) {
-    return openDialog(prepareDialog(...(actions[action] ?? actions.save)));
+export function confirmAction(action, message) {
+    const [title, defaultMessage, label, icon, tone] = actions[action] ?? actions.save;
+    return openDialog(prepareDialog(title, message ?? defaultMessage, label, icon, tone));
 }
 
 export async function requestText(title, value = '') {
@@ -139,7 +144,8 @@ document.addEventListener('submit', async (event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
     const fallback = method === 'DELETE' ? 'delete' : ['PUT', 'PATCH'].includes(method) ? 'update' : 'save';
-    const confirmed = await (customDialog ? openDialog(customDialog) : confirmAction(action ?? fallback));
+    const message = submitter?.dataset.confirmMessage ?? form.dataset.confirmMessage;
+    const confirmed = await (customDialog ? openDialog(customDialog) : confirmAction(action ?? fallback, message));
     if (!confirmed || !form.isConnected || (submitter && submitter.form !== form)) return;
     if (!form.dispatchEvent(new CustomEvent('confirmation:accepted', { cancelable: true }))) return;
 

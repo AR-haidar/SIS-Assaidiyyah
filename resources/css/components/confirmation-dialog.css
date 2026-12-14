@@ -16,13 +16,15 @@
     overflow: auto;
 }
 
-.confirmation-dialog--danger {
+.confirmation-dialog--danger,
+.confirmation-dialog--compact[data-tone="danger"] {
     --dialog-accent: #dc2626;
     --dialog-hover: #b91c1c;
     --dialog-icon-background: #fef2f2;
 }
 
-.confirmation-dialog--warning {
+.confirmation-dialog--warning,
+.confirmation-dialog--compact[data-tone="warning"] {
     --dialog-icon-background: #fff7e6;
     --dialog-icon-color: #a65d07;
 }
@@ -116,3 +118,32 @@ body .confirmation-dialog .confirmation-dialog__actions button[value="confirm"] 
 body .confirmation-dialog .confirmation-dialog__actions button[value="confirm"]:hover { background: var(--dialog-hover) !important; }
 
 .confirmation-dialog button:focus-visible { outline: 2px solid #86b8f8; outline-offset: 2px; }
+
+.confirmation-dialog--compact {
+    --dialog-button: var(--dialog-accent);
+    box-sizing: border-box;
+    width: min(380px, calc(100% - 32px));
+    padding: 24px;
+    border-radius: 12px;
+}
+
+.confirmation-dialog--compact::backdrop { background: rgba(239, 246, 255, 0.88); }
+.confirmation-dialog--compact .confirmation-dialog__icon { display: none; }
+
+.confirmation-dialog--compact p {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.confirmation-dialog--compact .confirmation-dialog__actions {
+    margin-top: 26px;
+    padding-top: 16px;
+}
+
+.confirmation-dialog--compact .confirmation-dialog__actions button {
+    min-height: 38px;
+    padding: 8px 15px;
+    border-radius: 5px;
+    font-size: 14px;
+}

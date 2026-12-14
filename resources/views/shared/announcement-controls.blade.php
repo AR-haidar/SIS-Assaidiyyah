@@ -35,10 +35,17 @@
                     ? (string) $announcementActiveTab === (string) $tabVal
                     : (request('status', '') === '' ? $loop->first : request('status') === $tabVal);
             @endphp
-            <button type="button" class="{{ $isActiveTab ? 'active' : '' }}" data-announcement-tab="{{ $tabVal }}"
-                @isset($announcementActiveTab) aria-pressed="{{ $isActiveTab ? 'true' : 'false' }}" @endisset>
-                {{ $tab['label'] }} (<span data-announcement-tab-count>{{ $tab['count'] ?? 0 }}</span>)
-            </button>
+            @isset($tab['url'])
+                <a href="{{ $tab['url'] }}" class="{{ $isActiveTab ? 'active' : '' }}"
+                    @if ($isActiveTab) aria-current="page" @endif>
+                    {{ $tab['label'] }} ({{ $tab['count'] ?? 0 }})
+                </a>
+            @else
+                <button type="button" class="{{ $isActiveTab ? 'active' : '' }}" data-announcement-tab="{{ $tabVal }}"
+                    @isset($announcementActiveTab) aria-pressed="{{ $isActiveTab ? 'true' : 'false' }}" @endisset>
+                    {{ $tab['label'] }} (<span data-announcement-tab-count>{{ $tab['count'] ?? 0 }}</span>)
+                </button>
+            @endisset
         @endforeach
     </nav>
 

@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    @vite(['resources/css/landing.css', 'resources/js/landing.js'])
+    @vite(['resources/css/landing.css', 'resources/css/components/feedback.css', 'resources/js/landing.js', 'resources/js/app.js'])
     <style>
         .hlp-preview-bar {
             position: sticky;
@@ -81,6 +81,16 @@
 
         .hlp-preview-link.is-primary:hover {
             background: #1d4ed8;
+        }
+
+        @media (max-width: 640px) {
+            .hlp-preview-bar {
+                padding-inline: 14px;
+            }
+
+            .hlp-preview-link {
+                min-height: 44px;
+            }
         }
 
         .hlp-editable-band {
@@ -395,8 +405,8 @@
         $urlDashboard = \Illuminate\Support\Facades\Route::has('humas.dashboard')
             ? route('humas.dashboard')
             : url('/humas/dashboard');
-        $urlEditProfil = \Illuminate\Support\Facades\Route::has('humas.profil.edit')
-            ? route('humas.profil.edit')
+        $urlEditProfil = \Illuminate\Support\Facades\Route::has('humas.profil-sekolah.edit')
+            ? route('humas.profil-sekolah.edit')
             : url('/humas/profil');
         $urlEditProgram = \Illuminate\Support\Facades\Route::has('humas.program.index')
             ? route('humas.program.index')
@@ -465,7 +475,9 @@
                 memperbarui konten.</span>
         </div>
         <div class="hlp-preview-bar-actions">
-            <a href="{{ $urlDashboard }}" class="hlp-preview-link">&larr; Kembali ke Dashboard</a>
+            <a href="{{ $urlDashboard }}" class="hlp-preview-link">
+                <x-landing-icon name="arrow-left" :size="16" /> Kembali ke Dashboard
+            </a>
             <a href="{{ url('/') }}" target="_blank" rel="noopener" class="hlp-preview-link is-primary">Lihat
                 Halaman Publik</a>
         </div>
@@ -761,7 +773,7 @@
                         </div>
                     </div>
                     <form class="landing-card landing-contact-form" method="POST"
-                        action="{{ route('publik.kontak.store') }}" novalidate>
+                        action="{{ route('publik.kontak.store') }}" data-confirm-action="contact" novalidate>
                         @csrf
                         <h3>Kirim Pesan ke Tata Usaha</h3>
                         @if (session('pesan_kontak_status'))
@@ -878,7 +890,7 @@
 
             <footer class="hlp-modal-foot">
                 <button type="button" class="hlp-btn-cancel" id="hlp-modal-cancel">Batal</button>
-                <button type="submit" class="hlp-btn-save">Simpan &amp; Publikasikan</button>
+                <button type="submit" class="hlp-btn-save" data-confirm-action="publish">Simpan &amp; Publikasikan</button>
             </footer>
         </form>
     </dialog>
@@ -986,6 +998,7 @@
             });
         });
     </script>
+    <x-page-feedback confirmation-class="confirmation-dialog--compact" :show-flash="false" />
 </body>
 
 </html>

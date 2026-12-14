@@ -1,4 +1,4 @@
-<aside class="siswa-sidebar" id="keuanganSidebar">
+<aside class="siswa-sidebar" id="keuanganSidebar" aria-label="Sidebar navigasi Keuangan">
     <a href="{{ url('/') }}" class="sidebar-home-link" aria-label="Kembali ke beranda"><svg
             xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -7,9 +7,9 @@
             <path d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4" />
         </svg><span>Kembali ke Beranda</span></a>
     <nav class="sidebar-nav" aria-label="Navigasi Keuangan">
-        <a href="{{ url('/keuangan/dashboard') }}"
-            class="sidebar-nav-item {{ request()->is('keuangan/dashboard') ? 'active' : '' }}"
-            @if (request()->is('keuangan/dashboard')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
+        <a href="{{ route('keuangan.dashboard') }}"
+            class="sidebar-nav-item {{ request()->routeIs('keuangan.dashboard') || request()->is('keuangan') ? 'active' : '' }}"
+            @if (request()->routeIs('keuangan.dashboard') || request()->is('keuangan')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
                 width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -17,17 +17,17 @@
                 <rect x="3" y="14" width="7" height="7" rx="1" />
                 <rect x="14" y="14" width="7" height="7" rx="1" />
             </svg>Dashboard</a>
-        <a href="{{ url('/keuangan/pembayaran-siswa') }}"
-            class="sidebar-nav-item {{ request()->is('keuangan/pembayaran-siswa*') ? 'active' : '' }}"
-            @if (request()->is('keuangan/pembayaran-siswa*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
+        <a href="{{ route('keuangan.pembayaran.index') }}"
+            class="sidebar-nav-item {{ request()->routeIs('keuangan.pembayaran.*') ? 'active' : '' }}"
+            @if (request()->routeIs('keuangan.pembayaran.*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
                 width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="5" width="20" height="14" rx="2" />
                 <path d="M2 10h20M7 15h3" />
             </svg>Pembayaran Siswa</a>
-        <a href="{{ url('/keuangan/tagihan/tambah') }}"
-            class="sidebar-nav-item {{ request()->is('keuangan/tagihan*') ? 'active' : '' }}"
-            @if (request()->is('keuangan/tagihan*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
+        <a href="{{ route('keuangan.tagihan.create') }}"
+            class="sidebar-nav-item {{ request()->routeIs('keuangan.tagihan.create', 'keuangan.jenis-tagihan.*') ? 'active' : '' }}"
+            @if (request()->routeIs('keuangan.tagihan.create', 'keuangan.jenis-tagihan.*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
                 width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -53,32 +53,19 @@
         <x-sidebar-profil peran="keuangan" />
     </nav>
     <div class="sidebar-footer">
-        <div class="sidebar-user-card flex items-center gap-3">
-            <div class="sidebar-user-avatar shrink-0">
-                {{ mb_strtoupper(mb_substr(auth()->user()?->nama_tampil ?? 'O', 0, 1)) }}
-            </div>
-
-            <div class="min-w-0 flex-1">
-                <div class="sidebar-user-name truncate">
-                    {{ auth()->user()?->nama_tampil ?? 'Operator' }}
-                </div>
-                <div class="sidebar-user-meta truncate">MI Assaidiyyah</div>
-            </div>
-
-            <form action="{{ route('logout') }}" method="POST" class="shrink-0"
-                data-confirm-action="logout">
+        @if (\Illuminate\Support\Facades\Route::has('logout'))
+            <form action="{{ route('logout') }}" method="POST" data-confirm-dialog="konfirmasi-keluar-keuangan">
                 @csrf
-                <button type="submit" title="Keluar dari sistem" aria-label="Keluar"
-                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-current opacity-65 transition-all duration-150 hover:bg-red-500/15 hover:text-red-500 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-red-500/40">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" class="h-4 w-4"
-                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
+                <button type="submit" class="action-button action-button--quiet keuangan-logout-button" style="width: 100%;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                         <polyline points="16 17 21 12 16 7" />
                         <line x1="21" y1="12" x2="9" y2="12" />
                     </svg>
+                    <span>Keluar</span>
                 </button>
             </form>
-        </div>
-    </div>
-</aside>
+        @endif
+    </div></aside>

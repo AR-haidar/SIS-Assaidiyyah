@@ -21,7 +21,7 @@ class TagihanController extends Controller
 {
     public function index(Request $request): View
     {
-        $cari = trim((string) $request->query('q', ''));
+        $cari = $request->string('q')->trim()->limit(100, '')->value();
         $jenisTagihanId = $request->query('jenis_tagihan_id');
         $tahunAjaranId = $request->query('tahun_ajaran_id');
         $rombelId = $request->query('rombel_id');
@@ -29,28 +29,28 @@ class TagihanController extends Controller
 
         $daftarTagihan = Tagihan::query()
             ->with([
-                'siswa.keanggotaanRombel.rombel',
+                'siswa.rombel',
                 'jenisTagihan',
                 'tahunAjaran',
-                'pembayaran.metodePembayaran',
-                'pembayaran.verifikator',
+                'pembayaranTerakhir',
             ])
             ->when(is_numeric($jenisTagihanId) && (int) $jenisTagihanId > 0, fn ($q) => $q->where('jenis_tagihan_id', (int) $jenisTagihanId))
             ->when(is_numeric($tahunAjaranId) && (int) $tahunAjaranId > 0, fn ($q) => $q->where('tahun_ajaran_id', (int) $tahunAjaranId))
             ->when(is_numeric($rombelId) && (int) $rombelId > 0, function ($q) use ($rombelId): void {
-                $q->whereHas('siswa.keanggotaanRombel', fn ($sub) => $sub->where('rombel_id', (int) $rombelId));
+                $q->whereHas('siswa.rombel', fn ($sub) => $sub->whereKey((int) $rombelId)
+                    ->whereColumn('rombel.tahun_ajaran_id', 'tagihan.tahun_ajaran_id'));
             })
             ->when($status !== '', function ($q) use ($status): void {
                 if ($status === 'belum_bayar') {
-                    $q->whereDoesntHave('pembayaran');
+                    $q->whereDoesntHave('pembayaranTerakhir');
                 } elseif (in_array($status, [StatusVerifikasi::Menunggu->value, StatusVerifikasi::Disetujui->value, StatusVerifikasi::Ditolak->value], true)) {
-                    $q->whereHas('pembayaran', fn ($sub) => $sub->where('status_verifikasi', $status));
+                    $q->whereHas('pembayaranTerakhir', fn ($sub) => $sub->where('status_verifikasi', $status));
                 }
             })
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->whereHas('siswa', function ($sub) use ($cari): void {
-                    $sub->where('nama_lengkap', 'ilike', '%'.$cari.'%')
-                        ->orWhere('nisn', 'like', '%'.$cari.'%');
+                    $sub->whereLike('nama_lengkap', '%'.$cari.'%')
+                        ->orWhereLike('nisn', '%'.$cari.'%');
                 });
             })
             ->orderByDesc('id')
@@ -68,7 +68,6 @@ class TagihanController extends Controller
             'daftarJenisTagihan' => JenisTagihan::query()->where('aktif', true)->orderBy('nama')->get(),
             'daftarTahunAjaran' => TahunAjaran::query()->orderByDesc('aktif')->orderByDesc('kode')->get(),
             'daftarRombel' => Rombel::query()->with('tahunAjaran')->orderBy('tingkat')->orderBy('nama')->get(),
-            'daftarSiswa' => Siswa::query()->orderBy('nama_lengkap')->get(),
             'opsiMetodePembayaran' => Referensi::query()->kelompok('metode_pembayaran')->get(),
             'statistik' => $statistik,
             'filter' => [

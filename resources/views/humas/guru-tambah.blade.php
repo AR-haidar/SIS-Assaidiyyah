@@ -39,27 +39,6 @@
             width: 100%;
         }
 
-        .hm-guru-form-page a.hm-back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            width: fit-content;
-            min-height: 36px;
-            padding: 0 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #334155;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .hm-guru-form-page a.hm-back-link:hover {
-            background: #f8fafc;
-            color: #0f172a;
-        }
-
         .hm-guru-form-page h1 {
             margin: 0;
             font-size: 22px;
@@ -319,13 +298,17 @@
     </style>
 
     <section class="hm-guru-form-page">
+        @include('humas.partials.back-link', [
+            'href' => $urlIndex,
+            'label' => 'Kembali ke Profil Guru',
+        ])
+
         <div class="hm-header-row">
             <div>
                 <h1>{{ $isEdit ? 'Edit Sorotan Profil Guru' : 'Tambah Sorotan Profil Guru' }}</h1>
                 <p class="hm-intro">Tambahkan dan atur tampilan kartu profil tenaga pendidik untuk ditampilkan pada bagian
                     Dewan Guru di Landing Page.</p>
             </div>
-            <a class="hm-back-link" href="{{ $urlIndex }}">&larr; Kembali ke Profil Guru</a>
         </div>
 
         @if ($errors->any())
@@ -436,8 +419,8 @@
 
             <div class="hm-form-footer">
                 <a href="{{ $urlIndex }}" class="hm-btn-cancel">Batal</a>
-                <button type="submit" class="hm-btn-draft" id="btn-guru-save-draft">Simpan Draft</button>
-                <button type="submit" class="hm-btn-publish" id="btn-guru-save-publish">
+                <button type="submit" class="hm-btn-draft" id="btn-guru-save-draft" data-confirm-action="draft">Simpan Draft</button>
+                <button type="submit" class="hm-btn-publish" id="btn-guru-save-publish" data-confirm-action="publish">
                     {{ $isEdit ? 'Simpan Perubahan' : 'Publikasikan Sorotan' }}
                 </button>
             </div>

@@ -60,6 +60,26 @@ class AkunPegawaiWaliKelasTest extends TestCase
         return $this;
     }
 
+    public function test_siswa_dapat_masuk_dengan_pin_lama_dan_pin_disimpan_sebagai_hash(): void
+    {
+        $pin = '245678';
+        $siswa = $this->bikinAkun(['siswa'], [
+            'jenis_akun' => JenisAkun::Siswa->value,
+            'password_hash' => $pin,
+        ]);
+        $kredensial = ['jenis_akun' => JenisAkun::Siswa->value, 'username' => $siswa->username];
+
+        $this->post(route('login.store'), $kredensial + ['password' => '987654'])
+            ->assertSessionHasErrors('username');
+        $this->assertGuest();
+        $this->assertSame($pin, $siswa->refresh()->password_hash);
+
+        $this->post(route('login.store'), $kredensial + ['password' => $pin])
+            ->assertRedirect(route('peran.pilih'));
+        $this->assertAuthenticatedAs($siswa);
+        $this->assertTrue(Hash::check($pin, $siswa->refresh()->password_hash));
+    }
+
     public function test_mengizinkan_pengguna_mengganti_kata_sandi_atau_pin_sendiri(): void
     {
         $staf = $this->bikinAkun(['operator'], [

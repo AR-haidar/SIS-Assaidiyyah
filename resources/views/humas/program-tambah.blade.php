@@ -46,21 +46,6 @@
             gap: 12px;
         }
 
-        .hm-prog-form-page a.hm-back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            min-height: 36px;
-            padding: 0 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #334155;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
         .hm-prog-form-page h1 {
             margin: 0;
             font-size: 22px;
@@ -273,13 +258,17 @@
     </style>
 
     <section class="hm-prog-form-page">
+        @include('humas.partials.back-link', [
+            'href' => $urlIndex,
+            'label' => 'Kembali ke Daftar Program',
+        ])
+
         <div class="hm-header-row">
             <div>
                 <h1>{{ $isEdit ? 'Edit Program & Ekstrakurikuler' : 'Tambah Program & Ekstrakurikuler' }}</h1>
                 <p class="hm-intro">Atur informasi program unggulan atau ekstrakurikuler untuk ditampilkan pada landing page
                     madrasah.</p>
             </div>
-            <a href="{{ $urlIndex }}" class="hm-back-link">&larr; Kembali ke Daftar Program</a>
         </div>
 
         @if ($errors->any())
@@ -360,8 +349,8 @@
 
             <div class="hm-form-footer">
                 <a href="{{ $urlIndex }}" class="hm-btn-cancel">Batal</a>
-                <button type="submit" class="hm-btn-draft" id="btn-prog-draft">Simpan Draft</button>
-                <button type="submit" class="hm-btn-publish" id="btn-prog-publish">
+                <button type="submit" class="hm-btn-draft" id="btn-prog-draft" data-confirm-action="draft">Simpan Draft</button>
+                <button type="submit" class="hm-btn-publish" id="btn-prog-publish" data-confirm-action="publish">
                     {{ $isEdit ? 'Simpan Perubahan' : 'Publikasikan' }}
                 </button>
             </div>

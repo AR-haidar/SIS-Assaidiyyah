@@ -580,7 +580,7 @@
                 </form>
             </header>
 
-            <div class="hm-table-wrap">
+            <div class="hm-table-wrap" role="region" aria-labelledby="hm-activity-title" tabindex="0">
                 <table>
                     <thead>
                         <tr>

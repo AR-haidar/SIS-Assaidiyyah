@@ -26,11 +26,12 @@
                 ->count();
 
         $memilikiData = isset($siswa) && $siswa !== null;
-        $rombelSiswa = $memilikiData ? $siswa->keanggotaanRombel?->first()?->rombel?->nama ?? '—' : '—';
-        $waliKelasNama =
-            $waliKelasNama ??
-            ($memilikiData ? $siswa->keanggotaanRombel?->first()?->rombel?->waliKelas?->nama_lengkap ?? '—' : '—');
-        $semesterAktif = $semesterAktif ?? 'Semester Ganjil';
+        $keanggotaan = $siswa?->keanggotaanRombel;
+        $rombelAktif = ($keanggotaan?->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
+            ?? $keanggotaan?->first())?->rombel;
+        $rombelSiswa = $rombelAktif?->nama ?? '—';
+        $waliKelasNama = $rombelAktif?->waliKelas?->nama_lengkap ?? '—';
+        $semesterLabel = $semesterTerpilih ? 'Semester '.$semesterTerpilih->nama->label() : 'Semua Semester';
         $absensiActionUrl = \Illuminate\Support\Facades\Route::has('siswa.absensi.index')
             ? route('siswa.absensi.index')
             : url('/siswa/absensi');
@@ -183,7 +184,7 @@
                 align-items: center;
                 gap: 6px;
                 font-size: 13px;
-                font-weight: 600;
+                font-weight: 700;
                 line-height: 1.35;
                 color: #334155;
             }
@@ -329,7 +330,6 @@
             .siswa-abs .abs-table-head h2 {
                 margin: 0;
                 font-size: 17px;
-                font-weight: 700;
                 line-height: 1.3;
                 color: #0f172a;
             }
@@ -436,7 +436,7 @@
 
             .siswa-abs .abs-date-jump-box label {
                 font-size: 12.5px;
-                font-weight: 600;
+                font-weight: 700;
                 color: #334155;
             }
 
@@ -526,6 +526,11 @@
                 -webkit-overflow-scrolling: touch;
             }
 
+            .siswa-abs .abs-table-wrap:focus-visible {
+                outline: 2px solid #206bc7;
+                outline-offset: -2px;
+            }
+
             .siswa-abs .abs-table {
                 width: 100%;
                 min-width: 560px;
@@ -538,12 +543,15 @@
                 border-bottom: 1px solid #e2e8f0;
                 background: #ffffff;
                 font-size: 12px;
-                font-weight: 700;
                 letter-spacing: 0.04em;
                 line-height: 1.35;
                 color: #64748b;
                 text-transform: uppercase;
                 white-space: nowrap;
+            }
+
+            .siswa-main .siswa-abs :is(.abs-table-head h2, .abs-table thead th) {
+                font-weight: 700;
             }
 
             .siswa-abs .abs-table td {
@@ -633,10 +641,13 @@
                     font-size: 21px;
                 }
 
-                .siswa-abs .abs-info-card,
-                .siswa-abs .abs-stat-grid {
+                .siswa-abs .abs-info-card {
                     grid-template-columns: 1fr;
                     gap: 12px;
+                }
+
+                .siswa-abs .abs-stat-grid {
+                    gap: 10px;
                 }
 
                 .siswa-abs .abs-info-card,
@@ -658,8 +669,18 @@
                     flex: 1 1 auto;
                 }
 
+                .siswa-abs :is(.abs-pill-btn, .abs-step-btn, .abs-btn-filter, .abs-btn-clear, select, input[type="date"]) {
+                    min-height: 44px;
+                }
+
+                .siswa-abs :is(select, input[type="date"]) {
+                    min-width: 0;
+                    max-width: 100%;
+                    font-size: 16px;
+                }
+
                 .siswa-abs .abs-date-jump-box input[type="date"] {
-                    flex: 1 1 160px;
+                    flex: 1 1 140px;
                 }
 
                 .siswa-abs .abs-table th,
@@ -687,7 +708,7 @@
     <section class="siswa-abs" aria-labelledby="absPageTitle">
         <header class="abs-header">
             <h1 id="absPageTitle">Absensi Siswa</h1>
-            <p>Informasi rekapitulasi absen siswa &bull; {{ $semesterAktif }}</p>
+            <p>Informasi rekapitulasi absen siswa &bull; {{ $semesterLabel }}</p>
         </header>
 
         <section class="abs-info-card" aria-label="Informasi siswa">
@@ -724,8 +745,12 @@
                 </label>
                 <div class="abs-select-wrapper">
                     <select id="filterSemester" name="semester" class="abs-select-input">
-                        <option value="ganjil" @selected(request('semester', 'ganjil') === 'ganjil')>Semester Ganjil</option>
-                        <option value="genap" @selected(request('semester') === 'genap')>Semester Genap</option>
+                        <option value="all" @selected(!$semesterTerpilih)>Semua Semester</option>
+                        @foreach ($daftarSemester as $semester)
+                            <option value="{{ $semester->nama->value }}" @selected($semesterTerpilih?->is($semester))>
+                                Semester {{ $semester->nama->label() }}
+                            </option>
+                        @endforeach
                     </select>
                     <span class="abs-select-icon" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
@@ -751,19 +776,19 @@
                 </label>
                 <div class="abs-select-wrapper">
                     <select id="filterBulan" name="bulan" class="abs-select-input">
-                        <option value="all" @selected(request('bulan', 'all') === 'all')>Semua Bulan</option>
-                        <option value="7" @selected(request('bulan') === '7')>Juli</option>
-                        <option value="8" @selected(request('bulan') === '8')>Agustus</option>
-                        <option value="9" @selected(request('bulan') === '9')>September</option>
-                        <option value="10" @selected(request('bulan') === '10')>Oktober</option>
-                        <option value="11" @selected(request('bulan') === '11')>November</option>
-                        <option value="12" @selected(request('bulan') === '12')>Desember</option>
-                        <option value="1" @selected(request('bulan') === '1')>Januari</option>
-                        <option value="2" @selected(request('bulan') === '2')>Februari</option>
-                        <option value="3" @selected(request('bulan') === '3')>Maret</option>
-                        <option value="4" @selected(request('bulan') === '4')>April</option>
-                        <option value="5" @selected(request('bulan') === '5')>Mei</option>
-                        <option value="6" @selected(request('bulan') === '6')>Juni</option>
+                        <option value="all" @selected($bulanTerpilih === null)>Semua Bulan</option>
+                        <option value="7" @selected($bulanTerpilih === 7)>Juli</option>
+                        <option value="8" @selected($bulanTerpilih === 8)>Agustus</option>
+                        <option value="9" @selected($bulanTerpilih === 9)>September</option>
+                        <option value="10" @selected($bulanTerpilih === 10)>Oktober</option>
+                        <option value="11" @selected($bulanTerpilih === 11)>November</option>
+                        <option value="12" @selected($bulanTerpilih === 12)>Desember</option>
+                        <option value="1" @selected($bulanTerpilih === 1)>Januari</option>
+                        <option value="2" @selected($bulanTerpilih === 2)>Februari</option>
+                        <option value="3" @selected($bulanTerpilih === 3)>Maret</option>
+                        <option value="4" @selected($bulanTerpilih === 4)>April</option>
+                        <option value="5" @selected($bulanTerpilih === 5)>Mei</option>
+                        <option value="6" @selected($bulanTerpilih === 6)>Juni</option>
                     </select>
                     <span class="abs-select-icon" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
@@ -881,7 +906,7 @@
                                 </div>
                             </div>
 
-                            <div class="abs-table-wrap">
+                            <div class="abs-table-wrap" role="region" aria-label="Tabel absensi {{ $minggu['label'] }}" tabindex="0">
                                 <table class="abs-table">
                                     <thead>
                                         <tr>

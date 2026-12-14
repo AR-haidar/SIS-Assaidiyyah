@@ -121,63 +121,6 @@
             width: 100%;
         }
 
-        .hm-prestasi-page .hm-stat-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 16px 18px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .hm-prestasi-page .hm-stat-copy {
-            min-width: 0;
-        }
-
-        .hm-prestasi-page .hm-stat-label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: #64748b;
-        }
-
-        .hm-prestasi-page .hm-stat-value {
-            display: block;
-            margin-top: 6px;
-            font-size: 22px;
-            font-weight: 700;
-            line-height: 1.2;
-            color: #0f172a;
-        }
-
-        .hm-prestasi-page .hm-stat-sub {
-            display: block;
-            margin-top: 4px;
-            font-size: 11.5px;
-            color: #64748b;
-        }
-
-        .hm-prestasi-page .hm-stat-pill {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 44px;
-            height: 32px;
-            padding: 0 10px;
-            border-radius: 8px;
-            background: #eff6ff;
-            color: #1d4ed8;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            flex-shrink: 0;
-            line-height: 1;
-        }
-
         .hm-prestasi-page .hm-filter-bar {
             display: grid;
             grid-template-columns: minmax(200px, 1.8fr) repeat(2, minmax(150px, 1fr)) auto;
@@ -543,39 +486,27 @@
 
         <div class="hm-stats-grid">
             <article class="hm-stat-card">
-                <div class="hm-stat-copy">
-                    <span class="hm-stat-label">Total Prestasi Dicatat</span>
-                    <strong class="hm-stat-value">{{ $statistik['total'] ?? 0 }}</strong>
-                    <small class="hm-stat-sub">{{ $statistik['aktif'] ?? 0 }} Aktif Publik</small>
-                </div>
-                <span class="hm-stat-pill">ALL</span>
+                <h2>Total Prestasi Dicatat</h2>
+                <strong>{{ $statistik['total'] ?? 0 }}</strong>
+                <small>{{ $statistik['aktif'] ?? 0 }} tayang di website</small>
             </article>
 
             <article class="hm-stat-card">
-                <div class="hm-stat-copy">
-                    <span class="hm-stat-label">Bidang Keagamaan</span>
-                    <strong class="hm-stat-value">{{ $statistik['keagamaan'] ?? 0 }}</strong>
-                    <small class="hm-stat-sub">Tahfidz &amp; MTQ unggulan</small>
-                </div>
-                <span class="hm-stat-pill">REL</span>
+                <h2>Bidang Keagamaan</h2>
+                <strong>{{ $statistik['keagamaan'] ?? 0 }}</strong>
+                <small>Tahfidz &amp; MTQ unggulan</small>
             </article>
 
             <article class="hm-stat-card">
-                <div class="hm-stat-copy">
-                    <span class="hm-stat-label">Bidang Akademik</span>
-                    <strong class="hm-stat-value">{{ $statistik['akademik'] ?? 0 }}</strong>
-                    <small class="hm-stat-sub">Sains, Matematika, dll</small>
-                </div>
-                <span class="hm-stat-pill">AKD</span>
+                <h2>Bidang Akademik</h2>
+                <strong>{{ $statistik['akademik'] ?? 0 }}</strong>
+                <small>Sains, Matematika, dll</small>
             </article>
 
             <article class="hm-stat-card">
-                <div class="hm-stat-copy">
-                    <span class="hm-stat-label">Olahraga &amp; Seni Budaya</span>
-                    <strong class="hm-stat-value">{{ $statistik['olahraga_seni'] ?? 0 }}</strong>
-                    <small class="hm-stat-sub">Pencak Silat &amp; Hadroh</small>
-                </div>
-                <span class="hm-stat-pill">SNI</span>
+                <h2>Olahraga &amp; Seni Budaya</h2>
+                <strong>{{ $statistik['olahraga_seni'] ?? 0 }}</strong>
+                <small>Pencak Silat &amp; Hadroh</small>
             </article>
         </div>
 
@@ -615,17 +546,18 @@
 
         <form id="form-prestasi-bulk" method="POST" action="{{ $urlBulk }}">
             @csrf
-            <input type="hidden" name="aksi" id="prestasi-bulk-aksi" value="archive">
 
             <div id="prestasi-bulk-bar" class="hm-bulk-bar" role="region" aria-label="Aksi massal prestasi">
                 <div class="hm-bulk-info">
                     <span id="prestasi-bulk-count">0</span> data prestasi dipilih
                 </div>
                 <div class="hm-bulk-actions">
-                    <button type="submit" id="btn-bulk-archive" class="hm-btn-archive">
+                    <button type="submit" id="btn-bulk-archive" class="hm-btn-archive"
+                        name="aksi" value="archive" data-confirm-action="content-archive">
                         <span>Arsipkan Terpilih</span>
                     </button>
-                    <button type="submit" id="btn-bulk-delete" class="hm-btn-delete">
+                    <button type="submit" id="btn-bulk-delete" class="hm-btn-delete"
+                        name="aksi" value="delete" data-confirm-action="content-delete">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M3 6h18" />
@@ -639,7 +571,7 @@
         </form>
 
         <section class="hm-table-card">
-            <div class="hm-table-scroll">
+            <div class="hm-table-scroll" role="region" aria-label="Tabel prestasi siswa" tabindex="0">
                 <table>
                     <thead>
                         <tr>
@@ -693,15 +625,11 @@
                                 <td>
                                     <div class="hm-row-actions">
                                         <a href="{{ $urlEdit }}" class="hm-btn-edit">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                                stroke-linejoin="round" aria-hidden="true">
-                                                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-                                            </svg>
                                             <span>Edit</span>
                                         </a>
                                         <form method="POST" action="{{ $urlDestroy }}" class="inline"
-                                            onsubmit="return confirm('Yakin ingin menghapus data prestasi &quot;{{ addslashes($prestasi->judul) }}&quot;?')">
+                                            data-confirm-action="content-delete"
+                                            data-confirm-message="Hapus prestasi {{ $prestasi->judul }} dari daftar?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="hm-btn-delete">
@@ -748,7 +676,6 @@
             const bulkBar = document.getElementById('prestasi-bulk-bar');
             const bulkCount = document.getElementById('prestasi-bulk-count');
             const bulkForm = document.getElementById('form-prestasi-bulk');
-            const bulkAksi = document.getElementById('prestasi-bulk-aksi');
             const btnArchive = document.getElementById('btn-bulk-archive');
             const btnDelete = document.getElementById('btn-bulk-delete');
 
@@ -764,6 +691,10 @@
                 if (bulkBar) {
                     bulkBar.classList.toggle('is-visible', count > 0);
                 }
+                btnArchive.disabled = count === 0;
+                btnDelete.disabled = count === 0;
+                btnArchive.dataset.confirmMessage = 'Arsipkan ' + count + ' data prestasi terpilih?';
+                btnDelete.dataset.confirmMessage = 'Hapus ' + count + ' data prestasi terpilih?';
                 if (selectAll) {
                     selectAll.checked = checkboxes.length > 0 && count === checkboxes.length;
                     selectAll.indeterminate = count > 0 && count < checkboxes.length;
@@ -783,29 +714,6 @@
             checkboxes.forEach(function(cb) {
                 cb.addEventListener('change', syncBulkBar);
             });
-
-            if (btnArchive && bulkAksi) {
-                btnArchive.addEventListener('click', function() {
-                    bulkAksi.value = 'archive';
-                });
-            }
-
-            if (btnDelete && bulkAksi) {
-                btnDelete.addEventListener('click', function(e) {
-                    const count = checkboxes.filter(function(cb) {
-                        return cb.checked;
-                    }).length;
-                    if (count === 0) {
-                        e.preventDefault();
-                        return;
-                    }
-                    if (!window.confirm('Yakin ingin menghapus ' + count + ' data prestasi terpilih?')) {
-                        e.preventDefault();
-                        return;
-                    }
-                    bulkAksi.value = 'delete';
-                });
-            }
 
             if (bulkForm) {
                 bulkForm.addEventListener('submit', function(e) {

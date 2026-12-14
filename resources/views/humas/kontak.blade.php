@@ -574,11 +574,13 @@
                         <span class="hm-field-label">Tautan Google Maps Embed / Shared URL</span>
                         <div class="hm-input-group">
                             <span class="hm-input-addon">https://</span>
-                            <input type="text" name="peta_url" id="kontak-peta-url"
+                            <input type="text" name="peta_url" id="kontak-peta-url" data-validation-error="kontak-peta-error"
+                                aria-describedby="kontak-peta-error"
                                 value="{{ old('peta_url', $kontak->peta_url ?? '') }}" placeholder="maps.app.goo.gl/...">
                             <button type="button" class="hm-input-action" id="kontak-open-map" data-contact-open-map
                                 title="Buka tautan Google Maps" aria-label="Buka tautan peta">&#8599;</button>
                         </div>
+                        <x-form-field-message id="kontak-peta-error" :message="$errors->first('peta_url')" />
                     </label>
                 </div>
             </section>
@@ -718,31 +720,11 @@
                 <div class="hm-footer-buttons">
                     <button type="reset" class="hm-btn-reset">Reset</button>
                     <button type="submit" name="status" value="draft" class="hm-btn-draft"
-                        data-contact-save="Draft">Simpan Draf Perubahan</button>
+                        data-contact-save="Draft" data-confirm-action="draft">Simpan Draf Perubahan</button>
                     <button type="submit" name="status" value="terbit" class="hm-btn-publish"
-                        data-contact-save="Published">Publikasikan Informasi Kontak</button>
+                        data-contact-save="Published" data-confirm-action="publish">Publikasikan Informasi Kontak</button>
                 </div>
             </footer>
         </form>
     </section>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const btnMap = document.getElementById('kontak-open-map');
-            const inputMap = document.getElementById('kontak-peta-url');
-
-            if (btnMap && inputMap) {
-                btnMap.addEventListener('click', function() {
-                    const raw = inputMap.value.trim();
-                    if (!raw) {
-                        alert('Masukkan tautan Google Maps terlebih dahulu.');
-                        inputMap.focus();
-                        return;
-                    }
-                    const fullUrl = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
-                    window.open(fullUrl, '_blank', 'noopener');
-                });
-            }
-        });
-    </script>
 @endsection

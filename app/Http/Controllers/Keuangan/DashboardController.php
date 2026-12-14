@@ -13,8 +13,8 @@ class DashboardController extends Controller
 {
     public function index(Request $request): View
     {
-        // Blade mengirim tombol filter dengan value = id jenis tagihan.
-        $jenisId = $request->integer('jenis') ?: null;
+        $daftarJenisTagihan = JenisTagihan::query()->where('aktif', true)->orderBy('nama')->get();
+        $jenisId = $daftarJenisTagihan->firstWhere('id', $request->integer('jenis'))?->id;
 
         // Satu query GROUP BY untuk tiga kartu status.
         $hitung = Pembayaran::query()
@@ -61,7 +61,8 @@ class DashboardController extends Controller
         return view('keuangan.dashboard', [
             'statistik' => $statistik,
             'pembayaranMenunggu' => $pembayaranMenunggu,
-            'daftarJenisTagihan' => JenisTagihan::where('aktif', true)->orderBy('nama')->get(),
+            'daftarJenisTagihan' => $daftarJenisTagihan,
+            'jenisTerpilih' => $jenisId === null ? '' : (string) $jenisId,
         ]);
     }
 }

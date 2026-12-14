@@ -13,6 +13,11 @@
         $urlCreate = \Illuminate\Support\Facades\Route::has('keuangan.pengumuman.create')
             ? route('keuangan.pengumuman.create')
             : url('/keuangan/pengumuman/tambah');
+        $tautanTab = fn ($status) => route('keuangan.pengumuman.index', array_filter([
+            'status' => $status,
+            'search' => $filter['q'] ?? '',
+            'category' => $filter['kategori'] ?? '',
+        ], fn ($nilai) => $nilai !== ''));
     @endphp
     <section class="keuangan-payments">
         <header class="keuangan-payments-heading keuangan-announcement-heading">
@@ -31,17 +36,17 @@
                 ['key' => 'archive', 'label' => 'Arsip Dokumen', 'value' => $statistik['arsip'] ?? 0],
             ],
             'announcementTabs' => [
-                ['value' => 'all', 'label' => 'Semua Warta', 'count' => $statistik['total']],
-                ['value' => 'terbit', 'label' => 'Aktif / Terbit', 'count' => $statistik['terbit']],
-                ['value' => 'draft', 'label' => 'Draf Internal', 'count' => $statistik['draft']],
-                ['value' => 'arsip', 'label' => 'Arsip Surat', 'count' => $statistik['arsip']],
+                ['value' => 'all', 'label' => 'Semua Warta', 'count' => $statistik['total'], 'url' => $tautanTab('')],
+                ['value' => 'terbit', 'label' => 'Aktif / Terbit', 'count' => $statistik['terbit'], 'url' => $tautanTab('terbit')],
+                ['value' => 'draft', 'label' => 'Draf Internal', 'count' => $statistik['draft'], 'url' => $tautanTab('draft')],
+                ['value' => 'arsip', 'label' => 'Arsip Surat', 'count' => $statistik['arsip'], 'url' => $tautanTab('arsip')],
             ],
             'announcementCategories' => $daftarKategori ?? collect(),
             'announcementCategoryLabel' => 'Semua Jenis Informasi',
             'announcementSearch' => 'Cari judul pengumuman keuangan',
         ])
         <section class="announcement-table-card" aria-label="Daftar pengumuman keuangan">
-            <div class="announcement-table-scroll">
+            <div class="announcement-table-scroll" role="region" aria-label="Tabel pengumuman keuangan" tabindex="0">
                 <table>
                     <thead>
                         <tr>
@@ -65,8 +70,8 @@
                                 <td><strong>{{ $item->judul }}</strong></td>
                                 <td>{{ $item->tanggal_terbit ? \Carbon\Carbon::parse($item->tanggal_terbit)->format('d/m/Y') : '—' }}
                                 </td>
-                                <td>{{ $item->gambar_berkas_id ? 'Ada Lampiran' : '—' }}</td>
-                                <td><a href="{{ $urlEdit }}">Edit</a></td>
+                                <td>{{ $item->lampiran_count ? $item->lampiran_count.' Lampiran' : ($item->gambar_berkas_id ? 'Ada Lampiran' : '—') }}</td>
+                                <td><a href="{{ $urlEdit }}" class="action-button">Edit</a></td>
                             </tr>
                         @empty
                             <tr>

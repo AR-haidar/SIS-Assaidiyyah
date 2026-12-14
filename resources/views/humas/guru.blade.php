@@ -118,57 +118,6 @@
             width: 100%;
         }
 
-        .hm-guru-page .hm-stat-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 16px 18px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .hm-guru-page .hm-stat-card span {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: #64748b;
-        }
-
-        .hm-guru-page .hm-stat-card strong {
-            display: block;
-            margin-top: 6px;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .hm-guru-page .hm-stat-card small {
-            display: block;
-            margin-top: 4px;
-            font-size: 11.5px;
-            color: #64748b;
-        }
-
-        .hm-guru-page .hm-stat-pill {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 46px;
-            height: 32px;
-            padding: 0 10px;
-            border-radius: 8px;
-            background: #eff6ff;
-            color: #1d4ed8;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            flex-shrink: 0;
-        }
-
         .hm-guru-page .hm-filter-bar {
             display: grid;
             grid-template-columns: minmax(220px, 2fr) minmax(170px, 1fr) auto;
@@ -545,20 +494,14 @@
 
         <div class="hm-stats-grid">
             <article class="hm-stat-card">
-                <div>
-                    <span>Status Visibilitas Aktif</span>
-                    <strong data-teacher-published>{{ $statistik['aktif'] ?? 0 }} Guru</strong>
-                    <small>Live di Website</small>
-                </div>
-                <span class="hm-stat-pill">AKTIF</span>
+                <h2>Profil Aktif</h2>
+                <strong data-teacher-published>{{ $statistik['aktif'] ?? 0 }} Guru</strong>
+                <small>Live di Website</small>
             </article>
             <article class="hm-stat-card">
-                <div>
-                    <span>Draf / Disembunyikan</span>
-                    <strong data-teacher-draft>{{ $statistik['nonaktif'] ?? 0 }} Profil</strong>
-                    <small>Menunggu Publikasi</small>
-                </div>
-                <span class="hm-stat-pill">DRAF</span>
+                <h2>Draf / Disembunyikan</h2>
+                <strong data-teacher-draft>{{ $statistik['nonaktif'] ?? 0 }} Profil</strong>
+                <small>Menunggu Publikasi</small>
             </article>
         </div>
 
@@ -588,17 +531,18 @@
 
         <form id="form-guru-bulk" method="POST" action="{{ $urlBulk }}">
             @csrf
-            <input type="hidden" name="aksi" id="guru-bulk-aksi" value="archive">
 
             <div id="guru-bulk-bar" class="hm-bulk-bar" role="region" aria-label="Aksi massal profil guru">
                 <div class="hm-bulk-info">
                     <span id="guru-bulk-count">0</span> profil guru dipilih
                 </div>
                 <div class="hm-bulk-actions">
-                    <button type="submit" id="btn-guru-bulk-archive" class="hm-btn-archive">
+                    <button type="submit" id="btn-guru-bulk-archive" class="hm-btn-archive"
+                        name="aksi" value="archive" data-confirm-action="content-archive">
                         <span>Arsipkan Terpilih</span>
                     </button>
-                    <button type="submit" id="btn-guru-bulk-delete" class="hm-btn-delete">
+                    <button type="submit" id="btn-guru-bulk-delete" class="hm-btn-delete"
+                        name="aksi" value="delete" data-confirm-action="content-delete">
                         <span>Hapus Terpilih</span>
                     </button>
                 </div>
@@ -606,7 +550,7 @@
         </form>
 
         <div class="hm-table-card">
-            <div class="hm-table-scroll">
+            <div class="hm-table-scroll" role="region" aria-label="Tabel profil guru" tabindex="0">
                 <table class="hm-teacher-table">
                     <thead>
                         <tr>
@@ -664,7 +608,8 @@
                                     <div class="hm-row-actions">
                                         <a href="{{ $urlEdit }}" class="hm-btn-edit">Edit</a>
                                         <form method="POST" action="{{ $urlDestroy }}"
-                                            onsubmit="return confirm('Yakin ingin menghapus profil guru &quot;{{ addslashes($namaGuru) }}&quot;?')">
+                                            data-confirm-action="content-delete"
+                                            data-confirm-message="Hapus profil guru {{ $namaGuru }} dari daftar?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="hm-btn-delete">Hapus</button>
@@ -717,7 +662,6 @@
             const bulkBar = document.getElementById('guru-bulk-bar');
             const bulkCount = document.getElementById('guru-bulk-count');
             const bulkForm = document.getElementById('form-guru-bulk');
-            const bulkAksi = document.getElementById('guru-bulk-aksi');
             const btnArchive = document.getElementById('btn-guru-bulk-archive');
             const btnDelete = document.getElementById('btn-guru-bulk-delete');
 
@@ -733,6 +677,10 @@
                 if (bulkBar) {
                     bulkBar.classList.toggle('is-visible', count > 0);
                 }
+                btnArchive.disabled = count === 0;
+                btnDelete.disabled = count === 0;
+                btnArchive.dataset.confirmMessage = 'Arsipkan ' + count + ' profil guru terpilih?';
+                btnDelete.dataset.confirmMessage = 'Hapus ' + count + ' profil guru terpilih?';
                 if (selectAll) {
                     selectAll.checked = checkboxes.length > 0 && count === checkboxes.length;
                     selectAll.indeterminate = count > 0 && count < checkboxes.length;
@@ -752,29 +700,6 @@
             checkboxes.forEach(function (cb) {
                 cb.addEventListener('change', syncBulkBar);
             });
-
-            if (btnArchive && bulkAksi) {
-                btnArchive.addEventListener('click', function () {
-                    bulkAksi.value = 'archive';
-                });
-            }
-
-            if (btnDelete && bulkAksi) {
-                btnDelete.addEventListener('click', function (e) {
-                    const count = checkboxes.filter(function (cb) {
-                        return cb.checked;
-                    }).length;
-                    if (count === 0) {
-                        e.preventDefault();
-                        return;
-                    }
-                    if (!window.confirm('Yakin ingin menghapus ' + count + ' profil guru terpilih?')) {
-                        e.preventDefault();
-                        return;
-                    }
-                    bulkAksi.value = 'delete';
-                });
-            }
 
             if (bulkForm) {
                 bulkForm.addEventListener('submit', function (e) {

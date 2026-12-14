@@ -13,17 +13,18 @@
             ? \Illuminate\Support\Carbon::parse($siswa->tanggal_lahir)->translatedFormat('d M Y')
             : '-';
         $ttl = $tempatLahir !== '-' || $tanggalLahir !== '-' ? "{$tempatLahir}, {$tanggalLahir}" : '—';
-        $jenisKelamin = $siswa->jenis_kelamin ?? '—';
-        $agama = $siswa->agama ?? 'Islam';
+        $jenisKelamin = $siswa?->jenis_kelamin?->label() ?? '—';
+        $agama = $siswa->agama ?? '—';
         $anakKe = $siswa->anak_ke ?? '—';
         $dariBersaudara = $siswa->jumlah_saudara ?? '—';
 
-        $rombelAktif = $siswa?->keanggotaanRombel?->first()?->rombel;
+        $keanggotaan = $siswa?->keanggotaanRombel;
+        $rombelAktif = ($keanggotaan?->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
+            ?? $keanggotaan?->first())?->rombel;
         $kelasNama = $kelasNama ?? ($rombelAktif->nama ?? 'Kelas -');
         $waliKelasNama = $waliKelasNama ?? ($rombelAktif?->waliKelas?->nama_lengkap ?? '—');
         $tahunAjaranLabel =
             $tahunAjaranLabel ?? ($rombelAktif?->tahunAjaran?->kode ?? ($rombelAktif?->tahunAjaran?->nama ?? '—'));
-        $semesterLabel = $semesterLabel ?? 'Semester Ganjil';
         $persentaseKehadiran = $persentaseKehadiran ?? '— %';
         $statusAktif =
             $statusAktif ??
@@ -31,26 +32,18 @@
                 ? $siswa->status_data->label()
                 : $siswa?->statusKesiswaan?->label ?? ($siswa?->statusKesiswaan?->nama ?? 'Aktif'));
         $pasfotoUrl = $pasfotoUrl ?? ($siswa->pasfoto_url ?? null);
-        $berkasList = $berkasList ?? collect();
+        $berkasList = $siswa?->berkas?->keyBy('pivot.jenis') ?? collect();
+        $jenisBerkas = \App\Enums\JenisBerkasSiswa::cases();
 
         $namaAyah = $siswa->nama_ayah ?? '—';
-        $pekerjaanAyah = $siswa->pekerjaan_ayah_nama ?? ($siswa->pekerjaanAyah?->nama ?? '—');
+        $pekerjaanAyah = $siswa?->pekerjaanAyah?->label ?? '—';
         $namaIbu = $siswa->nama_ibu ?? '—';
         $pekerjaanIbu = $siswa->pekerjaan_ibu_nama ?? ($siswa->pekerjaanIbu?->nama ?? '—');
         $noWaOrangTua = $siswa->no_whatsapp_orang_tua ?? ($siswa->no_telepon_orang_tua ?? '—');
-        $alamatOrangTua = $siswa->alamat_orang_tua ?? ($siswa->alamat ?? '—');
+        $alamatOrangTua = $siswa->alamat_orang_tua ?? '—';
 
-        $updateOrangTuaAction = \Illuminate\Support\Facades\Route::has('siswa.profil.orang-tua.update')
-            ? route('siswa.profil.orang-tua.update')
-            : (\Illuminate\Support\Facades\Route::has('siswa.data-diri.orang-tua')
-                ? route('siswa.data-diri.orang-tua')
-                : url('/siswa/data-diri/orang-tua'));
-
-        $ajukanBerkasAction = \Illuminate\Support\Facades\Route::has('siswa.permohonan.store')
-            ? route('siswa.permohonan.store')
-            : (\Illuminate\Support\Facades\Route::has('siswa.data-diri.ajukan')
-                ? route('siswa.data-diri.ajukan')
-                : url('/siswa/data-diri/ajukan'));
+        $adaErrorOrangTua = $errors->orangTua->any();
+        $bagianAwal = $adaErrorOrangTua ? 'orang-tua' : ($errors->permohonan->any() ? 'berkas' : 'identitas');
 
         $absensiUrl = \Illuminate\Support\Facades\Route::has('siswa.absensi.index')
             ? route('siswa.absensi.index')
@@ -171,7 +164,7 @@
 
             .siswa-dd .dd-pasfoto-label {
                 font-size: 12.5px;
-                font-weight: 600;
+                font-weight: 700;
                 line-height: 1.3;
                 color: #334155;
             }
@@ -225,7 +218,7 @@
                 color: #64748b;
             }
 
-            .siswa-dd .dd-profile-name {
+            .siswa-dd .dd-profile-card .dd-profile-name {
                 margin: 0;
                 font-size: 21px;
                 font-weight: 700;
@@ -285,7 +278,7 @@
                 border-bottom: 1px solid #e2e8f0;
             }
 
-            .siswa-dd .dd-card-head h2 {
+            .siswa-dd .dd-card > .dd-card-head h2 {
                 margin: 0;
                 font-size: 17px;
                 font-weight: 700;
@@ -343,7 +336,7 @@
 
             .siswa-dd .dd-field-label {
                 font-size: 12.5px;
-                font-weight: 600;
+                font-weight: 700;
                 line-height: 1.35;
                 color: #64748b;
             }
@@ -376,7 +369,7 @@
                 flex-direction: column;
                 gap: 5px;
                 font-size: 13px;
-                font-weight: 600;
+                font-weight: 700;
                 line-height: 1.35;
                 color: #334155;
             }
@@ -473,7 +466,7 @@
 
             .siswa-dd .dd-list-label {
                 font-size: 13px;
-                font-weight: 600;
+                font-weight: 700;
                 color: #64748b;
             }
 
@@ -573,7 +566,7 @@
 
             .siswa-dd .dd-berkas-name {
                 font-size: 14px;
-                font-weight: 600;
+                font-weight: 700;
                 color: #0f172a;
             }
 
@@ -594,7 +587,7 @@
                 flex-direction: column;
                 gap: 6px;
                 font-size: 13px;
-                font-weight: 600;
+                font-weight: 700;
                 color: #334155;
             }
 
@@ -676,17 +669,11 @@
                     display: flex;
                     align-items: center;
                     gap: 6px;
-                    overflow-x: auto;
-                    -webkit-overflow-scrolling: touch;
-                    scrollbar-width: none;
+                    flex-wrap: wrap;
                     padding: 6px;
                     border: 1px solid #e2e8f0;
                     border-radius: 12px;
                     background: #f8fafc;
-                }
-
-                .siswa-dd .dd-mobile-nav::-webkit-scrollbar {
-                    display: none;
                 }
 
                 .siswa-dd .dd-mobile-nav .dd-mobile-nav-btn {
@@ -694,7 +681,7 @@
                     align-items: center;
                     justify-content: center;
                     flex: 0 0 auto;
-                    min-height: 36px;
+                    min-height: 40px;
                     padding: 6px 12px;
                     border: 1px solid transparent !important;
                     border-radius: 8px !important;
@@ -717,7 +704,7 @@
                 .siswa-dd .dd-mobile-nav .dd-mobile-nav-btn.is-active {
                     background-color: #ffffff !important;
                     border-color: #cbd5e1 !important;
-                    color: #059669 !important;
+                    color: #1d4ed8 !important;
                     font-weight: 700;
                     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
                 }
@@ -748,6 +735,10 @@
                     font-size: 22px;
                 }
 
+                .siswa-dd .dd-mobile-nav .dd-mobile-nav-btn {
+                    flex: 1 1 calc((100% - 6px) / 2);
+                }
+
                 .siswa-dd .dd-profile-card {
                     grid-template-columns: 1fr;
                     gap: 14px;
@@ -767,6 +758,11 @@
                     padding-right: 16px;
                 }
 
+                .siswa-dd :is(.dd-editor, .dd-form) :is(input, textarea) {
+                    min-width: 0;
+                    font-size: 16px;
+                }
+
                 .siswa-dd .dd-card-head .dd-edit-btn,
                 .siswa-dd .dd-presensi-link,
                 .siswa-dd .dd-note-link,
@@ -774,6 +770,8 @@
                 .siswa-dd .dd-btn-cancel,
                 .siswa-dd .dd-btn-submit {
                     width: 100%;
+                    min-height: 44px;
+                    justify-content: center;
                 }
             }
 
@@ -799,7 +797,7 @@
     <section class="siswa-dd" data-siswa-data-diri aria-labelledby="ddPageTitle">
         <header class="dd-header">
             <h1 id="ddPageTitle">Data Diri Siswa</h1>
-            <p>Informasi biodata siswa &bull; {{ $semesterLabel }}</p>
+            <p>Informasi biodata siswa{{ $semesterLabel ? ' • '.$semesterLabel : '' }}</p>
         </header>
 
         <nav class="dd-mobile-nav" aria-label="Pilih bagian data diri">
@@ -813,10 +811,10 @@
             <div class="dd-alert-status" role="status">{{ session('status') }}</div>
         @endif
 
-        @if ($errors->any())
+        @if ($adaErrorOrangTua || $errors->permohonan->any())
             <div class="dd-alert-error" role="alert">
                 <ul>
-                    @foreach ($errors->all() as $error)
+                    @foreach (array_merge($errors->orangTua->all(), $errors->permohonan->all()) as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
@@ -912,8 +910,12 @@
                 <section class="dd-card" data-dd-section-panel="orang-tua" aria-labelledby="ddParentTitle">
                     <header class="dd-card-head">
                         <h2 id="ddParentTitle">Data Orang Tua / Wali Murid</h2>
-                        <button type="button" class="dd-edit-btn" data-parent-edit-toggle aria-expanded="false"
-                            aria-controls="parentDataEditor">Edit Data Orang Tua</button>
+                        @if ($siswa)
+                            <button type="button" class="dd-edit-btn" data-parent-edit-toggle
+                                aria-expanded="{{ $adaErrorOrangTua ? 'true' : 'false' }}" aria-controls="parentDataEditor">
+                                {{ $adaErrorOrangTua ? 'Tutup Form Edit' : 'Edit Data Orang Tua' }}
+                            </button>
+                        @endif
                     </header>
                     <div class="dd-card-body">
                         <div class="dd-field-grid">
@@ -952,46 +954,50 @@
                             </div>
                         </div>
 
-                        <form method="POST" action="{{ $updateOrangTuaAction }}" class="dd-editor"
-                            id="parentDataEditor" data-parent-editor @if (!$errors->any()) hidden @endif>
-                            @csrf
-                            @method('PUT')
-                            <div class="dd-editor-grid">
-                                <label>
-                                    <span>Nama Ayah Kandung</span>
-                                    <input name="nama_ayah" type="text" autocomplete="name"
-                                        value="{{ old('nama_ayah', $namaAyah !== '—' ? $namaAyah : '') }}">
-                                </label>
-                                <label>
-                                    <span>Pekerjaan Ayah</span>
-                                    <input name="pekerjaan_ayah" type="text"
-                                        value="{{ old('pekerjaan_ayah', $pekerjaanAyah !== '—' ? $pekerjaanAyah : '') }}">
-                                </label>
-                                <label>
-                                    <span>Nama Ibu Kandung</span>
-                                    <input name="nama_ibu" type="text" autocomplete="name"
-                                        value="{{ old('nama_ibu', $namaIbu !== '—' ? $namaIbu : '') }}">
-                                </label>
-                                <label>
-                                    <span>Pekerjaan Ibu</span>
-                                    <input name="pekerjaan_ibu" type="text"
-                                        value="{{ old('pekerjaan_ibu', $pekerjaanIbu !== '—' ? $pekerjaanIbu : '') }}">
-                                </label>
-                                <label>
-                                    <span>Nomor WhatsApp / HP Aktif</span>
-                                    <input name="no_whatsapp_orang_tua" type="tel" autocomplete="tel"
-                                        value="{{ old('no_whatsapp_orang_tua', $noWaOrangTua !== '—' ? $noWaOrangTua : '') }}">
-                                </label>
-                                <label class="is-wide">
-                                    <span>Alamat Domisili Orang Tua / Wali</span>
-                                    <textarea name="alamat_orang_tua" rows="2" autocomplete="street-address">{{ old('alamat_orang_tua', $alamatOrangTua !== '—' ? $alamatOrangTua : '') }}</textarea>
-                                </label>
-                            </div>
-                            <div class="dd-editor-actions">
-                                <button type="button" class="dd-btn-cancel" data-parent-edit-cancel>Batal</button>
-                                <button type="submit" class="dd-btn-submit">Simpan Perubahan</button>
-                            </div>
-                        </form>
+                        @if ($siswa)
+                            <form method="POST" action="{{ route('siswa.profil.orang-tua.store') }}" class="dd-editor"
+                                id="parentDataEditor" data-parent-editor data-confirm-dialog="konfirmasi-orang-tua-siswa"
+                                @if (!$adaErrorOrangTua) hidden @endif>
+                                @csrf
+                                <div class="dd-editor-grid">
+                                    <label>
+                                        <span>Nama Ayah Kandung</span>
+                                        <input name="nama_ayah" type="text" autocomplete="name" maxlength="150"
+                                            value="{{ old('nama_ayah', $namaAyah !== '—' ? $namaAyah : '') }}">
+                                    </label>
+                                    <label>
+                                        <span>Pekerjaan Ayah</span>
+                                        <input name="pekerjaan_ayah" type="text" maxlength="100"
+                                            value="{{ old('pekerjaan_ayah', $pekerjaanAyah !== '—' ? $pekerjaanAyah : '') }}">
+                                    </label>
+                                    <label>
+                                        <span>Nama Ibu Kandung</span>
+                                        <input name="nama_ibu" type="text" autocomplete="name" maxlength="150"
+                                            value="{{ old('nama_ibu', $namaIbu !== '—' ? $namaIbu : '') }}">
+                                    </label>
+                                    <label>
+                                        <span>Pekerjaan Ibu</span>
+                                        <input name="pekerjaan_ibu" type="text" maxlength="100"
+                                            value="{{ old('pekerjaan_ibu', $pekerjaanIbu !== '—' ? $pekerjaanIbu : '') }}">
+                                    </label>
+                                    <label>
+                                        <span>Nomor WhatsApp / HP Aktif</span>
+                                        <input name="no_whatsapp_orang_tua" type="tel" autocomplete="tel"
+                                            maxlength="20" pattern="\+?[0-9\(\) \-]{7,19}"
+                                            data-invalid-message="Masukkan nomor WhatsApp atau HP yang valid."
+                                            value="{{ old('no_whatsapp_orang_tua', $noWaOrangTua !== '—' ? $noWaOrangTua : '') }}">
+                                    </label>
+                                    <label class="is-wide">
+                                        <span>Alamat Domisili Orang Tua / Wali</span>
+                                        <textarea name="alamat_orang_tua" rows="2" autocomplete="street-address" maxlength="500">{{ old('alamat_orang_tua', $alamatOrangTua !== '—' ? $alamatOrangTua : '') }}</textarea>
+                                    </label>
+                                </div>
+                                <div class="dd-editor-actions">
+                                    <button type="button" class="dd-btn-cancel" data-parent-edit-cancel>Batal</button>
+                                    <button type="submit" class="dd-btn-submit">Ajukan Perubahan</button>
+                                </div>
+                            </form>
+                        @endif
                     </div>
                 </section>
             </div>
@@ -1012,8 +1018,8 @@
                                 <span class="dd-list-val">{{ $waliKelasNama }}</span>
                             </div>
                             <div class="dd-list-row">
-                                <span class="dd-list-label">Kurikulum Diterapkan</span>
-                                <span class="dd-list-val">Kurikulum Merdeka</span>
+                                <span class="dd-list-label">Tahun Ajaran</span>
+                                <span class="dd-list-val">{{ $tahunAjaranLabel }}</span>
                             </div>
                             <div class="dd-list-row">
                                 <span class="dd-list-label">Tingkat Kehadiran</span>
@@ -1055,52 +1061,52 @@
                     </header>
                     <div class="dd-card-body">
                         <div class="dd-berkas-list">
-                            @forelse ($berkasList as $berkas)
+                            @foreach ($jenisBerkas as $jenis)
                                 <div class="dd-berkas-item">
-                                    <span
-                                        class="dd-berkas-name">{{ $berkas['nama'] ?? ($berkas->nama ?? 'Berkas') }}</span>
-                                    <span
-                                        class="dd-berkas-format">{{ $berkas['status'] ?? ($berkas->status ?? 'Tersedia') }}</span>
+                                    <span class="dd-berkas-name">{{ $jenis->label() }}</span>
+                                    <span class="dd-berkas-format">
+                                        {{ $berkasList->has($jenis->value) ? 'Tercatat' : 'Belum tercatat' }}
+                                    </span>
                                 </div>
-                            @empty
-                                <div class="dd-berkas-item">
-                                    <span class="dd-berkas-name">Akta Kelahiran</span>
-                                    <span class="dd-berkas-format">Format PDF</span>
-                                </div>
-                                <div class="dd-berkas-item">
-                                    <span class="dd-berkas-name">Kartu Keluarga (KK)</span>
-                                    <span class="dd-berkas-format">Format PDF</span>
-                                </div>
-                                <div class="dd-berkas-item">
-                                    <span class="dd-berkas-name">Ijazah / Surat Keterangan Lulus</span>
-                                    <span class="dd-berkas-format">Jenjang RA / TK</span>
-                                </div>
-                            @endforelse
+                            @endforeach
                         </div>
 
-                        <form method="POST" action="{{ $ajukanBerkasAction }}" enctype="multipart/form-data"
-                            class="dd-form">
-                            @csrf
-                            <label>
-                                <span>Unggah Berkas / Dokumen (Opsional)</span>
-                                <input type="file" name="berkas" accept=".pdf,image/jpeg,image/png">
-                            </label>
-                            <label>
-                                <span>Keterangan Permohonan / Perubahan Data</span>
-                                <input type="text" name="keterangan"
-                                    placeholder="Contoh: Perbaikan penulisan nama / pembaruan KK">
-                            </label>
-                            <button type="submit" class="dd-btn-primary">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
-                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                    <polyline points="17 8 12 3 7 8" />
-                                    <line x1="12" y1="3" x2="12" y2="15" />
-                                </svg>
-                                <span>Ajukan / Perbarui Berkas</span>
-                            </button>
-                        </form>
+                        @if ($siswa)
+                            <form method="POST" action="{{ route('siswa.permohonan.store') }}" class="dd-form"
+                                data-confirm-dialog="konfirmasi-permohonan-siswa">
+                                @csrf
+                                <label>
+                                    <span>Keterangan Permohonan Pembaruan Data</span>
+                                    <input type="text" name="keterangan" maxlength="1000" required
+                                        data-required-message="Isi keterangan permohonan pembaruan data."
+                                        value="{{ old('keterangan') }}" placeholder="Contoh: Perbaikan penulisan nama">
+                                </label>
+                                <button type="submit" class="dd-btn-primary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="17 8 12 3 7 8" />
+                                        <line x1="12" y1="3" x2="12" y2="15" />
+                                    </svg>
+                                    <span>Kirim Permohonan</span>
+                                </button>
+                            </form>
+                        @endif
+
+                        @if ($permohonanTerbaru->isNotEmpty())
+                            <h3 class="dd-presensi-title">Permohonan Terbaru</h3>
+                            <ul class="dd-berkas-list">
+                                @foreach ($permohonanTerbaru as $permohonan)
+                                    <li class="dd-berkas-item">
+                                        <span class="dd-berkas-name">
+                                            {{ \Illuminate\Support\Str::limit($permohonan->keterangan, 75) }}
+                                        </span>
+                                        <span class="dd-berkas-format">{{ $permohonan->status->label() }}</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </div>
                 </section>
             </div>
@@ -1119,8 +1125,7 @@
                 </div>
                 <div class="dd-note-text">
                     <strong>Catatan:</strong> Apabila terdapat ketidaksesuaian data kependudukan atau NISN, silakan
-                    ajukan permohonan pembaruan data secara online menggunakan formulir di atas atau hubungi loket
-                    Tata Usaha MI Assaidiyyah pada jam kerja operasional madrasah.
+                    kirim permohonan melalui formulir di atas. Serahkan dokumen pendukung ke Tata Usaha MI Assaidiyyah.
                 </div>
             </div>
             <a href="{{ url('/#kontak') }}" class="dd-note-link">
@@ -1135,6 +1140,25 @@
             </a>
         </aside>
     </section>
+
+    @if ($siswa)
+        @push('dialogs')
+            <x-confirmation-dialog
+                id="konfirmasi-orang-tua-siswa"
+                class="confirmation-dialog--compact"
+                title="Ajukan perubahan data orang tua?"
+                message="Perubahan data orang tua atau wali akan dikirim ke pihak sekolah untuk diperiksa."
+                confirm-label="Ajukan Perubahan"
+            />
+            <x-confirmation-dialog
+                id="konfirmasi-permohonan-siswa"
+                class="confirmation-dialog--compact"
+                title="Kirim permohonan pembaruan data?"
+                message="Permohonan pembaruan data akan dikirim ke pihak sekolah untuk diperiksa."
+                confirm-label="Kirim Permohonan"
+            />
+        @endpush
+    @endif
 
     @push('scripts')
         <script>
@@ -1213,7 +1237,7 @@
                     });
                 }
 
-                applySection('identitas');
+                applySection(@js($bagianAwal));
             })();
         </script>
     @endpush

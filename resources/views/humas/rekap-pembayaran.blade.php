@@ -2,12 +2,16 @@
 @section('title', 'Rekap Pembayaran')
 @section('page-class', 'ks-payments-page')
 @section('content')
+    @include('humas.partials.back-link', [
+        'href' => route('humas.dashboard'),
+        'label' => 'Kembali ke Dashboard Humas',
+    ])
+
     @unless (isset($rincianKelas))
         <header class="humas-page-heading">
             <h1>Rekap Pembayaran</h1>
             <p>Rekap pembayaran siswa tersedia pada portal Keuangan dan Kepala Sekolah.</p>
         </header>
-        <a class="action-button" href="{{ route('humas.dashboard') }}">Kembali ke Dashboard Humas</a>
     @else
     @php
         $daftarTahunAjaran = $daftarTahunAjaran ?? collect();
@@ -138,7 +142,7 @@
             </div>
             <small><i class="ks-sync-dot"></i> Sinkronisasi EMIS: Siap Diproses</small>
         </div>
-        <div class="ks-table-scroll">
+        <div class="ks-table-scroll" role="region" aria-label="Tabel rekap pembayaran" tabindex="0">
             <table class="ks-data-table">
                 <thead>
                     <tr>

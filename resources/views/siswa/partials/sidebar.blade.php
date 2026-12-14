@@ -1,10 +1,4 @@
 @php
-    $siswa = $siswa ?? null;
-    $namaLengkap = $siswa->nama_lengkap ?? (auth()->user()?->nama_lengkap ?? (auth()->user()?->nama ?? 'Siswa'));
-    $nisn = $siswa->nisn ?? '-';
-    $rombelAktif = $siswa?->keanggotaanRombel?->first()?->rombel;
-    $kelasNama = $kelasNama ?? ($rombelAktif->nama ?? 'Kelas -');
-
     $dashboardUrl = \Illuminate\Support\Facades\Route::has('siswa.dashboard')
         ? route('siswa.dashboard')
         : url('/siswa/dashboard');
@@ -18,27 +12,6 @@
         ? route('siswa.tagihan.index')
         : url('/siswa/tagihan-spp');
 @endphp
-
-<style>
-    @media (max-width: 1023px) {
-        .siswa-sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            z-index: 50;
-            width: min(272px, 84vw);
-            max-width: 100%;
-            transform: translateX(-100%);
-            transition: transform 0.2s ease;
-            overflow-y: auto;
-        }
-
-        .siswa-sidebar.is-open {
-            transform: translateX(0);
-        }
-    }
-</style>
 
 <aside class="siswa-sidebar" id="siswaSidebar" aria-label="Sidebar navigasi siswa">
     <a href="{{ url('/') }}" class="sidebar-home-link" aria-label="Kembali ke beranda">
@@ -103,39 +76,21 @@
     </nav>
 
     <div class="sidebar-footer">
-        <div class="sidebar-user-card">
-            <div class="sidebar-user-avatar">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4" />
-                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                </svg>
-            </div>
-            <div style="min-width:0; flex:1 1 auto;">
-                <div class="sidebar-user-name" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                    {{ $namaLengkap }}
-                </div>
-                <div class="sidebar-user-meta" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                    {{ $kelasNama }} &bull; {{ $nisn }}
-                </div>
-            </div>
-            @if (\Illuminate\Support\Facades\Route::has('logout'))
-                <form action="{{ route('logout') }}" method="POST" class="shrink-0"
-                    onsubmit="return confirm('Yakin ingin keluar dari sistem?')">
-                    @csrf
-                    <button type="submit" title="Keluar dari sistem" aria-label="Keluar"
-                        class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-current opacity-65 transition-all duration-150 hover:bg-red-500/15 hover:text-red-500 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-red-500/40">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" class="h-4 w-4"
-                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <polyline points="16 17 21 12 16 7" />
-                            <line x1="21" y1="12" x2="9" y2="12" />
-                        </svg>
-                    </button>
-                </form>
-            @endif
-        </div>
+        @if (\Illuminate\Support\Facades\Route::has('logout'))
+            <form action="{{ route('logout') }}" method="POST"
+                data-confirm-dialog="konfirmasi-keluar-siswa">
+                @csrf
+                <button type="submit" class="action-button action-button--quiet siswa-logout-button" style="width: 100%;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                        <polyline points="16 17 21 12 16 7" />
+                        <line x1="21" y1="12" x2="9" y2="12" />
+                    </svg>
+                    <span>Keluar</span>
+                </button>
+            </form>
+        @endif
     </div>
 </aside>
