@@ -1,4 +1,4 @@
-@props(['title', 'stylesheet' => null, 'reader' => false])
+@props(['title', 'stylesheet' => null, 'reader' => false, 'script' => null])
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -15,6 +15,9 @@
     @endif
     @if ($reader)
         @vite('resources/js/pembaca-pdf.js')
+    @endif
+    @if ($script)
+        @vite($script)
     @endif
 </head>
 <body {{ $attributes->class(['landing-page', 'dlib-public-page']) }}>

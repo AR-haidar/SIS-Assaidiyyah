@@ -49,13 +49,34 @@
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />
             </svg>Pengumuman</a>
-        <a href="{{ route('operator.wali-kelas.index') }}" class="sidebar-nav-item {{ request()->routeIs('operator.wali-kelas.*') ? 'active' : '' }}" @if (request()->routeIs('operator.wali-kelas.*')) aria-current="page" @endif>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H4zm8 12v4m-5 0h10M8 8h8m-8 4h4"/></svg>
+        <a href="{{ route('operator.wali-kelas.index') }}"
+            class="sidebar-nav-item {{ request()->routeIs('operator.wali-kelas.*') ? 'active' : '' }}"
+            @if (request()->routeIs('operator.wali-kelas.*')) aria-current="page" @endif>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16v12H4zm8 12v4m-5 0h10M8 8h8m-8 4h4" />
+            </svg>
             Penugasan Wali Kelas
         </a>
-        <a href="{{ route('operator.presensi-pegawai.index') }}" class="sidebar-nav-item {{ request()->routeIs('operator.presensi-pegawai.*') ? 'active' : '' }}" @if (request()->routeIs('operator.presensi-pegawai.*')) aria-current="page" @endif>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 5 2 2 5-5"/></svg>
+        <a href="{{ route('operator.presensi-pegawai.index') }}"
+            class="sidebar-nav-item {{ request()->routeIs('operator.presensi-pegawai.*') ? 'active' : '' }}"
+            @if (request()->routeIs('operator.presensi-pegawai.*')) aria-current="page" @endif>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <rect x="4" y="5" width="16" height="16" rx="2" />
+                <path d="M8 3v4m8-4v4M4 10h16m-12 5 2 2 5-5" />
+            </svg>
             Presensi Pegawai
+        </a>
+        <a href="{{ \Illuminate\Support\Facades\Route::has('operator.pesan-kontak.index') ? route('operator.pesan-kontak.index') : url('/operator/pesan-kontak') }}"
+            class="sidebar-nav-item {{ request()->is('operator/pesan-kontak*') || request()->routeIs('operator.pesan-kontak.*') ? 'active' : '' }}"
+            @if (request()->is('operator/pesan-kontak*') || request()->routeIs('operator.pesan-kontak.*')) aria-current="page" @endif>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            Pesan Kontak
         </a>
         <x-sidebar-profil peran="operator" />
     </nav>

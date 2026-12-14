@@ -1,0 +1,43 @@
+.digital-reader-epub-area {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    padding: 14px clamp(6px, 2vw, 24px);
+}
+
+.digital-reader-epub-area [data-epub-image-error] {
+    position: absolute;
+    inset: 18px 8px auto;
+    z-index: 1;
+}
+
+.digital-reader-epub-content {
+    position: absolute;
+    inset: 14px clamp(6px, 2vw, 24px);
+    width: auto;
+    max-width: 800px;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.digital-reader-epub-content[aria-busy="false"] { visibility: visible; }
+.digital-reader-epub .digital-reader-page-status { min-width: 0; overflow-wrap: anywhere; }
+
+.digital-reader-epub-toc {
+    max-width: min(30vw, 280px);
+    min-height: 38px;
+    padding: 5px 8px;
+    border: 1px solid #dce8f6;
+    border-radius: 5px;
+    background: #f3f6fb;
+    color: var(--landing-blue);
+    font: inherit;
+    font-size: .83rem;
+}
+
+@media (max-width: 64rem) and (orientation: portrait), (max-width: 42rem) {
+    .digital-reader-epub > .landing-header,
+    .digital-reader-epub .digital-reader-back-detail { display: none; }
+    .digital-reader-epub-content { inset: 6px; }
+    .digital-reader-epub-toc { max-width: 55vw; }
+}
