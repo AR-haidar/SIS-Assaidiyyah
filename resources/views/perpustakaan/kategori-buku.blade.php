@@ -22,10 +22,8 @@
                 <h2>Daftar Kategori</h2>
                 <span class="perpustakaan-category-count" data-category-count>{{ $kategoriBuku->total() }} Item</span>
             </div>
-            <label class="perpustakaan-list-search">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-                <input type="search" name="q" value="{{ $filter['q'] ?? '' }}" maxlength="100" placeholder="Cari nama kategori..." aria-label="Cari nama kategori" enterkeyhint="search">
-            </label>
+            <x-perpustakaan.search-field :value="$filter['q'] ?? ''" :maxlength="100"
+                placeholder="Cari nama kategori..." label="Cari nama kategori" />
             <label class="perpustakaan-list-select">
                 <select name="status" aria-label="Status kategori">
                     <option value="">Semua Status</option>
@@ -34,14 +32,12 @@
                 </select>
                 <x-perpustakaan.icon name="chevron-down" size="14" />
             </label>
-            <a href="{{ route('pustakawan.kategori-buku.index') }}" class="perpustakaan-list-filter-action action-button action-button--quiet" data-category-reset>
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-                Atur Ulang
-            </a>
+            <x-perpustakaan.filter-actions :reset-url="route('pustakawan.kategori-buku.index')" />
         </form>
         <div class="contents" data-category-results aria-live="polite">
             @include('perpustakaan.partials.hasil-kategori-buku')
         </div>
     </section>
 </section>
+@include('perpustakaan.partials.konfirmasi-hapus-kategori')
 @endsection

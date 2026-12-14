@@ -631,6 +631,14 @@
                                     </span>
                                 </label>
 
+                                <label class="operator-option-tile">
+                                    <input type="checkbox" name="sasaran[]" value="pustakawan" @checked(in_array('pustakawan', $sasaranTerpilih, true))>
+                                    <span class="operator-option-text">
+                                        <strong>Pustakawan</strong>
+                                        <small>Staf pengelola perpustakaan</small>
+                                    </span>
+                                </label>
+
                                 @foreach ($daftarRombel as $rombel)
                                     <label class="operator-option-tile">
                                         <input type="checkbox" name="sasaran[]" value="rombel:{{ $rombel->id }}"

@@ -1,8 +1,9 @@
-@props(['message', 'tone' => 'success'])
+@props(['message', 'detail' => null, 'tone' => 'success', 'timeout' => null])
 
 @php($isError = $tone === 'error')
 
-<div @class(['feedback-toast', 'feedback-toast--error' => $isError]) data-feedback-toast>
+<div @class(['feedback-toast', 'feedback-toast--error' => $isError]) data-feedback-toast
+    @if ($timeout) data-feedback-timeout="{{ $timeout }}" @endif>
     <div class="feedback-toast__message" role="{{ $isError ? 'alert' : 'status' }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -13,7 +14,12 @@
                 <path d="m8 12 2.5 2.5 5-5"/>
             @endif
         </svg>
-        <span>{{ $message }}</span>
+        <span>
+            {{ $message }}
+            @if ($detail)
+                <small class="feedback-toast__detail">{{ $detail }}</small>
+            @endif
+        </span>
     </div>
     <button type="button" class="feedback-toast__close" aria-label="Tutup notifikasi" data-feedback-dismiss hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"

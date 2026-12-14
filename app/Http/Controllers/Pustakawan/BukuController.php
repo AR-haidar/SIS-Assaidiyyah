@@ -77,7 +77,13 @@ class BukuController extends Controller
     {
         $this->simpan($request);
 
-        return redirect()->route('pustakawan.data-buku.index')->with('status', 'Buku berhasil ditambahkan.');
+        $draf = $request->input('status_publikasi') === StatusPublikasiBuku::Draft->value;
+
+        return redirect()->route('pustakawan.data-buku.index')->with([
+            'status' => 'Buku berhasil ditambahkan.',
+            'status_title' => $draf ? 'Draf berhasil disimpan' : 'Buku berhasil ditambahkan',
+            'status_detail' => $draf ? 'Draf buku tersedia di Data Buku.' : 'Buku baru telah tersedia di katalog Perpustakaan Digital.',
+        ]);
     }
 
     public function edit(Buku $buku): View

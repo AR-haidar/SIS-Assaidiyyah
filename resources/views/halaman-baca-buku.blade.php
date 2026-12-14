@@ -5,7 +5,7 @@
         @if ($pdf) data-pdf-url="{{ route('publik.perpustakaan.buku.naskah', $buku->id) }}" @endif>
         <div class="digital-reader-topbar">
             <div class="landing-wrap digital-reader-bar">
-                <a href="{{ route('publik.perpustakaan.buku.detail', $buku->id) }}" class="dlib-back" aria-label="Kembali ke Detail Buku">
+                <a href="{{ $urlDetail }}" class="dlib-back" aria-label="Kembali ke Detail Buku">
                     <x-landing-icon name="arrow-left" :size="17" /> <span>Kembali<span class="digital-reader-back-detail"> ke Detail Buku</span></span>
                 </a>
                 @if ($pdf)

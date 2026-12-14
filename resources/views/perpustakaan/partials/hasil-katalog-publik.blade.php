@@ -14,7 +14,7 @@
             <p>Penulis: {{ $buku->penulis }}</p>
         </div>
         <footer>
-            <a class="landing-button dlib-book-link" href="{{ route('publik.perpustakaan.buku.detail', $buku->id) }}" aria-label="Baca {{ $buku->judul }}"><x-landing-icon name="eye" :size="16" /> Baca</a>
+            <a class="landing-button dlib-book-link" href="{{ route('publik.perpustakaan.buku.detail', ['buku' => $buku->id, 'q' => $filter['q'] ?? null, 'kategori' => $filter['kategori'] ?? null]) }}" aria-label="Baca {{ $buku->judul }}"><x-landing-icon name="eye" :size="16" /> Baca</a>
         </footer>
     </article>
 @empty

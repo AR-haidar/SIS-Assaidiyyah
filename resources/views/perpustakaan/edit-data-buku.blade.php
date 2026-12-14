@@ -5,13 +5,18 @@
 @section('content')
 <section class="perpustakaan-book-form-page perpustakaan-book-form-page--edit">
     <header class="perpustakaan-book-page-heading">
+        <a href="{{ route('pustakawan.data-buku.index') }}" class="perpustakaan-form-back"
+            data-confirm-dialog="batalkan-edit-buku">
+            <x-perpustakaan.icon name="back" /> Kembali ke Data Buku
+        </a>
         <h1>Edit Buku</h1>
         <p>Perbarui data, sampul, atau berkas naskah digital perpustakaan</p>
     </header>
 
 
     <form class="perpustakaan-book-grid" action="{{ route('pustakawan.data-buku.update', $buku) }}" method="POST"
-        enctype="multipart/form-data" data-confirm-dialog="konfirmasi-edit-buku" data-inline-validation>
+        enctype="multipart/form-data" data-confirm-dialog="konfirmasi-edit-buku"
+        data-confirm-draft-dialog="konfirmasi-simpan-draf-buku" data-inline-validation>
         @csrf
         @method('PUT')
         <section class="perpustakaan-book-card perpustakaan-book-info-card">
@@ -150,18 +155,18 @@
                             <strong>Unggah Berkas Baru untuk Mengganti (Maks. {{ Buku::MAKS_NASKAH_MB }} MB)</strong>
                             <small>Format didukung: Dokumen PDF / ePub</small>
                             <span class="perpustakaan-file-picker action-button">Pilih Berkas dari Perangkat</span>
-                            <small id="edit-naskah-pilihan" class="perpustakaan-selected-file" hidden></small>
                             <input type="file" name="naskah" accept=".pdf,.epub,application/pdf,application/epub+zip"
                                 aria-label="Pilih berkas naskah baru" aria-describedby="edit-naskah-error"
                                 @required(!$buku->naskah) @error('naskah') aria-invalid="true" @enderror
                                 data-file-max-bytes="{{ Buku::MAKS_NASKAH_MB * 1024 * 1024 }}"
                                 data-file-type-message="Pilih naskah dalam format PDF atau ePub."
                                 data-file-size-message="Ukuran naskah maksimal {{ Buku::MAKS_NASKAH_MB }} MB."
-                                data-file-selection="edit-naskah-pilihan"
+                                data-manuscript-input
                                 data-validation-error="edit-naskah-error" data-required-message="Unggah berkas naskah digital.">
                         </span>
                     </label>
                     <x-form-field-message id="edit-naskah-error" class="perpustakaan-book-error" :message="$errors->first('naskah')" />
+                    @include('perpustakaan.partials.pratinjau-naskah')
                     <fieldset class="perpustakaan-publication-status">
                         <legend>Status Publikasi Naskah <b aria-hidden="true">*</b></legend>
                         <div class="perpustakaan-publication-options" data-validation-surface>
@@ -203,13 +208,7 @@
         @method('DELETE')
     </form>
 </section>
-<x-confirmation-dialog
-    id="konfirmasi-edit-buku"
-    title="Simpan Data Buku?"
-    message="Informasi buku dan kategori akan diperbarui pada katalog Perpustakaan Digital."
-    confirm-label="Simpan Buku"
-    icon="book"
-/>
+@include('perpustakaan.partials.konfirmasi-simpan-buku', ['idDialogSimpan' => 'konfirmasi-edit-buku'])
 <x-confirmation-dialog
     id="batalkan-edit-buku"
     title="Batalkan perubahan buku?"
@@ -218,14 +217,6 @@
     icon="warning"
     confirm-label="Batalkan Perubahan"
     cancel-label="Lanjut Mengisi"
-    tone="danger"
 />
-<x-confirmation-dialog
-    id="konfirmasi-hapus-buku"
-    title="Hapus buku ini?"
-    message="Buku akan dikeluarkan dari daftar koleksi perpustakaan."
-    icon="trash"
-    confirm-label="Hapus Buku"
-    tone="danger"
-/>
+@include('perpustakaan.partials.konfirmasi-hapus-buku')
 @endsection

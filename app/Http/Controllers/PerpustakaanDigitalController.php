@@ -54,8 +54,18 @@ class PerpustakaanDigitalController extends Controller
 
         $buku = $this->buku($bookId);
         $buku->setRelation('sampul', $this->sampulTersedia($buku->sampul));
+        $asal = $this->asalKatalog($request);
+        $dariDashboard = $asal['dari'] === 'dashboard';
 
-        return view('detail-buku', ['buku' => $buku]);
+        return view('detail-buku', [
+            'buku' => $buku,
+            'urlBaca' => route('publik.perpustakaan.buku.baca', ['buku' => $bookId] + $asal),
+            'urlKembali' => route($dariDashboard ? 'pustakawan.dashboard' : 'publik.perpustakaan.index', [
+                'q' => $asal['q'],
+                'kategori' => $asal['kategori'],
+            ]),
+            'labelKembali' => $dariDashboard ? 'Kembali ke Dashboard' : 'Kembali ke Perpustakaan',
+        ]);
     }
 
     public function baca(Request $request, int $bookId): Response
@@ -66,8 +76,25 @@ class PerpustakaanDigitalController extends Controller
         $epub = $buku->naskah?->mime === 'application/epub+zip';
         abort_unless($epub || $buku->naskah?->tersediaDiPenyimpanan(), 404, 'Naskah buku tidak tersedia.');
 
-        return response()->view($epub ? 'halaman-baca-epub' : 'halaman-baca-buku', ['buku' => $buku])
+        return response()->view($epub ? 'halaman-baca-epub' : 'halaman-baca-buku', [
+            'buku' => $buku,
+            'urlDetail' => route('publik.perpustakaan.buku.detail', ['buku' => $bookId] + $this->asalKatalog($request)),
+        ])
             ->header('Referrer-Policy', 'same-origin');
+    }
+
+    private function asalKatalog(Request $request): array
+    {
+        $dariDashboard = $request->query('dari') === 'dashboard'
+            && $request->session()->get('peran_aktif') === 'pustakawan';
+        $kataKunci = $request->query('q');
+        $kategori = filter_var($request->query('kategori'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        return [
+            'dari' => $dariDashboard ? 'dashboard' : null,
+            'q' => is_string($kataKunci) && Str::length($kataKunci) <= Buku::MAKS_JUDUL_KARAKTER ? $kataKunci : null,
+            'kategori' => $dariDashboard ? null : ($kategori ?: null),
+        ];
     }
 
     public function sampul(int $bookId): BinaryFileResponse

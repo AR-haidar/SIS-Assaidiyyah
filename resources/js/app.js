@@ -4,6 +4,7 @@ import './feedback-toast';
 import './inline-validation';
 import './catalog-search';
 import './book-list-search';
+import './manuscript-preview';
 import './category-search';
 import './guru-announcement-search';
 import './notifications';
