@@ -18,6 +18,7 @@ class ProfilPegawaiController extends Controller
 
         return view('shared.profil-pegawai', [
             'layout' => $layout,
+            'pengguna' => $pengguna,
             'pegawai' => $pegawai,
             'nama' => $pegawai?->nama_lengkap ?: $pengguna->nama_tampil,
             'tempatTanggalLahir' => implode(', ', array_filter([

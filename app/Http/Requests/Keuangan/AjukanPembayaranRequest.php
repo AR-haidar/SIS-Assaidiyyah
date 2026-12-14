@@ -19,14 +19,16 @@ class AjukanPembayaranRequest extends FormRequest
     {
         return [
             'nominal' => ['required', 'numeric', 'min:1', 'max:999999999999.99'],
-            'metode_pembayaran_id' => [
-                'required',
-                'integer',
-                Rule::exists('referensi', 'id')
-                    ->where('kelompok', 'metode_pembayaran')
-                    ->where('aktif', true)
-                    ->whereNull('dihapus_pada'),
-            ],
+            'metode_pembayaran_id' => array_merge(
+                $this->routeIs('siswa.tagihan.ajukan-pembayaran') ? ['required'] : ['nullable'],
+                [
+                    'integer',
+                    Rule::exists('referensi', 'id')
+                        ->where('kelompok', 'metode_pembayaran')
+                        ->where('aktif', true)
+                        ->whereNull('dihapus_pada'),
+                ],
+            ),
             'tanggal_pembayaran' => ['nullable', 'date'],
             'bukti_berkas' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:51200'],
             'langsung_setujui' => ['nullable', 'boolean'],

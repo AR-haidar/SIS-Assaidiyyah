@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Keuangan\BuatTagihanMassalRequest;
 use App\Models\JenisTagihan;
 use App\Models\Pembayaran;
+use App\Models\PengaturanKeuangan;
 use App\Models\Referensi;
 use App\Models\Rombel;
 use App\Models\Siswa;
@@ -15,6 +16,7 @@ use App\Models\Tagihan;
 use App\Models\TahunAjaran;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class TagihanController extends Controller
@@ -63,13 +65,23 @@ class TagihanController extends Controller
             'disetujui' => Pembayaran::query()->where('status_verifikasi', StatusVerifikasi::Disetujui->value)->count(),
         ];
 
+        $pengaturanKeuangan = PengaturanKeuangan::query()->with('qris')->first();
+        $berkasQris = $pengaturanKeuangan?->qris;
+        $qrisTersedia = $berkasQris !== null
+            && Storage::disk($berkasQris->disk ?: 'local')->exists($berkasQris->path);
+        $metodeTunaiId = Referensi::query()->kelompok('metode_pembayaran')->where('kode', 'tunai')->value('id');
+        $metodeQrisId = Referensi::query()->kelompok('metode_pembayaran')->where('kode', 'qris')->value('id');
+
         return view('keuangan.pembayaran-siswa', [
             'daftarTagihan' => $daftarTagihan,
             'daftarJenisTagihan' => JenisTagihan::query()->where('aktif', true)->orderBy('nama')->get(),
             'daftarTahunAjaran' => TahunAjaran::query()->orderByDesc('aktif')->orderByDesc('kode')->get(),
             'daftarRombel' => Rombel::query()->with('tahunAjaran')->orderBy('tingkat')->orderBy('nama')->get(),
-            'opsiMetodePembayaran' => Referensi::query()->kelompok('metode_pembayaran')->get(),
             'statistik' => $statistik,
+            'metodeTunaiId' => $metodeTunaiId,
+            'metodeQrisId' => $metodeQrisId,
+            'qrisTersedia' => $qrisTersedia,
+            'urlQris' => $qrisTersedia ? route('keuangan.pembayaran.qris') : null,
             'filter' => [
                 'q' => $cari,
                 'jenis_tagihan_id' => is_numeric($jenisTagihanId) ? (int) $jenisTagihanId : null,

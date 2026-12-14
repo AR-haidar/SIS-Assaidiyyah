@@ -14,10 +14,20 @@
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Pembayaran Siswa</h1>
                 <p class="text-sm text-slate-600">Daftar seluruh tagihan dan status pembayaran siswa</p>
             </div>
-            <a href="{{ route('keuangan.tagihan.create') }}"
-                class="action-button action-button--primary w-full sm:w-auto">
-                + Buat Tagihan
-            </a>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('keuangan.pembayaran.pengaturan-qris') }}"
+                    class="action-button action-button--quiet inline-flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                        <path d="M14 14h3v3h-3zM20 14v2M17 20h4M20 18v3" />
+                    </svg>
+                    <span>Atur QRIS</span>
+                </a>
+                <a href="{{ route('keuangan.tagihan.create') }}"
+                    class="action-button action-button--primary">+ Buat Tagihan</a>
+            </div>
         </header>
 
 
@@ -92,7 +102,7 @@
                             <circle cx="11" cy="11" r="7" />
                             <path d="m20 20-4-4" />
                         </svg>
-                        <input type="search" name="q" maxlength="100" value="{{ $filter['q'] ?? '' }}"
+                        <input type="search" name="q" data-keuangan-live-search maxlength="100" value="{{ $filter['q'] ?? '' }}"
                             placeholder="Cari nama atau NISN siswa..." aria-label="Cari nama siswa"
                             class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm font-normal text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                     </div>
@@ -235,32 +245,45 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="flex flex-row flex-wrap items-center gap-2">
                                     @if ($pembayaranAktif)
                                         <a href="{{ route('keuangan.pembayaran.show', ['pembayaran' => $pembayaranAktif] + $parameterDaftar) }}"
                                             class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
                                             Detail
                                         </a>
                                     @endif
-                                    @if (in_array($statusVerifikasi, [null, 'ditolak'], true) && $opsiMetodePembayaran->isNotEmpty())
-                                        <form method="POST"
-                                            action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}" data-confirm-action="payment"
-                                            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 min-w-44">
+                                    @if (in_array($statusVerifikasi, [null, 'ditolak'], true))
+                                        <select data-payment-method aria-label="Metode pembayaran" class="keuangan-payment-method-select">
+                                            <option value="tunai">Tunai</option>
+                                            <option value="qris" @disabled(!$qrisTersedia || !$metodeQrisId)>QRIS{{ !$qrisTersedia || !$metodeQrisId ? ' (atur QRIS dahulu)' : '' }}</option>
+                                        </select>
+                                        <form method="POST" action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}" data-confirm-action="payment" data-payment-cash>
                                             @csrf
-                                            <input type="hidden" name="nominal"
-                                                value="{{ (float) $tagihan->nominal }}">
+                                            <input type="hidden" name="nominal" value="{{ (float) $tagihan->nominal }}">
                                             <input type="hidden" name="langsung_setujui" value="1">
-                                            <select name="metode_pembayaran_id" required aria-label="Metode pembayaran"
-                                                class="w-full sm:w-auto rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-600 focus:outline-none">
-                                                @foreach ($opsiMetodePembayaran as $metode)
-                                                    <option value="{{ $metode->id }}">{{ $metode->label }}</option>
-                                                @endforeach
-                                            </select>
-                                            <button type="submit"
-                                                class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition">
-                                                Lunasi
-                                            </button>
+                                            @if ($metodeTunaiId)<input type="hidden" name="metode_pembayaran_id" value="{{ $metodeTunaiId }}">@endif
+                                            <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition">Lunasi</button>
                                         </form>
+                                        @if ($qrisTersedia && $metodeQrisId)
+                                            <button type="button" data-payment-qris data-open-qris="qris-payment-{{ $tagihan->id }}" hidden class="inline-flex items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Tampilkan QRIS</button>
+                                            <dialog id="qris-payment-{{ $tagihan->id }}" class="keuangan-qris-dialog">
+                                                <div class="keuangan-qris-dialog-content">
+                                                    <header><h2>Pembayaran QRIS</h2><button type="button" data-close-qris aria-label="Tutup">&times;</button></header>
+                                                    <p>{{ $siswa?->nama_lengkap }} · Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}</p>
+                                                    <img src="{{ $urlQris }}" alt="QRIS pembayaran madrasah">
+                                                    <p class="keuangan-qris-help">Minta siswa atau wali memindai QR ini. Setelah pembayaran berhasil dikonfirmasi, staff dapat mencatatnya sebagai lunas.</p>
+                                                    <form method="POST" action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}">
+                                                        @csrf
+                                                        <input type="hidden" name="nominal" value="{{ (float) $tagihan->nominal }}">
+                                                        <input type="hidden" name="langsung_setujui" value="1">
+                                                        <input type="hidden" name="metode_pembayaran_id" value="{{ $metodeQrisId }}">
+                                                        <button type="submit" class="keuangan-button keuangan-button-primary">Konfirmasi Pembayaran &amp; Catat Lunas</button>
+                                                    </form>
+                                                </div>
+                                            </dialog>
+                                        @endif
                                     @endif
+                                </div>
                                 </td>
                             </tr>
                         @empty
