@@ -100,7 +100,7 @@ class CatatPembayaran
             $pembayaran = Pembayaran::query()->create([
                 'tagihan_id' => $targetTagihan->getKey(),
                 'nominal' => round($nominalBayar, 2),
-                'metode_pembayaran_id' => (int) $data['metode_pembayaran_id'],
+                'metode_pembayaran_id' => isset($data['metode_pembayaran_id']) ? (int) $data['metode_pembayaran_id'] : null,
                 'tanggal_pengajuan' => now(),
                 'tanggal_pembayaran' => $tanggalPembayaran,
                 'sumber' => $sumber,

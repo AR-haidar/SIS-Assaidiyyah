@@ -18,7 +18,15 @@
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Input Tagihan</h1>
                 <p class="text-sm text-slate-600">Buat tagihan siswa per individu maupun massal per rombel</p>
             </div>
-            <a class="action-button" href="{{ route('keuangan.jenis-tagihan.index') }}">Kelola Jenis Tagihan</a>
+            <a class="action-button inline-flex items-center gap-2" href="{{ route('keuangan.jenis-tagihan.index') }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                    <circle cx="8" cy="6" r="1.5" fill="currentColor" stroke="none" />
+                    <circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none" />
+                    <circle cx="10" cy="18" r="1.5" fill="currentColor" stroke="none" />
+                </svg>
+                <span>Kelola Jenis Tagihan</span>
+            </a>
         </header>
 
 

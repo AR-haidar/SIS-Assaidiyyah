@@ -1,6 +1,6 @@
 /* Dashboard role Keuangan */
 .keuangan-page{background:#f7f8fc;color:#206BC7;font-family: 'Inter', sans-serif}
-.keuangan-page .keuangan-main{display:block;min-width:0;padding:18px 17px 30px;overflow-x:hidden}
+.keuangan-page .keuangan-main{display:block;min-width:0;padding:12px 10px 24px;overflow-x:hidden}
 .keuangan-dashboard{width:100%;min-width:0;color:#206BC7}
 .keuangan-dashboard-heading{margin:0 0 17px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .keuangan-dashboard-heading h1{margin:0;color:#206BC7;font-size:19px;line-height:1.35;font-weight: 400;letter-spacing:-.25px}

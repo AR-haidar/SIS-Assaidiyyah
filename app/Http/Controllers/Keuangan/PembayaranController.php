@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Keuangan\AjukanPembayaranRequest;
 use App\Http\Requests\Keuangan\VerifikasiPembayaranRequest;
 use App\Models\Pembayaran;
+use App\Models\PengaturanKeuangan;
 use App\Models\Pengguna;
 use App\Models\Tagihan;
 use App\Services\BerkasService;
@@ -70,6 +71,42 @@ class PembayaranController extends Controller
                 && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->exists($bukti->path),
             'opsiStatusVerifikasi' => StatusVerifikasi::opsi(),
         ]);
+    }
+
+    public function pengaturanQris(): View
+    {
+        $pengaturan = PengaturanKeuangan::query()->with('qris')->first();
+        $berkas = $pengaturan?->qris;
+        $qrisTersedia = $berkas !== null
+            && Storage::disk($berkas->disk ?: BerkasService::DISK_PRIVATE)->exists($berkas->path);
+
+        return view('keuangan.pengaturan-qris', compact('qrisTersedia'));
+    }
+
+    public function simpanQris(Request $request, BerkasService $berkasService): RedirectResponse
+    {
+        $validated = $request->validate([
+            'qris' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+        ]);
+
+        $pengaturan = PengaturanKeuangan::query()->first() ?? new PengaturanKeuangan();
+        $berkasLama = $pengaturan->qris_berkas_id ? $pengaturan->qris : null;
+        $berkasBaru = $berkasLama
+            ? $berkasService->ganti($berkasLama, $validated['qris'], 'keuangan/qris')
+            : $berkasService->simpan($validated['qris'], 'keuangan/qris');
+
+        $pengaturan->qris_berkas_id = $berkasBaru->getKey();
+        $pengaturan->save();
+
+        return back()->with('status', 'QRIS berhasil disimpan.');
+    }
+
+    public function qris(Request $request, BerkasService $berkasService): Response
+    {
+        $berkas = PengaturanKeuangan::query()->first()?->qris;
+        abort_unless($berkas !== null, 404);
+
+        return $berkasService->respons($berkas, $request);
     }
 
     public function store(

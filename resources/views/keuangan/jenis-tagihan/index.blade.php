@@ -1,7 +1,7 @@
 @extends('keuangan.layout')
 @section('title', 'Jenis Tagihan')
 @section('content')
-    <section class="keuangan-content max-w-6xl space-y-5">
+    <section class="keuangan-content keuangan-jenis-page space-y-4">
         @include('keuangan.partials.back-link', [
             'href' => route('keuangan.tagihan.create'),
             'label' => 'Kembali ke Input Tagihan',
@@ -14,13 +14,13 @@
             </div>
         </header>
         <x-form-errors />
-        <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <section class="rounded-xl border border-slate-200 bg-white p-4">
             <h2 class="mb-3">Tambah Jenis Tagihan</h2>
             @include('keuangan.jenis-tagihan.form', ['jenis' => null])
         </section>
         <section class="overflow-hidden rounded-xl border border-slate-200 bg-white" data-portal-table aria-label="Daftar jenis tagihan">
             <div class="keuangan-table-scroll keuangan-jenis-table">
-                <table class="w-full text-left text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
+                <table class="w-full text-left text-sm [&_td]:px-3 [&_td]:py-2.5 [&_th]:px-3 [&_th]:py-2.5">
                     <thead class="bg-slate-50">
                         <tr><th scope="col" data-table-sort>Nama</th><th scope="col">Periode</th><th scope="col">Status</th><th scope="col">Aksi</th></tr>
                     </thead>
@@ -33,7 +33,7 @@
                                 <td data-table-exclude>
                                     <details @if ((string) old('jenis_form') === (string) $jenis->getKey()) open @endif>
                                         <summary class="cursor-pointer text-blue-700">Edit {{ $jenis->nama }}</summary>
-                                        <div class="space-y-3 py-3">
+                                        <div class="space-y-3 py-3 px-2">
                                             @include('keuangan.jenis-tagihan.form', ['jenis' => $jenis])
                                             <form method="POST" action="{{ route('keuangan.jenis-tagihan.destroy', $jenis) }}" data-confirm-action="bill-type-delete">
                                                 @csrf
