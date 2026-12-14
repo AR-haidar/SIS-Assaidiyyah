@@ -83,6 +83,16 @@
             background: #1d4ed8;
         }
 
+        @media (max-width: 640px) {
+            .hlp-preview-bar {
+                padding-inline: 14px;
+            }
+
+            .hlp-preview-link {
+                min-height: 44px;
+            }
+        }
+
         .hlp-editable-band {
             position: relative;
         }
@@ -465,7 +475,9 @@
                 memperbarui konten.</span>
         </div>
         <div class="hlp-preview-bar-actions">
-            <a href="{{ $urlDashboard }}" class="hlp-preview-link">&larr; Kembali ke Dashboard</a>
+            <a href="{{ $urlDashboard }}" class="hlp-preview-link">
+                <x-landing-icon name="arrow-left" :size="16" /> Kembali ke Dashboard
+            </a>
             <a href="{{ url('/') }}" target="_blank" rel="noopener" class="hlp-preview-link is-primary">Lihat
                 Halaman Publik</a>
         </div>

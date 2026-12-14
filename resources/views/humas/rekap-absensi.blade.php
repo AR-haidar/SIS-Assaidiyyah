@@ -2,12 +2,16 @@
 @section('title', 'Rekap Absensi')
 @section('page-class', 'ks-attendance-page')
 @section('content')
+    @include('humas.partials.back-link', [
+        'href' => route('humas.dashboard'),
+        'label' => 'Kembali ke Dashboard Humas',
+    ])
+
     @unless (isset($matriksRombel))
         <header class="humas-page-heading">
             <h1>Rekap Presensi</h1>
             <p>Rekap presensi madrasah tersedia pada portal Kepala Sekolah.</p>
         </header>
-        <a class="action-button" href="{{ route('humas.dashboard') }}">Kembali ke Dashboard Humas</a>
     @else
     @php
         $daftarPeriode = $daftarPeriode ?? collect();
@@ -99,7 +103,7 @@
             <h2>Matriks Presensi Siswa</h2>
             <span><i></i> Siklus Real-Time</span>
         </div>
-        <div class="ks-table-scroll">
+        <div class="ks-table-scroll" role="region" aria-label="Tabel rekap presensi" tabindex="0">
             <table class="ks-data-table ks-attendance-matrix">
                 <thead>
                     <tr>

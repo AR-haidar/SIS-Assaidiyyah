@@ -85,7 +85,7 @@
                 </span>
             </div>
 
-            <div class="keuangan-table-scroll">
+            <div class="keuangan-table-scroll" role="region" aria-label="Antrean verifikasi pembayaran" tabindex="0">
                 <table>
                     <thead>
                         <tr>

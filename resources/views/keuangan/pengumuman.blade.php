@@ -46,7 +46,7 @@
             'announcementSearch' => 'Cari judul pengumuman keuangan',
         ])
         <section class="announcement-table-card" aria-label="Daftar pengumuman keuangan">
-            <div class="announcement-table-scroll">
+            <div class="announcement-table-scroll" role="region" aria-label="Tabel pengumuman keuangan" tabindex="0">
                 <table>
                     <thead>
                         <tr>

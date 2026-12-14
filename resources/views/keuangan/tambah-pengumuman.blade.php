@@ -33,6 +33,11 @@
             : null;
     @endphp
     <section class="keuangan-payments">
+        @include('keuangan.partials.back-link', [
+            'href' => $urlIndex,
+            'label' => 'Kembali ke Pengumuman Keuangan',
+        ])
+
         <header class="keuangan-payments-heading">
             <h1>{{ $isEdit ? 'Edit Pengumuman Keuangan' : 'Tambah Pengumuman Keuangan' }}</h1>
         </header>

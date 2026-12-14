@@ -1,4 +1,216 @@
-.humas-page .siswa-topbar{display:flex}.humas-page .siswa-layout{min-height:calc(100vh - 64px);padding-top:0}.humas-page .siswa-sidebar{position:fixed;top:64px;bottom:0;left:0;width:264px;min-width:264px;height:auto}.humas-page .siswa-main.humas-main{width:calc(100% - 264px);min-height:calc(100vh - 64px);margin-left:264px;padding:24px;transition:width .22s ease,margin .22s ease}.humas-page #humasSidebar.collapsed{width:0;min-width:0;padding:0;overflow:hidden;border:0}.humas-page #humasSidebar.collapsed+.humas-main{width:100%;margin-left:0}@media(max-width:768px){.humas-page .siswa-sidebar{position:fixed;top:64px;bottom:0;left:0;width:264px;height:auto;transform:translateX(0);z-index:200;box-shadow:4px 0 20px rgba(0,0,0,.08)}.humas-page #humasSidebar.collapsed{width:264px;min-width:264px;transform:translateX(-100%)}.humas-page .siswa-main.humas-main{width:100%;margin-left:0;padding:20px 16px}}
+.humas-page {
+    --humas-topbar-height: 60px;
+}
+
+.humas-page .siswa-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 52;
+    display: flex;
+    height: var(--humas-topbar-height);
+    flex-shrink: 0;
+}
+
+.humas-page .siswa-topbar :is(.topbar-left, .topbar-right, .topbar-user-info, .topbar-brand-wrap, .topbar-brand-text) {
+    min-width: 0;
+}
+
+.humas-page .siswa-topbar :is(.topbar-school-name, .topbar-system-name, .topbar-user-role, .topbar-user-nip) {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.humas-page .siswa-topbar .topbar-user-info .topbar-user-nip {
+    display: block !important;
+}
+
+.humas-page .siswa-topbar .topbar-avatar-box {
+    flex-shrink: 0;
+}
+
+.humas-page .siswa-topbar .sidebar-toggle-btn {
+    display: none;
+}
+
+.humas-page .sidebar-toggle-btn:focus-visible {
+    outline: 2px solid #206bc7;
+    outline-offset: 2px;
+}
+
+.humas-page .sidebar-toggle-btn .humas-menu-close,
+.humas-page .sidebar-toggle-btn[aria-expanded="true"] .humas-menu-open {
+    display: none;
+}
+
+.humas-page .sidebar-toggle-btn[aria-expanded="true"] .humas-menu-close {
+    display: flex;
+}
+
+.humas-page .siswa-layout {
+    width: 100%;
+    min-width: 0;
+    min-height: calc(100dvh - var(--humas-topbar-height));
+    padding-top: 0;
+}
+
+.humas-page .siswa-sidebar {
+    position: sticky;
+    inset: var(--humas-topbar-height) auto auto;
+    flex: 0 0 248px;
+    width: 248px;
+    min-width: 0;
+    height: calc(100dvh - var(--humas-topbar-height));
+    padding: 0;
+    transform: none;
+    box-shadow: none;
+}
+
+.humas-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item, .humas-nav-label, .sidebar-footer .action-button) {
+    font-weight: 600;
+}
+
+.humas-page .siswa-sidebar .sidebar-home-link {
+    display: flex;
+}
+
+.humas-page .siswa-sidebar .sidebar-nav-item.active {
+    border-color: #206bc7 !important;
+    background-color: #206bc7 !important;
+    color: #fff !important;
+}
+
+.humas-page .siswa-sidebar .humas-logout-button {
+    --action-hover: var(--action-danger-hover);
+    --action-hover-text: #fff;
+    --action-focus: var(--action-danger-hover);
+}
+
+.humas-page .siswa-main.humas-main {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: calc(100dvh - var(--humas-topbar-height));
+    margin-left: 0;
+    overflow-x: clip;
+    background-color: #edf3fa;
+}
+
+.humas-sidebar-backdrop {
+    display: none;
+}
+
+@media (width < 1024px) {
+    .humas-page:has(.siswa-sidebar.is-open) {
+        overflow: hidden;
+    }
+
+    .humas-page .siswa-topbar {
+        padding-inline: 16px;
+    }
+
+    .humas-page .siswa-topbar .sidebar-toggle-btn {
+        display: inline-flex;
+        width: 44px;
+        height: 44px;
+    }
+
+    .humas-page .siswa-sidebar {
+        position: fixed;
+        inset: var(--humas-topbar-height) auto 0 0;
+        z-index: 51;
+        width: min(288px, calc(100% - 48px));
+        height: auto;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        overscroll-behavior: contain;
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform .22s ease, visibility .22s;
+    }
+
+    .humas-page .siswa-sidebar.is-open {
+        visibility: visible;
+        transform: translateX(0);
+        box-shadow: 12px 0 28px rgba(15, 23, 42, .15);
+    }
+
+    .humas-sidebar-backdrop.is-open {
+        display: block;
+        position: fixed;
+        inset: var(--humas-topbar-height) 0 0;
+        z-index: 50;
+        background: rgba(15, 23, 42, .38);
+    }
+
+    .humas-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item, .humas-logout-button) {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 900px) {
+    .humas-page .siswa-topbar .topbar-system-name {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    body.humas-page {
+        --portal-gutter: clamp(12px, 4vw, 20px);
+    }
+
+    .humas-page .siswa-topbar {
+        padding-inline: var(--portal-gutter);
+        gap: 8px;
+    }
+
+    .humas-page .siswa-topbar :is(.topbar-left, .topbar-right) {
+        gap: 8px;
+    }
+
+    .humas-page .siswa-topbar .topbar-right {
+        flex: 1 1 0;
+        justify-content: flex-end;
+    }
+
+    .humas-page .siswa-topbar .topbar-user-info {
+        max-width: 100%;
+    }
+
+    .humas-page .siswa-topbar .topbar-avatar-box {
+        flex: 0 0 34px;
+        height: 34px;
+    }
+
+    .humas-page .confirmation-dialog--compact {
+        max-height: calc(100dvh - 24px);
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .humas-page .confirmation-dialog--compact .confirmation-dialog__actions button {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 480px) {
+    .humas-page .siswa-topbar .topbar-brand-text {
+        display: none;
+    }
+
+    .humas-page .siswa-topbar .topbar-logo-slot {
+        width: 42px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .humas-page .siswa-sidebar {
+        transition: none;
+    }
+}
+
 .humas-page .humas-content{width:100%;max-width:1440px;margin:0 auto}.humas-page .humas-activity{width:100%;max-width:none}
 .humas-page .humas-home-editor{max-width:1440px;margin-right:auto;margin-left:auto}
 .humas-page .humas-profile-page{max-width:1440px;margin-right:auto;margin-left:auto}
@@ -42,4 +254,142 @@
     margin-top: 4px;
     color: #536b89;
     font-size: 12px;
+}
+
+.humas-main .humas-page-back {
+    margin-block-end: 12px;
+}
+
+.humas-main :is(.hm-guru-form-page, .hm-prog-form-page, .hm-prestasi-form-page) > .humas-page-back {
+    margin-block-end: 0;
+}
+
+.humas-main .humas-page-back .action-button {
+    justify-content: flex-start;
+    text-align: start;
+}
+
+.humas-main .humas-page-back svg {
+    flex-shrink: 0;
+}
+
+.humas-main :is(.hm-table-scroll, .hm-table-wrap, .ks-table-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.humas-main :is(.hm-table-scroll, .hm-table-wrap, .ks-table-scroll):focus-visible {
+    outline: 2px solid var(--action-primary-background);
+    outline-offset: -2px;
+}
+
+.humas-main :is(.hm-row-actions, .hm-bulk-actions, .hm-form-footer, .hm-actions-bar) {
+    flex-wrap: wrap;
+}
+
+.humas-main nav[role="navigation"] > div:last-child {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+@media (1024px <= width < 1200px) {
+    .humas-main :is(.hm-beranda-page, .hm-profil-page, .hm-kontak-page) .hm-grid,
+    .humas-main .hm-prestasi-form-page .hm-split-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .humas-main .hm-prestasi-page .hm-filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 481px) and (max-width: 900px) {
+    .humas-main :is(.hm-program-page, .hm-guru-page) .hm-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .humas-page .humas-main :is(
+        .action-button, .hm-btn-add, .hm-btn-filter, .hm-btn-edit, .hm-btn-delete,
+        .hm-btn-draft, .hm-btn-save, .hm-btn-publish, .hm-btn-cancel
+    ) {
+        min-height: 44px;
+    }
+
+    .humas-page .humas-main :is(.hm-heading .hm-btn-add, .hm-top-bar .hm-live-btn) {
+        width: 100% !important;
+        min-height: 44px !important;
+        white-space: normal;
+    }
+
+    .humas-page .humas-main :is(.hm-top-bar, .hm-panel) {
+        padding-inline: 14px !important;
+    }
+
+    .humas-main .hm-search-form {
+        width: 100%;
+    }
+
+    .humas-page .humas-main .hm-search-form input[type="search"] {
+        flex: 1 1 0;
+        min-width: 0 !important;
+        height: 44px !important;
+    }
+
+    .humas-page .humas-main .hm-search-form button {
+        min-height: 44px !important;
+    }
+
+    .humas-page .humas-main :is(
+        input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]), textarea, select
+    ) {
+        max-width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        font-size: 16px !important;
+    }
+
+    .humas-page .humas-main .hm-program-page .hm-tabs {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .humas-main .hm-program-page .hm-tabs a {
+        min-height: 44px;
+        justify-content: center;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .humas-main .hm-beranda-page .hm-image-actions {
+        flex-wrap: wrap;
+    }
+
+    .humas-main .hm-beranda-page .hm-file-pill {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .humas-main :is(.hm-form-footer, .hm-actions-bar, .hm-heading-actions) > :is(a, button) {
+        flex: 1 1 auto;
+        white-space: normal;
+    }
+
+    .humas-main :is(.hm-table-scroll, .hm-table-wrap, .ks-table-scroll) table:not(:has(tbody td:nth-child(2))) {
+        min-width: 0;
+    }
+
+    .humas-main :is(.hm-table-scroll, .hm-table-wrap, .ks-table-scroll) table:not(:has(tbody td:nth-child(2))) thead {
+        display: none;
+    }
+
+    .humas-main [data-announcement-rows]:has(td:nth-child(2)) {
+        overflow-wrap: anywhere;
+    }
+
+    .humas-main [data-humas-announcements] .ks-table-scroll table:has(tbody td:nth-child(2)),
+    .humas-main .hm-table-wrap table:has(tbody td:nth-child(2)) {
+        min-width: 36rem;
+    }
 }

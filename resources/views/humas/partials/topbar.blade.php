@@ -6,8 +6,13 @@
 
 <header class="siswa-topbar">
     <div class="topbar-left">
+        <button type="button" class="sidebar-toggle-btn" id="sidebarToggle" title="Buka menu humas"
+            aria-label="Buka menu humas" aria-controls="humasSidebar" aria-expanded="false">
+            <span class="humas-menu-open"><x-landing-icon name="menu" :size="20" /></span>
+            <span class="humas-menu-close"><x-landing-icon name="close" :size="20" /></span>
+        </button>
 
-        <a href="{{ url('/') }}" class="topbar-brand-wrap">
+        <a href="{{ url('/') }}" class="topbar-brand-wrap" aria-label="Beranda MI Assaidiyyah">
             <div class="topbar-logo-slot" title="Logo MI Assa'idiyyah">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"

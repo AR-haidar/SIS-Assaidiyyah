@@ -526,6 +526,11 @@
                 -webkit-overflow-scrolling: touch;
             }
 
+            .siswa-abs .abs-table-wrap:focus-visible {
+                outline: 2px solid #206bc7;
+                outline-offset: -2px;
+            }
+
             .siswa-abs .abs-table {
                 width: 100%;
                 min-width: 560px;
@@ -636,10 +641,13 @@
                     font-size: 21px;
                 }
 
-                .siswa-abs .abs-info-card,
-                .siswa-abs .abs-stat-grid {
+                .siswa-abs .abs-info-card {
                     grid-template-columns: 1fr;
                     gap: 12px;
+                }
+
+                .siswa-abs .abs-stat-grid {
+                    gap: 10px;
                 }
 
                 .siswa-abs .abs-info-card,
@@ -661,8 +669,18 @@
                     flex: 1 1 auto;
                 }
 
+                .siswa-abs :is(.abs-pill-btn, .abs-step-btn, .abs-btn-filter, .abs-btn-clear, select, input[type="date"]) {
+                    min-height: 44px;
+                }
+
+                .siswa-abs :is(select, input[type="date"]) {
+                    min-width: 0;
+                    max-width: 100%;
+                    font-size: 16px;
+                }
+
                 .siswa-abs .abs-date-jump-box input[type="date"] {
-                    flex: 1 1 160px;
+                    flex: 1 1 140px;
                 }
 
                 .siswa-abs .abs-table th,
@@ -888,7 +906,7 @@
                                 </div>
                             </div>
 
-                            <div class="abs-table-wrap">
+                            <div class="abs-table-wrap" role="region" aria-label="Tabel absensi {{ $minggu['label'] }}" tabindex="0">
                                 <table class="abs-table">
                                     <thead>
                                         <tr>

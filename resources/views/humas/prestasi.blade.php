@@ -571,7 +571,7 @@
         </form>
 
         <section class="hm-table-card">
-            <div class="hm-table-scroll">
+            <div class="hm-table-scroll" role="region" aria-label="Tabel prestasi siswa" tabindex="0">
                 <table>
                     <thead>
                         <tr>

@@ -13,27 +13,6 @@
         : url('/siswa/tagihan-spp');
 @endphp
 
-<style>
-    @media (max-width: 1023px) {
-        .siswa-sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            z-index: 50;
-            width: min(272px, 84vw);
-            max-width: 100%;
-            transform: translateX(-100%);
-            transition: transform 0.2s ease;
-            overflow-y: auto;
-        }
-
-        .siswa-sidebar.is-open {
-            transform: translateX(0);
-        }
-    }
-</style>
-
 <aside class="siswa-sidebar" id="siswaSidebar" aria-label="Sidebar navigasi siswa">
     <a href="{{ url('/') }}" class="sidebar-home-link" aria-label="Kembali ke beranda">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"

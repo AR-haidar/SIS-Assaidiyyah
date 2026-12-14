@@ -205,7 +205,7 @@
     line-height: 1.2;
 }
 
-.tagihan-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tagihan-badge::before { content: ''; flex: 0 0 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .tagihan-badge:is([data-status="belum"], [data-status="ditolak"]) { background: #ffdfdc; color: var(--bill-danger); }
 .tagihan-badge[data-status="menunggu"] { background: #fff2d4; color: #795318; }
 
@@ -483,21 +483,14 @@ h2 + .tagihan-steps { margin-top: 15px; }
     .tagihan-method input { top: 27px; right: 18px; }
 }
 
-@media (max-width: 1020px) {
+@media (width < 1200px) {
     .tagihan-payment-columns,
     .tagihan-payment-tunai .tagihan-payment-columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .tagihan-column { gap: 16px; }
     .tagihan-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-@media (max-width: 768px) {
-    .tagihan-main { padding: 20px 16px 32px; }
-    .tagihan-page .siswa-sidebar:where(:not([data-sidebar-open])),
-    .tagihan-page .siswa-sidebar.collapsed { width: 248px; transform: translateX(-100%); visibility: hidden; }
-    .tagihan-page :is(.topbar-semester-box, .topbar-divider) { display: none; }
-}
-
-@media (max-width: 600px) {
+@media (max-width: 640px) {
     .tagihan-heading { margin-bottom: 17px; }
     .tagihan-profile { align-items: flex-start; }
     .tagihan-profile dl { gap: 7px 16px; }
@@ -505,19 +498,69 @@ h2 + .tagihan-steps { margin-top: 15px; }
     .tagihan-totals .tagihan-card { padding: 12px 10px; }
     .tagihan-totals strong { font-size: 18px; }
     .tagihan-list > :is(header, footer) { padding-inline: 14px; }
-    .tagihan-page .topbar-user-info { display: none; }
     .tagihan-list :is(table, tbody) { display: block; min-width: 0; }
     .tagihan-list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .tagihan-list tbody tr { display: grid; gap: 5px; border-top: 1px solid var(--bill-border); padding: 12px 14px; }
-    .tagihan-list tbody :is(th, td) { border: 0; padding: 0; }
-    .tagihan-list tbody td[data-label] { display: flex; justify-content: space-between; gap: 6px; }
-    .tagihan-list tbody td[data-label]::before { content: attr(data-label); color: var(--bill-muted); font-weight: 400; }
+    .tagihan-list tbody tr {
+        display: grid;
+        gap: 8px;
+        border-top: 1px solid var(--bill-border);
+        padding: 14px;
+    }
+
+    .siswa-page .siswa-main .tagihan-list tbody tr > :is(th, td) {
+        border: 0;
+        padding: 0;
+    }
+
+    .tagihan-list tbody th { margin-bottom: 4px; }
+    .tagihan-list tbody td[data-label] {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        text-align: end;
+        overflow-wrap: anywhere;
+    }
+
+    .tagihan-list tbody td[data-label]::before {
+        flex: 0 0 42%;
+        content: attr(data-label);
+        color: var(--bill-muted);
+        font-weight: 400;
+        text-align: start;
+    }
+
+    .siswa-page .siswa-main .tagihan-list tbody tr > .tagihan-empty { padding-block: 12px; }
+    .tagihan-list tbody .tagihan-badge { text-align: start; }
+    .tagihan-list tbody .tagihan-button { min-height: 44px; margin-top: 4px; }
+    .tagihan-pagination { flex-wrap: wrap; }
+    .tagihan-pagination > * { display: grid; place-items: center; min-height: 40px; }
+
+    .tagihan-panel { padding: 16px; }
+    .tagihan-panel-header { flex-wrap: wrap; }
+    .tagihan-detail-grid { gap: 14px 12px; }
     .tagihan-method-grid { grid-template-columns: 1fr; gap: 8px; }
-    .tagihan-method { padding: 13px 43px 13px 13px; grid-template-columns: 38px 1fr; gap: 3px 10px; }
+    .tagihan-method {
+        padding: 13px 43px 13px 13px;
+        grid-template-columns: 38px minmax(0, 1fr);
+        gap: 3px 10px;
+    }
     .tagihan-method .tagihan-icon { grid-row: span 2; margin: 0; }
     .tagihan-method input { top: 17px; right: 16px; }
     .tagihan-form-grid { grid-template-columns: 1fr; }
     .tagihan-qris-summary .tagihan-qris-amount { font-size: 19px; }
-    .tagihan-actions { gap: 8px; margin-top: 18px; padding-top: 16px; }
-    .tagihan-actions .tagihan-button { padding-inline: 9px; }
+    .tagihan-actions {
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 18px;
+        padding-top: 16px;
+    }
+
+    .tagihan-main :is(.tagihan-actions, .tagihan-upload-controls) .tagihan-button {
+        width: 100%;
+        min-height: 44px;
+        white-space: normal;
+        text-align: center;
+    }
+    .tagihan-upload-selection { width: 100%; }
 }

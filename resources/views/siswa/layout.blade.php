@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/keuangan/revisi.css', 'resources/js/app.js', 'resources/js/frontend-demo.js'])
+    @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/keuangan/revisi.css', 'resources/js/app.js'])
     <style>
         .siswa-student-page .siswa-topbar :is(.topbar-school-name, .topbar-system-name, .topbar-semester-label, .semester-badge, .topbar-user-role, .topbar-user-nip),
         .siswa-student-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item),
@@ -23,42 +23,100 @@
             --action-focus: var(--action-danger-hover);
         }
 
-        .siswa-layout {
-            display: flex;
-            align-items: stretch;
-            width: 100%;
+        .siswa-student-page {
+            --siswa-topbar-height: 64px;
+        }
+
+        .siswa-student-page .siswa-layout {
+            min-width: 0;
+            min-height: calc(100dvh - var(--siswa-topbar-height));
+        }
+
+        .siswa-student-page .siswa-main {
+            flex: 1 1 auto;
             min-width: 0;
             max-width: 100%;
         }
 
-        .siswa-main {
-            flex: 1 1 auto;
-            min-width: 0;
-            max-width: 100%;
-            overflow-x: clip;
+        .siswa-student-page .siswa-sidebar {
+            top: var(--siswa-topbar-height);
+            height: calc(100dvh - var(--siswa-topbar-height));
+        }
+
+        .siswa-student-page .siswa-main:has(> .siswa-page-back) {
+            gap: 12px;
+        }
+
+        .tagihan-main > .siswa-page-back {
+            width: 100%;
+            max-width: 1440px;
+            margin-inline: auto;
         }
 
         .siswa-sidebar-backdrop {
             display: none;
         }
 
-        @media (max-width: 1023px) {
+        @media (width < 1024px) {
+            .siswa-student-page:has(.siswa-sidebar.is-open) {
+                overflow: hidden;
+            }
+
+            .siswa-student-page .siswa-sidebar {
+                position: fixed;
+                inset: var(--siswa-topbar-height) auto 0 0;
+                z-index: 51;
+                width: min(288px, calc(100% - 48px));
+                height: auto;
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+                overscroll-behavior: contain;
+                visibility: hidden;
+                transform: translateX(-100%);
+                transition: transform .22s ease, visibility .22s;
+            }
+
+            .siswa-student-page .siswa-sidebar.is-open {
+                visibility: visible;
+                transform: translateX(0);
+                box-shadow: 12px 0 28px rgba(15, 23, 42, .15);
+            }
+
             .siswa-sidebar-backdrop.is-open {
                 display: block;
                 position: fixed;
-                inset: 0;
-                z-index: 40;
-                background: rgba(15, 23, 42, 0.45);
+                inset: var(--siswa-topbar-height) 0 0;
+                z-index: 50;
+                background: rgba(15, 23, 42, .38);
             }
 
-            .siswa-main {
-                padding: 16px;
+            .siswa-student-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item, .siswa-logout-button) {
+                min-height: 44px;
             }
         }
 
         @media (max-width: 640px) {
-            .siswa-main {
-                padding: 12px;
+            body.siswa-student-page {
+                --portal-gutter: clamp(12px, 4vw, 20px);
+            }
+
+            .siswa-page-back .action-button {
+                min-height: 44px;
+            }
+
+            .siswa-student-page .confirmation-dialog--compact {
+                max-height: calc(100dvh - 24px);
+                padding: 20px;
+                overflow-y: auto;
+            }
+
+            .siswa-student-page .confirmation-dialog--compact .confirmation-dialog__actions button {
+                min-height: 44px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .siswa-student-page .siswa-sidebar {
+                transition: none;
             }
         }
     </style>
@@ -73,73 +131,21 @@
         @include('siswa.partials.sidebar')
         <div class="siswa-sidebar-backdrop" id="siswaSidebarBackdrop" aria-hidden="true"></div>
 
-        <main class="siswa-main @yield('main-class')">
+        <main id="siswaMain" class="siswa-main @yield('main-class')">
+            @hasSection('back-url')
+                <div class="siswa-page-back">
+                    <a href="@yield('back-url')" class="action-button">
+                        <x-landing-icon name="arrow-left" :size="16" />
+                        @yield('back-label', 'Kembali')
+                    </a>
+                </div>
+            @endif
+
             @yield('content')
         </main>
     </div>
 
-    <script>
-        (function() {
-            const toggleBtn = document.getElementById('sidebarToggle');
-            const sidebar = document.getElementById('siswaSidebar');
-            const backdrop = document.getElementById('siswaSidebarBackdrop');
-
-            if (!toggleBtn || !sidebar) {
-                return;
-            }
-
-            const isMobileViewport = () => window.matchMedia('(max-width: 1023px)').matches;
-
-            function syncAriaExpanded() {
-                if (isMobileViewport()) {
-                    toggleBtn.setAttribute('aria-expanded', String(sidebar.classList.contains('is-open')));
-                } else {
-                    toggleBtn.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
-                }
-            }
-
-            function closeMobileSidebar() {
-                sidebar.classList.remove('is-open');
-                if (backdrop) {
-                    backdrop.classList.remove('is-open');
-                }
-                syncAriaExpanded();
-            }
-
-            toggleBtn.addEventListener('click', function() {
-                if (isMobileViewport()) {
-                    const willOpen = !sidebar.classList.contains('is-open');
-                    sidebar.classList.toggle('is-open', willOpen);
-                    if (backdrop) {
-                        backdrop.classList.toggle('is-open', willOpen);
-                    }
-                } else {
-                    sidebar.classList.toggle('collapsed');
-                }
-                syncAriaExpanded();
-            });
-
-            if (backdrop) {
-                backdrop.addEventListener('click', closeMobileSidebar);
-            }
-
-            window.addEventListener('resize', function() {
-                if (!isMobileViewport()) {
-                    closeMobileSidebar();
-                } else {
-                    syncAriaExpanded();
-                }
-            });
-
-            document.addEventListener('keydown', function(event) {
-                if (event.key === 'Escape' && isMobileViewport() && sidebar.classList.contains('is-open')) {
-                    closeMobileSidebar();
-                }
-            });
-
-            syncAriaExpanded();
-        })();
-    </script>
+    @include('shared.portal-sidebar-script', ['menuName' => 'siswa'])
     @stack('scripts')
     <x-page-feedback confirmation-class="confirmation-dialog--compact" />
     <x-confirmation-dialog

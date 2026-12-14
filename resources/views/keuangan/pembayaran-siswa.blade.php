@@ -1,6 +1,13 @@
 @extends('keuangan.layout')
 @section('title', 'Pembayaran Siswa')
 @section('content')
+    @php
+        $parameterDaftar = array_filter([
+            ...$filter,
+            'page' => $daftarTagihan->currentPage() > 1 ? $daftarTagihan->currentPage() : null,
+        ], fn ($nilai) => $nilai !== null && $nilai !== '');
+    @endphp
+
     <section class="keuangan-content keuangan-recap space-y-5">
         <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="space-y-1">
@@ -162,9 +169,12 @@
             </div>
         </form>
 
-        <section aria-label="Daftar pembayaran siswa"
-            class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-            <div class="keuangan-payment-table-scroll">
+        <section id="daftar-pembayaran" aria-label="Daftar pembayaran siswa"
+            class="scroll-mt-20 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            @if ($daftarTagihan->isNotEmpty())
+                <p class="keuangan-scroll-hint">Geser tabel untuk melihat status dan aksi.</p>
+            @endif
+            <div class="keuangan-payment-table-scroll" role="region" aria-label="Tabel pembayaran siswa" tabindex="0">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
                         <tr>
@@ -226,7 +236,7 @@
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     @if ($pembayaranAktif)
-                                        <a href="{{ route('keuangan.pembayaran.show', $pembayaranAktif) }}"
+                                        <a href="{{ route('keuangan.pembayaran.show', ['pembayaran' => $pembayaranAktif] + $parameterDaftar) }}"
                                             class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
                                             Detail
                                         </a>

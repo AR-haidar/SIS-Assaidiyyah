@@ -7,18 +7,13 @@
 
 <header class="siswa-topbar">
     <div class="topbar-left">
-        <button type="button" class="sidebar-toggle-btn" id="sidebarToggle" title="Buka/Tutup Sidebar"
-            aria-label="Buka atau tutup sidebar" aria-controls="keuanganSidebar" aria-expanded="false">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                aria-hidden="true">
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
+        <button type="button" class="sidebar-toggle-btn" id="sidebarToggle" title="Buka menu keuangan"
+            aria-label="Buka menu keuangan" aria-controls="keuanganSidebar" aria-expanded="false">
+            <span class="keuangan-menu-open"><x-landing-icon name="menu" :size="20" /></span>
+            <span class="keuangan-menu-close"><x-landing-icon name="close" :size="20" /></span>
         </button>
 
-        <a href="{{ url('/') }}" class="topbar-brand-wrap">
+        <a href="{{ url('/') }}" class="topbar-brand-wrap" aria-label="Beranda MI Assaidiyyah">
             <div class="topbar-logo-slot" title="Logo MI Assa'idiyyah">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"

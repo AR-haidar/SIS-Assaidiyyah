@@ -1,6 +1,11 @@
 @extends('humas.layout')
 @section('title', 'Pengumuman')
 @section('content')
+    @include('humas.partials.back-link', [
+        'href' => route('humas.dashboard'),
+        'label' => 'Kembali ke Dashboard Humas',
+    ])
+
     <section class="space-y-5" data-humas-announcements="{{ auth()->id() }}">
         <header class="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -11,6 +16,12 @@
         </header>
 
         <form class="rounded-xl border border-slate-200 bg-white p-5" data-announcement-editor data-skip-confirmation hidden>
+            <div class="humas-page-back">
+                <button type="button" class="action-button" data-announcement-cancel>
+                    <x-landing-icon name="arrow-left" :size="16" />
+                    Kembali ke Daftar Pengumuman
+                </button>
+            </div>
             <h2 class="mb-4" data-editor-heading>Buat Pengumuman</h2>
             <div class="grid gap-4 sm:grid-cols-2 [&_input]:w-full [&_input]:rounded-md [&_input]:border [&_input]:border-slate-300 [&_input]:p-2 [&_select]:w-full [&_select]:rounded-md [&_select]:border [&_select]:border-slate-300 [&_select]:p-2">
                 <label>Judul<input name="judul" maxlength="180" required></label>
@@ -55,7 +66,7 @@
                     </select>
                 </label>
             </div>
-            <div class="ks-table-scroll overflow-x-auto">
+            <div class="ks-table-scroll overflow-x-auto" role="region" aria-label="Tabel pengumuman Humas" tabindex="0">
                 <table class="w-full text-left text-sm [&_td]:px-4 [&_td]:py-3 [&_th]:px-4 [&_th]:py-3">
                     <thead class="bg-slate-50"><tr><th scope="col">Judul</th><th scope="col">Kategori</th><th scope="col">Nomor Surat</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
                     <tbody data-announcement-rows></tbody>

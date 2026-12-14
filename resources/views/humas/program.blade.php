@@ -498,7 +498,7 @@
                     </div>
                 </div>
 
-                <div class="hm-table-scroll">
+                <div class="hm-table-scroll" role="region" aria-label="Tabel katalog program" tabindex="0">
                     <table class="humas-program-table">
                         <thead>
                             <tr>

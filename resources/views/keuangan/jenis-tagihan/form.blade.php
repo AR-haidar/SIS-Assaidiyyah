@@ -4,7 +4,7 @@
     $value = fn ($field, $default) => $restore ? old($field, $default) : $default;
 @endphp
 <form method="POST" action="{{ $jenis ? route('keuangan.jenis-tagihan.update', $jenis) : route('keuangan.jenis-tagihan.store') }}"
-    class="flex flex-wrap items-end gap-3" data-confirm-action="{{ $jenis ? 'update' : 'save' }}">
+    class="keuangan-jenis-form flex flex-wrap items-end gap-3" data-confirm-action="{{ $jenis ? 'update' : 'save' }}">
     @csrf
     @if ($jenis) @method('PUT') @endif
     <input type="hidden" name="jenis_form" value="{{ $formKey }}">

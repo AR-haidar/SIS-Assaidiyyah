@@ -372,9 +372,7 @@
                 --spp-active-shadow: rgba(220, 38, 38, 0.25);
             }
 
-            @media (max-width: 768px) {
-
-                .siswa-spp .spp-summary-grid,
+            @media (width < 900px), (1024px <= width < 1200px) {
                 .siswa-spp .spp-student-fields {
                     grid-template-columns: 1fr;
                 }
@@ -402,6 +400,25 @@
                     font-size: 20px;
                 }
 
+                .siswa-spp .spp-summary-grid {
+                    grid-template-columns: 1fr;
+                    gap: 10px;
+                }
+
+                .siswa-spp .spp-chip-strip {
+                    flex-wrap: wrap;
+                    overflow: visible;
+                }
+
+                .siswa-spp .spp-chip-strip .spp-filter-chip,
+                .siswa-spp .spp-select-input {
+                    min-height: 44px;
+                }
+
+                .siswa-spp .spp-select-input {
+                    font-size: 16px;
+                }
+
                 .siswa-spp .spp-student-banner,
                 .siswa-spp .spp-summary-box,
                 .siswa-spp .spp-filter-card {
@@ -416,6 +433,10 @@
 
                 .siswa-spp .spp-sum-amount {
                     font-size: 18px;
+                }
+
+                .siswa-spp .tagihan-list header form {
+                    width: 100%;
                 }
             }
         </style>
@@ -620,7 +641,7 @@
                                     Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}
                                 </td>
                                 <td data-label="Jatuh Tempo">{{ $tagihan->jatuh_tempo?->locale('id')->translatedFormat('j F Y') ?? '–' }}</td>
-                                <td data-label="Status Pembayaran"><span class="tagihan-badge" data-status="{{ $statusBayar }}">{{ $statusOptions[$statusBayar] }}</span></td>
+                                <td data-label="Status"><span class="tagihan-badge" data-status="{{ $statusBayar }}">{{ $statusOptions[$statusBayar] }}</span></td>
                                 <td>
                                     <a href="{{ route('siswa.tagihan.show', ['tagihan' => $tagihan] + $parameterDaftar) }}"
                                         @class(['tagihan-button', 'tagihan-button-primary' => $bolehBayar])>

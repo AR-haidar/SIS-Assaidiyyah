@@ -780,7 +780,7 @@
             }
         }
 
-        @media (max-width: 900px) {
+        @media (width < 900px), (1024px <= width < 1200px) {
             .siswa-dash .siswa-two-col {
                 grid-template-columns: 1fr;
             }
@@ -801,17 +801,11 @@
                 display: flex;
                 align-items: center;
                 gap: 6px;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                scrollbar-width: none;
+                flex-wrap: wrap;
                 padding: 6px;
                 border: 1px solid #e2e8f0;
                 border-radius: 12px;
                 background: #f8fafc;
-            }
-
-            .siswa-dash .siswa-mobile-nav::-webkit-scrollbar {
-                display: none;
             }
 
             .siswa-dash .siswa-mobile-nav .siswa-mobile-nav-btn {
@@ -819,7 +813,7 @@
                 align-items: center;
                 justify-content: center;
                 flex: 0 0 auto;
-                min-height: 36px;
+                min-height: 40px;
                 padding: 6px 12px;
                 border: 1px solid transparent !important;
                 border-radius: 8px !important;
@@ -842,7 +836,7 @@
             .siswa-dash .siswa-mobile-nav .siswa-mobile-nav-btn.is-active {
                 background-color: #ffffff !important;
                 border-color: #cbd5e1 !important;
-                color: #059669 !important;
+                color: #1d4ed8 !important;
                 font-weight: 700;
                 box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
             }
@@ -861,11 +855,24 @@
                 font-size: 21px;
             }
 
-            .siswa-dash .siswa-status-pill {
-                flex: 1 1 auto;
+            .siswa-dash .siswa-mobile-nav .siswa-mobile-nav-btn {
+                flex: 1 1 calc((100% - 12px) / 3);
+                padding-inline: 8px;
             }
 
-            .siswa-dash .siswa-dash-stats,
+            .siswa-dash .siswa-dash-actions {
+                width: 100%;
+            }
+
+            .siswa-dash .siswa-refresh-btn {
+                width: 44px;
+                height: 44px;
+            }
+
+            .siswa-dash .siswa-dash-actions .siswa-status-pill {
+                min-height: 44px;
+            }
+
             .siswa-dash .siswa-identity-grid,
             .siswa-dash .siswa-spp-grid {
                 grid-template-columns: 1fr;
@@ -902,7 +909,12 @@
             }
         }
 
-        @media (max-width: 400px) {
+        @media (max-width: 460px) {
+            .siswa-dash .siswa-dash-stats {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
             .siswa-dash .siswa-stat-card {
                 padding: 14px;
                 gap: 12px;
@@ -1131,7 +1143,7 @@
                 </header>
 
                 <div class="siswa-card-body">
-                    <div class="siswa-bill-alert" data-dashboard-bills @if ($jumlahTagihanBelumLunas === 0) hidden @endif>
+                    <div class="siswa-bill-alert" @if ($jumlahTagihanBelumLunas === 0) hidden @endif>
                         Ada {{ $jumlahTagihanBelumLunas }} tagihan yang belum lunas.
                         <a href="{{ $tagihanUrl }}">Lihat detail tagihan</a>
                     </div>

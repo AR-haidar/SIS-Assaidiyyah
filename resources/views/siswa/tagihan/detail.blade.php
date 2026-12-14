@@ -2,6 +2,8 @@
 
 @section('title', $bolehBayar ? 'Pembayaran Tagihan' : 'Detail Tagihan')
 @section('main-class', 'tagihan-main')
+@section('back-url', $daftarUrl)
+@section('back-label', 'Kembali ke Tagihan')
 
 @push('styles')
     @vite('resources/css/siswa/tagihan-spp.css')
@@ -158,15 +160,8 @@
                     confirm-label="Kirim Bukti"
                 />
             @endpush
-        @else
-            @if ($bolehBayar)
-                <p class="tagihan-confirmation">Metode pembayaran belum tersedia. Hubungi bagian keuangan sekolah.</p>
-            @endif
-            <footer class="tagihan-actions">
-                <a href="{{ $daftarUrl }}" class="tagihan-button">
-                    <x-landing-icon name="arrow-left" :size="16" /> Kembali ke Tagihan
-                </a>
-            </footer>
+        @elseif ($bolehBayar)
+            <p class="tagihan-confirmation">Metode pembayaran belum tersedia. Hubungi bagian keuangan sekolah.</p>
         @endif
     </section>
 @endsection

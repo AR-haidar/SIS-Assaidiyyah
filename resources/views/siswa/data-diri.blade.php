@@ -669,17 +669,11 @@
                     display: flex;
                     align-items: center;
                     gap: 6px;
-                    overflow-x: auto;
-                    -webkit-overflow-scrolling: touch;
-                    scrollbar-width: none;
+                    flex-wrap: wrap;
                     padding: 6px;
                     border: 1px solid #e2e8f0;
                     border-radius: 12px;
                     background: #f8fafc;
-                }
-
-                .siswa-dd .dd-mobile-nav::-webkit-scrollbar {
-                    display: none;
                 }
 
                 .siswa-dd .dd-mobile-nav .dd-mobile-nav-btn {
@@ -687,7 +681,7 @@
                     align-items: center;
                     justify-content: center;
                     flex: 0 0 auto;
-                    min-height: 36px;
+                    min-height: 40px;
                     padding: 6px 12px;
                     border: 1px solid transparent !important;
                     border-radius: 8px !important;
@@ -710,7 +704,7 @@
                 .siswa-dd .dd-mobile-nav .dd-mobile-nav-btn.is-active {
                     background-color: #ffffff !important;
                     border-color: #cbd5e1 !important;
-                    color: #059669 !important;
+                    color: #1d4ed8 !important;
                     font-weight: 700;
                     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
                 }
@@ -741,6 +735,10 @@
                     font-size: 22px;
                 }
 
+                .siswa-dd .dd-mobile-nav .dd-mobile-nav-btn {
+                    flex: 1 1 calc((100% - 6px) / 2);
+                }
+
                 .siswa-dd .dd-profile-card {
                     grid-template-columns: 1fr;
                     gap: 14px;
@@ -760,6 +758,11 @@
                     padding-right: 16px;
                 }
 
+                .siswa-dd :is(.dd-editor, .dd-form) :is(input, textarea) {
+                    min-width: 0;
+                    font-size: 16px;
+                }
+
                 .siswa-dd .dd-card-head .dd-edit-btn,
                 .siswa-dd .dd-presensi-link,
                 .siswa-dd .dd-note-link,
@@ -767,6 +770,8 @@
                 .siswa-dd .dd-btn-cancel,
                 .siswa-dd .dd-btn-submit {
                     width: 100%;
+                    min-height: 44px;
+                    justify-content: center;
                 }
             }
 

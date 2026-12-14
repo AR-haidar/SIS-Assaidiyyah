@@ -31,7 +31,8 @@
             </select>
             <button type="submit" class="keuangan-button attendance-filter-submit">Terapkan Filter</button>
         </form>
-        <div class="keuangan-payment-table-card keuangan-payment-table-scroll">
+        <div id="daftar-guru" class="keuangan-payment-table-card keuangan-payment-table-scroll scroll-mt-20"
+            role="region" aria-label="Tabel rekap absensi guru" tabindex="0">
             <table>
                 <thead>
                     <tr>
@@ -70,12 +71,15 @@
 
         @if ($guruTerpilih)
             <section id="riwayat-guru" class="mt-6 scroll-mt-20" aria-labelledby="judul-riwayat-guru">
+                @include('keuangan.partials.back-link', [
+                    'href' => route('keuangan.rekap_absensi_guru.index', $tautanFilter).'#daftar-guru',
+                    'label' => 'Kembali ke Rekap Absensi',
+                ])
+
                 <header class="keuangan-payments-heading">
                     <h2 id="judul-riwayat-guru">Riwayat {{ $guruTerpilih->nama_lengkap }}</h2>
-                    <a class="action-button action-button--quiet"
-                        href="{{ route('keuangan.rekap_absensi_guru.index', $tautanFilter) }}">Tutup Riwayat</a>
                 </header>
-                <div class="keuangan-payment-table-card keuangan-payment-table-scroll">
+                <div class="keuangan-payment-table-card keuangan-payment-table-scroll keuangan-attendance-history">
                     <table>
                         <thead><tr><th scope="col">Tanggal</th><th scope="col">Status</th></tr></thead>
                         <tbody>

@@ -1,4 +1,4 @@
-<aside class="siswa-sidebar" id="humasSidebar">
+<aside class="siswa-sidebar" id="humasSidebar" aria-label="Sidebar navigasi Humas">
     <a href="{{ url('/') }}" class="sidebar-home-link" aria-label="Kembali ke beranda">
         <span aria-hidden="true">←</span>
         <span>Kembali ke Beranda</span>
@@ -6,8 +6,8 @@
     <nav class="sidebar-nav" aria-label="Navigasi Humas">
         <p class="humas-nav-label">Menu Utama</p>
         <a href="{{ url('/humas/dashboard') }}"
-            class="sidebar-nav-item {{ request()->is('humas/dashboard') ? 'active' : '' }}"
-            @if (request()->is('humas/dashboard')) aria-current="page" @endif>
+            class="sidebar-nav-item {{ request()->is('humas', 'humas/dashboard') ? 'active' : '' }}"
+            @if (request()->is('humas', 'humas/dashboard')) aria-current="page" @endif>
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" />

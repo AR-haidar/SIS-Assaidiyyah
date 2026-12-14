@@ -10,15 +10,16 @@
         $adalahGambar = $berkas && str_starts_with((string) $berkas->mime, 'image/');
     @endphp
     <section class="keuangan-content space-y-5">
+        @include('keuangan.partials.back-link', [
+            'href' => route('keuangan.pembayaran.index', request()->only(['q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page'])).'#daftar-pembayaran',
+            'label' => 'Kembali ke Pembayaran Siswa',
+        ])
+
         <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="space-y-1">
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Detail Pembayaran</h1>
                 <p class="text-sm text-slate-600">Peninjauan bukti transaksi dan penetapan status pembayaran</p>
             </div>
-            <a href="{{ route('keuangan.pembayaran.index') }}"
-                class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition w-full sm:w-auto">
-                &larr; Kembali ke Daftar
-            </a>
         </header>
 
 
@@ -34,8 +35,8 @@
             </div>
         @endif
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
+            <div class="min-w-0 xl:col-span-2 space-y-4 sm:space-y-6">
                 <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
                     <header class="border-b border-slate-100 pb-3">
                         <h2 class="text-base font-bold text-slate-900">Informasi Siswa</h2>
