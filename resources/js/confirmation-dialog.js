@@ -32,7 +32,7 @@ const actions = {
     'bill-type-delete': ['Hapus Jenis Tagihan?', 'Jenis ini akan dihapus dari pilihan saat membuat tagihan baru.', 'Hapus Jenis Tagihan', 'delete', 'danger'],
     payment: ['Catat Pembayaran?', 'Periksa nominal, tanggal, dan metode pembayaran sebelum mencatat transaksi.', 'Catat Pembayaran', 'receipt'],
     'verify-payment': ['Verifikasi Pembayaran?', 'Pembayaran akan diverifikasi dan dicatat sebagai lunas pada buku kas.', 'Verifikasi & Catat', 'shield'],
-    'return-payment': ['Minta Perbaikan Bukti?', 'Alasan perbaikan akan tampil pada tagihan agar Siswa/Orang Tua dapat mengunggah ulang bukti.', 'Kirim Permintaan', 'warning', 'warning'],
+    'return-payment': ['Minta Perbaikan Pengajuan?', 'Alasan perbaikan akan tampil pada tagihan agar siswa atau wali dapat mengajukan kembali pembayaran.', 'Kirim Permintaan', 'warning', 'warning'],
     'send-proof': ['Kirim Bukti Pembayaran?', 'Bukti akan dikirim dan berstatus Menunggu Verifikasi.', 'Kirim Bukti', 'upload'],
     'simulate-proof': ['Kirim Bukti Pembayaran?', 'Konfirmasi ini adalah simulasi. Bukti hanya dipratinjau di browser.', 'Kirim Bukti', 'upload'],
     'remove-proof': ['Hapus Bukti Pembayaran?', 'File yang dipilih akan dihapus dari formulir ini.', 'Hapus File', 'delete', 'danger'],

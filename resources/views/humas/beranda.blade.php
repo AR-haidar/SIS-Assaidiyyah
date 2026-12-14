@@ -1,5 +1,6 @@
 @extends('humas.layout')
 @section('title', 'Kelola Konten Beranda')
+@section('page-class', 'humas-beranda-editor')
 @section('content')
     @php
         $kontenBeranda = $kontenBeranda ?? null;
@@ -12,69 +13,50 @@
         $statusSaatIni = $kontenBeranda->status ?? 'draft';
 
         $bannerUrl = null;
+        $bannerNama = '';
+        $bannerUkuran = 0;
         $bannerBerkasId = $kontenBeranda->banner_berkas_id ?? null;
         if (!empty($bannerBerkasId)) {
             $berkasBanner = \App\Models\Berkas::query()->find($bannerBerkasId);
             if ($berkasBanner && !empty($berkasBanner->path)) {
                 $cleanPath = ltrim((string) $berkasBanner->path, '/');
                 if (\Illuminate\Support\Facades\Storage::disk('public')->exists($cleanPath)) {
-                    $bannerUrl = '/storage/' . $cleanPath;
+                    $bannerUrl = asset('storage/' . $cleanPath);
+                    $bannerNama = $berkasBanner->nama_asli ?: basename($cleanPath);
+                    $bannerUkuran = (int) $berkasBanner->ukuran_byte;
                 }
             }
         }
     @endphp
 
     <style>
-        .hm-beranda-page {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            width: 100%;
-            max-width: none;
+        .humas-beranda-editor .siswa-main.humas-main {
+            background-color: #f5f7fc;
         }
 
-        .hm-beranda-page .hm-heading {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+        .hm-beranda-page {
+            --beranda-inset: clamp(16px, 2vw, 24px);
+            display: grid;
+            gap: 22px;
+            width: 100%;
+            max-width: 1440px;
+            min-width: 0;
+            margin-inline: auto;
+            container-type: inline-size;
         }
 
         .hm-beranda-page .hm-heading h1 {
             margin: 0;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
+            font-size: 24px;
+            line-height: 1.3;
         }
 
         .hm-beranda-page .hm-heading p {
+            max-width: 64ch;
             margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
-        }
-
-        .hm-beranda-page .hm-status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-        }
-
-        .hm-beranda-page .hm-status-pill.is-published {
-            background: #dcfce7;
-            color: #166534;
-            border: 1px solid #bbf7d0;
-        }
-
-        .hm-beranda-page .hm-status-pill.is-draft {
-            background: #fef3c7;
-            color: #92400e;
-            border: 1px solid #fde68a;
+            color: #5b6f89;
+            font-size: 14px;
+            line-height: 1.5;
         }
 
         .hm-beranda-page .hm-alert {
@@ -165,405 +147,285 @@
             background: rgba(15, 23, 42, 0.06) !important;
         }
 
-        .hm-beranda-page .hm-grid {
+        .hm-beranda-page .hm-beranda-form {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
+            grid-template-columns: minmax(0, 1fr);
+            align-items: start;
+            gap: 22px;
             width: 100%;
-            align-items: stretch;
+        }
+
+        @container (min-width: 620px) {
+            .hm-beranda-page .hm-beranda-form {
+                grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+                gap: 24px;
+            }
         }
 
         .hm-beranda-page .hm-card {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            width: 100%;
             min-width: 0;
-            box-sizing: border-box;
-            padding: 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .hm-beranda-page .hm-card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .hm-beranda-page .hm-card-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
-
-        .hm-beranda-page .hm-icon-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
+            border: 1px solid #edf0f6;
             border-radius: 10px;
-            background: #eff6ff;
-            color: #1d4ed8;
+            background: #fff;
+        }
+
+        .hm-beranda-page .hm-text-card {
+            overflow: hidden;
+        }
+
+        .hm-beranda-page .hm-text-card-header {
+            padding: 12px var(--beranda-inset);
+            background: #f7f9fc;
+        }
+
+        .hm-beranda-page h2 {
+            margin: 0;
             font-size: 16px;
-            font-weight: 700;
-            flex-shrink: 0;
-        }
-
-        .hm-beranda-page .hm-card-title-wrap strong {
-            display: block;
-            font-size: 15px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .hm-beranda-page .hm-card-title-wrap small {
-            display: block;
-            margin-top: 2px;
-            font-size: 12px;
-            color: #64748b;
-        }
-
-        .hm-beranda-page .hm-lang-chip {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: #f1f5f9;
-            color: #475569;
-            font-size: 11.5px;
-            font-weight: 600;
-            white-space: nowrap;
+            line-height: 1.4;
         }
 
         .hm-beranda-page .hm-fields {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
+            display: grid;
+            gap: 16px;
+            padding: 16px var(--beranda-inset) var(--beranda-inset);
         }
 
         .hm-beranda-page .hm-field {
-            display: flex;
-            flex-direction: column;
+            display: grid;
             gap: 6px;
+            min-width: 0;
         }
 
         .hm-beranda-page .hm-field-label {
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #1e293b;
+            color: #123c70;
+            font-size: 13px;
         }
 
-        .hm-beranda-page .hm-field input[type="text"],
-        .hm-beranda-page .hm-field textarea {
+        .hm-beranda-page .hm-field :is(input, textarea) {
             width: 100%;
-            box-sizing: border-box;
-            padding: 11px 13px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
-            font-family: inherit;
-            font-size: 13.5px;
-            line-height: 1.55;
-            color: #0f172a;
-            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            background: #f4f7fa;
+            color: #1e293b;
+            font: inherit;
+            font-size: 14px;
+            line-height: 1.5;
         }
 
         .hm-beranda-page .hm-field textarea {
+            min-height: 78px;
             resize: vertical;
         }
 
-        .hm-beranda-page .hm-field input[type="text"]:focus,
-        .hm-beranda-page .hm-field textarea:focus {
-            outline: none;
-            border-color: #2563eb;
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        .hm-beranda-page .hm-field textarea[name="intro"] {
+            min-height: 108px;
+        }
+
+        .hm-beranda-page .hm-field :is(input, textarea):focus {
+            border-color: #7baee6;
         }
 
         .hm-beranda-page .hm-field-meta {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: baseline;
             justify-content: space-between;
-            gap: 6px;
+            gap: 4px 12px;
+            color: #5b6f89;
             font-size: 12px;
-            color: #64748b;
+            line-height: 1.5;
         }
 
-        .hm-beranda-page .hm-field-meta b {
-            color: #1d4ed8;
+        .hm-beranda-page .hm-field-count {
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hm-beranda-page .hm-banner-card {
+            display: grid;
+            gap: 10px;
+            padding: var(--beranda-inset);
+        }
+
+        .hm-beranda-page .hm-banner-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 4px 8px;
+        }
+
+        .hm-beranda-page .hm-banner-heading h2 {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hm-beranda-page svg {
+            flex-shrink: 0;
+            vertical-align: middle;
         }
 
         .hm-beranda-page .hm-help {
             margin: 0;
-            font-size: 13px;
-            line-height: 1.55;
-            color: #475569;
+            color: #5b6f89;
+            font-size: 12px;
+            line-height: 1.5;
         }
 
         .hm-beranda-page .hm-image-stage {
             position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 210px;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            background: #f8fafc;
+            display: grid;
+            place-items: center;
+            aspect-ratio: 16 / 9;
             overflow: hidden;
+            border-radius: 6px;
+            background: #eef3f9;
         }
 
         .hm-beranda-page .hm-image-stage img {
-            display: block;
+            position: absolute;
+            inset: 0;
             width: 100%;
-            max-height: 220px;
+            height: 100%;
             object-fit: cover;
-            border-radius: 8px;
-        }
-
-        .hm-beranda-page .hm-image-stage img[hidden] {
-            display: none !important;
         }
 
         .hm-beranda-page .hm-image-empty {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 20px 16px;
+            display: grid;
+            justify-items: center;
+            align-content: center;
+            gap: 4px;
+            padding: 12px;
+            color: #123c70;
             text-align: center;
-            color: #64748b;
             font-size: 13px;
-            font-weight: 500;
-        }
-
-        .hm-beranda-page .hm-image-empty[hidden] {
-            display: none !important;
         }
 
         .hm-beranda-page .hm-image-caption {
-            width: 100%;
-            margin-top: 8px;
-            padding: 6px 10px;
-            border-radius: 8px;
-            background: #eff6ff;
-            color: #1d4ed8;
+            position: absolute;
+            inset: auto 0 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 5px 10px;
+            padding: 20px 12px 10px;
+            background: linear-gradient(transparent, rgb(12 36 65 / 92%));
+            color: #fff;
             font-size: 12px;
-            font-weight: 600;
-            text-align: center;
-            box-sizing: border-box;
         }
 
-        .hm-beranda-page .hm-image-caption[hidden] {
-            display: none !important;
+        .hm-beranda-page .hm-image-caption > div {
+            min-width: 0;
+            flex: 1 1 125px;
+        }
+
+        .hm-beranda-page .hm-image-caption strong {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .hm-beranda-page .hm-image-status {
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #1b5ca8;
+            color: #fff;
+            font-size: 11px;
+        }
+
+        .hm-beranda-page [hidden] {
+            display: none;
         }
 
         .hm-beranda-page .hm-image-actions {
             display: flex;
-            flex-wrap: wrap;
-            align-items: center;
             gap: 8px;
         }
 
-        .hm-beranda-page label.hm-btn-change-img {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            min-height: 36px;
-            padding: 0 14px;
-            border: 1px solid #93c5fd;
-            border-radius: 9px;
-            background: #eff6ff;
-            color: #1d4ed8;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
+        .hm-beranda-page .hm-image-actions > label {
+            flex: 1 1 auto;
+            --action-text: #1b5ca8;
         }
 
-        .hm-beranda-page label.hm-btn-change-img:hover {
-            background: #dbeafe;
-        }
-
-        .hm-beranda-page button.hm-btn-remove-img {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            min-height: 36px;
-            padding: 0 14px;
-            border: 1px solid #fecaca !important;
-            border-radius: 9px;
-            background: #fef2f2 !important;
-            color: #dc2626 !important;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .hm-beranda-page button.hm-btn-remove-img:hover {
-            background: #fee2e2 !important;
+        .hm-beranda-page .hm-btn-remove-img {
+            --action-text: #b91c1c;
+            --action-hover: #fff0f0;
+            --action-border: transparent;
         }
 
         .hm-beranda-page .hm-dropzone {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 16px;
-            border: 1.5px dashed #cbd5e1;
-            border-radius: 12px;
-            background: #f8fafc;
+            display: grid;
+            justify-items: center;
+            align-content: center;
+            gap: 5px;
+            min-height: 158px;
+            padding: 18px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: #f4f7fa;
             text-align: center;
+            font-size: 13px;
             cursor: pointer;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
-        .hm-beranda-page .hm-dropzone:hover,
-        .hm-beranda-page .hm-dropzone.is-dragover {
-            border-color: #2563eb;
-            background: #eff6ff;
+        .hm-beranda-page .hm-dropzone:is(:hover, .is-dragover) {
+            border-color: #93b9e6;
+            background: #edf5ff;
+        }
+
+        .hm-beranda-page :is(.hm-dropzone, .hm-btn-change-img):focus-within {
+            outline: 2px solid #2168c6;
+            outline-offset: 2px;
         }
 
         .hm-beranda-page .hm-dropzone-icon {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: #e1edfb;
+            color: #1b5ca8;
+        }
+
+        .hm-beranda-page .hm-browse-label {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            width: 34px;
-            height: 34px;
-            border-radius: 999px;
-            background: #dbeafe;
-            color: #1d4ed8;
-            font-size: 15px;
-        }
-
-        .hm-beranda-page .hm-dropzone strong {
-            font-size: 13px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .hm-beranda-page .hm-dropzone small {
+            gap: 4px;
+            color: #145eb8;
             font-size: 12px;
-            color: #64748b;
-            line-height: 1.45;
-        }
-
-        .hm-beranda-page .hm-file-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 4px;
-            padding: 5px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 999px;
-            background: #ffffff;
-            font-size: 12px;
-            color: #334155;
-            max-width: 100%;
-        }
-
-        .hm-beranda-page .hm-file-pill span:first-child {
-            font-weight: 700;
-            color: #1d4ed8;
-            white-space: nowrap;
-        }
-
-        .hm-beranda-page .hm-file-pill span:last-of-type {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            max-width: 220px;
         }
 
         .hm-beranda-page .hm-form-footer {
             grid-column: 1 / -1;
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
             justify-content: flex-end;
-            gap: 10px;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 16px 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            gap: 8px;
+            margin-top: clamp(6px, 2vw, 32px);
+            padding-inline-end: var(--beranda-inset);
         }
 
-        .hm-beranda-page button.hm-btn-draft {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            min-height: 38px;
-            padding: 0 16px;
-            border: 1px solid #93c5fd !important;
-            border-radius: 10px;
-            background: #eff6ff !important;
-            color: #1d4ed8 !important;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
+        .hm-beranda-page .hm-btn-draft {
+            --action-text: #145eb8;
         }
 
-        .hm-beranda-page button.hm-btn-draft:hover {
-            background: #dbeafe !important;
-        }
-
-        .hm-beranda-page button.hm-btn-publish {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            min-height: 38px;
-            padding: 0 18px;
-            border: 1px solid #1d4ed8 !important;
-            border-radius: 10px;
-            background: #2563eb !important;
-            color: #ffffff !important;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .hm-beranda-page button.hm-btn-publish:hover {
-            background: #1d4ed8 !important;
-        }
-
-        @media (max-width: 900px) {
-            .hm-beranda-page .hm-grid {
-                grid-template-columns: 1fr;
+        @container (max-width: 440px) {
+            .hm-beranda-page .hm-form-footer {
+                padding-inline-end: 0;
             }
         }
+
     </style>
 
-    <section class="hm-beranda-page humas-home-editor">
+    <section class="hm-beranda-page">
         <header class="hm-heading">
-            <div>
-                <h1>Kelola Konten Beranda</h1>
-                <p>Kelola teks utama, banner sambutan, dan narasi pengantar pada halaman depan madrasah.</p>
-            </div>
-            <span class="hm-status-pill {{ $statusSaatIni === 'terbit' ? 'is-published' : 'is-draft' }}">
-                {{ $statusSaatIni === 'terbit' ? '● Status: Published' : '● Status: Draft' }}
-            </span>
+            <h1>Kelola Konten Beranda</h1>
+            <p>Atur teks utama, pengantar singkat, dan banner sambutan di halaman depan madrasah.</p>
         </header>
 
         @if (session('status'))
@@ -595,112 +457,106 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="humas-home-form hm-grid"
+        <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="hm-beranda-form"
             data-humas-form="beranda">
             @csrf
             @method('PUT')
             <input type="hidden" name="hapus_banner" id="home-hapus-banner" value="0">
 
-            <section class="hm-card humas-home-copy">
-                <header class="hm-card-header">
-                    <div class="hm-card-title-wrap">
-                        <span class="hm-icon-badge" aria-hidden="true">&#9779;</span>
-                        <div>
-                            <strong>Teks &amp; Narasi Hero Utama</strong>
-                            <small>Konten pembuka pada bagian atas landing page</small>
-                        </div>
-                    </div>
-                    <span class="hm-lang-chip">Bahasa Indonesia</span>
+            <section class="hm-card hm-text-card" aria-labelledby="beranda-teks-title">
+                <header class="hm-text-card-header">
+                    <h2 id="beranda-teks-title">Teks &amp; Narasi Hero Utama</h2>
                 </header>
 
                 <div class="hm-fields">
-                    <label class="hm-field">
-                        <span class="hm-field-label">Badge / Label Informasi Atas</span>
+                    <div class="hm-field">
+                        <label class="hm-field-label" for="home-badge-input">Badge / Label Informasi Atas</label>
                         <input type="text" name="badge" id="home-badge-input" maxlength="100"
-                            value="{{ $badgeVal }}" placeholder="Label informasi di atas judul">
-                        <div class="hm-field-meta">
-                            <span>Label kecil yang tampil di atas tajuk utama dengan sorotan visual lembut.</span>
-                        </div>
-                    </label>
+                            value="{{ $badgeVal }}" aria-describedby="home-badge-help">
+                        <small class="hm-field-meta" id="home-badge-help">Label kecil yang tampil di atas judul utama.</small>
+                    </div>
 
-                    <label class="hm-field">
-                        <span class="hm-field-label">Judul Utama Landing Page (H1 Headline)</span>
-                        <textarea name="headline" id="home-headline-input" rows="2" maxlength="100" placeholder="Masukkan judul utama">{{ $headlineVal }}</textarea>
+                    <div class="hm-field">
+                        <label class="hm-field-label" for="home-headline-input">Judul Utama Landing Page (H1 Headline)</label>
+                        <textarea name="headline" id="home-headline-input" rows="2" maxlength="100"
+                            aria-describedby="home-headline-help">{{ $headlineVal }}</textarea>
                         <div class="hm-field-meta">
-                            <span>&nbsp;</span>
-                            <span><b data-count-for="headline">{{ mb_strlen((string) $headlineVal) }}</b> / 100
-                                Karakter</span>
+                            <span id="home-headline-help">Disarankan 8–14 kata agar judul nyaman dibaca di HP.</span>
+                            <span class="hm-field-count"><b data-count-for="headline">{{ mb_strlen((string) $headlineVal) }}</b> / 100 karakter</span>
                         </div>
-                    </label>
+                    </div>
 
-                    <label class="hm-field">
-                        <span class="hm-field-label">Subjudul / Teks Pengantar Singkat</span>
+                    <div class="hm-field">
+                        <label class="hm-field-label" for="home-intro-input">Subjudul / Teks Pengantar Singkat</label>
                         <textarea name="intro" id="home-intro-input" rows="4" maxlength="220"
-                            placeholder="Tuliskan pengantar singkat untuk pengunjung">{{ $introVal }}</textarea>
+                            aria-describedby="home-intro-help">{{ $introVal }}</textarea>
                         <div class="hm-field-meta">
-                            <span>Ringkasan profil madrasah yang tampil di bawah judul hero.</span>
-                            <span><b data-count-for="intro">{{ mb_strlen((string) $introVal) }}</b> / 220
-                                Karakter</span>
+                            <span id="home-intro-help">Ringkasan profil madrasah di bawah judul utama.</span>
+                            <span class="hm-field-count"><b data-count-for="intro">{{ mb_strlen((string) $introVal) }}</b> / 220 karakter</span>
                         </div>
-                    </label>
+                    </div>
                 </div>
             </section>
 
-            <section class="hm-card humas-home-banner">
-                <header class="hm-card-header">
-                    <div class="hm-card-title-wrap">
-                        <span class="hm-icon-badge" aria-hidden="true">&#9784;</span>
-                        <div>
-                            <strong>Banner Utama (Hero Media)</strong>
-                            <small>Gambar latar sambutan halaman utama</small>
-                        </div>
-                    </div>
-                    <span class="hm-lang-chip">Rasio 16:9</span>
+            <section class="hm-card hm-banner-card" aria-labelledby="beranda-banner-title">
+                <header class="hm-banner-heading">
+                    <h2 id="beranda-banner-title">
+                        <x-landing-icon name="image" :size="16" />
+                        Banner Utama (Hero Media)
+                    </h2>
+                    <small class="hm-help">Rasio 16:9</small>
                 </header>
+                <p class="hm-help">Gambar sambutan bagi calon siswa dan wali murid di halaman utama.</p>
 
-                <p class="hm-help">Gambar latar belakang untuk menyambut calon santri dan wali murid pada halaman
-                    utama.</p>
-
-                <div class="hm-image-stage">
-                    <img id="home-banner-preview" src="{{ $bannerUrl ?? '' }}" data-existing-src="{{ $bannerUrl ?? '' }}"
-                        @if (!$bannerUrl) hidden @endif alt="Pratinjau banner beranda">
+                <figure class="hm-image-stage">
+                    <img id="home-banner-preview" @if ($bannerUrl) src="{{ $bannerUrl }}" @else hidden @endif
+                        alt="Pratinjau banner beranda">
                     <div class="hm-image-empty" id="home-banner-empty" @if ($bannerUrl) hidden @endif>
-                        <span>{{ $bannerBerkasId ? 'Banner aktif tersimpan (file tidak ditemukan di storage)' : 'Belum ada banner dipilih' }}</span>
-                        <small>Unggah gambar beresolusi tinggi dengan rasio 16:9</small>
+                        <x-landing-icon name="image" :size="25" />
+                        <strong data-banner-empty-title>{{ $bannerBerkasId ? 'File banner tidak ditemukan' : 'Belum ada banner' }}</strong>
+                        <small class="hm-help" data-banner-empty-hint>Pilih gambar untuk melihat pratinjau.</small>
                     </div>
-                    <div class="hm-image-caption" id="home-banner-caption" @if (!$bannerUrl) hidden @endif>
-                        {{ $bannerUrl ? 'Banner aktif saat ini' : '' }}
-                    </div>
-                </div>
+                    <figcaption class="hm-image-caption" id="home-banner-caption" @if (!$bannerUrl) hidden @endif>
+                        <div>
+                            <strong id="home-banner-file-name">{{ $bannerNama }}</strong>
+                            <small data-banner-size data-bytes="{{ $bannerUkuran }}"></small>
+                        </div>
+                        <span class="hm-image-status" data-banner-status>{{ $statusSaatIni === 'terbit' ? 'Aktif Digunakan' : 'Banner Draf' }}</span>
+                    </figcaption>
+                </figure>
 
                 <div class="hm-image-actions">
-                    <label class="hm-btn-change-img">
-                        <span>&#9678; Ganti Gambar</span>
+                    <label class="action-button hm-btn-change-img">
+                        <x-landing-icon name="image" :size="15" />
+                        <span>Ganti Gambar</span>
                         <input type="file" name="banner" id="home-banner-input" accept="image/jpeg,image/png,image/webp"
-                            data-home-image hidden>
+                            class="sr-only" data-home-image data-file-max-bytes="5242880">
                     </label>
-                    <button type="button" class="hm-btn-remove-img" id="home-banner-remove" data-home-remove>
-                        &#9820; Hapus
+                    <button type="button" class="action-button hm-btn-remove-img" id="home-banner-remove"
+                        data-home-remove @disabled(!$bannerBerkasId)>
+                        <x-feedback-icon name="delete" />
+                        Hapus
                     </button>
                 </div>
 
                 <label class="hm-dropzone" id="home-banner-dropzone">
-                    <span class="hm-dropzone-icon" aria-hidden="true">&#9729;</span>
+                    <span class="hm-dropzone-icon"><x-feedback-icon name="upload" /></span>
                     <strong>Tarik &amp; letakkan file baru ke sini</strong>
-                    <small>JPG, PNG, atau WebP (Maks. 5 MB). Disarankan resolusi 1920&times;1080px.</small>
-                    <span class="hm-file-pill">
-                        <span>Choose File</span>
-                        <span id="home-banner-file-name" data-home-file-name>No file chosen</span>
-                    </span>
+                    <small class="hm-help">JPG, PNG, atau WebP (maks. 5 MB). Disarankan 1920 × 1080 px.</small>
+                    <span class="hm-browse-label">Atau telusuri dari perangkat <x-landing-icon name="arrow" :size="14" /></span>
                     <input type="file" name="banner_drop" id="home-banner-drop" accept="image/jpeg,image/png,image/webp"
-                        data-home-image-drop hidden aria-label="Pilih file banner">
+                        class="sr-only" data-home-image-drop data-file-max-bytes="5242880" aria-label="Pilih file banner">
                 </label>
             </section>
 
             <footer class="hm-form-footer">
-                <button type="submit" name="status" value="draft" class="hm-btn-draft"
-                    data-home-save="Draft" data-confirm-action="draft">&#9647; Simpan Draft</button>
-                <button type="submit" name="status" value="terbit" class="hm-btn-publish"
+                <a href="{{ route('humas.dashboard') }}" class="action-button">Batal</a>
+                <button type="submit" name="status" value="draft" class="action-button hm-btn-draft"
+                    data-home-save="Draft" data-confirm-action="draft">
+                    <x-feedback-icon name="draft" />
+                    Simpan Draft
+                </button>
+                <button type="submit" name="status" value="terbit" class="action-button action-button--primary hm-btn-publish"
                     data-home-save="Published" data-confirm-action="publish">Publikasikan Konten</button>
             </footer>
         </form>

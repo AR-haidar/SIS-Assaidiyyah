@@ -3,6 +3,7 @@
 @section('content')
     @php
         $daftarPrestasi = $daftarPrestasi ?? collect();
+        $prestasiDenganFoto = $prestasiDenganFoto ?? [];
         $isPaginator = $daftarPrestasi instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator;
         $statistik = $statistik ?? [
             'total' => $isPaginator ? $daftarPrestasi->total() : $daftarPrestasi->count(),
@@ -259,6 +260,7 @@
 
         .hm-prestasi-page table {
             width: 100%;
+            min-width: 940px;
             border-collapse: collapse;
             font-size: 13px;
         }
@@ -273,11 +275,10 @@
             letter-spacing: 0.03em;
             color: #475569;
             text-align: left;
-            white-space: nowrap;
         }
 
         .hm-prestasi-page tbody td {
-            padding: 12px 14px;
+            padding: 14px;
             border-bottom: 1px solid #f1f5f9;
             color: #1e293b;
             vertical-align: middle;
@@ -285,6 +286,61 @@
 
         .hm-prestasi-page tbody tr:hover td {
             background: #f8fafc;
+        }
+
+        .hm-prestasi-page .hm-number-cell {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .hm-prestasi-page .hm-doc-thumb {
+            display: grid;
+            place-items: center;
+            width: 56px;
+            height: 44px;
+            border-radius: 5px;
+            background: #e9f1fc;
+            color: #5d7899;
+            object-fit: cover;
+        }
+
+        .hm-prestasi-page .hm-doc-thumb svg {
+            width: 19px;
+            height: 19px;
+        }
+
+        .hm-prestasi-page .hm-prestasi-name {
+            width: 28%;
+            overflow-wrap: anywhere;
+        }
+
+        .hm-prestasi-page .hm-prestasi-name strong {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .hm-prestasi-page .hm-recipient {
+            width: 21%;
+            color: #123c70;
+            overflow-wrap: anywhere;
+        }
+
+        .hm-prestasi-page .hm-cell-detail {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            margin-top: 3px;
+            overflow: hidden;
+            color: #64758d;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .hm-prestasi-page .hm-year {
+            color: #64758d;
+            white-space: nowrap;
         }
 
         .hm-prestasi-page input[type="checkbox"] {
@@ -305,51 +361,45 @@
             white-space: nowrap;
         }
 
-        .hm-prestasi-page .hm-badge-ok {
-            background: #dcfce7;
-            color: #166534;
+        .hm-prestasi-page .hm-category {
+            max-width: 170px;
+            border-radius: 5px;
+            background: #e8f1ff;
+            color: #145eb8;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
 
-        .hm-prestasi-page .hm-badge-muted {
-            background: #f1f5f9;
-            color: #475569;
+        .hm-prestasi-page .hm-category-col {
+            min-width: 126px;
         }
 
-        .hm-prestasi-page .hm-row-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            white-space: nowrap;
-        }
-
-        .hm-prestasi-page .hm-row-actions form {
-            display: inline-flex;
-            margin: 0;
-        }
-
-        .hm-prestasi-page a.hm-btn-edit {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+        .hm-prestasi-page .hm-status {
             gap: 5px;
-            height: 34px;
-            padding: 0 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            background: #ffffff !important;
-            color: #1e293b !important;
-            font-size: 12px;
-            font-weight: 600;
-            line-height: 1;
-            text-decoration: none;
-            box-sizing: border-box;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            border-radius: 999px;
+            background: #deedff;
+            color: #123c70;
         }
 
-        .hm-prestasi-page a.hm-btn-edit:hover {
-            background: #eff6ff !important;
-            border-color: #93c5fd;
-            color: #1d4ed8 !important;
+        .hm-prestasi-page .hm-status::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #1c5fb4;
+            content: '';
+        }
+
+        .hm-prestasi-page .hm-status--draft {
+            background: #f2f5f8;
+            color: #5d6e86;
+        }
+
+        .hm-prestasi-page .hm-status--draft::before {
+            background: #657994;
+        }
+
+        .hm-prestasi-page table .hm-row-action {
+            --action-background: #f5f7fb;
         }
 
         .hm-prestasi-page button.hm-btn-archive {
@@ -406,7 +456,6 @@
             border-color: #991b1b !important;
         }
 
-        .hm-prestasi-page a.hm-btn-edit svg,
         .hm-prestasi-page button.hm-btn-archive svg,
         .hm-prestasi-page button.hm-btn-delete svg {
             width: 13px;
@@ -424,6 +473,32 @@
             background: #f8fafc;
             font-size: 12.5px;
             color: #64748b;
+        }
+
+        .hm-prestasi-page .hm-pagination {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .hm-prestasi-page .hm-pagination :is(a, span) {
+            display: grid;
+            place-items: center;
+            min-width: 34px;
+            min-height: 34px;
+            border-radius: 5px;
+            background: #fff;
+            color: #123c70;
+            text-decoration: none;
+        }
+
+        .hm-prestasi-page .hm-pagination [aria-current="page"] {
+            background: var(--humas-button-blue, #1c5fb4);
+            color: #fff;
+        }
+
+        .hm-prestasi-page .hm-pagination [aria-disabled="true"] {
+            color: #a2afc0;
         }
 
         @media (max-width: 1024px) {
@@ -518,7 +593,7 @@
                     <path d="m21 21-4.3-4.3" />
                 </svg>
                 <input name="q" type="search" value="{{ request('q', request('search')) }}"
-                    placeholder="Cari nama prestasi..." aria-label="Cari nama prestasi">
+                    placeholder="Cari prestasi atau peraih..." aria-label="Cari prestasi atau peraih">
             </div>
 
             <select name="tingkat" aria-label="Filter tingkat kejuaraan">
@@ -531,8 +606,8 @@
 
             <select name="aktif" aria-label="Filter status publikasi">
                 <option value="">Semua Status</option>
-                <option value="1" @selected(request('aktif') === '1')>Aktif / Publik</option>
-                <option value="0" @selected(request('aktif') === '0')>Diarsipkan / Nonaktif</option>
+                <option value="1" @selected(request('aktif') === '1')>Published</option>
+                <option value="0" @selected(request('aktif') === '0')>Draft</option>
             </select>
 
             <button type="submit" class="hm-btn-filter">
@@ -575,16 +650,19 @@
                 <table>
                     <thead>
                         <tr>
-                            <th style="width:36px;">
-                                <input type="checkbox" id="prestasi-select-all" aria-label="Pilih semua prestasi">
+                            <th scope="col">
+                                <span class="hm-number-cell">
+                                    <input type="checkbox" id="prestasi-select-all" aria-label="Pilih semua prestasi">
+                                    No
+                                </span>
                             </th>
-                            <th>No</th>
-                            <th>Dokumentasi</th>
-                            <th>Nama Prestasi &amp; Kejuaraan</th>
-                            <th>Kategori / Tingkat</th>
-                            <th>Tahun</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
+                            <th scope="col">Dokumentasi</th>
+                            <th scope="col">Nama Prestasi &amp; Kejuaraan</th>
+                            <th scope="col" class="hm-category-col">Kategori</th>
+                            <th scope="col">Peraih (Siswa)</th>
+                            <th scope="col">Tahun</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -597,50 +675,66 @@
                                 $urlDestroy = \Illuminate\Support\Facades\Route::has('humas.prestasi.destroy')
                                     ? route('humas.prestasi.destroy', $prestasi)
                                     : url('/humas/prestasi/' . $prestasi->id);
+                                $detailPrestasi = collect([$prestasi->deskripsi, $prestasi->tingkat])->filter()->implode(' • ');
                             @endphp
                             <tr>
                                 <td>
-                                    <input type="checkbox" name="ids[]" value="{{ $prestasi->id }}"
-                                        form="form-prestasi-bulk" class="hm-row-checkbox"
-                                        aria-label="Pilih {{ $prestasi->judul }}">
+                                    <span class="hm-number-cell">
+                                        <input type="checkbox" name="ids[]" value="{{ $prestasi->id }}"
+                                            form="form-prestasi-bulk" class="hm-row-checkbox"
+                                            aria-label="Pilih {{ $prestasi->judul }}">
+                                        {{ $nomor }}
+                                    </span>
                                 </td>
-                                <td>{{ $nomor }}</td>
                                 <td>
-                                    @if ($prestasi->foto_berkas_id)
-                                        <span class="hm-badge hm-badge-ok">Ada Foto</span>
+                                    @if (in_array($prestasi->id, $prestasiDenganFoto, true))
+                                        <img class="hm-doc-thumb" src="{{ route('humas.prestasi.foto', $prestasi) }}"
+                                            width="56" height="44" alt="Foto {{ $prestasi->judul }}" loading="lazy">
                                     @else
-                                        <span class="hm-badge hm-badge-muted">&mdash;</span>
+                                        <span class="hm-doc-thumb" role="img" aria-label="Foto dokumentasi belum tersedia">
+                                            <x-landing-icon name="image" />
+                                        </span>
                                     @endif
                                 </td>
-                                <td><strong>{{ $prestasi->judul }}</strong></td>
-                                <td>{{ $prestasi->kategori ?? '—' }} ({{ $prestasi->tingkat ?? '—' }})</td>
-                                <td>{{ $prestasi->tahun ?? ($prestasi->tanggal?->format('Y') ?? '—') }}</td>
-                                <td>
-                                    @if ($prestasi->aktif ?? false)
-                                        <span class="hm-badge hm-badge-ok">Aktif</span>
-                                    @else
-                                        <span class="hm-badge hm-badge-muted">Diarsipkan</span>
+                                <td class="hm-prestasi-name">
+                                    <strong>{{ $prestasi->judul }}</strong>
+                                    @if ($detailPrestasi !== '')
+                                        <span class="hm-cell-detail">{{ $detailPrestasi }}</span>
                                     @endif
+                                </td>
+                                <td>
+                                    @if ($prestasi->kategori)
+                                        <span class="hm-badge hm-category">{{ $prestasi->kategori }}</span>
+                                    @else
+                                        &mdash;
+                                    @endif
+                                </td>
+                                <td class="hm-recipient">
+                                    {{ $prestasi->peraih ?: '—' }}
+                                    @if ($prestasi->keterangan_peraih)
+                                        <span class="hm-cell-detail">{{ $prestasi->keterangan_peraih }}</span>
+                                    @endif
+                                </td>
+                                <td class="hm-year">{{ $prestasi->tanggal?->locale('id')->translatedFormat('M Y') ?? $prestasi->tahun ?? '—' }}</td>
+                                <td>
+                                    <span @class(['hm-badge', 'hm-status', 'hm-status--draft' => ! $prestasi->aktif])>
+                                        {{ $prestasi->aktif ? 'Published' : 'Draft' }}
+                                    </span>
                                 </td>
                                 <td>
                                     <div class="hm-row-actions">
-                                        <a href="{{ $urlEdit }}" class="hm-btn-edit">
-                                            <span>Edit</span>
+                                        <a href="{{ $urlEdit }}" class="action-button action-button--quiet hm-row-action" title="Edit"
+                                            aria-label="Edit prestasi siswa">
+                                            <x-feedback-icon name="pencil" />
                                         </a>
                                         <form method="POST" action="{{ $urlDestroy }}" class="inline"
                                             data-confirm-action="content-delete"
                                             data-confirm-message="Hapus prestasi {{ $prestasi->judul }} dari daftar?">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="hm-btn-delete">
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-                                                    fill="none" stroke="currentColor" stroke-width="2"
-                                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                    <path d="M3 6h18" />
-                                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                                                </svg>
-                                                <span>Hapus</span>
+                                            <button type="submit" class="action-button action-button--quiet hm-row-action hm-row-action--delete" title="Hapus"
+                                                aria-label="Hapus prestasi siswa">
+                                                <x-feedback-icon name="delete" />
                                             </button>
                                         </form>
                                     </div>
@@ -658,13 +752,27 @@
             </div>
 
             <footer class="hm-table-footer">
+                @if ($isPaginator && $daftarPrestasi->hasPages())
+                    <nav class="hm-pagination" aria-label="Paginasi prestasi">
+                        @if ($daftarPrestasi->onFirstPage())
+                            <span aria-disabled="true">&lsaquo;</span>
+                        @else
+                            <a href="{{ $daftarPrestasi->previousPageUrl() }}" aria-label="Halaman sebelumnya">&lsaquo;</a>
+                        @endif
+                        @php($halamanTerakhir = $daftarPrestasi->lastPage())
+                        @php($halamanAktif = min($daftarPrestasi->currentPage(), $halamanTerakhir))
+                        @foreach ($daftarPrestasi->getUrlRange(max(1, $halamanAktif - 2), min($halamanTerakhir, $halamanAktif + 2)) as $halaman => $tautan)
+                            <a href="{{ $tautan }}" @if ($halaman === $daftarPrestasi->currentPage()) aria-current="page" @endif>{{ $halaman }}</a>
+                        @endforeach
+                        @if ($daftarPrestasi->hasMorePages())
+                            <a href="{{ $daftarPrestasi->nextPageUrl() }}" aria-label="Halaman berikutnya">&rsaquo;</a>
+                        @else
+                            <span aria-disabled="true">&rsaquo;</span>
+                        @endif
+                    </nav>
+                @endif
                 <span>Menampilkan {{ $daftarPrestasi->count() }} dari
                     {{ $isPaginator ? $daftarPrestasi->total() : $daftarPrestasi->count() }} data prestasi</span>
-                <nav aria-label="Paginasi prestasi">
-                    @if ($isPaginator && $daftarPrestasi->hasPages())
-                        {{ $daftarPrestasi->links() }}
-                    @endif
-                </nav>
             </footer>
         </section>
     </section>

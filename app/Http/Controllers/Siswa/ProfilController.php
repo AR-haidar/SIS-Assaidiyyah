@@ -40,7 +40,6 @@ class ProfilController extends Controller
                 ? number_format($siswa->hadir_count * 100 / $siswa->presensi_count, 1, ',', '.').'%'
                 : '—',
             'pasfotoUrl' => $this->pasfotoTersedia($pasfoto) ? route('siswa.profil.pasfoto') : null,
-            'permohonanTerbaru' => $siswa?->permohonan()->latest('diajukan_pada')->limit(5)->get() ?? collect(),
         ]);
     }
 

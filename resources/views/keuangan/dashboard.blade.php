@@ -3,20 +3,15 @@
 @section('content')
     @php
         $statistik = $statistik ?? [];
-        $pembayaranMenunggu = $pembayaranMenunggu ?? collect();
-        $daftarJenisTagihan = $daftarJenisTagihan ?? collect();
-        $jenisTerpilih = $jenisTerpilih ?? '';
-
-        $dashboardUrl = \Illuminate\Support\Facades\Route::has('keuangan.dashboard')
-            ? route('keuangan.dashboard')
-            : url('/keuangan/dashboard');
-        $tambahTagihanUrl = \Illuminate\Support\Facades\Route::has('keuangan.tagihan.create')
-            ? route('keuangan.tagihan.create')
-            : url('/keuangan/tagihan/tambah');
-        $pembayaranIndexUrl = route('keuangan.pembayaran.index', array_filter([
-            'status' => 'menunggu',
-            'jenis_tagihan_id' => $jenisTerpilih,
-        ]));
+        $dashboardUrl = route('keuangan.dashboard');
+        $asalDashboard = array_filter(
+            ['asal' => 'dashboard', 'jenis' => $jenisTerpilih, 'q' => $cari],
+            fn ($nilai) => $nilai !== '',
+        );
+        $pembayaranIndexUrl = route('keuangan.pembayaran.index', array_filter(
+            ['jenis_tagihan_id' => $jenisTerpilih, 'q' => $cari],
+            fn ($nilai) => $nilai !== '',
+        ));
     @endphp
     <section class="keuangan-dashboard">
         <header class="keuangan-dashboard-heading">
@@ -27,7 +22,7 @@
             <div class="keuangan-dashboard-actions">
                 <a href="{{ route('keuangan.laporan.unduh', array_filter(['format' => 'xlsx', 'jenis' => $jenisTerpilih])) }}" class="keuangan-button keuangan-button-light">Unduh XLSX</a>
                 <a href="{{ route('keuangan.laporan.unduh', array_filter(['format' => 'pdf', 'jenis' => $jenisTerpilih])) }}" class="keuangan-button keuangan-button-light">Unduh PDF</a>
-                <a href="{{ $tambahTagihanUrl }}" class="keuangan-button keuangan-button-light">Input Tagihan</a>
+                <a href="{{ route('keuangan.tagihan.create', $asalDashboard) }}" class="keuangan-button keuangan-button-light">Input Tagihan</a>
             </div>
         </header>
 
@@ -52,40 +47,40 @@
         <section class="keuangan-verification-card">
             <header class="keuangan-verification-heading">
                 <div>
-                    <h2>Pembayaran Menunggu Verifikasi</h2>
-                    <p>Daftar pengajuan pembayaran santri yang membutuhkan konfirmasi petugas keuangan.</p>
+                    <h2>Pembayaran Terbaru</h2>
+                    <p>15 transaksi terakhir beserta status verifikasinya.</p>
                 </div>
-                <a href="{{ $pembayaranIndexUrl }}">Lihat Antrean Verifikasi <span aria-hidden="true">&rarr;</span></a>
+                <a href="{{ $pembayaranIndexUrl }}">Lihat Pembayaran Siswa <span aria-hidden="true">&rarr;</span></a>
             </header>
 
             <div class="keuangan-quick-filters">
                 <form method="GET" action="{{ $dashboardUrl }}" class="keuangan-filter-pills">
+                    @if ($cari !== '')
+                        <input type="hidden" name="q" value="{{ $cari }}">
+                    @endif
                     <span>Filter Cepat:</span>
                     <button type="submit" name="jenis" value=""
-                        class="{{ $jenisTerpilih === '' ? 'selected' : '' }}">Semua Jenis</button>
-                    @if ($daftarJenisTagihan->isNotEmpty())
-                        @foreach ($daftarJenisTagihan as $jenis)
-                            @php
-                                $jenisVal = is_object($jenis) ? $jenis->id ?? $jenis->nama : $jenis;
-                                $jenisLbl = is_object($jenis) ? $jenis->nama : $jenis;
-                            @endphp
-                            <button type="submit" name="jenis" value="{{ $jenisVal }}"
-                                class="{{ $jenisTerpilih === (string) $jenisVal ? 'selected' : '' }}">{{ $jenisLbl }}</button>
-                        @endforeach
-                    @endif
+                        aria-pressed="{{ $jenisTerpilih === '' ? 'true' : 'false' }}"
+                        @class(['selected' => $jenisTerpilih === ''])>Semua Jenis</button>
+                    @foreach ($daftarJenisTagihan as $jenis)
+                        <button type="submit" name="jenis" value="{{ $jenis->id }}"
+                            aria-pressed="{{ $jenisTerpilih === (string) $jenis->id ? 'true' : 'false' }}"
+                            @class(['selected' => $jenisTerpilih === (string) $jenis->id])>{{ $jenis->namaTampil() }}</button>
+                    @endforeach
                 </form>
-                <span class="keuangan-sync">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        aria-hidden="true">
-                        <path d="M20 7v5h-5M4 17v-5h5" />
-                        <path d="M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3" />
-                    </svg>
-                    Data dari sistem pembayaran
-                </span>
+                <form method="GET" action="{{ $dashboardUrl }}" class="keuangan-dashboard-search" role="search">
+                    @if ($jenisTerpilih !== '')
+                        <input type="hidden" name="jenis" value="{{ $jenisTerpilih }}">
+                    @endif
+                    <input type="search" name="q" value="{{ $cari }}" maxlength="100"
+                        placeholder="Cari nama atau NISN..." aria-label="Cari nama atau NISN siswa">
+                    <button type="submit" aria-label="Cari pembayaran">
+                        <x-landing-icon name="search" :size="16" />
+                    </button>
+                </form>
             </div>
 
-            <div class="keuangan-table-scroll" role="region" aria-label="Antrean verifikasi pembayaran" tabindex="0">
+            <div class="keuangan-table-scroll" role="region" aria-label="Tabel pembayaran terbaru" tabindex="0">
                 <table>
                     <thead>
                         <tr>
@@ -99,51 +94,31 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($pembayaranMenunggu as $index => $pembayaran)
+                        @forelse ($pembayaranTerbaru as $pembayaran)
                             @php
-                                $nomor = method_exists($pembayaranMenunggu, 'firstItem')
-                                    ? $pembayaranMenunggu->firstItem() + $index
-                                    : $index + 1;
-                                $detailUrl = \Illuminate\Support\Facades\Route::has('keuangan.pembayaran.show')
-                                    ? route('keuangan.pembayaran.show', $pembayaran)
-                                    : (\Illuminate\Support\Facades\Route::has('keuangan.pembayaran.detail')
-                                        ? route('keuangan.pembayaran.detail', ['id' => $pembayaran->getKey()])
-                                        : url('/keuangan/pembayaran-siswa/detail?id=' . $pembayaran->getKey()));
-                                $namaSiswa =
-                                    $pembayaran->tagihan?->siswa?->nama_lengkap ?? ($pembayaran->siswa_nama ?? '-');
-                                $kelasSiswa =
-                                    $pembayaran->kelas_nama ??
-                                    (optional($pembayaran->tagihan?->siswa?->keanggotaanRombel?->first()?->rombel)
-                                        ->nama ??
-                                        '-');
-                                $jenisTagihanNama =
-                                    $pembayaran->tagihan?->jenisTagihan?->nama ??
-                                    ($pembayaran->jenis_tagihan_nama ?? '-');
-                                $nominal = $pembayaran->nominal_dibayar ?? ($pembayaran->nominal ?? 0);
-                                $tanggalPengajuan = !empty($pembayaran->tanggal_bayar ?? $pembayaran->created_at)
-                                    ? \Illuminate\Support\Carbon::parse(
-                                        $pembayaran->tanggal_bayar ?? $pembayaran->created_at,
-                                    )->translatedFormat('d M Y')
-                                    : '-';
-                                $statusLabel =
-                                    $pembayaran->status_verifikasi?->label() ??
-                                    ($pembayaran->status?->label() ?? 'Menunggu Verifikasi');
+                                $tagihan = $pembayaran->tagihan;
+                                $siswa = $tagihan?->siswa;
+                                $kelas = $siswa?->rombel->firstWhere('tahun_ajaran_id', $tagihan?->tahun_ajaran_id);
+                                $detailUrl = route('keuangan.pembayaran.show', ['pembayaran' => $pembayaran] + $asalDashboard);
+                                $status = $pembayaran->status_verifikasi;
                             @endphp
                             <tr>
-                                <td>{{ $nomor }}</td>
-                                <td><a href="{{ $detailUrl }}"><strong>{{ $namaSiswa }}</strong></a></td>
-                                <td>{{ $kelasSiswa }}</td>
-                                <td>{{ $jenisTagihanNama }}</td>
-                                <td>Rp {{ number_format((float) $nominal, 0, ',', '.') }}</td>
-                                <td>{{ $tanggalPengajuan }}</td>
-                                <td>{{ $statusLabel }}</td>
+                                <td>{{ $loop->iteration }}</td>
+                                <td><a href="{{ $detailUrl }}"><strong>{{ $siswa?->nama_lengkap ?? '—' }}</strong></a></td>
+                                <td>{{ $kelas?->nama ?? '—' }}</td>
+                                <td>{{ $tagihan?->jenisTagihan?->namaTampil() ?? '—' }}</td>
+                                <td>Rp {{ number_format((float) $pembayaran->nominal, 0, ',', '.') }}</td>
+                                <td>{{ $pembayaran->tanggal_pengajuan?->translatedFormat('d M Y') ?? '—' }}</td>
+                                <td>
+                                    <span class="keuangan-status-badge" data-status="{{ $status?->value }}">
+                                        {{ $status?->value === 'menunggu' ? 'Menunggu Verifikasi' : ($status?->label() ?? '—') }}
+                                    </span>
+                                </td>
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="7" class="keuangan-empty-state">
-                                    <strong>Belum Ada Pengajuan Pembayaran Menunggu Verifikasi</strong>
-                                    <p>Seluruh kiriman bukti pembayaran santri telah diverifikasi atau belum<br
-                                            class="keuangan-desktop-break"> ada entri baru yang masuk.</p>
+                                    <strong>{{ $cari !== '' || $jenisTerpilih !== '' ? 'Tidak ada pembayaran yang sesuai.' : 'Belum ada transaksi pembayaran.' }}</strong>
                                 </td>
                             </tr>
                         @endforelse

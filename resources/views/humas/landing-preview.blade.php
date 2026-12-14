@@ -97,6 +97,16 @@
             position: relative;
         }
 
+        .hlp-activity-target {
+            scroll-margin-top: 80px;
+        }
+
+        @media (max-width: 640px) {
+            .hlp-activity-target {
+                scroll-margin-top: 150px;
+            }
+        }
+
         .hlp-edit-trigger {
             position: absolute;
             right: 24px;
@@ -570,7 +580,7 @@
                 </header>
                 <div class="landing-grid">
                     @forelse ($programUnggulan as $program)
-                        <article class="landing-card landing-tile">
+                        <article id="program-{{ $program->id }}" class="landing-card landing-tile hlp-activity-target">
                             <x-landing-photo :src="$program->foto ? route('publik.foto', ['program', $program->id]) : null" :label="'Foto ' . $program->nama" />
                             <div class="landing-tile-body">
                                 <span class="landing-chip">{{ $program->kategori ?: 'Program Madrasah' }}</span>
@@ -619,7 +629,7 @@
                 <div class="landing-grid landing-grid-four">
                     @forelse ($profilGuruPublik as $guru)
                         @php($namaGuru = $guru->nama_tampil ?: ($guru->pegawai?->nama_lengkap ?: 'Tenaga Pendidik'))
-                        <article class="landing-card landing-tile">
+                        <article id="guru-{{ $guru->id }}" class="landing-card landing-tile hlp-activity-target">
                             <x-landing-photo :src="$guru->foto ? route('publik.foto', ['guru', $guru->id]) : null" :label="'Foto ' . $namaGuru" icon="person" />
                             <div class="landing-tile-body">
                                 <h3>{{ $namaGuru }}</h3>
@@ -660,7 +670,7 @@
                 </header>
                 <div class="landing-grid">
                     @forelse ($prestasiSekolah as $prestasi)
-                        <article class="landing-card landing-tile">
+                        <article id="prestasi-{{ $prestasi->id }}" class="landing-card landing-tile hlp-activity-target">
                             <x-landing-photo :src="$prestasi->foto ? route('publik.foto', ['prestasi', $prestasi->id]) : null" :label="'Foto ' . $prestasi->judul" icon="" />
                             <div class="landing-tile-body">
                                 <div class="landing-item-meta">

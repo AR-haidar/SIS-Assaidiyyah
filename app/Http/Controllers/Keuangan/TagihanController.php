@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Keuangan\BuatTagihanMassalRequest;
 use App\Models\JenisTagihan;
 use App\Models\Pembayaran;
-use App\Models\Referensi;
 use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\Tagihan;
@@ -68,7 +67,6 @@ class TagihanController extends Controller
             'daftarJenisTagihan' => JenisTagihan::query()->where('aktif', true)->orderBy('nama')->get(),
             'daftarTahunAjaran' => TahunAjaran::query()->orderByDesc('aktif')->orderByDesc('kode')->get(),
             'daftarRombel' => Rombel::query()->with('tahunAjaran')->orderBy('tingkat')->orderBy('nama')->get(),
-            'opsiMetodePembayaran' => Referensi::query()->kelompok('metode_pembayaran')->get(),
             'statistik' => $statistik,
             'filter' => [
                 'q' => $cari,

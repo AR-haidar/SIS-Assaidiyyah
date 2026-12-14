@@ -14,7 +14,7 @@
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Pembayaran Siswa</h1>
                 <p class="text-sm text-slate-600">Daftar seluruh tagihan dan status pembayaran siswa</p>
             </div>
-            <a href="{{ route('keuangan.tagihan.create') }}"
+            <a href="{{ route('keuangan.tagihan.create', ['asal' => 'pembayaran', 'daftar' => $parameterDaftar]) }}"
                 class="action-button action-button--primary w-full sm:w-auto">
                 + Buat Tagihan
             </a>
@@ -44,7 +44,7 @@
                     </svg>
                 </span>
                 <div class="min-w-0">
-                    <p class="text-xs font-medium text-slate-500">Semua Pengajuan</p>
+                    <p class="keuangan-card-title text-xs font-semibold">Semua Pengajuan</p>
                     <p class="text-lg font-bold text-slate-900">{{ $statistik['semua_pengajuan'] ?? 0 }}</p>
                 </div>
             </article>
@@ -58,7 +58,7 @@
                     </svg>
                 </span>
                 <div class="min-w-0">
-                    <p class="text-xs font-medium text-slate-500">Menunggu Verifikasi</p>
+                    <p class="keuangan-card-title text-xs font-semibold">Menunggu Verifikasi</p>
                     <p class="text-lg font-bold text-amber-700">{{ $statistik['menunggu'] ?? 0 }}</p>
                 </div>
             </article>
@@ -74,7 +74,7 @@
                     </svg>
                 </span>
                 <div class="min-w-0">
-                    <p class="text-xs font-medium text-slate-500">Disetujui / Lunas</p>
+                    <p class="keuangan-card-title text-xs font-semibold">Disetujui / Lunas</p>
                     <p class="text-lg font-bold text-emerald-700">{{ $statistik['disetujui'] ?? 0 }}</p>
                 </div>
             </article>
@@ -104,7 +104,7 @@
                         <option value="">Semua Jenis Tagihan</option>
                         @foreach ($daftarJenisTagihan as $jenis)
                             <option value="{{ $jenis->id }}" @selected(($filter['jenis_tagihan_id'] ?? null) === $jenis->id)>
-                                {{ $jenis->nama }}
+                                {{ $jenis->namaTampil() }}
                             </option>
                         @endforeach
                     </select>
@@ -206,7 +206,7 @@
                                 <td class="px-4 py-3 whitespace-nowrap text-slate-600">{{ $rombelTagihan?->nama ?? '—' }}
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-slate-700">
-                                    <span class="font-medium">{{ $tagihan->jenisTagihan?->nama ?? '—' }}</span>
+                                    <span class="font-medium">{{ $tagihan->jenisTagihan?->namaTampil() ?? '—' }}</span>
                                     @if ($tagihan->periode_bulan)
                                         <span
                                             class="block text-xs text-slate-500">{{ $tagihan->periode_bulan->translatedFormat('F Y') }}</span>
@@ -235,32 +235,10 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    @if ($pembayaranAktif)
-                                        <a href="{{ route('keuangan.pembayaran.show', ['pembayaran' => $pembayaranAktif] + $parameterDaftar) }}"
-                                            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
-                                            Detail
-                                        </a>
-                                    @endif
-                                    @if (in_array($statusVerifikasi, [null, 'ditolak'], true) && $opsiMetodePembayaran->isNotEmpty())
-                                        <form method="POST"
-                                            action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}" data-confirm-action="payment"
-                                            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 min-w-44">
-                                            @csrf
-                                            <input type="hidden" name="nominal"
-                                                value="{{ (float) $tagihan->nominal }}">
-                                            <input type="hidden" name="langsung_setujui" value="1">
-                                            <select name="metode_pembayaran_id" required aria-label="Metode pembayaran"
-                                                class="w-full sm:w-auto rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-600 focus:outline-none">
-                                                @foreach ($opsiMetodePembayaran as $metode)
-                                                    <option value="{{ $metode->id }}">{{ $metode->label }}</option>
-                                                @endforeach
-                                            </select>
-                                            <button type="submit"
-                                                class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition">
-                                                Lunasi
-                                            </button>
-                                        </form>
-                                    @endif
+                                    <a href="{{ route('keuangan.tagihan.show', ['tagihan' => $tagihan] + $parameterDaftar) }}"
+                                        class="action-button">
+                                        Detail
+                                    </a>
                                 </td>
                             </tr>
                         @empty

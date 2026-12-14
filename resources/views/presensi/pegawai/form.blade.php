@@ -22,6 +22,9 @@
             @endforeach
         </select>
     </label>
+    <label>Jam Masuk (WIB, jika hadir)
+        <input type="time" name="jam_masuk" value="{{ old('jam_masuk') }}">
+    </label>
     <label>Keterangan
         <input name="keterangan" maxlength="500" value="{{ old('keterangan') }}">
     </label>

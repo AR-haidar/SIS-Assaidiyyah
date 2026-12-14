@@ -1,24 +1,26 @@
 @extends('keuangan.layout')
-@section('title', 'Detail Pembayaran')
+@section('title', $pembayaran ? 'Detail Pembayaran' : 'Detail Tagihan')
 @section('content')
     @php
-        $tagihan = $pembayaran->tagihan;
         $siswa = $tagihan?->siswa;
         $rombelAktif = $siswa?->rombel->firstWhere('tahun_ajaran_id', $tagihan?->tahun_ajaran_id);
-        $statusValue = $pembayaran->status_verifikasi?->value;
-        $berkas = $pembayaran->buktiBerkas;
+        $statusValue = $pembayaran?->status_verifikasi?->value;
+        $berkas = $pembayaran?->buktiBerkas;
         $adalahGambar = $berkas && str_starts_with((string) $berkas->mime, 'image/');
+        $dariDashboard = request('asal') === 'dashboard';
     @endphp
     <section class="keuangan-content space-y-5">
         @include('keuangan.partials.back-link', [
-            'href' => route('keuangan.pembayaran.index', request()->only(['q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page'])).'#daftar-pembayaran',
-            'label' => 'Kembali ke Pembayaran Siswa',
+            'href' => $dariDashboard
+                ? route('keuangan.dashboard', request()->only(['jenis', 'q']))
+                : route('keuangan.pembayaran.index', request()->only(['q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page'])).'#daftar-pembayaran',
+            'label' => $dariDashboard ? 'Kembali ke Dashboard Keuangan' : 'Kembali ke Pembayaran Siswa',
         ])
 
         <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="space-y-1">
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Detail Pembayaran</h1>
-                <p class="text-sm text-slate-600">Peninjauan bukti transaksi dan penetapan status pembayaran</p>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900">{{ $pembayaran ? 'Detail Pembayaran' : 'Detail Tagihan' }}</h1>
+                <p class="text-sm text-slate-600">{{ $pembayaran ? 'Peninjauan bukti dan status pembayaran siswa' : 'Rincian tagihan siswa yang belum dibayar' }}</p>
             </div>
         </header>
 
@@ -26,7 +28,7 @@
         @if ($errors->any())
             <div role="alert"
                 class="rounded-lg border-l-4 border-rose-600 bg-rose-50 p-4 text-sm text-rose-900 shadow-sm">
-                <strong class="font-semibold">Periksa kembali input verifikasi:</strong>
+                <strong class="font-semibold">Periksa kembali isian pembayaran:</strong>
                 <ul class="mt-2 list-disc list-inside space-y-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -40,7 +42,7 @@
                 <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
                     <header class="border-b border-slate-100 pb-3">
                         <h2 class="text-base font-bold text-slate-900">Informasi Siswa</h2>
-                        <p class="text-xs text-slate-500">Data registrasi siswa yang mengajukan pembayaran</p>
+                        <p class="text-xs text-slate-500">Data siswa yang terkait dengan tagihan</p>
                     </header>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div class="space-y-1">
@@ -77,13 +79,13 @@
                                 </svg>
                             </span>
                             <div>
-                                <h2 class="text-base font-bold text-slate-900">Rincian Pembayaran</h2>
+                                <h2 class="text-base font-bold text-slate-900">{{ $pembayaran ? 'Rincian Pembayaran' : 'Rincian Tagihan' }}</h2>
                                 <p class="text-xs text-slate-500">Parameter iuran serta nominal rincian tagihan</p>
                             </div>
                         </div>
                         <span
                             class="inline-flex self-start sm:self-auto items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800">
-                            Status: {{ $pembayaran->status_verifikasi?->label() ?? strtoupper((string) $statusValue) }}
+                            Status: {{ $pembayaran?->status_verifikasi?->label() ?? 'Belum Dibayar' }}
                         </span>
                     </header>
 
@@ -91,7 +93,7 @@
                         <div class="space-y-1">
                             <span class="block text-xs text-slate-500">Jenis Tagihan</span>
                             <strong
-                                class="font-semibold text-slate-900">{{ $tagihan?->jenisTagihan?->nama ?? '—' }}</strong>
+                                class="font-semibold text-slate-900">{{ $tagihan?->jenisTagihan?->namaTampil() ?? '—' }}</strong>
                         </div>
                         <div class="space-y-1">
                             <span class="block text-xs text-slate-500">Periode Tagihan</span>
@@ -99,14 +101,17 @@
                                 class="font-semibold text-slate-900">{{ $tagihan?->periode_bulan ? $tagihan->periode_bulan->translatedFormat('F Y') : 'Sekali Bayar' }}</strong>
                         </div>
                         <div class="sm:col-span-2 rounded-lg bg-slate-50 p-3.5 border border-slate-100 space-y-1">
-                            <span class="block text-xs text-slate-500">Total Nominal Pembayaran</span>
+                            <span class="block text-xs text-slate-500">{{ $pembayaran ? 'Total Nominal Pembayaran' : 'Nominal Tagihan' }}</span>
                             <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
                                 <strong class="text-lg sm:text-xl font-bold text-emerald-700">Rp
-                                    {{ number_format((float) $pembayaran->nominal, 0, ',', '.') }}</strong>
-                                <small class="text-xs text-slate-500">Nominal Tagihan: Rp
-                                    {{ number_format((float) ($tagihan?->nominal ?? 0), 0, ',', '.') }}</small>
+                                    {{ number_format((float) ($pembayaran?->nominal ?? $tagihan?->nominal), 0, ',', '.') }}</strong>
+                                @if ($pembayaran)
+                                    <small class="text-xs text-slate-500">Nominal Tagihan: Rp
+                                        {{ number_format((float) ($tagihan?->nominal ?? 0), 0, ',', '.') }}</small>
+                                @endif
                             </div>
                         </div>
+                        @if ($pembayaran)
                         <div class="space-y-1">
                             <span class="block text-xs text-slate-500">Metode Pembayaran</span>
                             <strong
@@ -136,11 +141,44 @@
                                     class="block font-semibold text-rose-800 break-words">{{ $pembayaran->alasan_penolakan }}</strong>
                             </div>
                         @endif
+                        @else
+                            <div class="space-y-1">
+                                <span class="block text-xs text-slate-500">Jatuh Tempo</span>
+                                <strong class="font-semibold text-slate-900">{{ $tagihan?->jatuh_tempo?->format('d/m/Y') ?? '—' }}</strong>
+                            </div>
+                        @endif
                     </div>
                 </section>
             </div>
 
             <aside class="space-y-6">
+                @if ($opsiMetodePembayaran->isNotEmpty())
+                    <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
+                        <header class="border-b border-slate-100 pb-3">
+                            <h2 class="text-base font-bold text-slate-900">Catat Pembayaran</h2>
+                        </header>
+                        <form method="POST" action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}"
+                            data-confirm-action="payment" class="space-y-3">
+                            @csrf
+                            <input type="hidden" name="nominal" value="{{ (float) $tagihan->nominal }}">
+                            <input type="hidden" name="langsung_setujui" value="1">
+                            <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-700">
+                                <span>Metode Pembayaran</span>
+                                <select name="metode_pembayaran_id" required
+                                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
+                                    @foreach ($opsiMetodePembayaran as $metode)
+                                        <option value="{{ $metode->id }}" @selected((string) old('metode_pembayaran_id') === (string) $metode->id)>
+                                            {{ $metode->label }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <button type="submit" class="action-button action-button--primary w-full">Lunasi</button>
+                        </form>
+                    </section>
+                @endif
+
+                @if ($pembayaran)
                 <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
                     <header class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
                         <div>
@@ -243,6 +281,7 @@
                         <p class="text-sm text-slate-600">Pembayaran sudah diproses dengan status {{ $pembayaran->status_verifikasi?->label() ?? '—' }}.</p>
                     @endif
                 </section>
+                @endif
             </aside>
         </div>
     </section>

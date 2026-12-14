@@ -13,7 +13,16 @@
     <style>
         body.keuangan-page {
             --keuangan-topbar-height: 60px;
+            --portal-heading: #123c70;
             background: var(--portal-surface);
+        }
+
+        .keuangan-page .keuangan-main :is(h3, h4, h5, h6, [role="heading"], .keuangan-card-title) {
+            color: var(--portal-heading);
+        }
+
+        .keuangan-page .keuangan-main .keuangan-page-back .action-button {
+            --action-text: var(--portal-heading);
         }
 
         .keuangan-page .siswa-topbar {
@@ -164,6 +173,10 @@
         @media (max-width: 640px) {
             body.keuangan-page {
                 --portal-gutter: clamp(12px, 4vw, 20px);
+            }
+
+            .keuangan-page .keuangan-main .keuangan-page-back .action-button {
+                min-height: 44px;
             }
 
             .keuangan-page .siswa-topbar {

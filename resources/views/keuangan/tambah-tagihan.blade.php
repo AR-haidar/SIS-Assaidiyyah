@@ -7,18 +7,33 @@
         $daftarRombel = $daftarRombel ?? collect();
         $daftarSiswa = $daftarSiswa ?? collect();
         $taAktifId = old('tahun_ajaran_id', $daftarTahunAjaran->firstWhere('aktif', true)?->id);
+        $filterPembayaran = \Illuminate\Support\Arr::only((array) request('daftar', []), [
+            'q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page',
+        ]);
         $periodeAwal = old('periode_bulan', now()->format('Y-m'));
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $periodeAwal)) {
             $periodeAwal = substr((string) $periodeAwal, 0, 7);
         }
     @endphp
     <section class="keuangan-content space-y-5">
+        @if (request('asal') === 'pembayaran')
+            @include('keuangan.partials.back-link', [
+                'href' => route('keuangan.pembayaran.index', $filterPembayaran).'#daftar-pembayaran',
+                'label' => 'Kembali ke Pembayaran Siswa',
+            ])
+        @elseif (request('asal') === 'dashboard')
+            @include('keuangan.partials.back-link', [
+                'href' => route('keuangan.dashboard', request()->only(['jenis', 'q'])),
+                'label' => 'Kembali ke Dashboard Keuangan',
+            ])
+        @endif
+
         <header class="flex flex-wrap items-start justify-between gap-4">
             <div class="space-y-1">
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Input Tagihan</h1>
                 <p class="text-sm text-slate-600">Buat tagihan siswa per individu maupun massal per rombel</p>
             </div>
-            <a class="action-button" href="{{ route('keuangan.jenis-tagihan.index') }}">Kelola Jenis Tagihan</a>
+            <a class="action-button" href="{{ route('keuangan.jenis-tagihan.index', request()->only(['asal', 'jenis', 'q', 'daftar'])) }}">Kelola Jenis Tagihan</a>
         </header>
 
 
@@ -59,7 +74,7 @@
                         @foreach ($daftarJenisTagihan as $jenis)
                             <option value="{{ $jenis->id }}" data-bulanan="{{ $jenis->bulanan ? '1' : '0' }}"
                                 @selected((string) old('jenis_tagihan_id') === (string) $jenis->id)>
-                                {{ $jenis->nama }} ({{ $jenis->bulanan ? 'Bulanan' : 'Sekali Bayar' }})
+                                {{ $jenis->namaTampil() }} ({{ $jenis->bulanan ? 'Bulanan' : 'Sekali Bayar' }})
                             </option>
                         @endforeach
                     </select>

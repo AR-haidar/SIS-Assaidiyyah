@@ -72,6 +72,18 @@
                     <tbody data-announcement-rows></tbody>
                 </table>
             </div>
+            <template data-announcement-actions>
+                <div class="hm-row-actions">
+                    <button type="button" class="action-button action-button--quiet hm-row-action" data-announcement-edit title="Edit"
+                        aria-label="Edit pengumuman">
+                        <x-feedback-icon name="pencil" />
+                    </button>
+                    <button type="button" class="action-button action-button--quiet hm-row-action hm-row-action--delete" data-announcement-delete
+                        title="Hapus" aria-label="Hapus pengumuman">
+                        <x-feedback-icon name="delete" />
+                    </button>
+                </div>
+            </template>
             <footer class="portal-table-controls" data-announcement-controls hidden>
                 <label>Cari pengumuman <input type="search" data-announcement-search></label>
                 <div class="portal-table-footer">

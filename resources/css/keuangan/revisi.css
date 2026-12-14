@@ -25,6 +25,18 @@
 .keuangan-attendance-page .attendance-filters{grid-template-columns:minmax(220px,2fr) minmax(130px,1fr) minmax(100px,.8fr) auto;align-items:end}
 .attendance-filter-submit{min-height:36px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .attendance-empty-cell{height:150px!important;color:#7185a1!important;text-align:center!important;vertical-align:middle!important}
+.keuangan-attendance-table :is(th, td) {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.keuangan-attendance-table :is(th, td):first-child:not([colspan]) {
+    text-align: left;
+}
+
+.keuangan-attendance-table .action-button {
+    white-space: nowrap;
+}
 @media(max-width:760px){.keuangan-attendance-page .attendance-filters{grid-template-columns:1fr 1fr}.attendance-filter-submit{grid-column:1/-1}}
 @media(max-width:560px){.keuangan-attendance-page .attendance-filters{grid-template-columns:1fr}.attendance-filter-submit{grid-column:auto}}
 
@@ -81,17 +93,113 @@
 .keuangan-page .keuangan-filter-pills::-webkit-scrollbar{display:none}
 .keuangan-page .keuangan-filter-pills>span{flex:none;color:#64748b;font-size:12px;font-weight:700;white-space:nowrap}
 .keuangan-page .keuangan-filter-pills button{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;min-height:38px;padding:7px 14px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#334155;font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;box-shadow:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
-.keuangan-page .keuangan-dashboard .keuangan-filter-pills button:not(.selected):hover {
-    border-color: #c5d0dc;
-    background-color: #f1f4f7;
-    color: #3b516b;
+.keuangan-page .keuangan-dashboard {
+    --dashboard-action: #1c5fb4;
+    --dashboard-action-hover: #164d95;
 }
-.keuangan-page .keuangan-filter-pills button.selected{border-color:#2168c6;background:#2168c6;color:#fff;font-weight:700;box-shadow:0 1px 2px rgba(33,104,198,.25)}
-/* Override the shared selected-button palette for this hover state. */
-.keuangan-page .keuangan-dashboard .keuangan-filter-pills button.selected:hover {
-    border-color: #1b5eac !important;
-    background-color: #1b5eac !important;
-    color: #fff !important;
+
+.keuangan-page .keuangan-dashboard .keuangan-filter-pills button.selected {
+    border-color: var(--dashboard-action);
+    background-color: var(--dashboard-action);
+    color: #fff;
+}
+
+.keuangan-page .keuangan-dashboard :is(.keuangan-filter-pills button, .keuangan-dashboard-actions .keuangan-button):hover {
+    border-color: var(--dashboard-action-hover);
+    background-color: var(--dashboard-action-hover);
+    color: #fff;
+}
+
+.keuangan-page .keuangan-dashboard .keuangan-quick-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 260px);
+}
+
+.keuangan-page .keuangan-dashboard .keuangan-filter-pills {
+    flex-wrap: wrap;
+    overflow: visible;
+}
+
+.keuangan-dashboard-search {
+    position: relative;
+    min-width: 0;
+}
+
+.keuangan-dashboard-search input[type="search"] {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px 8px 40px;
+    border: 1px solid #dce5f0;
+    border-radius: 8px;
+    background: #f5f7fb;
+    color: #20334b;
+    font-size: 13px;
+}
+
+.keuangan-dashboard-search button {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.keuangan-dashboard-search button:is(:hover, :focus-visible) {
+    background: #e8f2ff;
+    color: var(--dashboard-action-hover);
+}
+
+.keuangan-dashboard-search button:focus-visible {
+    outline: 2px solid var(--dashboard-action);
+    outline-offset: -2px;
+}
+
+.keuangan-status-badge {
+    display: inline-flex;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.keuangan-status-badge[data-status="menunggu"] {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.keuangan-status-badge[data-status="disetujui"] {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.keuangan-status-badge[data-status="ditolak"] {
+    background: #ffe4e6;
+    color: #9f1239;
+}
+
+@media (max-width: 720px) {
+    .keuangan-page .keuangan-dashboard .keuangan-quick-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .keuangan-dashboard-search input[type="search"] {
+        min-height: 44px;
+        padding-inline-start: 46px;
+    }
+
+    .keuangan-dashboard-search button {
+        width: 44px;
+    }
 }
 .keuangan-page .keuangan-announcement-targets input[type="checkbox"] {
     min-height: 0;

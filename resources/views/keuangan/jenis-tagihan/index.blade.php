@@ -3,7 +3,7 @@
 @section('content')
     <section class="keuangan-content max-w-6xl space-y-5">
         @include('keuangan.partials.back-link', [
-            'href' => route('keuangan.tagihan.create'),
+            'href' => route('keuangan.tagihan.create', request()->only(['asal', 'jenis', 'q', 'daftar'])),
             'label' => 'Kembali ke Input Tagihan',
         ])
 
@@ -27,12 +27,12 @@
                     <tbody>
                         @forelse ($daftarJenis as $jenis)
                             <tr data-table-row>
-                                <td><strong>{{ $jenis->nama }}</strong></td>
+                                <td><strong>{{ $jenis->namaTampil() }}</strong></td>
                                 <td data-label="Periode">{{ $jenis->bulanan ? 'Bulanan' : 'Sekali bayar' }}</td>
                                 <td data-label="Status">{{ $jenis->aktif ? 'Aktif' : 'Nonaktif' }}</td>
                                 <td data-table-exclude>
                                     <details @if ((string) old('jenis_form') === (string) $jenis->getKey()) open @endif>
-                                        <summary class="cursor-pointer text-blue-700">Edit {{ $jenis->nama }}</summary>
+                                        <summary class="cursor-pointer text-blue-700">Edit {{ $jenis->namaTampil() }}</summary>
                                         <div class="space-y-3 py-3">
                                             @include('keuangan.jenis-tagihan.form', ['jenis' => $jenis])
                                             <form method="POST" action="{{ route('keuangan.jenis-tagihan.destroy', $jenis) }}" data-confirm-action="bill-type-delete">

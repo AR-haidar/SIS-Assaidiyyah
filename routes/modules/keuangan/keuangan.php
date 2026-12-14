@@ -15,6 +15,7 @@ Route::prefix('jenis-tagihan')->name('jenis-tagihan.')->group(function (): void 
 Route::prefix('tagihan')->name('tagihan.')->group(function (): void {
     Route::get('/tambah', [TagihanController::class, 'create'])->name('create');
     Route::post('/massal', [TagihanController::class, 'buatMassal'])->name('massal');
+    Route::get('/{tagihan}', [PembayaranController::class, 'showTagihan'])->name('show');
     Route::post('/{tagihan}/pembayaran', [PembayaranController::class, 'store'])->name('pembayaran.store');
 });
 

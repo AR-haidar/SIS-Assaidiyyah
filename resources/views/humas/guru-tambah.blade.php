@@ -17,8 +17,10 @@
                 : url('/humas/guru'));
         $aktifVal = (string) old(
             'aktif',
-            $profilModel ? ($profilModel->aktif ?? ($profilModel->tampil ?? true) ? '1' : '0') : '1',
+            ($profilModel?->aktif ?? $profilModel?->tampil ?? true) ? '1' : '0',
         );
+        $fotoTersedia = $fotoTersedia ?? false;
+        $aksiUtamaTerbit = ! $isEdit || $aktifVal === '1';
     @endphp
 
     <style>
@@ -322,12 +324,11 @@
         @endif
 
         <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="hm-card"
-            data-teacher-create-form>
+            data-teacher-create-form data-photo-available="{{ $fotoTersedia ? '1' : '0' }}">
             @csrf
             @if ($isEdit)
                 @method('PUT')
             @endif
-            <input type="hidden" name="aktif" id="guru-aktif-input" value="{{ $aktifVal }}">
 
             <div class="hm-notice">
                 &#9432; <span>Humas hanya mengatur penyajian kartu profil di Landing Page. Data induk kepegawaian &amp;
@@ -386,55 +387,71 @@
                 </label>
 
                 <label class="hm-field">
-                    <span>Foto Profil untuk Landing Page</span>
+                    <span>Foto Profil untuk Landing Page <b>*</b></span>
                     <span class="hm-upload-box" data-teacher-upload>
                         <img data-teacher-create-preview hidden alt="Pratinjau foto profil">
                         <span class="hm-upload-copy" data-teacher-upload-copy>
                             <strong>Seret &amp; lepas foto ke area ini, atau klik tombol di bawah</strong>
-                            <small>Format JPG, PNG, WebP &bull; Maksimal 2MB</small>
+                            <small>Wajib untuk publikasi &bull; JPG, PNG, WebP &bull; Maksimal 2 MB</small>
                         </span>
                         <span class="hm-upload-actions">
-                            <button type="button" class="hm-btn-pick" data-teacher-pick>Choose File</button>
+                            <button type="button" class="hm-btn-pick" data-teacher-pick aria-describedby="guru-foto-wajib">Choose File</button>
                             <span class="hm-file-name" data-teacher-file-name>
-                                {{ $isEdit && !empty($profilModel->foto_berkas_id) ? 'Foto tersimpan (Berkas #' . $profilModel->foto_berkas_id . ')' : 'No file chosen' }}
+                                {{ $fotoTersedia ? 'Foto tersimpan' : 'Belum ada foto' }}
                             </span>
                         </span>
-                        <input type="file" name="foto" accept="image/jpeg,image/png,image/webp"
+                        <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" data-file-max-bytes="2097152"
                             data-teacher-create-photo aria-label="Pilih foto profil" style="display:none;">
                     </span>
+                    <span id="guru-foto-wajib" class="form-field-message" role="alert" hidden>Unggah foto profil sebelum memublikasikan profil guru.</span>
                 </label>
 
-                <fieldset class="hm-visibility">
-                    <legend>Status Visibilitas</legend>
-                    <label>
-                        <input type="radio" name="visibilitas_pilihan" value="1" @checked($aktifVal === '1')>
-                        <span>Tampilkan di Landing Page (Published)</span>
-                    </label>
-                    <label>
-                        <input type="radio" name="visibilitas_pilihan" value="0" @checked($aktifVal === '0')>
-                        <span>Simpan sebagai Draf (Disembunyikan)</span>
-                    </label>
-                </fieldset>
+                @if ($isEdit)
+                    <fieldset class="hm-visibility">
+                        <legend>Status Visibilitas</legend>
+                        <label>
+                            <input type="radio" name="aktif" value="1" @checked($aktifVal === '1')>
+                            <span>Tampilkan di Landing Page (Published)</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="aktif" value="0" @checked($aktifVal === '0')>
+                            <span>Simpan sebagai Draf (Disembunyikan)</span>
+                        </label>
+                    </fieldset>
+                @endif
             </div>
 
             <div class="hm-form-footer">
                 <a href="{{ $urlIndex }}" class="hm-btn-cancel">Batal</a>
-                <button type="submit" class="hm-btn-draft" id="btn-guru-save-draft" data-confirm-action="draft">Simpan Draft</button>
-                <button type="submit" class="hm-btn-publish" id="btn-guru-save-publish" data-confirm-action="publish">
-                    {{ $isEdit ? 'Simpan Perubahan' : 'Publikasikan Sorotan' }}
+                <button type="submit" class="hm-btn-draft" id="btn-guru-save-draft"
+                    name="saveMode" value="Draft" data-confirm-action="draft">Simpan Draft</button>
+                <button type="submit" class="hm-btn-publish" id="btn-guru-save-publish"
+                    data-confirm-action="{{ $aksiUtamaTerbit ? 'publish' : 'update' }}">
+                    {{ $isEdit ? ($aksiUtamaTerbit ? 'Published' : 'Simpan Perubahan') : 'Publikasikan Sorotan' }}
                 </button>
             </div>
         </form>
     </section>
 
     <script>
+        document.addEventListener('submit', function(event) {
+            const form = event.target;
+            if (!form.matches('[data-teacher-create-form]')) return;
+
+            const terbit = event.submitter?.value !== 'Draft' && form.elements.aktif?.value !== '0';
+            const fotoKurang = terbit && form.dataset.photoAvailable !== '1' && !form.elements.foto.files.length;
+            document.getElementById('guru-foto-wajib').hidden = !fotoKurang;
+
+            if (fotoKurang) {
+                event.preventDefault();
+                form.querySelector('[data-teacher-pick]').focus();
+            }
+        }, true);
+
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.querySelector('[data-teacher-create-form]');
             const pegawaiSelect = document.getElementById('guru-pegawai-select');
             const namaTampilInput = document.getElementById('guru-nama-tampil');
-            const aktifInput = document.getElementById('guru-aktif-input');
-            const radios = document.querySelectorAll('input[name="visibilitas_pilihan"]');
-            const btnDraft = document.getElementById('btn-guru-save-draft');
             const btnPublish = document.getElementById('btn-guru-save-publish');
             const bioTextarea = document.getElementById('guru-bio-singkat');
             const bioCount = document.querySelector('[data-teacher-description-count]');
@@ -465,37 +482,19 @@
                 updateCharCount();
             }
 
-            radios.forEach(function(radio) {
-                radio.addEventListener('change', function() {
-                    if (this.checked && aktifInput) {
-                        aktifInput.value = this.value;
-                    }
-                });
+            form.addEventListener('change', function(event) {
+                if (event.target.name !== 'aktif') return;
+
+                const terbit = event.target.value === '1';
+                btnPublish.textContent = terbit ? 'Published' : 'Simpan Perubahan';
+                btnPublish.dataset.confirmAction = terbit ? 'publish' : 'update';
+                if (!terbit) document.getElementById('guru-foto-wajib').hidden = true;
             });
 
-            if (btnDraft && aktifInput && form) {
-                btnDraft.addEventListener('click', function() {
-                    aktifInput.value = '0';
-                    const draftRadio = form.querySelector('input[name="visibilitas_pilihan"][value="0"]');
-                    if (draftRadio) {
-                        draftRadio.checked = true;
-                    }
-                });
-            }
-
-            if (btnPublish && aktifInput && form) {
-                btnPublish.addEventListener('click', function() {
-                    aktifInput.value = '1';
-                    const pubRadio = form.querySelector('input[name="visibilitas_pilihan"][value="1"]');
-                    if (pubRadio) {
-                        pubRadio.checked = true;
-                    }
-                });
-            }
-
             function applyFilePreview(file) {
+                if (file) document.getElementById('guru-foto-wajib').hidden = true;
                 if (fileNameEl) {
-                    fileNameEl.textContent = file ? file.name : 'No file chosen';
+                    fileNameEl.textContent = file ? file.name : (form.dataset.photoAvailable === '1' ? 'Foto tersimpan' : 'Belum ada foto');
                 }
                 if (previewImg) {
                     if (file) {

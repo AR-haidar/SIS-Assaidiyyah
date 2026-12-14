@@ -25,6 +25,23 @@
 
         .siswa-student-page {
             --siswa-topbar-height: 64px;
+            --action-primary-background: var(--portal-button-primary);
+            --action-primary-hover: var(--portal-button-primary-hover);
+            --action-secondary-text: var(--portal-button-primary);
+            --action-secondary-hover: var(--portal-button-light);
+        }
+
+        .siswa-student-page .confirmation-dialog:not(.confirmation-dialog--danger, [data-tone="danger"]) {
+            --dialog-accent: var(--action-primary-background);
+            --dialog-hover: var(--action-primary-hover);
+        }
+
+        .siswa-student-page :is(button, a):focus-visible {
+            outline-color: var(--action-focus, var(--action-primary-background));
+        }
+
+        .siswa-student-page .confirmation-dialog button:focus-visible {
+            outline-color: var(--dialog-accent);
         }
 
         .siswa-student-page .siswa-layout {

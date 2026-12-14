@@ -48,7 +48,12 @@
                                 <tr data-table-row>
                                     <td>{{ $catatan->pegawai?->nama_lengkap ?? '—' }}</td>
                                     <td>{{ $catatan->tanggal?->format('d/m/Y') }}</td>
-                                    <td>{{ $catatan->status?->label() }}</td>
+                                    <td>
+                                        {{ $catatan->status?->label() }}
+                                        @if ($catatan->jam_masuk)
+                                            <small class="block text-slate-600">{{ substr($catatan->jam_masuk, 0, 5) }} WIB</small>
+                                        @endif
+                                    </td>
                                     <td>{{ $catatan->keterangan ?: '—' }}</td>
                                     <td>{{ $catatan->status_validasi?->label() }}</td>
                                     <td data-table-exclude>
