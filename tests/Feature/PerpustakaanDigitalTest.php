@@ -152,13 +152,21 @@ class PerpustakaanDigitalTest extends TestCase
         Storage::fake('local');
         $naskah = $this->buatBerkas($pengguna, 'application/epub+zip', 'Arsip rusak');
         $buku = $this->buatBuku($pengguna, $naskah);
-        $baca = route('publik.perpustakaan.buku.baca', $buku->id);
+        $kategori = KategoriBuku::create(['nama' => (string) Str::uuid()]);
+        $buku->kategori()->attach($kategori->id);
+        $filter = ['q' => $buku->judul, 'kategori' => $kategori->id];
+        $parameterBuku = ['buku' => $buku->id] + $filter;
+        $baca = route('publik.perpustakaan.buku.baca', $parameterBuku);
         $naskahEpub = route('publik.perpustakaan.buku.naskah-epub', $buku->id);
         $header = ['Referer' => $baca, 'Sec-Fetch-Dest' => 'empty', 'Sec-Fetch-Mode' => 'cors'];
 
-        $this->get(route('publik.perpustakaan.index'))->assertOk()->assertSee($buku->judul);
-        $this->get(route('publik.perpustakaan.buku.detail', $buku->id))->assertOk()->assertSee($baca);
-        $this->get($baca)->assertOk()->assertSee('Gagal memuat buku')->assertSee('Coba Lagi');
+        $katalog = route('publik.perpustakaan.index', $filter);
+        $detail = route('publik.perpustakaan.buku.detail', $parameterBuku);
+        $this->get($katalog)->assertOk()->assertSee($buku->judul)->assertSee('href="'.e($detail).'"', false);
+        $this->get($detail)->assertOk()->assertSee('Baca Buku')
+            ->assertSee('href="'.e($baca).'"', false)->assertSee('href="'.e($katalog).'"', false);
+        $this->get($baca)->assertOk()->assertSee('Gagal memuat buku')->assertSee('Coba Lagi')
+            ->assertSee('href="'.e($detail).'"', false);
         $this->get($naskahEpub)->assertForbidden();
         $this->get($naskahEpub, ['Referer' => route('publik.perpustakaan.index')] + $header)->assertForbidden();
         $this->get($naskahEpub, ['Sec-Fetch-Dest' => 'document', 'Sec-Fetch-Mode' => 'navigate'] + $header)

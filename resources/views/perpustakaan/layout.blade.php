@@ -18,9 +18,10 @@
         <main class="siswa-main perpustakaan-main">@yield('content')</main>
     </div>
     @if ($errors->any())
-        <x-feedback-toast :message="$errors->first('simpan') ?: $errors->first()" tone="error" />
+        <x-feedback-toast :message="session('error_title', 'Gagal memproses data')"
+            :detail="$errors->first('simpan') ?: $errors->first()" tone="error" :timeout="7000" />
     @elseif (session('status'))
-        <x-feedback-toast :message="session('status')" />
+        <x-feedback-toast :message="session('status_title', session('status'))" :detail="session('status_detail')" :timeout="5000" />
     @endif
     <script>
         const sidebarToggle = document.getElementById('sidebarToggle');

@@ -15,7 +15,7 @@
                     <p>Penulis: {{ $buku->penulis }}</p>
                 </div>
                 <footer>
-                    <a class="action-button action-button--primary perpustakaan-dashboard-read" href="{{ route('publik.perpustakaan.buku.baca', $buku->id) }}" aria-label="Baca {{ $buku->judul }}">
+                    <a class="action-button action-button--primary perpustakaan-dashboard-read" href="{{ route('publik.perpustakaan.buku.detail', ['buku' => $buku->id, 'dari' => 'dashboard', 'q' => $kataKunci !== '' ? $kataKunci : null]) }}" aria-label="Baca {{ $buku->judul }}">
                         <x-landing-icon name="eye" :size="16" /> Baca
                     </a>
                 </footer>

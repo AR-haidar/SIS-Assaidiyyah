@@ -15,7 +15,11 @@
                             {{ $kategori->aktif ? 'Aktif' : 'Nonaktif' }}
                         </span>
                     </td>
-                    <td><a href="{{ route('pustakawan.kategori-buku.edit', $kategori) }}" class="perpustakaan-book-edit-link action-button">Edit</a></td>
+                    <td>
+                        <x-perpustakaan.table-actions :edit-url="route('pustakawan.kategori-buku.edit', $kategori)"
+                            :delete-url="route('pustakawan.kategori-buku.destroy', $kategori)" :subject="$kategori->nama"
+                            dialog-id="konfirmasi-hapus-kategori" />
+                    </td>
                 </tr>
             @empty
                 <tr>

@@ -2,7 +2,8 @@
 @section('title', 'Tambah Kategori Buku')
 @section('content')
 <section class="perpustakaan-add-category-page">
-    <a href="{{ route('pustakawan.kategori-buku.index') }}" class="perpustakaan-category-back"><x-perpustakaan.icon name="back" size="15" />Kembali ke Kategori Buku</a>
+    <a href="{{ route('pustakawan.kategori-buku.index') }}" class="perpustakaan-category-back"
+        data-confirm-dialog="konfirmasi-batal-kategori"><x-perpustakaan.icon name="back" size="15" />Kembali ke Kategori Buku</a>
     <h1>Tambah Kategori Buku</h1>
 
     <form action="{{ route('pustakawan.kategori-buku.store') }}" method="POST" class="perpustakaan-category-form"
@@ -21,4 +22,5 @@
         <x-perpustakaan.icon name="book-open" />
     </x-slot>
 </x-confirmation-dialog>
+@include('perpustakaan.partials.konfirmasi-batal-kategori')
 @endsection

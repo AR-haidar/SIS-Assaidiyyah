@@ -1,6 +1,6 @@
 <x-public-library-layout :title="$buku->judul" stylesheet="resources/css/detail-buku.css">
     <main id="konten-perpustakaan" class="landing-wrap dlib-public-main" tabindex="-1">
-        <a href="{{ route('publik.perpustakaan.index') }}" class="dlib-back"><x-landing-icon name="arrow-left" :size="17" /> Kembali ke Perpustakaan</a>
+        <a href="{{ $urlKembali }}" class="dlib-back"><x-landing-icon name="arrow-left" :size="17" /> {{ $labelKembali }}</a>
         <div class="book-detail-grid">
             <figure class="dlib-panel book-detail-cover-card">
                 <div class="book-detail-cover">
@@ -27,11 +27,7 @@
                     <p>{{ $buku->sinopsis ?? '—' }}</p>
                 </section>
                 <div class="dlib-panel book-detail-actions">
-                    @if ($buku->naskah->mime === 'application/pdf')
-                        <a href="{{ route('publik.perpustakaan.buku.baca', $buku->id) }}" class="landing-button"><x-landing-icon name="book" :size="18" /> Baca Buku</a>
-                    @else
-                        <p>Buku ini berformat EPUB. Pembaca web saat ini mendukung PDF.</p>
-                    @endif
+                    <a href="{{ $urlBaca }}" class="landing-button"><x-landing-icon name="book" :size="18" /> Baca Buku</a>
                 </div>
             </div>
         </div>

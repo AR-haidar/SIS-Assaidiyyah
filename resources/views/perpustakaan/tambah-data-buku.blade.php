@@ -16,7 +16,7 @@
 
     <form id="form-tambah-buku" class="perpustakaan-book-grid" method="POST" enctype="multipart/form-data"
         action="{{ route('pustakawan.data-buku.store') }}"
-        data-confirm-dialog="konfirmasi-simpan-buku" data-inline-validation>
+        data-confirm-dialog="konfirmasi-simpan-buku" data-confirm-draft-dialog="konfirmasi-simpan-draf-buku" data-inline-validation>
         @csrf
         <section class="perpustakaan-book-card perpustakaan-book-info-card">
             <header class="perpustakaan-book-card-heading">
@@ -150,19 +150,19 @@
                             <strong>Unggah Berkas Naskah Buku (Maks. {{ Buku::MAKS_NASKAH_MB }} MB)</strong>
                             <small>Tarik file ke sini atau klik untuk menelusuri folder</small>
                             <span class="perpustakaan-file-types" aria-hidden="true"><span>.PDF</span><span>.EPUB</span></span>
-                            <small id="tambah-naskah-pilihan" class="perpustakaan-selected-file" hidden></small>
                             <input type="file" name="naskah" accept=".pdf,.epub,application/pdf,application/epub+zip"
                                 aria-label="Unggah naskah digital" aria-describedby="tambah-naskah-error" required
                                 @error('naskah') aria-invalid="true" @enderror
                                 data-file-max-bytes="{{ Buku::MAKS_NASKAH_MB * 1024 * 1024 }}"
                                 data-file-type-message="Pilih naskah dalam format PDF atau ePub."
                                 data-file-size-message="Ukuran naskah maksimal {{ Buku::MAKS_NASKAH_MB }} MB."
-                                data-file-selection="tambah-naskah-pilihan"
+                                data-manuscript-input
                                 data-validation-error="tambah-naskah-error"
                                 data-required-message="Unggah berkas naskah digital.">
                         </span>
                     </label>
                     <x-form-field-message id="tambah-naskah-error" class="perpustakaan-book-error" :message="$errors->first('naskah')" />
+                    @include('perpustakaan.partials.pratinjau-naskah')
                     <fieldset class="perpustakaan-publication-status">
                         <legend>Status Publikasi <b aria-hidden="true">*</b></legend>
                         <div class="perpustakaan-publication-options" data-validation-surface>
@@ -195,13 +195,7 @@
         </div>
     </form>
 </section>
-<x-confirmation-dialog
-    id="konfirmasi-simpan-buku"
-    title="Simpan Data Buku?"
-    message="Informasi buku dan kategori akan diperbarui pada katalog Perpustakaan Digital."
-    confirm-label="Simpan Buku"
-    icon="book"
-/>
+@include('perpustakaan.partials.konfirmasi-simpan-buku', ['idDialogSimpan' => 'konfirmasi-simpan-buku'])
 <x-confirmation-dialog
     id="batalkan-tambah-buku"
     title="Batalkan penambahan buku?"
@@ -210,6 +204,5 @@
     icon="warning"
     confirm-label="Batalkan Penambahan"
     cancel-label="Lanjut Mengisi"
-    tone="danger"
 />
 @endsection
