@@ -27,7 +27,11 @@
                             {{ $item->status_publikasi->label() }}
                         </span>
                     </td>
-                    <td><a href="{{ route('pustakawan.data-buku.edit', $item) }}" class="perpustakaan-book-edit-link action-button">Edit</a></td>
+                    <td>
+                        <x-perpustakaan.table-actions :edit-url="route('pustakawan.data-buku.edit', $item)"
+                            :delete-url="route('pustakawan.data-buku.destroy', $item)" :subject="$item->judul"
+                            dialog-id="konfirmasi-hapus-buku" />
+                    </td>
                 </tr>
             @empty
                 <tr>

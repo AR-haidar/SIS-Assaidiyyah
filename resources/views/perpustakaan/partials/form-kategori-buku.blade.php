@@ -29,7 +29,7 @@
                     <x-perpustakaan.icon name="trash" size="14" /> Hapus Kategori
                 </button>
             @endif
-            <a href="{{ route('pustakawan.kategori-buku.index') }}" class="action-button">Batal</a>
+            <a href="{{ route('pustakawan.kategori-buku.index') }}" class="action-button" data-confirm-dialog="konfirmasi-batal-kategori">Batal</a>
             <button type="submit" class="action-button action-button--primary"><x-perpustakaan.icon name="save" size="14" />{{ $kategori ? 'Simpan Perubahan' : 'Simpan Kategori' }}</button>
         </footer>
     </div>

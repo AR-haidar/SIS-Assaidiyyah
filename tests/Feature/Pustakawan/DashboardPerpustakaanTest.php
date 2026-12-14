@@ -49,16 +49,26 @@ class DashboardPerpustakaanTest extends TestCase
             ->assertDontSee('ID: '.$baru->id)
             ->assertSee('Kategori: '.$kategori->nama)
             ->assertSee('E-Book PDF')
-            ->assertSee('href="'.route('publik.perpustakaan.buku.baca', $baru->id).'"', false)
+            ->assertSee('href="'.route('publik.perpustakaan.buku.detail', ['buku' => $baru->id, 'dari' => 'dashboard']).'"', false)
             ->assertSeeInOrder([$baru->judul, $lama->judul])
             ->assertDontSee($draf->judul)
             ->assertDontSee($tanpaNaskah->judul)
             ->assertDontSee($dihapus->judul);
 
-        $this->get(route('pustakawan.dashboard', ['q' => strtoupper($baru->judul)]))
+        $filter = ['q' => strtoupper($baru->judul)];
+        $parameterBuku = ['buku' => $baru->id, 'dari' => 'dashboard'] + $filter;
+        $dashboardTerfilter = route('pustakawan.dashboard', $filter);
+        $detail = route('publik.perpustakaan.buku.detail', $parameterBuku);
+        $pembaca = route('publik.perpustakaan.buku.baca', $parameterBuku);
+        $this->get($dashboardTerfilter)
             ->assertOk()->assertSee($baru->judul)->assertDontSee($lama->judul)
+            ->assertSee('href="'.e($detail).'"', false)
             ->assertSee('type="search" name="q"', false)
-            ->assertDontSee('perpustakaan-filter-button', false);
+            ->assertDontSee('perpustakaan-filter-button action-button', false);
+        $this->get($detail)->assertOk()->assertSee('Kembali ke Dashboard')
+            ->assertSee('href="'.e($dashboardTerfilter).'"', false)->assertSee('href="'.e($pembaca).'"', false);
+        $this->get($pembaca)->assertOk()->assertSee('href="'.e($detail).'"', false);
+        $this->get(route('publik.perpustakaan.buku.naskah', $baru), ['Referer' => $pembaca])->assertOk();
         $this->get(route('pustakawan.dashboard', ['q' => $atribut['penulis']]))
             ->assertOk()->assertSee($baru->judul)->assertSee($lama->judul);
         $this->get(route('pustakawan.dashboard', ['q' => $kode.' tidak cocok']))
@@ -226,6 +236,7 @@ class DashboardPerpustakaanTest extends TestCase
             'username' => (string) Str::uuid(),
             'password_hash' => Str::random(),
             'jenis_akun' => 'staf',
+            'aktif' => true,
         ]);
         $akunUji = new class extends Pengguna
         {

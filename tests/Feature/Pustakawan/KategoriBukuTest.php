@@ -106,8 +106,8 @@ class KategoriBukuTest extends TestCase
             ->assertSee('<form id="pencarian-kategori"', false)
             ->assertSee('name="status" aria-label="Status kategori"', false)
             ->assertDontSee('popovertarget="filter-status-kategori"', false)
-            ->assertSee('href="'.route('pustakawan.kategori-buku.index').'" class="perpustakaan-list-filter-action action-button action-button--quiet" data-category-reset', false)
-            ->assertSee('Atur Ulang');
+            ->assertSee('href="'.route('pustakawan.kategori-buku.index').'" class="perpustakaan-list-filter-action action-button action-button--quiet"', false)
+            ->assertSee('Terapkan Filter')->assertSee('Reset');
 
         foreach (['active' => [$aktif, $nonaktif], 'inactive' => [$nonaktif, $aktif]] as $status => [$cocok, $lain]) {
             $tanpaKata = route('pustakawan.kategori-buku.index', ['status' => $status]);
@@ -199,7 +199,10 @@ class KategoriBukuTest extends TestCase
         $index = route('pustakawan.kategori-buku.index');
 
         $this->get(route('pustakawan.kategori-buku.index', ['q' => $nama]), ['X-Category-List-Fragment' => '1'])
-            ->assertOk()->assertSee('href="'.$edit.'" class="perpustakaan-book-edit-link action-button">Edit', false);
+            ->assertOk()->assertSee('href="'.$edit.'"', false)
+            ->assertSee('aria-label="Edit '.$nama.'"', false)
+            ->assertSee('aria-label="Hapus '.$nama.'"', false)
+            ->assertSee('action="'.route('pustakawan.kategori-buku.destroy', $kategori).'" data-confirm-dialog="konfirmasi-hapus-kategori"', false);
         $this->get($edit)->assertOk()
             ->assertSee('action="'.$update.'" method="POST"', false)
             ->assertSee('name="_method" value="PUT"', false)
@@ -212,7 +215,7 @@ class KategoriBukuTest extends TestCase
             ->assertSee('action="'.route('pustakawan.kategori-buku.destroy', $kategori).'"', false)
             ->assertSee('data-confirm-dialog="konfirmasi-hapus-kategori"', false)
             ->assertSee('name="_method" value="DELETE"', false)
-            ->assertSee('href="'.$index.'" class="action-button">Batal', false)
+            ->assertSee('href="'.$index.'" class="action-button" data-confirm-dialog="konfirmasi-batal-kategori">Batal', false)
             ->assertDontSee($lain->nama);
 
         $data = ['nama' => $nama, 'deskripsi' => 'Deskripsi terbaru', 'category_status' => 'active'];
