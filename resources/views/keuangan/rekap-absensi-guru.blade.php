@@ -29,7 +29,12 @@
                     <option value="{{ $nomor }}" @selected($tahun === $nomor)>{{ $nomor }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="keuangan-button attendance-filter-submit">Terapkan Filter</button>
+            <button type="submit" class="keuangan-button attendance-filter-submit">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z" />
+                </svg>
+                <span>Terapkan Filter</span>
+            </button>
         </form>
         <div id="daftar-guru" class="keuangan-payment-table-card keuangan-payment-table-scroll scroll-mt-20"
             role="region" aria-label="Tabel rekap absensi guru" tabindex="0">
