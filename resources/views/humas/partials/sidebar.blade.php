@@ -74,20 +74,6 @@
         <x-sidebar-profil peran="humas" />
     </nav>
     <div class="sidebar-footer">
-        @if (\Illuminate\Support\Facades\Route::has('logout'))
-            <form action="{{ route('logout') }}" method="POST" data-confirm-dialog="konfirmasi-keluar-humas">
-                @csrf
-                <button type="submit" class="action-button action-button--quiet humas-logout-button" style="width: 100%;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round" aria-hidden="true">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                        <polyline points="16 17 21 12 16 7" />
-                        <line x1="21" y1="12" x2="9" y2="12" />
-                    </svg>
-                    <span>Keluar</span>
-                </button>
-            </form>
-        @endif
+        <x-portal-sidebar-logout dialog="konfirmasi-keluar-humas" />
     </div>
 </aside>
