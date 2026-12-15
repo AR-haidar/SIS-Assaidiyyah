@@ -14,10 +14,20 @@
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Rekapitulasi Pembayaran Siswa</h1>
                 <p class="text-sm text-slate-600">Daftar seluruh tagihan dan status pembayaran siswa</p>
             </div>
-            <a href="{{ route('keuangan.tagihan.create', ['asal' => 'pembayaran', 'daftar' => $parameterDaftar]) }}"
-                class="action-button action-button--primary w-full sm:w-auto">
-                + Buat Tagihan
-            </a>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('keuangan.pembayaran.pengaturan') }}"
+                    class="action-button action-button--quiet inline-flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                        <path d="M14 14h3v3h-3zM20 14v2M17 20h4M20 18v3" />
+                    </svg>
+                    <span>Atur Metode Pembayaran</span>
+                </a>
+                <a href="{{ route('keuangan.tagihan.create') }}"
+                    class="action-button action-button--primary">+ Buat Tagihan</a>
+            </div>
         </header>
 
 
@@ -92,7 +102,7 @@
                             <circle cx="11" cy="11" r="7" />
                             <path d="m20 20-4-4" />
                         </svg>
-                        <input type="search" name="q" maxlength="100" value="{{ $filter['q'] ?? '' }}"
+                        <input type="search" name="q" data-keuangan-live-search maxlength="100" value="{{ $filter['q'] ?? '' }}"
                             placeholder="Cari nama atau NISN siswa..." aria-label="Cari nama siswa"
                             class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm font-normal text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                     </div>
@@ -235,10 +245,25 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
+<<<<<<< HEAD
                                     <a href="{{ route('keuangan.tagihan.show', ['tagihan' => $tagihan] + $parameterDaftar) }}"
                                         class="action-button">
                                         Detail
                                     </a>
+=======
+                                    <div class="flex flex-row flex-wrap items-center gap-2">
+                                    @if ($pembayaranAktif)
+                                        <a href="{{ route('keuangan.pembayaran.show', ['pembayaran' => $pembayaranAktif] + $parameterDaftar) }}"
+                                            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                                            Detail
+                                        </a>
+                                    @endif
+                                    @if (in_array($statusVerifikasi, [null, 'ditolak'], true))
+                                        <a href="{{ route('keuangan.pembayaran.pilih-metode', ['tagihan' => $tagihan->id] + $parameterDaftar) }}"
+                                            class="keuangan-button keuangan-button-primary">Pilih Metode</a>
+                                    @endif
+                                </div>
+>>>>>>> aa0aa2f83df4ad2d1f28d81c55f9456cfc5deda3
                                 </td>
                             </tr>
                         @empty

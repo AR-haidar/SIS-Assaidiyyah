@@ -19,7 +19,7 @@
             <article><span class="keuangan-card-title">Catatan Presensi Valid</span><strong>{{ $totalCatatan }}</strong><small>Sesuai filter</small></article>
         </section>
         <form method="GET" action="{{ route('keuangan.rekap_absensi_guru.index') }}" class="keuangan-revision-filters attendance-filters">
-            <input type="search" name="search" value="{{ $cari }}" placeholder="Cari nama guru" aria-label="Cari nama guru">
+            <input type="search" name="search" data-keuangan-live-search value="{{ $cari }}" placeholder="Cari nama guru" aria-label="Cari nama guru">
             <select name="bulan" aria-label="Bulan">
                 <option value="">Semua Bulan</option>
                 @foreach (range(1, 12) as $nomor)
@@ -32,7 +32,12 @@
                     <option value="{{ $nomor }}" @selected($tahun === $nomor)>{{ $nomor }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="keuangan-button attendance-filter-submit">Terapkan Filter</button>
+            <button type="submit" class="keuangan-button attendance-filter-submit">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z" />
+                </svg>
+                <span>Terapkan Filter</span>
+            </button>
         </form>
         <div id="daftar-guru" class="keuangan-payment-table-card keuangan-payment-table-scroll scroll-mt-20"
             role="region" aria-label="Tabel rekap absensi guru" tabindex="0">
@@ -59,7 +64,7 @@
                             <td class="whitespace-nowrap">{{ $baris->jam_masuk_terakhir ? substr($baris->jam_masuk_terakhir, 0, 5).' WIB' : '—' }}</td>
                             <td>
                                 <a class="action-button action-button--quiet"
-                                    href="{{ route('keuangan.rekap_absensi_guru.index', $tautanDaftar + ['guru' => $baris->pegawai_id]) }}#riwayat-guru">
+                                    href="{{ route('keuangan.rekap_absensi_guru.show', ['guru' => $baris->pegawai_id] + $tautanFilter) }}">
                                     Lihat Detail
                                 </a>
                             </td>

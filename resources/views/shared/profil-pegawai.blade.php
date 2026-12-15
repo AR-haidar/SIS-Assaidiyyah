@@ -78,6 +78,23 @@
                         </div>
                     </dl>
                 </section>
+
+                <section class="profil-pegawai-panel" aria-labelledby="profil-akun">
+                    <h2 id="profil-akun">Informasi Akun</h2>
+                    <dl class="profil-pegawai-fields">
+                        @foreach ([
+                            'Username' => $pengguna->username,
+                            'Nama pada Akun' => $pengguna->nama_lengkap,
+                            'Status Akun' => $pengguna->aktif ? 'Aktif' : 'Nonaktif',
+                            'Terakhir Login' => $pengguna->terakhir_login?->format('d-m-Y H:i'),
+                        ] as $label => $nilai)
+                            <div class="profil-pegawai-field">
+                                <dt>{{ $label }}</dt>
+                                <dd>{{ $nilai ?: '—' }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
             </div>
         </div>
     </div>

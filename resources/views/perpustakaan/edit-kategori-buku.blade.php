@@ -2,7 +2,8 @@
 @section('title', 'Edit Kategori Buku')
 @section('content')
 <section class="perpustakaan-add-category-page">
-    <a href="{{ route('pustakawan.kategori-buku.index') }}" class="perpustakaan-category-back"><x-perpustakaan.icon name="back" size="15" />Kembali ke Kategori Buku</a>
+    <a href="{{ route('pustakawan.kategori-buku.index') }}" class="perpustakaan-category-back"
+        data-confirm-dialog="konfirmasi-batal-kategori"><x-perpustakaan.icon name="back" size="15" />Kembali ke Kategori Buku</a>
     <h1>Edit Kategori Buku</h1>
 
     <form action="{{ route('pustakawan.kategori-buku.update', $kategori) }}" method="POST"
@@ -19,7 +20,6 @@
 </section>
 <x-confirmation-dialog
     id="konfirmasi-edit-kategori"
-    class="perpustakaan-category-update-dialog"
     title="Simpan perubahan kategori?"
     message="Perubahan nama, deskripsi, dan status kategori akan disimpan di katalog Perpustakaan Digital."
     confirm-label="Perbarui"
@@ -32,13 +32,6 @@
         </svg>
     </x-slot>
 </x-confirmation-dialog>
-<x-confirmation-dialog
-    id="konfirmasi-hapus-kategori"
-    title="Hapus kategori buku?"
-    message="Kategori yang masih digunakan oleh buku tidak dapat dihapus."
-    confirm-label="Hapus Kategori"
-    cancel-label="Batal"
-    tone="danger"
-    icon="trash"
-/>
+@include('perpustakaan.partials.konfirmasi-hapus-kategori')
+@include('perpustakaan.partials.konfirmasi-batal-kategori')
 @endsection

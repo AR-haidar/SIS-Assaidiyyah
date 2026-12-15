@@ -57,7 +57,7 @@
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-4-4" />
             </svg>
-            <input type="search" name="search" value="{{ request('search', request('q', '')) }}"
+            <input type="search" name="search" @if ($announcementIndex && request()->routeIs('keuangan.pengumuman.index')) data-keuangan-live-search @endif value="{{ request('search', request('q', '')) }}"
                 @isset($announcementSearchMax) maxlength="{{ $announcementSearchMax }}" @endisset
                 placeholder="{{ $announcementSearch ?? 'Cari judul pengumuman atau kata kunci' }}">
         </label>

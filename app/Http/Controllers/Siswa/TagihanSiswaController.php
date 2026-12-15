@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Keuangan\AjukanPembayaranRequest;
 use App\Models\JenisTagihan;
 use App\Models\Pengguna;
+use App\Models\PengaturanKeuangan;
 use App\Models\Referensi;
 use App\Models\Siswa;
 use App\Models\Tagihan;
@@ -108,6 +109,7 @@ class TagihanSiswaController extends Controller
             'bukti' => $bukti,
             'buktiTersedia' => $bukti !== null
                 && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->fileExists($bukti->path),
+            'pengaturanKeuangan' => PengaturanKeuangan::query()->first(),
             'bolehBayar' => $bolehBayar,
             'opsiMetodePembayaran' => $bolehBayar
                 ? Referensi::query()

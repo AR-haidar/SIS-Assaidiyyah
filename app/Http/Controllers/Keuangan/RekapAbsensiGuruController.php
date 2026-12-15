@@ -75,7 +75,34 @@ class RekapAbsensiGuruController extends Controller
             : null;
 
         return view('keuangan.rekap-absensi-guru', compact(
-            'cari', 'bulan', 'tahun', 'daftarTahun', 'totalGuru', 'totalCatatan', 'rekap', 'guruTerpilih', 'riwayat',
+            'cari', 'bulan', 'tahun', 'daftarTahun', 'totalGuru', 'totalCatatan', 'rekap',
+        ));
+    }
+
+    public function show(Request $request, int $guru): View
+    {
+        $cari = $request->string('search')->trim()->limit(100, '')->value();
+        $bulan = $request->integer('bulan');
+        $tahun = $request->integer('tahun');
+
+        $guruQuery = Pegawai::query()->where(function (Builder $query): void {
+            $query->whereHas('jenisGtk', fn (Builder $jenis) => $jenis
+                ->where('kelompok', 'jenis_gtk')
+                ->whereIn('kode', ['guru_kelas', 'guru_mapel']))
+                ->orWhereHas('pengguna.peran', fn (Builder $peran) => $peran->whereIn('kode', ['guru', 'wali_kelas']));
+        });
+        $guruTerpilih = $guruQuery->findOrFail($guru, ['id', 'nama_lengkap']);
+
+        $riwayat = PresensiPegawai::query()
+            ->where('pegawai_id', $guruTerpilih->getKey())
+            ->where('status_validasi', StatusValidasiPresensi::Valid->value)
+            ->when($bulan >= 1 && $bulan <= 12, fn (Builder $query) => $query->whereMonth('tanggal', $bulan))
+            ->when($tahun > 0, fn (Builder $query) => $query->whereYear('tanggal', $tahun))
+            ->orderByDesc('tanggal')->orderByDesc('id')
+            ->paginate(20)->withQueryString();
+
+        return view('keuangan.rekap-absensi-guru-detail', compact(
+            'guruTerpilih', 'riwayat', 'cari', 'bulan', 'tahun',
         ));
     }
 }

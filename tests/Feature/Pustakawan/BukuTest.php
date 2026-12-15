@@ -26,6 +26,8 @@ class BukuTest extends TestCase
         $pengguna = $this->masukSebagaiPustakawan();
         $this->get(route('pustakawan.data-buku.create'))->assertOk()
             ->assertSee('data-cover-image alt="Pratinjau sampul buku" hidden', false)
+            ->assertSee('data-manuscript-preview', false)
+            ->assertSee('data-confirm-draft-dialog="konfirmasi-simpan-draf-buku"', false)
             ->assertSee('Belum ada gambar');
         $kategori = $this->kategori();
         $judul = Str::random(Buku::MAKS_JUDUL_KARAKTER);
@@ -45,9 +47,13 @@ class BukuTest extends TestCase
 
         $this->get(route('pustakawan.data-buku.index', ['kategori' => $kategori->id, 'status' => 'draft', 'q' => $judul]))
             ->assertOk()->assertSee($judul)->assertSee(route('pustakawan.data-buku.edit', $buku))
+            ->assertSee('Draf berhasil disimpan')->assertSee('data-feedback-timeout="5000"', false)
+            ->assertSee('aria-label="Edit '.$judul.'"', false)->assertSee('aria-label="Hapus '.$judul.'"', false)
+            ->assertSee('action="'.route('pustakawan.data-buku.destroy', $buku).'" data-confirm-dialog="konfirmasi-hapus-buku"', false)
             ->assertSee('data-cover-image src="'.route('pustakawan.data-buku.sampul', $buku).'"', false);
         $this->get(route('pustakawan.data-buku.edit', $buku))
-            ->assertOk()->assertSee($judul)->assertSee('naskah-awal.pdf')->assertSee(route('pustakawan.data-buku.sampul', $buku));
+            ->assertOk()->assertSee($judul)->assertSee('naskah-awal.pdf')->assertSee(route('pustakawan.data-buku.sampul', $buku))
+            ->assertSee('Kembali ke Data Buku')->assertSee('data-manuscript-preview', false);
         $this->get(route('pustakawan.data-buku.sampul', $buku))
             ->assertOk()->assertHeader('Content-Type', 'image/png');
     }

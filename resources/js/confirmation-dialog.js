@@ -122,7 +122,9 @@ document.addEventListener('submit', async (event) => {
     if (!(form instanceof HTMLFormElement) || event.defaultPrevented || acceptedForms.has(form)) return;
 
     const submitter = event.submitter;
-    const customDialog = document.getElementById(form.dataset.confirmDialog ?? '');
+    const isDraft = form.elements.namedItem('status_publikasi')?.value === 'draft';
+    const dialogId = (isDraft ? form.dataset.confirmDraftDialog : undefined) ?? form.dataset.confirmDialog;
+    const customDialog = document.getElementById(dialogId ?? '');
     let action = submitter?.dataset.confirmAction ?? form.dataset.confirmAction;
     if (action === 'announcement') {
         const status = form.elements.namedItem('status')?.value;

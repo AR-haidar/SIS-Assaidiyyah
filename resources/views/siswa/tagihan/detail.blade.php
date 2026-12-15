@@ -160,6 +160,42 @@
                     </div>
                 </fieldset>
 
+                @if ($opsiMetodePembayaran->contains('kode', 'transfer_bank'))
+                    <section class="tagihan-card tagihan-panel" aria-labelledby="rekening-transfer-sekolah">
+                        <header class="tagihan-panel-header">
+                            <h2 id="rekening-transfer-sekolah"><x-landing-icon name="building" /> Rekening Transfer Sekolah</h2>
+                        </header>
+                        @if ($pengaturanKeuangan?->bank_nama && $pengaturanKeuangan?->bank_nomor_rekening && $pengaturanKeuangan?->bank_pemilik_rekening)
+                            <dl class="tagihan-detail-grid">
+                                <div><dt>Nama Bank</dt><dd>{{ $pengaturanKeuangan->bank_nama }}</dd></div>
+                                <div><dt>Nomor Rekening</dt><dd>{{ $pengaturanKeuangan->bank_nomor_rekening }}</dd></div>
+                                <div><dt>Nama Pemilik Rekening</dt><dd>{{ $pengaturanKeuangan->bank_pemilik_rekening }}</dd></div>
+                            </dl>
+                        @else
+                            <p class="tagihan-muted">Informasi rekening resmi belum tersedia. Silakan hubungi bagian keuangan sekolah.</p>
+                        @endif
+                    </section>
+                @endif
+
+                <section class="tagihan-card tagihan-panel tagihan-confirmation" aria-labelledby="bukti-pembayaran">
+                    <h2 id="bukti-pembayaran">Unggah Bukti Pembayaran</h2>
+                    <div class="tagihan-upload-controls">
+                        <input id="bukti_berkas" class="sr-only" type="file" name="bukti_berkas"
+                            accept=".jpg,.jpeg,.png,.webp,.pdf" required
+                            aria-describedby="format-bukti pesan-bukti"
+                            data-file-max-bytes="{{ 50 * 1024 * 1024 }}"
+                            data-file-type-message="Pilih bukti pembayaran berformat JPG, PNG, WEBP, atau PDF."
+                            data-validation-error="pesan-bukti" data-file-selection="nama-bukti"
+                            data-required-message="Pilih bukti pembayaran terlebih dahulu.">
+                        <label for="bukti_berkas" class="tagihan-button">
+                            <x-perpustakaan.icon name="file-up" :size="18" /> Pilih Bukti Pembayaran
+                        </label>
+                        <span id="nama-bukti" class="tagihan-upload-selection" role="status" hidden></span>
+                    </div>
+                    <p id="format-bukti" class="tagihan-muted">Format JPG, PNG, WEBP, atau PDF.</p>
+                    <p id="pesan-bukti" class="tagihan-upload-error" role="alert" hidden></p>
+                </section>
+
                 <footer class="tagihan-actions">
                     <button type="submit" class="tagihan-button tagihan-button-primary">
                         Lanjutkan <x-landing-icon name="arrow" :size="16" />

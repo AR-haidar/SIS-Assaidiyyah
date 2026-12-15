@@ -221,7 +221,7 @@
 .keuangan-main > :is(.keuangan-content, .keuangan-dashboard, .keuangan-payments, .profil-pegawai) {
     width: 100%;
     min-width: 0;
-    max-width: 1440px;
+    max-width: none;
     margin-inline: auto;
 }
 
@@ -493,7 +493,7 @@ body.keuangan-page .keuangan-main .keuangan-dashboard form.keuangan-filter-pills
     gap: 8px 16px;
 }
 
-@media (width < 900px), (1024px <= width < 1200px) {
+@media (width < 900px), (1024px < width < 1200px) {
     .keuangan-page .keuangan-main .attendance-filters {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -635,4 +635,78 @@ body.keuangan-page .keuangan-main .keuangan-dashboard form.keuangan-filter-pills
     .keuangan-main .keuangan-jenis-form select {
         width: 100%;
     }
+}
+
+/* Jenis tagihan: compact, consistent with the finance workspace. */
+.keuangan-main > .keuangan-jenis-page { max-width: none; }
+.keuangan-jenis-page > section { border-radius: 9px; box-shadow: 0 1px 2px rgb(15 23 42 / 5%); }
+.keuangan-jenis-page h1 { margin: 0; color: var(--portal-text); font-size: 1.25rem; font-weight: 700; }
+.keuangan-jenis-page h2 { margin: 0 0 12px; color: var(--portal-text); font-size: .95rem; font-weight: 650; }
+.keuangan-jenis-page header p { margin-top: 4px; color: var(--portal-muted); font-size: .8125rem; }
+.keuangan-jenis-page .keuangan-jenis-form { align-items: end; gap: 12px; }
+.keuangan-jenis-page .keuangan-jenis-form label { display: flex; min-width: 150px; flex: 1 1 180px; flex-direction: column; gap: 5px; color: var(--portal-muted); font-size: .75rem; font-weight: 600; }
+.keuangan-jenis-page .keuangan-jenis-form input,
+.keuangan-jenis-page .keuangan-jenis-form select { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--portal-line); border-radius: 6px; background: #fff; color: var(--portal-text); font: inherit; font-size: .8125rem; }
+.keuangan-jenis-page .keuangan-jenis-form :is(input, select):focus { border-color: var(--portal-primary); outline: 2px solid rgb(32 107 199 / 15%); }
+.keuangan-jenis-page .keuangan-table-scroll th { color: var(--portal-muted); font-size: .7rem; font-weight: 650; text-transform: uppercase; letter-spacing: .03em; }
+.keuangan-jenis-page .keuangan-table-scroll td { border-top: 1px solid var(--portal-line); color: var(--portal-text); font-size: .8125rem; }
+.keuangan-jenis-page details summary { color: var(--portal-primary); font-size: .75rem; font-weight: 600; }
+.keuangan-jenis-page details[open] { min-width: 250px; }
+.keuangan-jenis-page .keuangan-table-scroll details .keuangan-jenis-form { padding: 10px; border: 1px solid var(--portal-line); border-radius: 7px; background: #f8fafc; }
+@media (max-width: 640px) {
+    .keuangan-page .keuangan-main { padding-inline: 8px; }
+    .keuangan-jenis-page > section { padding: 12px; }
+    .keuangan-jenis-page .keuangan-jenis-form label { flex-basis: 100%; }
+}
+.keuangan-page .keuangan-main .keuangan-dashboard-actions .keuangan-button-light {
+    background: #fff;
+    border-color: #dce5f0;
+    color: #206bc7;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.keuangan-page .keuangan-main .keuangan-dashboard-actions .keuangan-button-light:hover,
+.keuangan-page .keuangan-main .keuangan-dashboard-actions .keuangan-button-light:focus-visible {
+    background: #206bc7;
+    border-color: #206bc7;
+    color: #fff;
+}
+
+.keuangan-method-choice-page > header h1 { margin: 0; color: #173b67; font-size: 1.5rem; font-weight: 700; }
+.keuangan-method-choice-page > header p { margin-top: 4px; color: #64748b; font-size: .875rem; }
+.keuangan-method-summary,
+.keuangan-method-select-section { min-width: 0; }
+.keuangan-method-summary { padding: 20px; border: 1px solid #dce5f0; border-radius: 10px; background: #fff; }
+.keuangan-method-summary > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #e8eef5; }
+.keuangan-method-summary > header h2,
+.keuangan-method-select-section > h2 { margin: 0; color: #173b67; font-size: 1rem; font-weight: 700; }
+.keuangan-method-summary > header span { padding: 4px 10px; border-radius: 999px; background: #fff4d6; color: #956400; font-size: .7rem; font-weight: 650; }
+.keuangan-method-summary dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 22px; margin: 16px 0 0; }
+.keuangan-method-summary dl > div { min-width: 0; }
+.keuangan-method-summary dt { margin-bottom: 4px; color: #718096; font-size: .7rem; }
+.keuangan-method-summary dd { margin: 0; overflow-wrap: anywhere; color: #334155; font-size: .875rem; font-weight: 600; }
+.keuangan-method-summary dd.is-amount { color: #206bc7; }
+.keuangan-method-select-section > h2 { margin-bottom: 12px; }
+.keuangan-method-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; }
+.keuangan-method-choice-card { position: relative; min-height: 128px; padding: 16px; display: grid; grid-template-columns: 38px minmax(0, 1fr) 20px; align-items: start; gap: 12px; border: 1px solid #dce5f0; border-radius: 9px; background: #fff; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }
+.keuangan-method-choice-card:hover { border-color: #8db7e8; }
+.keuangan-method-choice-card.is-selected { border: 2px solid #206bc7; padding: 15px; background: #edf5ff; box-shadow: 0 0 0 2px rgb(32 107 199 / 5%); }
+.keuangan-method-choice-card.is-disabled { opacity: .6; cursor: not-allowed; }
+.keuangan-method-choice-card input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.keuangan-method-choice-card:has(input:focus-visible) { outline: 3px solid rgb(32 107 199 / 30%); outline-offset: 2px; }
+.keuangan-method-choice-icon { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #dce5f0; border-radius: 6px; background: #f8fafc; color: #206bc7; }
+.keuangan-method-choice-copy { display: flex; flex-direction: column; gap: 5px; }
+.keuangan-method-choice-copy strong { color: #173b67; font-size: .9rem; }
+.keuangan-method-choice-copy > span { color: #64748b; font-size: .75rem; line-height: 1.45; }
+.keuangan-method-choice-indicator { width: 17px; height: 17px; border: 2px solid #dce5f0; border-radius: 50%; background: #fff; }
+.is-selected .keuangan-method-choice-indicator { border-color: #206bc7; background: #206bc7; box-shadow: inset 0 0 0 4px #fff; }
+.keuangan-method-choice-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid #e8eef5; }
+.keuangan-method-choice-actions .keuangan-button { min-height: 40px; padding-inline: 16px; font-size: .8125rem; }
+@media (max-width: 760px) {
+    .keuangan-method-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+    .keuangan-method-choice-grid { grid-template-columns: 1fr; }
+    .keuangan-method-summary { padding: 14px; }
+    .keuangan-method-choice-card { min-height: 104px; }
+    .keuangan-method-choice-actions .keuangan-button { padding-inline: 10px; }
 }

@@ -100,7 +100,6 @@ async function renderPage(keepPreview = false) {
             canvas = surface;
         }
         status.hidden = true;
-        error.hidden = true;
     } catch {
         showError();
     } finally {
@@ -210,7 +209,8 @@ for (const button of fitButtons) {
         renderPage();
     });
 }
-new ResizeObserver(() => renderPage()).observe(stage);
+// Abaikan perubahan ruang dalam saat scrollbar muncul selama zoom.
+new ResizeObserver(() => renderPage()).observe(stage, { box: 'border-box' });
 
 async function loadPdf() {
     pdf = undefined;

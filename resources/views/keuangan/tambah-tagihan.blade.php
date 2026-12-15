@@ -33,6 +33,15 @@
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Input Tagihan</h1>
                 <p class="text-sm text-slate-600">Buat tagihan siswa per individu maupun massal per rombel</p>
             </div>
+            <a class="action-button inline-flex items-center gap-2" href="{{ route('keuangan.jenis-tagihan.index') }}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                    <circle cx="8" cy="6" r="1.5" fill="currentColor" stroke="none" />
+                    <circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none" />
+                    <circle cx="10" cy="18" r="1.5" fill="currentColor" stroke="none" />
+                </svg>
+                <span>Kelola Jenis Tagihan</span>
+            </a>
         </header>
 
 
@@ -115,25 +124,29 @@
                     </select>
                 </label>
 
-                <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+
+
+                <label data-monthly-period class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                     <span>Periode Bulan (Wajib untuk tagihan bulanan)</span>
                     <input name="periode_bulan" type="month" value="{{ $periodeAwal }}"
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                 </label>
 
-                <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+                                <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+                    <span>Tanggal Jatuh Tempo</span>
+                    <input name="jatuh_tempo" type="date" required
+                        value="{{ old('jatuh_tempo', now()->addDays(14)->format('Y-m-d')) }}"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
+                </label>
+
+                                <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                     <span>Nominal Tagihan (Rp)</span>
                     <input name="nominal" type="number" min="1" step="0.01" required placeholder="Contoh: 250000"
                         value="{{ old('nominal') }}"
                         class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                 </label>
 
-                <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700 md:col-span-2">
-                    <span>Tanggal Jatuh Tempo</span>
-                    <input name="jatuh_tempo" type="date" required
-                        value="{{ old('jatuh_tempo', now()->addDays(14)->format('Y-m-d')) }}"
-                        class="w-full md:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
-                </label>
+
             </div>
 
             <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3 border-t border-slate-100 pt-4">
@@ -173,6 +186,9 @@
 
                 function perbaruiPeriode() {
                     const bulanan = jenis.selectedOptions[0]?.dataset.bulanan === '1';
+                    const fieldPeriode = periode.closest('[data-monthly-period]');
+                    fieldPeriode.hidden = !bulanan;
+                    fieldPeriode.style.display = bulanan ? '' : 'none';
                     periode.required = bulanan;
                     periode.disabled = !bulanan;
                 }
