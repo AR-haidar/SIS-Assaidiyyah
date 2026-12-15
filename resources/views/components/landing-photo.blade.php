@@ -1,6 +1,6 @@
 @props(['src' => null, 'label', 'caption' => null, 'icon' => 'image'])
 <div {{ $attributes->class(['landing-photo']) }}>
-    @if ($src == null)
+    @if ($src)
         <img src="{{ $src }}" alt="{{ $label }}" loading="lazy" decoding="async">
     @else
         @if ($icon)

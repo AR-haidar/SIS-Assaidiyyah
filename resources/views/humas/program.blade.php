@@ -550,7 +550,7 @@
             border-bottom: 1px solid #edf0f6;
         }
 
-        .hm-program-editor .hm-editor-heading > span {
+        .hm-program-editor .hm-editor-heading>span {
             display: grid;
             place-items: center;
             width: 32px;
@@ -578,7 +578,8 @@
             align-items: start;
         }
 
-        .hm-program-editor .hm-col-main, .hm-program-editor .hm-col-side {
+        .hm-program-editor .hm-col-main,
+        .hm-program-editor .hm-col-side {
             display: grid;
             gap: 16px;
             min-width: 0;
@@ -695,18 +696,20 @@
             margin-top: 30px;
         }
 
-        @container (max-width: 620px) {
-        .hm-program-editor .hm-editor-grid {
-            grid-template-columns: minmax(0, 1fr);
-        }
+        @container (max-width: 620px)
 
-        .hm-program-page .hm-stats-grid {
-            grid-template-columns: minmax(0, 1fr);
-        }
+            {
+            .hm-program-editor .hm-editor-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
 
-        .hm-program-page .hm-filter-row {
-            grid-template-columns: minmax(0, 1fr);
-        }
+            .hm-program-page .hm-stats-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .hm-program-page .hm-filter-row {
+                grid-template-columns: minmax(0, 1fr);
+            }
 
         }
 
@@ -714,14 +717,14 @@
             outline: 2px solid #2168c6;
             outline-offset: 2px;
         }
-
     </style>
 
     <section class="hm-program-page" data-humas-programs>
         <header class="hm-heading">
             <div>
                 <h1>Kelola Program &amp; Ekstrakurikuler</h1>
-                <p>Kelola program unggulan, kegiatan keagamaan, dan ekstrakurikuler yang ditampilkan di halaman publik madrasah.</p>
+                <p>Kelola program unggulan, kegiatan keagamaan, dan ekstrakurikuler yang ditampilkan di halaman publik
+                    madrasah.</p>
             </div>
             <a href="{{ $urlIndex }}#program-editor" class="hm-btn-add">+ Tambah Program</a>
         </header>
@@ -793,12 +796,12 @@
                 <div class="hm-bulk-bar">
                     <span><strong id="program-selected-count">0</strong> program dipilih</span>
                     <div class="hm-bulk-actions">
-                        <button type="submit" class="hm-btn-bulk-draft" id="btn-program-bulk-draft"
-                            name="aksi" value="draft" data-confirm-action="content-draft" disabled>
+                        <button type="submit" class="hm-btn-bulk-draft" id="btn-program-bulk-draft" name="aksi"
+                            value="draft" data-confirm-action="content-draft" disabled>
                             Jadikan Draft
                         </button>
-                        <button type="submit" class="hm-btn-bulk-delete" id="btn-program-bulk-delete"
-                            name="aksi" value="delete" data-confirm-action="content-delete" disabled>
+                        <button type="submit" class="hm-btn-bulk-delete" id="btn-program-bulk-delete" name="aksi"
+                            value="delete" data-confirm-action="content-delete" disabled>
                             Hapus Terpilih
                         </button>
                     </div>
@@ -842,9 +845,11 @@
                                     <td>{{ $nomor }}</td>
                                     <td>
                                         @if ($prog->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists($prog->foto->path))
-                                            <img class="hm-program-thumb" src="{{ asset('storage/' . $prog->foto->path) }}" alt="Thumbnail {{ $prog->nama }}" loading="lazy">
+                                            <img class="hm-program-thumb" src="{{ asset('storage/' . $prog->foto->path) }}"
+                                                alt="Thumbnail {{ $prog->nama }}" loading="lazy">
                                         @else
-                                            <span class="hm-program-thumb" aria-label="Belum ada thumbnail"><x-landing-icon name="image" /></span>
+                                            <span class="hm-program-thumb" aria-label="Belum ada thumbnail"><x-landing-icon
+                                                    name="image" /></span>
                                         @endif
                                     </td>
                                     <td><strong>{{ $prog->nama }}</strong></td>
@@ -857,12 +862,15 @@
                                     </td>
                                     <td>
                                         <div class="hm-row-actions">
-                                            <a href="{{ $urlEdit }}#program-editor" class="action-button action-button--quiet hm-row-action" title="Edit"
+                                            <a href="{{ $urlEdit }}#program-editor"
+                                                class="action-button action-button--quiet hm-row-action" title="Edit"
                                                 aria-label="Edit program">
                                                 <x-feedback-icon name="pencil" />
                                             </a>
-                                            <button type="button" class="action-button action-button--quiet hm-row-action hm-row-action--delete" title="Hapus"
-                                                aria-label="Hapus program" data-delete-url="{{ $urlDestroy }}"
+                                            <button type="button"
+                                                class="action-button action-button--quiet hm-row-action hm-row-action--delete"
+                                                title="Hapus" aria-label="Hapus program"
+                                                data-delete-url="{{ $urlDestroy }}"
                                                 data-delete-nama="{{ $prog->nama }}">
                                                 <x-feedback-icon name="delete" />
                                             </button>
@@ -887,25 +895,28 @@
             </form>
 
             <footer class="hm-table-footer">
-                <span data-program-count>Menampilkan {{ $isPaginator ? ($daftarProgram->firstItem() ?? 0) . '–' . ($daftarProgram->lastItem() ?? 0) : $daftarProgram->count() }} dari
+                <span data-program-count>Menampilkan
+                    {{ $isPaginator ? ($daftarProgram->firstItem() ?? 0) . '–' . ($daftarProgram->lastItem() ?? 0) : $daftarProgram->count() }}
+                    dari
                     {{ $isPaginator ? $daftarProgram->total() : $daftarProgram->count() }} data program</span>
                 <nav data-program-pagination aria-label="Halaman program">
                     @if ($isPaginator && $daftarProgram->hasPages())
                         <div class="hm-pagination">
-                        @if ($daftarProgram->onFirstPage())
-                            <span aria-disabled="true">‹</span>
-                        @else
-                            <a href="{{ $daftarProgram->previousPageUrl() }}" aria-label="Halaman sebelumnya">‹</a>
-                        @endif
-                        @foreach ($daftarProgram->getUrlRange(max(1, $daftarProgram->currentPage() - 2), min($daftarProgram->lastPage(), $daftarProgram->currentPage() + 2)) as $halaman => $tautan)
-                            <a href="{{ $tautan }}" @if ($halaman === $daftarProgram->currentPage()) aria-current="page" @endif>{{ $halaman }}</a>
-                        @endforeach
-                        @if ($daftarProgram->hasMorePages())
-                            <a href="{{ $daftarProgram->nextPageUrl() }}" aria-label="Halaman berikutnya">›</a>
-                        @else
-                            <span aria-disabled="true">›</span>
-                        @endif
-                    </div>
+                            @if ($daftarProgram->onFirstPage())
+                                <span aria-disabled="true">‹</span>
+                            @else
+                                <a href="{{ $daftarProgram->previousPageUrl() }}" aria-label="Halaman sebelumnya">‹</a>
+                            @endif
+                            @foreach ($daftarProgram->getUrlRange(max(1, $daftarProgram->currentPage() - 2), min($daftarProgram->lastPage(), $daftarProgram->currentPage() + 2)) as $halaman => $tautan)
+                                <a href="{{ $tautan }}"
+                                    @if ($halaman === $daftarProgram->currentPage()) aria-current="page" @endif>{{ $halaman }}</a>
+                            @endforeach
+                            @if ($daftarProgram->hasMorePages())
+                                <a href="{{ $daftarProgram->nextPageUrl() }}" aria-label="Halaman berikutnya">›</a>
+                            @else
+                                <span aria-disabled="true">›</span>
+                            @endif
+                        </div>
                     @endif
                 </nav>
             </footer>
@@ -961,7 +972,8 @@
                     const nama = this.getAttribute('data-delete-nama') || 'program ini';
                     if (!url || !singleDeleteForm) return;
                     singleDeleteForm.action = url;
-                    singleDeleteForm.dataset.confirmMessage = 'Hapus program ' + nama + ' dari daftar?';
+                    singleDeleteForm.dataset.confirmMessage = 'Hapus program ' + nama +
+                        ' dari daftar?';
                     singleDeleteForm.requestSubmit();
                 });
             });

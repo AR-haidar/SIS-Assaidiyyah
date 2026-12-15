@@ -82,10 +82,12 @@
                     </span>
                     <span>
                         <strong>{{ $fotoTersimpanUrl ? 'Klik untuk mengganti foto thumbnail' : 'Klik untuk memilih foto' }}</strong><br>
-                        <small>JPG, PNG, WebP &bull; Maks. 2MB</small>
+                        <small>JPG, PNG, WebP &bull; Maks. 5MB</small>
                     </span>
-                    <input type="file" name="foto" id="prog-foto" accept="image/png,image/jpeg,image/webp">
+                    <input type="file" name="foto" id="prog-foto" accept="image/png,image/jpeg,image/webp"
+                        data-max-size-mb="5">
                 </span>
+                <small id="prog-foto-error" role="alert" style="color:#b91c1c;" hidden></small>
             </label>
 
             <fieldset class="hm-visibility">
@@ -129,6 +131,8 @@
         const fileInput = document.getElementById('prog-foto');
         const previewImg = document.getElementById('prog-preview');
         const thumbCaption = document.getElementById('prog-thumb-caption');
+        const fotoError = document.getElementById('prog-foto-error');
+        const maxBytes = 5 * 1024 * 1024;
 
         if (descEl && countEl) {
             descEl.addEventListener('input', function() {
@@ -158,16 +162,60 @@
 
         let previewUrl = null;
 
-        if (fileInput && previewImg) {
+        function resetToExistingPhoto() {
+            const existingSrc = previewImg ? (previewImg.getAttribute('data-existing-src') || '') : '';
+            const existingLabel = thumbCaption ? (thumbCaption.getAttribute('data-existing-label') || '') : '';
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+
+            if (previewImg) {
+                if (existingSrc) {
+                    previewImg.src = existingSrc;
+                    previewImg.hidden = false;
+                } else {
+                    previewImg.removeAttribute('src');
+                    previewImg.hidden = true;
+                }
+            }
+
+            if (thumbCaption) {
+                if (existingSrc) {
+                    thumbCaption.textContent = existingLabel || 'Foto tersimpan';
+                    thumbCaption.hidden = false;
+                } else {
+                    thumbCaption.hidden = true;
+                }
+            }
+        }
+
+        if (fileInput) {
             fileInput.addEventListener('change', function() {
                 const file = this.files && this.files[0] ? this.files[0] : null;
-                const existingSrc = previewImg.getAttribute('data-existing-src') || '';
-                const existingLabel = thumbCaption ? (thumbCaption.getAttribute(
-                    'data-existing-label') || '') : '';
 
-                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                if (fotoError) {
+                    fotoError.textContent = '';
+                    fotoError.hidden = true;
+                }
 
-                if (file) {
+                if (file && file.size > maxBytes) {
+                    this.value = '';
+                    resetToExistingPhoto();
+                    if (fotoError) {
+                        fotoError.textContent = 'Ukuran file maksimal 5 MB.';
+                        fotoError.hidden = false;
+                    }
+                    return;
+                }
+
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                    previewUrl = null;
+                }
+
+                if (file && previewImg) {
                     previewUrl = URL.createObjectURL(file);
                     previewImg.src = previewUrl;
                     previewImg.hidden = false;
@@ -175,19 +223,8 @@
                         thumbCaption.textContent = 'Pratinjau foto baru: ' + file.name;
                         thumbCaption.hidden = false;
                     }
-                } else if (existingSrc) {
-                    previewImg.src = existingSrc;
-                    previewImg.hidden = false;
-                    if (thumbCaption) {
-                        thumbCaption.textContent = existingLabel || 'Foto tersimpan';
-                        thumbCaption.hidden = false;
-                    }
                 } else {
-                    previewImg.removeAttribute('src');
-                    previewImg.hidden = true;
-                    if (thumbCaption) {
-                        thumbCaption.hidden = true;
-                    }
+                    resetToExistingPhoto();
                 }
             });
         }
