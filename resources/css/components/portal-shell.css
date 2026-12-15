@@ -1,0 +1,192 @@
+body.portal-shell {
+    --portal-topbar-height: 60px;
+}
+
+.portal-shell .siswa-topbar.portal-topbar {
+    z-index: 52;
+    height: var(--portal-topbar-height);
+    padding-inline: clamp(12px, 2vw, 24px);
+    gap: 12px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #dce5ef;
+    background: #fff;
+    box-shadow: none;
+    color: #206bc7;
+}
+
+.portal-topbar :is(.portal-topbar-start, .portal-topbar-brand, .portal-topbar-end) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.portal-topbar .portal-topbar-brand {
+    color: inherit;
+    text-decoration: none;
+}
+
+.portal-topbar-logo {
+    display: block;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+.portal-topbar :is(.portal-topbar-brand-text, .portal-topbar-identity) {
+    min-width: 0;
+}
+
+.portal-topbar :is(.portal-topbar-school, .portal-topbar-name, .portal-topbar-system) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.portal-topbar :is(.portal-topbar-school, .portal-topbar-name) {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.portal-topbar :is(.portal-topbar-system, .portal-topbar-role) {
+    color: #60758d;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.portal-topbar-identity {
+    text-align: right;
+}
+
+.portal-topbar-year {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: 1px solid #d5e4f6;
+    border-radius: 8px;
+    background: #f5f8fc;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.portal-topbar-year-value {
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: #206bc7;
+    color: #fff;
+}
+
+.portal-topbar-divider {
+    flex: 0 0 1px;
+    height: 30px;
+    background: #dce5ef;
+}
+
+.portal-topbar-avatar {
+    display: grid;
+    flex: 0 0 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid #d5e4f6;
+    border-radius: 8px;
+    background: #eaf3ff;
+}
+
+.portal-topbar .portal-menu-toggle {
+    display: none;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid #dce5ef;
+    border-radius: 8px;
+    background: #f5f8fc;
+    color: #405875;
+    cursor: pointer;
+}
+
+.portal-topbar .portal-menu-toggle:hover {
+    background: #edf4fc;
+    color: #206bc7;
+}
+
+.portal-topbar :is(.portal-menu-toggle, .portal-topbar-brand):focus-visible {
+    outline: 2px solid #206bc7;
+    outline-offset: 2px;
+}
+
+.portal-menu-toggle .portal-menu-close,
+.portal-menu-toggle[aria-expanded="true"] .portal-menu-open {
+    display: none;
+}
+
+.portal-menu-toggle[aria-expanded="true"] .portal-menu-close {
+    display: flex;
+}
+
+.portal-shell .sidebar-footer .portal-logout-button {
+    --action-background: #fff;
+    --action-border: #cbd8e7;
+    --action-text: #405875;
+    --action-hover: #edf4fc;
+    --action-hover-text: #206bc7;
+    --action-focus: #206bc7;
+    display: flex;
+    width: 100%;
+    min-height: 42px;
+    gap: 8px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 14px !important;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+.portal-shell .sidebar-footer .portal-logout-button:is(:hover, :focus-visible) {
+    border-color: #9eb8d5;
+    background: var(--action-hover);
+    color: var(--action-hover-text);
+    box-shadow: none;
+    transform: none;
+}
+
+@media (width < 1024px) {
+    .portal-topbar .portal-menu-toggle {
+        display: grid;
+    }
+
+    .portal-shell .sidebar-footer .portal-logout-button {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 640px) {
+    .portal-topbar :is(.portal-topbar-year, .portal-topbar-divider) {
+        display: none;
+    }
+
+    .portal-topbar :is(.portal-topbar-start, .portal-topbar-brand, .portal-topbar-end) {
+        gap: 8px;
+    }
+
+    .portal-topbar-logo {
+        width: 34px;
+        height: 34px;
+    }
+
+    .portal-topbar-avatar {
+        flex-basis: 34px;
+        height: 34px;
+    }
+}
+
+@media (max-width: 480px) {
+    .portal-topbar-brand-text {
+        display: none;
+    }
+}
