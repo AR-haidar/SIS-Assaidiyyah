@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('tagihan')->name('tagihan.')->group(function (): void {
     Route::get('/', [TagihanSiswaController::class, 'index'])->name('index');
+    Route::get('/qris-sekolah', [TagihanSiswaController::class, 'qris'])->name('qris');
     Route::get('/{tagihan}', [TagihanSiswaController::class, 'show'])->name('show');
     Route::get('/{tagihan}/pembayaran', [TagihanSiswaController::class, 'metodePembayaran'])->name('pembayaran');
     Route::post('/{tagihan}/pembayaran/{metode}', [TagihanSiswaController::class, 'ajukanPembayaran'])

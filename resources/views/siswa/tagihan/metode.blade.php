@@ -124,7 +124,7 @@
                             </header>
                             @if (filled($qris['gambar']))
                                 <div class="tagihan-code tagihan-code-image">
-                                    <img src="{{ asset($qris['gambar']) }}" alt="Kode QRIS resmi sekolah">
+                                    <img src="{{ $qris['gambar'] }}" alt="Kode QRIS resmi sekolah">
                                 </div>
                                 <p class="tagihan-code-caption">Pastikan nama penerima sesuai dengan informasi yang tercantum sebelum membayar.</p>
                             @else
