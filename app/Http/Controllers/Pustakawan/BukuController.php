@@ -7,9 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Berkas;
 use App\Models\Buku;
 use App\Models\KategoriBuku;
+use App\Services\BerkasPustakaService;
+use App\Support\LogAktivitas;
 use App\Support\PencarianPustakawan;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -93,6 +94,7 @@ class BukuController extends Controller
 
         return view('perpustakaan.edit-data-buku', [
             'buku' => $buku,
+            'naskahTersedia' => $buku->naskah?->tersediaDiPenyimpanan() ?? false,
             'kategoriSaatIni' => $kategoriSaatIni,
             'kategoriBuku' => KategoriBuku::query()
                 ->where(fn ($query) => $query->where('aktif', true)->orWhere('id', $kategoriSaatIni))
@@ -114,17 +116,52 @@ class BukuController extends Controller
     public function destroy(Buku $buku): RedirectResponse
     {
         try {
-            if ($buku->delete()) {
-                return redirect()->route('pustakawan.data-buku.index')
-                    ->with('status', 'Buku berhasil dihapus dari daftar.');
-            }
-        } catch (QueryException $exception) {
+            $berkasLama = DB::transaction(function () use ($buku): array {
+                $rekaman = Buku::query()
+                    ->lockForUpdate()
+                    ->findOrFail($buku->id);
+
+                $berkasLama = array_filter([
+                    $rekaman->sampul_berkas_id,
+                    $rekaman->naskah_berkas_id,
+                ]);
+
+                $rekaman->sampul_berkas_id = null;
+                $rekaman->naskah_berkas_id = null;
+
+                if (! $rekaman->save() || ! $rekaman->delete()) {
+                    throw new RuntimeException(
+                        'Buku gagal dihapus.'
+                    );
+                }
+
+                LogAktivitas::catat(
+                    'perpustakaan',
+                    'hapus_buku',
+                    $rekaman,
+                    'Menghapus buku: '.$rekaman->judul
+                );
+
+                return $berkasLama;
+            });
+        } catch (Throwable $exception) {
             report($exception);
+
+            return redirect()
+                ->route('pustakawan.data-buku.edit', $buku)
+                ->with('error_title', 'Gagal menghapus data')
+                ->withErrors([
+                    'simpan' => 'Buku gagal dihapus. Silakan coba kembali.',
+                ]);
         }
 
-        return redirect()->route('pustakawan.data-buku.edit', $buku)
-            ->with('error_title', 'Gagal menghapus data')
-            ->withErrors(['simpan' => 'Buku gagal dihapus. Silakan coba kembali.']);
+        foreach ($berkasLama as $id) {
+            app(BerkasPustakaService::class)->bersihkan($id);
+        }
+
+        return redirect()
+            ->route('pustakawan.data-buku.index')
+            ->with('status', 'Buku berhasil dihapus dari daftar.');
     }
 
     public function sampul(Buku $buku): StreamedResponse
@@ -152,8 +189,8 @@ class BukuController extends Controller
             'tahun_terbit' => ['nullable', 'integer', 'between:1,9999'],
             'sinopsis' => ['required', 'string', 'max:'.Buku::MAKS_SINOPSIS_KARAKTER],
             'status_publikasi' => ['required', Rule::enum(StatusPublikasiBuku::class)],
-            'sampul' => ['nullable', 'file', $buku ? 'mimetypes:image/jpeg,image/png,image/webp' : 'mimetypes:image/jpeg,image/png', 'max:'.(Buku::MAKS_SAMPUL_MB * 1024)],
-            'naskah' => [$buku?->naskah()->exists() ? 'nullable' : 'required', 'file', 'mimetypes:application/pdf,application/epub+zip', 'max:'.(Buku::MAKS_NASKAH_MB * 1024)],
+            'sampul' => ['nullable', 'file', 'mimetypes:image/jpeg,image/png', 'max:'.(Buku::MAKS_SAMPUL_MB * 1024)],
+            'naskah' => [$buku?->naskah?->tersediaDiPenyimpanan() ? 'nullable' : 'required', 'file', 'mimetypes:application/pdf,application/epub+zip', 'max:'.(Buku::MAKS_NASKAH_MB * 1024)],
         ], [
             'required' => ':Attribute wajib diisi.',
             'string' => ':Attribute harus berupa teks.',
@@ -166,7 +203,7 @@ class BukuController extends Controller
             'status_publikasi.required' => 'Pilih status publikasi buku.',
             'status_publikasi.enum' => 'Pilih status publikasi yang tersedia.',
             'sampul.file' => 'Pilih berkas sampul yang valid.',
-            'sampul.mimetypes' => $buku ? 'Pilih sampul dalam format JPG, PNG, atau WEBP.' : 'Pilih sampul dalam format JPG atau PNG.',
+            'sampul.mimetypes' => 'Pilih sampul dalam format JPG atau PNG.',            
             'sampul.max' => 'Ukuran sampul maksimal '.Buku::MAKS_SAMPUL_MB.' MB.',
             'sampul.uploaded' => 'Sampul gagal diunggah. Periksa ukuran berkas dan batas unggahan server.',
             'naskah.required' => 'Unggah berkas naskah digital.',
@@ -211,27 +248,72 @@ class BukuController extends Controller
                 ];
             }
 
-            DB::transaction(function () use ($buku, $data, $kategoriId, $penggunaId, $berkasBaru): void {
-                $rekaman = $buku ? Buku::query()->lockForUpdate()->findOrFail($buku->id) : new Buku(['dibuat_oleh' => $penggunaId]);
-                $kategoriSaatIni = $rekaman->exists ? $rekaman->kategori()->min('kategori_buku.id') : null;
-                $kategori = KategoriBuku::query()->lockForUpdate()->find($kategoriId);
+            $berkasLama = DB::transaction(function () use (
+                $buku,
+                $data,
+                $kategoriId,
+                $penggunaId,
+                $berkasBaru
+            ): array {
+                $rekaman = $buku
+                    ? Buku::query()->lockForUpdate()->findOrFail($buku->id)
+                    : new Buku(['dibuat_oleh' => $penggunaId]);
 
-                if (! $kategori || (! $kategori->aktif && (int) $kategoriSaatIni !== $kategoriId)) {
-                    throw ValidationException::withMessages(['kategori_buku_id' => 'Pilih kategori buku yang masih aktif.']);
+                $kategoriSaatIni = $rekaman->exists
+                    ? $rekaman->kategori()->min('kategori_buku.id')
+                    : null;
+
+                $kategori = KategoriBuku::query()
+                    ->lockForUpdate()
+                    ->find($kategoriId);
+
+                if (! $kategori || (
+                    ! $kategori->aktif
+                    && (int) $kategoriSaatIni !== $kategoriId
+                )) {
+                    throw ValidationException::withMessages([
+                        'kategori_buku_id' => 'Pilih kategori buku yang masih aktif.',
+                    ]);
                 }
+
+                $berkasLama = [];
 
                 $rekaman->fill($data);
 
                 foreach ($berkasBaru as $jenis => $atribut) {
-                    $rekaman->setAttribute($jenis.'_berkas_id', Berkas::create($atribut)->id);
+                    $kolom = $jenis.'_berkas_id';
+
+                    if ($rekaman->getAttribute($kolom)) {
+                        $berkasLama[] = $rekaman->getAttribute($kolom);
+                    }
+
+                    $atribut['disk'] = 'local';
+
+                    $rekaman->setAttribute(
+                        $kolom,
+                        Berkas::create($atribut)->id
+                    );
                 }
 
                 if (! $rekaman->save()) {
-                    throw new RuntimeException('Buku tidak berhasil disimpan.');
+                    throw new RuntimeException(
+                        'Buku tidak berhasil disimpan.'
+                    );
                 }
 
                 $rekaman->kategori()->sync([$kategoriId]);
+
+                LogAktivitas::catat(
+                    'perpustakaan',
+                    $buku ? 'ubah_buku' : 'tambah_buku',
+                    $rekaman,
+                    ($buku ? 'Memperbarui buku: ' : 'Menambahkan buku: ')
+                        .$rekaman->judul
+                );
+
+                return $berkasLama;
             });
+
         } catch (Throwable $exception) {
             Storage::disk('local')->delete($pathTerunggah);
 
@@ -242,6 +324,10 @@ class BukuController extends Controller
             report($exception);
 
             throw ValidationException::withMessages(['simpan' => 'Buku gagal disimpan. Silakan coba kembali.']);
+        }
+
+        foreach ($berkasLama as $id) {
+            app(BerkasPustakaService::class)->bersihkan($id);
         }
     }
 }

@@ -119,13 +119,13 @@
                             <x-perpustakaan.icon name="image-plus" size="14" />
                             Ganti Berkas Sampul
                         </span>
-                        <small id="edit-sampul-keterangan">Format JPG, PNG, atau WEBP. Maksimum {{ Buku::MAKS_SAMPUL_MB }} MB.</small>
+                        <small id="edit-sampul-keterangan">Format JPG atau PNG. Maksimum {{ Buku::MAKS_SAMPUL_MB }} MB.</small>
                         <small id="edit-sampul-pilihan" class="perpustakaan-selected-file" hidden></small>
-                        <input type="file" name="sampul" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        <input type="file" name="sampul" accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                             aria-label="Ganti berkas sampul" aria-describedby="edit-sampul-keterangan edit-sampul-error"
                             @error('sampul') aria-invalid="true" @enderror
                             data-file-max-bytes="{{ Buku::MAKS_SAMPUL_MB * 1024 * 1024 }}"
-                            data-file-type-message="Pilih sampul dalam format JPG, PNG, atau WEBP."
+                            data-file-type-message="Pilih sampul dalam format JPG atau PNG."
                             data-file-size-message="Ukuran sampul maksimal {{ Buku::MAKS_SAMPUL_MB }} MB."
                             data-file-selection="edit-sampul-pilihan" data-validation-error="edit-sampul-error">
                     </label>
@@ -142,14 +142,49 @@
                     <label class="perpustakaan-book-field">
                         <span>
                             Berkas Naskah Digital (PDF / ePub)
-                            @if ($buku->naskah)
+                            @if ($naskahTersedia)
                                 <small>(penggantian opsional)</small>
                             @else
                                 <b aria-hidden="true">*</b>
                             @endif
                         </span>
-                        @if ($buku->naskah)
-                            <small class="perpustakaan-selected-file">Berkas saat ini: {{ $buku->naskah->nama_asli }}</small>
+                        
+                        @if ($naskahTersedia)
+                            <div class="perpustakaan-manuscript-preview">
+                                <figcaption>
+                                    <x-perpustakaan.icon name="file" size="20" />
+
+                                    <span>
+                                        <strong>
+                                            {{ $buku->naskah->nama_asli }}
+                                        </strong>
+
+                                        <small>
+                                            Berkas tersimpan ·
+                                            {{ strtoupper(
+                                                pathinfo(
+                                                    $buku->naskah->nama_asli,
+                                                    PATHINFO_EXTENSION
+                                                )
+                                            ) }}
+                                            ·
+                                            {{ number_format(
+                                                $buku->naskah->ukuran_byte / 1048576,
+                                                2, ',', '.'
+                                            ) }} MB
+                                        </small>
+
+                                        <small>
+                                            Diunggah:
+                                            {{ $buku->naskah->diunggah_pada?->format('d/m/Y H:i') }}
+                                        </small>
+                                    </span>
+                                </figcaption>
+                            </div>
+                        @else
+                            <small role="alert" class="text-red-600">
+                                Naskah belum tersedia. Silakan unggah berkas baru.
+                            </small>
                         @endif
                         <span class="perpustakaan-book-upload perpustakaan-digital-upload" data-validation-surface>
                             <strong>Unggah Berkas Baru untuk Mengganti (Maks. {{ Buku::MAKS_NASKAH_MB }} MB)</strong>
@@ -157,7 +192,7 @@
                             <span class="perpustakaan-file-picker action-button">Pilih Berkas dari Perangkat</span>
                             <input type="file" name="naskah" accept=".pdf,.epub,application/pdf,application/epub+zip"
                                 aria-label="Pilih berkas naskah baru" aria-describedby="edit-naskah-error"
-                                @required(!$buku->naskah) @error('naskah') aria-invalid="true" @enderror
+                                @required(!$naskahTersedia) @error('naskah') aria-invalid="true" @enderror
                                 data-file-max-bytes="{{ Buku::MAKS_NASKAH_MB * 1024 * 1024 }}"
                                 data-file-type-message="Pilih naskah dalam format PDF atau ePub."
                                 data-file-size-message="Ukuran naskah maksimal {{ Buku::MAKS_NASKAH_MB }} MB."

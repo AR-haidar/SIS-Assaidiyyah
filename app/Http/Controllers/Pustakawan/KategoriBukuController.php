@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Pustakawan;
 
 use App\Http\Controllers\Controller;
 use App\Models\KategoriBuku;
+use App\Support\LogAktivitas;
 use App\Support\PencarianPustakawan;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -91,11 +92,33 @@ class KategoriBukuController extends Controller
 
         $tersimpan = false;
         try {
-            $tersimpan = DB::transaction(fn () => $kategori->fill([
-                'nama' => $data['nama'],
-                'deskripsi' => $data['deskripsi'],
-                'aktif' => $data['category_status'] === 'active',
-            ])->save());
+
+            $tersimpan = DB::transaction(function () use (
+                $kategori,
+                $data,
+                $edit
+            ): bool {
+                $berhasil = $kategori->fill([
+                    'nama' => $data['nama'],
+                    'deskripsi' => $data['deskripsi'],
+                    'aktif' => $data['category_status'] === 'active',
+                ])->save();
+
+                if (! $berhasil) {
+                    return false;
+                }
+
+                LogAktivitas::catat(
+                    'perpustakaan',
+                    $edit ? 'ubah_kategori' : 'tambah_kategori',
+                    $kategori,
+                    ($edit ? 'Memperbarui kategori: ' : 'Menambahkan kategori: ')
+                        .$kategori->nama
+                );
+
+                return true;
+            });
+
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['nama' => $pesanNamaDuplikat]);
         } catch (QueryException $exception) {
@@ -119,21 +142,45 @@ class KategoriBukuController extends Controller
     public function destroy(int $kategoriBuku): RedirectResponse
     {
         $dihapus = DB::transaction(function () use ($kategoriBuku): bool {
-            $kategori = KategoriBuku::query()->lockForUpdate()->findOrFail($kategoriBuku);
+            $kategori = KategoriBuku::query()
+                ->lockForUpdate()
+                ->findOrFail($kategoriBuku);
 
-            if (DB::table('buku_kategori')->where('kategori_buku_id', $kategori->id)->exists()) {
+            // Relasi Eloquent tidak menghitung buku yang
+            // sudah mengalami soft delete.
+            if ($kategori->buku()->exists()) {
                 return false;
             }
 
-            return $kategori->delete();
+            if (! $kategori->delete()) {
+                return false;
+            }
+
+            LogAktivitas::catat(
+                'perpustakaan',
+                'hapus_kategori',
+                $kategori,
+                'Menghapus kategori: '.$kategori->nama
+            );
+
+            return true;
         });
 
-        $redirect = redirect()->route('pustakawan.kategori-buku.index');
+        $redirect = redirect()
+            ->route('pustakawan.kategori-buku.index');
 
         if (! $dihapus) {
-            return $redirect->withErrors(['kategori_buku' => 'Kategori buku masih digunakan oleh buku.']);
+            return $redirect
+                ->with('error_title', 'Kategori Tidak Dapat Dihapus')
+                ->withErrors([
+                    'kategori_buku' => 'Kategori masih digunakan atau gagal dihapus. '
+                        .'Pastikan tidak ada buku yang menggunakan kategori ini.',
+                ]);
         }
 
-        return $redirect->with('status', 'Kategori buku berhasil dihapus.');
+        return $redirect->with(
+            'status',
+            'Kategori buku berhasil dihapus.'
+        );
     }
 }
