@@ -76,6 +76,7 @@ class RekapAbsensiGuruController extends Controller
 
         return view('keuangan.rekap-absensi-guru', compact(
             'cari', 'bulan', 'tahun', 'daftarTahun', 'totalGuru', 'totalCatatan', 'rekap',
+            'guruTerpilih', 'riwayat',
         ));
     }
 
