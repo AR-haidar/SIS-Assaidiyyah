@@ -71,18 +71,18 @@ function renderHumasDashboard() {
 const programPage = document.querySelector('[data-humas-programs]');
 if (programPage?.querySelector('[data-program-form]')) {
     const samplePrograms = [
-        {name:"Tahfidzul Qur'an Juz 30 & 29",category:'Program Keagamaan',kind:'unggulan',description:'Bimbingan hafalan intensif bersama pendamping berpengalaman.',status:'Published',icon:'▧'},
-        {name:'Pramuka Siaga & Penggalang',category:'Ekstrakurikuler Wajib',kind:'ekstrakurikuler',description:'Pendidikan kepanduan penanaman disiplin, mandiri, dan cinta alam.',status:'Published',icon:'⚑'},
-        {name:'Klub Sains & Robotik Madrasah',category:'Ekstrakurikuler Pilihan',kind:'ekstrakurikuler',description:'Eksplorasi eksperimen fisika sederhana, coding blok dasar, dan robotik.',status:'Published',icon:'♧'},
-        {name:'Pencak Silat Pagar Nusa',category:'Ekstrakurikuler Pilihan',kind:'ekstrakurikuler',description:'Seni bela diri tradisional warisan ulama nusantara untuk santri.',status:'Published',icon:'⚝'},
-        {name:'Hadroh & Seni Musik Islami',category:'Ekstrakurikuler Pilihan',kind:'ekstrakurikuler',description:'Latihan ketukan rebana, vokal shalawat nabi, dan kekompakan.',status:'Draft',icon:'♫'},
-        {name:'Pembiasaan Ibadah Harian',category:'Program Keagamaan',kind:'unggulan',description:'Pembinaan ibadah dan akhlak mulia dalam keseharian siswa.',status:'Published',icon:'☼'},
-        {name:'Kelas Bilingual',category:'Program Unggulan',kind:'unggulan',description:'Pembiasaan bahasa Arab dan Inggris dalam kegiatan belajar.',status:'Published',icon:'文'},
-        {name:'Literasi dan Tahsin',category:'Program Keagamaan',kind:'unggulan',description:'Penguatan kemampuan membaca Al-Quran dan literasi dasar.',status:'Published',icon:'▤'},
-        {name:'Dokter Kecil',category:'Ekstrakurikuler Pilihan',kind:'ekstrakurikuler',description:'Mengenal pola hidup sehat dan pertolongan pertama sederhana.',status:'Published',icon:'＋'},
-        {name:'Futsal Madrasah',category:'Ekstrakurikuler Pilihan',kind:'ekstrakurikuler',description:'Latihan olahraga untuk membangun kebugaran dan kerja sama.',status:'Published',icon:'⚽'},
-        {name:'Pembinaan Olimpiade',category:'Program Unggulan',kind:'unggulan',description:'Pendampingan persiapan kompetisi akademik tingkat daerah.',status:'Draft',icon:'☆'},
-        {name:'Jumat Bersih',category:'Program Unggulan',kind:'unggulan',description:'Kegiatan rutin menjaga kebersihan dan kepedulian lingkungan.',status:'Published',icon:'♻'}
+        { name: "Tahfidzul Qur'an Juz 30 & 29", category: 'Program Keagamaan', kind: 'unggulan', description: 'Bimbingan hafalan intensif bersama pendamping berpengalaman.', status: 'Published', icon: '▧' },
+        { name: 'Pramuka Siaga & Penggalang', category: 'Ekstrakurikuler Wajib', kind: 'ekstrakurikuler', description: 'Pendidikan kepanduan penanaman disiplin, mandiri, dan cinta alam.', status: 'Published', icon: '⚑' },
+        { name: 'Klub Sains & Robotik Madrasah', category: 'Ekstrakurikuler Pilihan', kind: 'ekstrakurikuler', description: 'Eksplorasi eksperimen fisika sederhana, coding blok dasar, dan robotik.', status: 'Published', icon: '♧' },
+        { name: 'Pencak Silat Pagar Nusa', category: 'Ekstrakurikuler Pilihan', kind: 'ekstrakurikuler', description: 'Seni bela diri tradisional warisan ulama nusantara untuk santri.', status: 'Published', icon: '⚝' },
+        { name: 'Hadroh & Seni Musik Islami', category: 'Ekstrakurikuler Pilihan', kind: 'ekstrakurikuler', description: 'Latihan ketukan rebana, vokal shalawat nabi, dan kekompakan.', status: 'Draft', icon: '♫' },
+        { name: 'Pembiasaan Ibadah Harian', category: 'Program Keagamaan', kind: 'unggulan', description: 'Pembinaan ibadah dan akhlak mulia dalam keseharian siswa.', status: 'Published', icon: '☼' },
+        { name: 'Kelas Bilingual', category: 'Program Unggulan', kind: 'unggulan', description: 'Pembiasaan bahasa Arab dan Inggris dalam kegiatan belajar.', status: 'Published', icon: '文' },
+        { name: 'Literasi dan Tahsin', category: 'Program Keagamaan', kind: 'unggulan', description: 'Penguatan kemampuan membaca Al-Quran dan literasi dasar.', status: 'Published', icon: '▤' },
+        { name: 'Dokter Kecil', category: 'Ekstrakurikuler Pilihan', kind: 'ekstrakurikuler', description: 'Mengenal pola hidup sehat dan pertolongan pertama sederhana.', status: 'Published', icon: '＋' },
+        { name: 'Futsal Madrasah', category: 'Ekstrakurikuler Pilihan', kind: 'ekstrakurikuler', description: 'Latihan olahraga untuk membangun kebugaran dan kerja sama.', status: 'Published', icon: '⚽' },
+        { name: 'Pembinaan Olimpiade', category: 'Program Unggulan', kind: 'unggulan', description: 'Pendampingan persiapan kompetisi akademik tingkat daerah.', status: 'Draft', icon: '☆' },
+        { name: 'Jumat Bersih', category: 'Program Unggulan', kind: 'unggulan', description: 'Kegiatan rutin menjaga kebersihan dan kepedulian lingkungan.', status: 'Published', icon: '♻' }
     ];
     const storageKey = 'humas-program-catalog';
     let programs = JSON.parse(localStorage.getItem(storageKey) || 'null') || samplePrograms;
@@ -94,11 +94,11 @@ if (programPage?.querySelector('[data-program-form]')) {
     const rows = programPage.querySelector('[data-program-rows]');
     const search = programPage.querySelector('[data-program-search]');
     const statusFilter = programPage.querySelector('[data-program-status]');
-    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
     const getFiltered = () => {
         const query = search.value.trim().toLowerCase();
         const filtered = programs.filter(item => (activeCategory === 'all' || item.kind === activeCategory) && (!statusFilter.value || item.status === (statusFilter.value === 'draft' ? 'Draft' : 'Published')) && (!query || `${item.name} ${item.category} ${item.description}`.toLowerCase().includes(query)));
-        if (sortAscending !== null) filtered.sort((a,b) => sortAscending ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
+        if (sortAscending !== null) filtered.sort((a, b) => sortAscending ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name));
         return filtered;
     };
     const renderPrograms = () => {
@@ -129,11 +129,11 @@ if (programPage?.querySelector('[data-program-form]')) {
         });
         programPage.querySelector('[data-program-count]').textContent = filtered.length ? `Menampilkan ${((page - 1) * pageSize) + 1} - ${Math.min(page * pageSize, filtered.length)} dari ${filtered.length} data program` : 'Tidak ada program yang sesuai filter';
         programPage.querySelector('[data-program-total]').textContent = programs.length;
-        programPage.querySelector('[data-program-drafts]').textContent = String(programs.filter(item => item.status === 'Draft').length).padStart(2,'0');
+        programPage.querySelector('[data-program-drafts]').textContent = String(programs.filter(item => item.status === 'Draft').length).padStart(2, '0');
         programPage.querySelector('[data-program-all-count]').textContent = programs.length;
         programPage.querySelector('[data-program-unggulan-count]').textContent = programs.filter(item => item.kind === 'unggulan').length;
         const pagination = programPage.querySelector('[data-program-pagination]');
-        pagination.innerHTML = `<button type="button" data-program-page="${page - 1}" aria-label="Halaman sebelumnya" ${page <= 1 ? 'disabled' : ''}>‹</button>${Array.from({length:pages},(_,i)=>`<button type="button" class="${i + 1 === page ? 'active' : ''}" data-program-page="${i + 1}" ${i + 1 === page ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('')}<button type="button" data-program-page="${page + 1}" aria-label="Halaman berikutnya" ${page >= pages ? 'disabled' : ''}>›</button>`;
+        pagination.innerHTML = `<button type="button" data-program-page="${page - 1}" aria-label="Halaman sebelumnya" ${page <= 1 ? 'disabled' : ''}>‹</button>${Array.from({ length: pages }, (_, i) => `<button type="button" class="${i + 1 === page ? 'active' : ''}" data-program-page="${i + 1}" ${i + 1 === page ? 'aria-current="page"' : ''}>${i + 1}</button>`).join('')}<button type="button" data-program-page="${page + 1}" aria-label="Halaman berikutnya" ${page >= pages ? 'disabled' : ''}>›</button>`;
         pagination.querySelectorAll('[data-program-page]').forEach(button => button.addEventListener('click', () => { page = Number(button.dataset.programPage); renderPrograms(); }));
     };
     search.addEventListener('input', () => { page = 1; renderPrograms(); });
@@ -396,7 +396,7 @@ if (profileEditor && !profileEditor.querySelector('input[name="_method"]')) {
             renderMissions();
             notify('success', 'Butir misi dihapus dari pratinjau');
         }));
-        list.querySelectorAll('[data-mission-up], [data-mission-down]').forEach(button => button.addEventListener('click', () => { const items = readMissions(); const index = Number(button.dataset.missionUp ?? button.dataset.missionDown); const target = index + (button.hasAttribute('data-mission-up') ? -1 : 1); if (target < 0 || target >= items.length) return; [items[index], items[target]] = [items[target], items[index]]; localStorage.setItem(missionKey, JSON.stringify(items)); renderMissions(); }));
+        list.querySelectorAll('[data-mission-up], [data-mission-down]').forEach(button => button.addEventListener('click', () => { const items = readMissions(); const index = Number(button.dataset.missionUp ?? button.dataset.missionDown); const target = index + (button.hasAttribute('data-mission-up') ? -1 : 1); if (target < 0 || target >= items.length) return;[items[index], items[target]] = [items[target], items[index]]; localStorage.setItem(missionKey, JSON.stringify(items)); renderMissions(); }));
     }
     renderMissions();
     profileEditor.querySelector('[data-mission-add]').addEventListener('click', async () => {
@@ -426,44 +426,88 @@ if (profileEditor && !profileEditor.querySelector('input[name="_method"]')) {
 
 const teacherForm = document.querySelector('[data-teacher-create-form]');
 if (teacherForm) {
-    const photo = teacherForm.querySelector('[data-teacher-create-photo]');
+    const photo = teacherForm.querySelector('[data-teacher-create-photo]') || teacherForm.querySelector('input[type="file"]');
     const preview = teacherForm.querySelector('[data-teacher-create-preview]');
     const upload = teacherForm.querySelector('[data-teacher-upload]');
     const description = teacherForm.elements.bio_singkat;
     const count = teacherForm.querySelector('[data-teacher-description-count]');
-    function updateCount() { count.textContent = description.value.length; }
-    description.addEventListener('input', updateCount);
-    updateCount();
-    teacherForm.querySelector('[data-teacher-pick]').addEventListener('click', () => photo.click());
-    photo.addEventListener('change', () => {
-        const file = photo.files[0];
-        readPhoto(photo, file, Number(photo.dataset.fileMaxBytes), (source) => {
-            preview.src = source;
-            preview.hidden = false;
-            teacherForm.querySelector('[data-teacher-upload-copy]').hidden = true;
-            teacherForm.querySelector('[data-teacher-file-name]').textContent = file.name;
+
+    if (description && count) {
+        const updateCount = () => {
+            count.textContent = String(description.value.length);
+        };
+        description.addEventListener('input', updateCount);
+        updateCount();
+    }
+
+    if (photo) {
+        const maxBytes = Number(photo.dataset.fileMaxBytes) || (3 * 1024 * 1024);
+        teacherForm.querySelector('[data-teacher-pick]')?.addEventListener('click', () => photo.click());
+
+        photo.addEventListener('change', () => {
+            const file = photo.files?.[0];
+            if (!file) return;
+            readPhoto(photo, file, maxBytes, (source) => {
+                if (preview) {
+                    preview.src = source;
+                    preview.hidden = false;
+                }
+                const copy = teacherForm.querySelector('[data-teacher-upload-copy]');
+                if (copy) copy.hidden = true;
+                const fileName = teacherForm.querySelector('[data-teacher-file-name]');
+                if (fileName) fileName.textContent = file.name;
+            });
         });
-    });
-    upload.addEventListener('dragover', (event) => event.preventDefault());
-    upload.addEventListener('drop', (event) => {
-        event.preventDefault();
-        if (!event.dataTransfer.files.length) return;
-        const selected = new DataTransfer();
-        selected.items.add(event.dataTransfer.files[0]);
-        photo.files = selected.files;
-        photo.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+
+        if (upload) {
+            upload.addEventListener('dragover', (event) => event.preventDefault());
+            upload.addEventListener('drop', (event) => {
+                event.preventDefault();
+                if (!event.dataTransfer?.files?.length) return;
+                const selected = new DataTransfer();
+                selected.items.add(event.dataTransfer.files[0]);
+                photo.files = selected.files;
+                photo.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        }
+    }
 }
 
 const achievementForm = document.querySelector('[data-achievement-form]');
 if (achievementForm) {
-    const photo = achievementForm.querySelector('[data-achievement-image]');
+    const photo = achievementForm.querySelector('[data-achievement-image]') || achievementForm.querySelector('input[type="file"]');
     const preview = achievementForm.querySelector('[data-achievement-image-preview]');
-    photo.addEventListener('change', () => readPhoto(photo, photo.files[0], Number(photo.dataset.fileMaxBytes), (source) => {
-        preview.src = source;
-        preview.hidden = false;
-        achievementForm.querySelector('[data-achievement-upload-copy]').hidden = true;
-    }));
+    const uploadBox = achievementForm.querySelector('[data-achievement-upload]') || photo?.closest('label, span, div');
+
+    if (photo) {
+        const maxBytes = Number(photo.dataset.fileMaxBytes) || (3 * 1024 * 1024);
+        photo.addEventListener('change', () => {
+            const file = photo.files?.[0];
+            if (!file) return;
+            readPhoto(photo, file, maxBytes, (source) => {
+                if (preview) {
+                    preview.src = source;
+                    preview.hidden = false;
+                }
+                const copy = achievementForm.querySelector('[data-achievement-upload-copy]');
+                if (copy) copy.hidden = true;
+                const fileName = achievementForm.querySelector('[data-achievement-file-name]');
+                if (fileName) fileName.textContent = file.name;
+            });
+        });
+
+        if (uploadBox) {
+            uploadBox.addEventListener('dragover', (event) => event.preventDefault());
+            uploadBox.addEventListener('drop', (event) => {
+                event.preventDefault();
+                if (!event.dataTransfer?.files?.length) return;
+                const selected = new DataTransfer();
+                selected.items.add(event.dataTransfer.files[0]);
+                photo.files = selected.files;
+                photo.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        }
+    }
 }
 
 const contactForm = document.querySelector('[data-contact-form]');

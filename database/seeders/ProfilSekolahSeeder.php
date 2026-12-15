@@ -45,14 +45,25 @@ class ProfilSekolahSeeder extends Seeder
 
         if (Schema::hasTable('sekolah')) {
             $payload = [
-                'nama' => "MI Assa'idiyyah",
+                'nama' => 'Madrasah Ibtidaiyah Assaidiyyah',
+                'npsn' => '20252101',
+                'status_sekolah' => 'Swasta Terakreditasi',
+                'akreditasi' => 'A (Unggul)',
+                'yayasan' => 'Yayasan Pendidikan Assaidiyyah',
+                'nomor_sk_operasional' => 'KW.10.2/4/PP.00.4/123/2023',
                 'deskripsi_singkat' => 'Madrasah Ibtidaiyah unggulan yang memadukan nilai keislaman, akhlakul karimah, dan literasi modern di Cipanas, Cianjur.',
                 'visi' => 'Terwujudnya peserta didik yang beriman, bertakwa, berakhlak mulia, cerdas, kreatif, dan mandiri.',
                 'jenjang' => 'MI',
                 'status_akreditasi' => 'A (Unggul)',
-                'alamat' => 'Jl. Raya Cipanas KM. 7, Kec. Cipanas, Kab. Cianjur, Jawa Barat 43253',
+                'alamat' => 'Jl. Raya Cipanas KM. 7, Kp. Cibodas RT 02 RW 04',
+                'kelurahan' => 'Sindanglaya',
+                'kecamatan' => 'Cipanas',
+                'kota_kabupaten' => 'Kab. Cianjur',
+                'provinsi' => 'Jawa Barat',
+                'kode_pos' => '43253',
                 'telepon' => '(0263) 512345',
                 'email' => 'info@miassaidiyyah.sch.id',
+                'website' => 'https://miassaidiyyah.sch.id',
                 'foto_gedung_berkas_id' => $berkasList['gedung']->id,
                 'target_kehadiran_pegawai' => 95.00,
             ];

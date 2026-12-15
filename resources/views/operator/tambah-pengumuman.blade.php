@@ -18,10 +18,18 @@
                 ? route('operator.pengumuman.store')
                 : url('/operator/pengumuman'));
 
-        $statusSaatIni = old(
+        $statusDbAwal = old(
             'status',
             $isEdit ? $pengumuman->status?->value ?? (string) ($pengumuman->status ?? 'draft') : 'draft',
         );
+
+        $isJadwalMasaDepan =
+            $isEdit &&
+            $statusDbAwal === 'terbit' &&
+            !empty($pengumuman->tanggal_terbit) &&
+            \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->isFuture();
+
+        $modePublikasiAwal = old('mode_publikasi', $isJadwalMasaDepan ? 'terjadwal' : $statusDbAwal);
 
         $sasaranRaw = old('sasaran', $sasaranTersimpan ?? ($isEdit ? $pengumuman->sasaran ?? [] : []));
         if ($sasaranRaw instanceof \Illuminate\Support\Collection) {
@@ -277,6 +285,11 @@
             background: #ffffff;
             border-color: #2563eb;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .operator-ann-form-page .operator-field.is-scheduled-highlight input[type="date"] {
+            border-color: #2563eb;
+            background: #eff6ff;
         }
 
         /* Target Penerima */
@@ -551,6 +564,7 @@
             @if ($isEdit)
                 @method('PUT')
             @endif
+            <input type="hidden" name="status" id="ann-status-hidden" value="{{ $statusDbAwal }}">
 
             <div class="operator-ann-layout">
                 {{-- Kolom Kiri: Konten Surat & Sasaran --}}
@@ -714,7 +728,8 @@
                             </legend>
                             <div class="operator-status-list">
                                 <label class="operator-option-tile">
-                                    <input type="radio" name="status" value="draft" @checked($statusSaatIni === 'draft')>
+                                    <input type="radio" name="mode_publikasi" value="draft"
+                                        @checked($modePublikasiAwal === 'draft')>
                                     <span class="operator-option-text">
                                         <strong>Simpan sebagai Draf</strong>
                                         <small>Belum tampil ke pengguna lain</small>
@@ -722,26 +737,41 @@
                                 </label>
 
                                 <label class="operator-option-tile">
-                                    <input type="radio" name="status" value="terbit" @checked($statusSaatIni === 'terbit')>
+                                    <input type="radio" name="mode_publikasi" value="terbit"
+                                        @checked($modePublikasiAwal === 'terbit')>
                                     <span class="operator-option-text">
                                         <strong>Langsung Terbitkan</strong>
-                                        <small>Segera tayang sesuai jadwal</small>
+                                        <small>Segera tayang saat disimpan</small>
                                     </span>
                                 </label>
 
                                 <label class="operator-option-tile">
-                                    <input type="radio" name="status" value="arsip" @checked($statusSaatIni === 'arsip')>
+                                    <input type="radio" name="mode_publikasi" value="terjadwal"
+                                        @checked($modePublikasiAwal === 'terjadwal')>
                                     <span class="operator-option-text">
-                                        <strong>Arsipkan</strong>
-                                        <small>Simpan ke arsip dokumen madrasah</small>
+                                        <strong>Jadwalkan Penayangan</strong>
+                                        <small>Tentukan tanggal mulai tayang di bawah</small>
                                     </span>
                                 </label>
+
+                                @if ($isEdit)
+                                    <label class="operator-option-tile">
+                                        <input type="radio" name="mode_publikasi" value="arsip"
+                                            @checked($modePublikasiAwal === 'arsip')>
+                                        <span class="operator-option-text">
+                                            <strong>Arsipkan</strong>
+                                            <small>Simpan ke arsip dokumen madrasah</small>
+                                        </span>
+                                    </label>
+                                @endif
                             </div>
                         </fieldset>
 
-                        <div class="operator-field">
+                        <div class="operator-field" id="ann-tanggal-terbit-field">
                             <label for="ann-tanggal-terbit" class="operator-field-label">
-                                <span>Tanggal Mulai Tayang</span>
+                                <span>Tanggal Mulai Tayang <b id="ann-tanggal-terbit-req"
+                                        style="display:none;">*</b></span>
+                                <small id="ann-tanggal-terbit-hint">Opsional</small>
                             </label>
                             <input id="ann-tanggal-terbit" type="date" name="tanggal_terbit"
                                 value="{{ old('tanggal_terbit', isset($pengumuman->tanggal_terbit) ? \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->format('Y-m-d') : '') }}">
@@ -750,6 +780,7 @@
                         <div class="operator-field">
                             <label for="ann-tayang-selesai" class="operator-field-label">
                                 <span>Tanggal Berakhir Tayang</span>
+                                <small>Opsional</small>
                             </label>
                             <input id="ann-tayang-selesai" type="date" name="tayang_selesai"
                                 value="{{ old('tayang_selesai', isset($pengumuman->tayang_selesai) ? \Carbon\Carbon::parse($pengumuman->tayang_selesai)->format('Y-m-d') : '') }}">
@@ -771,7 +802,8 @@
                 <a href="{{ $urlIndex }}" class="operator-btn-cancel">Batal</a>
                 <button type="button" class="operator-btn-draft" id="btn-simpan-draf">Simpan Draf</button>
                 <button type="submit" class="operator-btn-publish" id="btn-publikasikan">
-                    <span>{{ $isEdit ? 'Simpan & Publikasikan' : 'Publikasikan Pengumuman' }}</span>
+                    <span
+                        id="btn-publikasikan-label">{{ $isEdit ? 'Simpan & Publikasikan' : 'Publikasikan Pengumuman' }}</span>
                     <span aria-hidden="true">&rarr;</span>
                 </button>
             </footer>
@@ -793,16 +825,64 @@
             }
 
             const form = document.getElementById('operator-ann-form');
+            const statusHidden = document.getElementById('ann-status-hidden');
+            const modeRadios = form ? form.querySelectorAll('input[type="radio"][name="mode_publikasi"]') : [];
+            const tanggalTerbitField = document.getElementById('ann-tanggal-terbit-field');
+            const tanggalTerbitInput = document.getElementById('ann-tanggal-terbit');
+            const tanggalTerbitReq = document.getElementById('ann-tanggal-terbit-req');
+            const tanggalTerbitHint = document.getElementById('ann-tanggal-terbit-hint');
             const btnDraft = document.getElementById('btn-simpan-draf');
             const btnPublish = document.getElementById('btn-publikasikan');
+            const btnPublishLabel = document.getElementById('btn-publikasikan-label');
+            const isEditMode = @json($isEdit);
+
+            function sinkronModePublikasi(focusDate) {
+                if (!form || !statusHidden) return;
+                const checkedRadio = form.querySelector('input[type="radio"][name="mode_publikasi"]:checked');
+                const mode = checkedRadio ? checkedRadio.value : 'draft';
+
+                if (mode === 'terjadwal') {
+                    statusHidden.value = 'terbit';
+                    if (tanggalTerbitInput) {
+                        tanggalTerbitInput.required = true;
+                        if (focusDate && !tanggalTerbitInput.value) {
+                            tanggalTerbitInput.focus();
+                        }
+                    }
+                    if (tanggalTerbitField) tanggalTerbitField.classList.add('is-scheduled-highlight');
+                    if (tanggalTerbitReq) tanggalTerbitReq.style.display = 'inline';
+                    if (tanggalTerbitHint) tanggalTerbitHint.textContent = 'Wajib diisi';
+                    if (btnPublishLabel) btnPublishLabel.textContent = 'Jadwalkan Penayangan';
+                } else {
+                    statusHidden.value = mode;
+                    if (tanggalTerbitInput) tanggalTerbitInput.required = false;
+                    if (tanggalTerbitField) tanggalTerbitField.classList.remove('is-scheduled-highlight');
+                    if (tanggalTerbitReq) tanggalTerbitReq.style.display = 'none';
+                    if (tanggalTerbitHint) tanggalTerbitHint.textContent = 'Opsional';
+                    if (btnPublishLabel) {
+                        btnPublishLabel.textContent = mode === 'arsip' ?
+                            'Simpan ke Arsip' :
+                            (isEditMode ? 'Simpan & Publikasikan' : 'Publikasikan Pengumuman');
+                    }
+                }
+            }
+
+            modeRadios.forEach(function(radio) {
+                radio.addEventListener('change', function() {
+                    sinkronModePublikasi(radio.value === 'terjadwal');
+                });
+            });
+
+            sinkronModePublikasi(false);
 
             if (form && btnDraft) {
                 btnDraft.addEventListener('click', function() {
                     const draftRadio = form.querySelector(
-                        'input[type="radio"][name="status"][value="draft"]');
+                        'input[type="radio"][name="mode_publikasi"][value="draft"]');
                     if (draftRadio) {
                         draftRadio.checked = true;
                     }
+                    sinkronModePublikasi(false);
                     if (typeof form.requestSubmit === 'function') {
                         form.requestSubmit();
                     } else {
@@ -813,11 +893,13 @@
 
             if (form && btnPublish) {
                 btnPublish.addEventListener('click', function() {
+                    const draftRadio = form.querySelector(
+                        'input[type="radio"][name="mode_publikasi"][value="draft"]');
                     const publishRadio = form.querySelector(
-                        'input[type="radio"][name="status"][value="terbit"]');
-                    if (publishRadio && form.querySelector(
-                            'input[type="radio"][name="status"][value="draft"]')?.checked) {
+                        'input[type="radio"][name="mode_publikasi"][value="terbit"]');
+                    if (draftRadio && draftRadio.checked && publishRadio) {
                         publishRadio.checked = true;
+                        sinkronModePublikasi(false);
                     }
                 });
             }

@@ -75,7 +75,15 @@ class RekapAbsensiGuruController extends Controller
             : null;
 
         return view('keuangan.rekap-absensi-guru', compact(
-            'cari', 'bulan', 'tahun', 'daftarTahun', 'totalGuru', 'totalCatatan', 'rekap',
+            'cari',
+            'bulan',
+            'tahun',
+            'daftarTahun',
+            'totalGuru',
+            'totalCatatan',
+            'rekap',
+            'guruTerpilih',
+            'riwayat',
         ));
     }
 
@@ -102,7 +110,11 @@ class RekapAbsensiGuruController extends Controller
             ->paginate(20)->withQueryString();
 
         return view('keuangan.rekap-absensi-guru-detail', compact(
-            'guruTerpilih', 'riwayat', 'cari', 'bulan', 'tahun',
+            'guruTerpilih',
+            'riwayat',
+            'cari',
+            'bulan',
+            'tahun',
         ));
     }
 }

@@ -8,8 +8,8 @@ use App\Enums\SumberPembayaran;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Keuangan\AjukanPembayaranRequest;
 use App\Models\JenisTagihan;
-use App\Models\Pengguna;
 use App\Models\PengaturanKeuangan;
+use App\Models\Pengguna;
 use App\Models\Referensi;
 use App\Models\Siswa;
 use App\Models\Tagihan;
@@ -101,14 +101,17 @@ class TagihanSiswaController extends Controller
         $rombel = ($keanggotaan->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
             ?? $keanggotaan->first())?->rombel;
 
+        $buktiTersedia = $bukti !== null
+            && filled($bukti->path)
+            && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->exists(ltrim((string) $bukti->path, '/'));
+
         return view('siswa.tagihan.detail', [
             'siswa' => $siswa,
             'kelas' => $rombel?->nama,
             'tagihan' => $tagihan,
             'pembayaran' => $pembayaran,
             'bukti' => $bukti,
-            'buktiTersedia' => $bukti !== null
-                && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->fileExists($bukti->path),
+            'buktiTersedia' => $buktiTersedia,
             'pengaturanKeuangan' => PengaturanKeuangan::query()->first(),
             'bolehBayar' => $bolehBayar,
             'opsiMetodePembayaran' => $bolehBayar

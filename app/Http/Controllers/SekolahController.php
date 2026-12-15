@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class SekolahController extends Controller
@@ -61,25 +62,41 @@ class SekolahController extends Controller
     public function updateOperator(Request $request, ?BerkasService $berkasService = null): RedirectResponse
     {
         $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:150'],
+            'nama' => ['sometimes', 'required', 'string', 'max:150'],
             'deskripsi_singkat' => ['nullable', 'string', 'max:1000'],
-            'npsn' => ['nullable', 'string', 'max:20'],
-            'nsm' => ['nullable', 'string', 'max:20'],
-            'status_sekolah' => ['nullable', 'string', 'max:100'],
-            'akreditasi' => ['nullable', 'string', 'max:50'],
-            'yayasan' => ['nullable', 'string', 'max:200'],
-            'nomor_sk_operasional' => ['nullable', 'string', 'max:150'],
+            'npsn' => ['sometimes', 'required', 'digits:8'],
+            'status_sekolah' => ['sometimes', 'required', 'string', 'max:100'],
+            'akreditasi' => ['sometimes', 'required', 'string', 'max:50'],
+            'yayasan' => ['sometimes', 'required', 'string', 'max:200'],
+            'nomor_sk_operasional' => ['sometimes', 'required', 'string', 'max:150'],
             'berkas_sk' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
             'foto_gedung' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'alamat' => ['nullable', 'string', 'max:500'],
-            'kelurahan' => ['nullable', 'string', 'max:120'],
-            'kecamatan' => ['nullable', 'string', 'max:120'],
-            'kota_kabupaten' => ['nullable', 'string', 'max:120'],
-            'provinsi' => ['nullable', 'string', 'max:120'],
-            'kode_pos' => ['nullable', 'string', 'max:20'],
+            'alamat' => ['sometimes', 'required', 'string', 'max:500'],
+            'kelurahan' => ['sometimes', 'required', 'string', 'max:120'],
+            'kecamatan' => ['sometimes', 'required', 'string', 'max:120'],
+            'kota_kabupaten' => ['sometimes', 'required', 'string', 'max:120'],
+            'provinsi' => ['sometimes', 'required', 'string', 'max:120'],
+            'kode_pos' => ['sometimes', 'required', 'string', 'max:20'],
             'telepon' => ['nullable', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:100'],
             'website' => ['nullable', 'string', 'max:200'],
+        ], [
+            'nama.required' => 'Nama madrasah wajib diisi.',
+            'npsn.required' => 'NPSN wajib diisi.',
+            'npsn.digits' => 'NPSN harus terdiri dari tepat 8 digit angka.',
+            'status_sekolah.required' => 'Status sekolah wajib diisi.',
+            'akreditasi.required' => 'Peringkat akreditasi wajib diisi.',
+            'yayasan.required' => 'Lembaga penyelenggara / yayasan wajib diisi.',
+            'nomor_sk_operasional.required' => 'Nomor SK izin operasional wajib diisi.',
+            'berkas_sk.mimes' => 'Berkas SK izin operasional harus berformat PDF, JPG, JPEG, atau PNG.',
+            'berkas_sk.max' => 'Ukuran berkas SK izin operasional maksimal 5 MB.',
+            'alamat.required' => 'Alamat lengkap wajib diisi.',
+            'kelurahan.required' => 'Kelurahan / desa wajib diisi.',
+            'kecamatan.required' => 'Kecamatan wajib diisi.',
+            'kota_kabupaten.required' => 'Kota / kabupaten wajib diisi.',
+            'provinsi.required' => 'Provinsi wajib diisi.',
+            'kode_pos.required' => 'Kode pos wajib diisi.',
+            'email.email' => 'Format email resmi lembaga tidak valid.',
         ]);
 
         // Ambil hanya field yang benar-benar dikirim oleh form/modal
@@ -88,7 +105,6 @@ class SekolahController extends Controller
             'nama',
             'deskripsi_singkat',
             'npsn',
-            'nsm',
             'status_sekolah',
             'akreditasi',
             'yayasan',
@@ -142,29 +158,39 @@ class SekolahController extends Controller
     public function updateVisiMisi(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'visi' => ['nullable', 'string'],
-            'misi' => ['nullable', 'array'],
+            'visi' => ['required', 'string'],
+            'misi' => ['required', 'array', 'min:1'],
             'misi.*' => ['nullable', 'string'],
+        ], [
+            'visi.required' => 'Teks visi madrasah wajib diisi.',
+            'misi.required' => 'Daftar misi madrasah wajib diisi minimal 1 butir.',
+            'misi.min' => 'Daftar misi madrasah wajib diisi minimal 1 butir.',
         ]);
 
-        DB::transaction(function () use ($validated): void {
+        $butirBersih = collect($validated['misi'] ?? [])
+            ->map(fn ($item): string => trim((string) $item))
+            ->filter(fn (string $item): bool => $item !== '')
+            ->values();
+
+        if ($butirBersih->isEmpty()) {
+            throw ValidationException::withMessages([
+                'misi' => 'Daftar misi madrasah wajib diisi minimal 1 butir.',
+            ]);
+        }
+
+        DB::transaction(function () use ($validated, $butirBersih): void {
             $sekolah = Sekolah::query()->first();
 
             if ($sekolah instanceof Sekolah) {
                 $sekolah->update([
-                    'visi' => $validated['visi'] ?? null,
+                    'visi' => $validated['visi'],
                 ]);
             } else {
                 Sekolah::query()->create([
                     'nama' => 'Madrasah Ibtidaiyah Assaidiyyah',
-                    'visi' => $validated['visi'] ?? null,
+                    'visi' => $validated['visi'],
                 ]);
             }
-
-            $butirBersih = collect($validated['misi'] ?? [])
-                ->map(fn($item): string => trim((string) $item))
-                ->filter(fn(string $item): bool => $item !== '')
-                ->values();
 
             MisiSekolah::query()->delete();
 
@@ -180,7 +206,6 @@ class SekolahController extends Controller
             ->with('status', 'Visi dan misi sekolah berhasil diperbarui.')
             ->with('active_tab', 'visi-misi');
     }
-
 
     public function updateKepala(Request $request, ?BerkasService $berkasService = null): RedirectResponse
     {

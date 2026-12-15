@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Berkas;
 use App\Models\KontakSekolah;
 use App\Models\KontenBeranda;
+use App\Models\MisiSekolah;
 use App\Models\Pegawai;
 use App\Models\PrestasiSekolah;
 use App\Models\ProfilGuruPublik;
@@ -41,6 +42,8 @@ class KontenLandingController extends Controller
 
     public function prestasiEdit(PrestasiSekolah $prestasi): View
     {
+        $prestasi->loadMissing('foto');
+
         return view('humas.prestasi-tambah', [
             'prestasiEdit' => $prestasi,
         ]);
@@ -50,13 +53,26 @@ class KontenLandingController extends Controller
     {
         $foto = $prestasi->foto;
         $disk = $this->diskFotoPrestasi($foto);
-        abort_if($disk === null, 404);
+        abort_if($disk === null || $foto === null || blank($foto->path), 404);
 
-        return Storage::disk($disk)->response($foto->path, null, [
-            'Content-Type' => $foto->mime,
+        $stream = Storage::disk($disk)->readStream($foto->path);
+        abort_if(! is_resource($stream), 404);
+
+        $headers = [
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-cache',
-        ]);
+        ];
+
+        if (! empty($foto->mime)) {
+            $headers['Content-Type'] = $foto->mime;
+        }
+
+        return response()->stream(function () use ($stream): void {
+            if (is_resource($stream)) {
+                fpassthru($stream);
+                fclose($stream);
+            }
+        }, 200, $headers);
     }
 
     private function diskFotoPrestasi(?Berkas $foto): ?string
@@ -65,8 +81,10 @@ class KontenLandingController extends Controller
             return null;
         }
 
+        $path = ltrim((string) $foto->path, '/');
+
         foreach (['public', 'local'] as $disk) {
-            if (Storage::disk($disk)->fileExists($foto->path)) {
+            if (Storage::disk($disk)->exists($path)) {
                 return $disk;
             }
         }
@@ -86,13 +104,22 @@ class KontenLandingController extends Controller
             'tanggal' => ['nullable', 'date'],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'hapus_foto' => ['nullable', 'boolean'],
             'urutan' => ['nullable', 'integer', 'min:0'],
             'aktif' => ['nullable'],
         ]);
 
-        $fotoBerkasId = $request->hasFile('foto')
-            ? $this->simpanFotoPublik($request->file('foto'), 'prestasi', $request->user()?->getKey())
-            : $prestasi->foto_berkas_id;
+        $prestasi->loadMissing('foto');
+        $fotoLama = $prestasi->foto;
+        $fotoBerkasId = $prestasi->foto_berkas_id;
+
+        if ($request->hasFile('foto')) {
+            $fotoBerkasId = $this->simpanFotoPublik($request->file('foto'), 'prestasi', $request->user()?->getKey());
+            $this->hapusBerkasFoto($fotoLama);
+        } elseif ($request->boolean('hapus_foto')) {
+            $this->hapusBerkasFoto($fotoLama);
+            $fotoBerkasId = null;
+        }
 
         $statusInput = $request->boolean('simpan_draf') ? '0' : (string) $request->input('aktif', '1');
         $isDiarsipkan = $statusInput === '-1';
@@ -132,13 +159,13 @@ class KontenLandingController extends Controller
             ->with('foto')
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('judul', 'like', '%' . $cari . '%')
-                        ->orWhere('peraih', 'like', '%' . $cari . '%')
-                        ->orWhere('deskripsi', 'like', '%' . $cari . '%');
+                    $sub->where('judul', 'like', '%'.$cari.'%')
+                        ->orWhere('peraih', 'like', '%'.$cari.'%')
+                        ->orWhere('deskripsi', 'like', '%'.$cari.'%');
                 });
             })
-            ->when($kategori !== '', fn($q) => $q->where('kategori', $kategori))
-            ->when($tingkat !== '', fn($q) => $q->where('tingkat', $tingkat))
+            ->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori))
+            ->when($tingkat !== '', fn ($q) => $q->where('tingkat', $tingkat))
             ->when($aktifParam !== '', function ($q) use ($aktifParam): void {
                 if (in_array($aktifParam, ['Published', '1', 'aktif', 'true'], true)) {
                     $q->where('aktif', true);
@@ -154,7 +181,7 @@ class KontenLandingController extends Controller
         return view('humas.prestasi', [
             'daftarPrestasi' => $daftarPrestasi,
             'prestasiDenganFoto' => $daftarPrestasi->getCollection()
-                ->filter(fn(PrestasiSekolah $prestasi) => $this->diskFotoPrestasi($prestasi->foto) !== null)
+                ->filter(fn (PrestasiSekolah $prestasi) => $this->diskFotoPrestasi($prestasi->foto) !== null)
                 ->modelKeys(),
             'prestasiEdit' => $prestasiEdit,
             'statistik' => [
@@ -223,13 +250,13 @@ class KontenLandingController extends Controller
 
         $daftarProfil = ProfilGuruPublik::query()
             ->with(['pegawai', 'foto'])
-            ->when($jabatanFilter !== '', fn($q) => $q->where('jabatan_tampil', $jabatanFilter))
+            ->when($jabatanFilter !== '', fn ($q) => $q->where('jabatan_tampil', $jabatanFilter))
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('nama_tampil', 'like', '%' . $cari . '%')
-                        ->orWhere('jabatan_tampil', 'like', '%' . $cari . '%')
-                        ->orWhere('bio_singkat', 'like', '%' . $cari . '%')
-                        ->orWhereHas('pegawai', fn($p) => $p->where('nama_lengkap', 'like', '%' . $cari . '%'));
+                    $sub->where('nama_tampil', 'like', '%'.$cari.'%')
+                        ->orWhere('jabatan_tampil', 'like', '%'.$cari.'%')
+                        ->orWhere('bio_singkat', 'like', '%'.$cari.'%')
+                        ->orWhereHas('pegawai', fn ($p) => $p->where('nama_lengkap', 'like', '%'.$cari.'%'));
                 });
             })
             ->when($aktifFilter !== '', function ($q) use ($aktifFilter): void {
@@ -277,13 +304,13 @@ class KontenLandingController extends Controller
 
         $bentrok = ProfilGuruPublik::query()
             ->where('urutan', '>=', $urutan)
-            ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
+            ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
             ->exists();
 
         if ($bentrok) {
             ProfilGuruPublik::query()
                 ->where('urutan', '>=', $urutan)
-                ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
+                ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
                 ->increment('urutan');
         }
 
@@ -382,11 +409,16 @@ class KontenLandingController extends Controller
             throw ValidationException::withMessages(['foto' => 'Foto gagal disimpan. Silakan unggah kembali.']);
         }
 
+        $mime = $file->getMimeType();
+        if (! is_string($mime) || $mime === '') {
+            $mime = $file->getClientMimeType() ?: 'application/octet-stream';
+        }
+
         $berkas = Berkas::query()->create([
             'nama_asli' => $file->getClientOriginalName(),
             'path' => $path,
             'disk' => 'public',
-            'mime' => $file->getClientMimeType() ?? 'application/octet-stream',
+            'mime' => $mime,
             'ukuran_byte' => (int) $file->getSize(),
             'diunggah_oleh' => $penggunaId,
         ]);
@@ -394,8 +426,28 @@ class KontenLandingController extends Controller
         return (int) $berkas->getKey();
     }
 
+    private function hapusBerkasFoto(?Berkas $berkas): void
+    {
+        if (! $berkas instanceof Berkas) {
+            return;
+        }
+
+        $path = ltrim((string) $berkas->path, '/');
+        if ($path !== '') {
+            foreach (['public', 'local'] as $disk) {
+                if (Storage::disk($disk)->exists($path)) {
+                    Storage::disk($disk)->delete($path);
+                }
+            }
+        }
+
+        $berkas->delete();
+    }
+
     public function guruEdit(ProfilGuruPublik $profil): View
     {
+        $profil->loadMissing('foto');
+
         $sudahTerdaftarIds = ProfilGuruPublik::query()
             ->whereNotNull('pegawai_id')
             ->where('id', '!=', $profil->id)
@@ -416,7 +468,7 @@ class KontenLandingController extends Controller
     public function guruUpdate(Request $request, ProfilGuruPublik $profil): RedirectResponse
     {
         $aktif = $this->profilGuruAkanTampil($request);
-        $fotoWajibDiunggah = $aktif && ! $this->fotoProfilGuruTersedia($profil);
+        $fotoWajibDiunggah = $aktif && (! $this->fotoProfilGuruTersedia($profil) || $request->boolean('hapus_foto'));
 
         $validated = $request->validate([
             'pegawai_id' => ['nullable', 'integer'],
@@ -424,14 +476,23 @@ class KontenLandingController extends Controller
             'jabatan_tampil' => ['required', 'string', 'max:150'],
             'bio_singkat' => ['nullable', 'string', 'max:500'],
             'foto' => [Rule::requiredIf($fotoWajibDiunggah), 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'hapus_foto' => ['nullable', 'boolean'],
             'urutan' => ['nullable', 'integer', 'min:1'],
             'aktif' => ['nullable'],
             'saveMode' => ['nullable', 'string'],
         ], ['foto.required' => 'Unggah foto profil sebelum memublikasikan profil guru.']);
 
-        $fotoBerkasId = $request->hasFile('foto')
-            ? $this->simpanFotoPublik($request->file('foto'), 'profil-guru', $request->user()?->getKey())
-            : $profil->foto_berkas_id;
+        $profil->loadMissing('foto');
+        $fotoLama = $profil->foto;
+        $fotoBerkasId = $profil->foto_berkas_id;
+
+        if ($request->hasFile('foto')) {
+            $fotoBerkasId = $this->simpanFotoPublik($request->file('foto'), 'profil-guru', $request->user()?->getKey());
+            $this->hapusBerkasFoto($fotoLama);
+        } elseif ($request->boolean('hapus_foto')) {
+            $this->hapusBerkasFoto($fotoLama);
+            $fotoBerkasId = null;
+        }
 
         DB::transaction(function () use ($profil, $validated, $fotoBerkasId, $aktif): void {
             $urutanFinal = $this->susunUrutanProfilGuru(
@@ -480,9 +541,17 @@ class KontenLandingController extends Controller
 
     private function fotoProfilGuruTersedia(ProfilGuruPublik $profil): bool
     {
+        $profil->loadMissing('foto');
         $path = $profil->foto?->path;
 
-        return filled($path) && Storage::disk('public')->fileExists($path);
+        if (blank($path)) {
+            return false;
+        }
+
+        $cleanPath = ltrim((string) $path, '/');
+
+        return Storage::disk('public')->exists($cleanPath)
+            || Storage::disk('local')->exists($cleanPath);
     }
 
     public function guruBulk(Request $request): RedirectResponse
@@ -525,12 +594,12 @@ class KontenLandingController extends Controller
             ->with('foto')
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('nama', 'like', '%' . $cari . '%')
-                        ->orWhere('deskripsi', 'like', '%' . $cari . '%');
+                    $sub->where('nama', 'like', '%'.$cari.'%')
+                        ->orWhere('deskripsi', 'like', '%'.$cari.'%');
                 });
             })
-            ->when($kelompok === 'unggulan', fn($q) => $q->where('nama', 'like', '%Unggulan%'))
-            ->when($kelompok === 'ekstrakurikuler', fn($q) => $q->where('nama', 'like', '%Ekstrakurikuler%'))
+            ->when($kelompok === 'unggulan', fn ($q) => $q->where('nama', 'like', '%Unggulan%'))
+            ->when($kelompok === 'ekstrakurikuler', fn ($q) => $q->where('nama', 'like', '%Ekstrakurikuler%'))
             ->when($status !== '', function ($q) use ($status): void {
                 if (in_array($status, ['terbit', '1', 'aktif', 'published'], true)) {
                     $q->where('aktif', true);
@@ -562,6 +631,8 @@ class KontenLandingController extends Controller
 
     public function programEdit(ProgramUnggulan $program): View
     {
+        $program->loadMissing('foto');
+
         return $this->programIndex(request())->with('programEdit', $program);
     }
 
@@ -604,13 +675,22 @@ class KontenLandingController extends Controller
             'nama' => ['required', 'string', 'max:150'],
             'deskripsi' => ['required', 'string', 'max:500'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'hapus_foto' => ['nullable', 'boolean'],
             'urutan' => ['nullable', 'integer', 'min:1'],
             'aktif' => ['nullable'],
         ]);
 
-        $fotoBerkasId = $request->hasFile('foto')
-            ? $this->simpanFotoPublik($request->file('foto'), 'program-unggulan', $request->user()?->getKey())
-            : $program->foto_berkas_id;
+        $program->loadMissing('foto');
+        $fotoLama = $program->foto;
+        $fotoBerkasId = $program->foto_berkas_id;
+
+        if ($request->hasFile('foto')) {
+            $fotoBerkasId = $this->simpanFotoPublik($request->file('foto'), 'program-unggulan', $request->user()?->getKey());
+            $this->hapusBerkasFoto($fotoLama);
+        } elseif ($request->boolean('hapus_foto')) {
+            $this->hapusBerkasFoto($fotoLama);
+            $fotoBerkasId = null;
+        }
 
         $aktif = $request->boolean('aktif', true);
 
@@ -677,13 +757,13 @@ class KontenLandingController extends Controller
 
         $bentrok = ProgramUnggulan::query()
             ->where('urutan', '>=', $urutan)
-            ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
+            ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
             ->exists();
 
         if ($bentrok) {
             ProgramUnggulan::query()
                 ->where('urutan', '>=', $urutan)
-                ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
+                ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
                 ->increment('urutan');
         }
 
@@ -694,7 +774,7 @@ class KontenLandingController extends Controller
     {
         $sekolah = Sekolah::query()->first();
         $daftarMisi = Schema::hasTable('misi_sekolah')
-            ? DB::table('misi_sekolah')->orderBy('urutan')->orderBy('id')->get()
+            ? MisiSekolah::query()->orderBy('urutan')->orderBy('id')->get()
             : collect();
 
         return view('humas.profil', [
@@ -712,29 +792,39 @@ class KontenLandingController extends Controller
             'status' => ['nullable', 'string', 'in:draft,terbit'],
         ]);
 
-        $sekolah = Sekolah::query()->first();
-        if ($sekolah) {
-            $sekolah->update([
-                'visi' => $validated['visi'] ?? $sekolah->visi,
-            ]);
-        }
+        $visi = isset($validated['visi']) ? trim((string) $validated['visi']) : null;
+        $visi = $visi !== '' ? $visi : null;
 
-        if (Schema::hasTable('misi_sekolah')) {
-            $butirMisi = collect($validated['misi'] ?? [])
-                ->map(fn($item) => trim((string) $item))
-                ->filter(fn($item) => $item !== '')
-                ->values();
+        $butirMisiBersih = collect($validated['misi'] ?? [])
+            ->map(fn ($item): string => trim((string) $item))
+            ->filter(fn (string $item): bool => $item !== '')
+            ->values();
 
-            DB::transaction(function () use ($butirMisi): void {
-                DB::table('misi_sekolah')->delete();
-                foreach ($butirMisi as $index => $isi) {
-                    DB::table('misi_sekolah')->insert([
+        DB::transaction(function () use ($visi, $butirMisiBersih): void {
+            if (Schema::hasTable('sekolah')) {
+                $sekolah = Sekolah::query()->first();
+
+                if ($sekolah instanceof Sekolah) {
+                    $sekolah->update(['visi' => $visi]);
+                } else {
+                    Sekolah::query()->create([
+                        'nama' => 'Madrasah Ibtidaiyah Assaidiyyah',
+                        'visi' => $visi,
+                    ]);
+                }
+            }
+
+            if (Schema::hasTable('misi_sekolah')) {
+                MisiSekolah::query()->delete();
+
+                foreach ($butirMisiBersih as $index => $isi) {
+                    MisiSekolah::query()->create([
                         'urutan' => $index + 1,
                         'isi' => $isi,
                     ]);
                 }
-            });
-        }
+            }
+        });
 
         $pesan = ($validated['status'] ?? 'terbit') === 'draft'
             ? 'Draft visi & misi berhasil disimpan.'
@@ -757,38 +847,30 @@ class KontenLandingController extends Controller
         $saatIni = $this->ambilKontenBeranda();
         $bannerBerkasId = is_object($saatIni) ? ($saatIni->banner_berkas_id ?? null) : null;
         $akanHapusBanner = $request->boolean('hapus_banner');
-        $wajibAdaBannerBaru = empty($bannerBerkasId) || $akanHapusBanner;
-
-        $aturanBanner = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
-        $aturanBannerDrop = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
-
-        if ($wajibAdaBannerBaru) {
-            $aturanBanner = ['required_without:banner_drop', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
-            $aturanBannerDrop = ['required_without:banner', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
-        }
 
         $validated = $request->validate([
             'badge' => ['required', 'string', 'max:100'],
             'headline' => ['required', 'string', 'max:100'],
             'intro' => ['required', 'string', 'max:220'],
-            'banner' => $aturanBanner,
-            'banner_drop' => $aturanBannerDrop,
+            'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'banner_drop' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'hapus_banner' => ['nullable', 'boolean'],
             'status' => ['required', 'string', 'in:draft,terbit'],
         ], [
             'badge.required' => 'Badge / label informasi atas wajib diisi.',
             'headline.required' => 'Judul utama landing page wajib diisi.',
             'intro.required' => 'Subjudul / teks pengantar singkat wajib diisi.',
-            'banner.required_without' => 'Gambar banner utama wajib diunggah.',
-            'banner_drop.required_without' => 'Gambar banner utama wajib diunggah.',
+            'banner.image' => 'File banner harus berupa gambar.',
+            'banner.mimes' => 'Format banner harus JPG, PNG, atau WebP.',
+            'banner.max' => 'Ukuran gambar banner maksimal 5 MB.',
+            'banner_drop.image' => 'File banner harus berupa gambar.',
+            'banner_drop.mimes' => 'Format banner harus JPG, PNG, atau WebP.',
+            'banner_drop.max' => 'Ukuran gambar banner maksimal 5 MB.',
             'status.required' => 'Status publikasi wajib dipilih.',
         ]);
 
         $fileBanner = $request->file('banner') ?? $request->file('banner_drop');
-
-        if ($akanHapusBanner) {
-            $bannerBerkasId = null;
-        }
+        $bannerLama = $bannerBerkasId ? Berkas::query()->find($bannerBerkasId) : null;
 
         if ($fileBanner) {
             $bannerBerkasId = $this->simpanFotoPublik(
@@ -796,6 +878,10 @@ class KontenLandingController extends Controller
                 'beranda-banner',
                 $request->user()?->getKey()
             );
+            $this->hapusBerkasFoto($bannerLama);
+        } elseif ($akanHapusBanner) {
+            $this->hapusBerkasFoto($bannerLama);
+            $bannerBerkasId = null;
         }
 
         $status = $validated['status'];
@@ -844,7 +930,7 @@ class KontenLandingController extends Controller
     protected function ambilKontenBeranda(): object
     {
         if (Schema::hasTable('konten_beranda')) {
-            $row = KontenBeranda::query()->latest('id')->first();
+            $row = KontenBeranda::query()->with('banner')->latest('id')->first();
             if ($row instanceof KontenBeranda) {
                 return $row;
             }
@@ -862,6 +948,7 @@ class KontenLandingController extends Controller
             'headline' => null,
             'intro' => $sekolah->deskripsi_singkat ?? null,
             'banner_berkas_id' => null,
+            'banner' => null,
             'status' => 'terbit',
         ];
     }
@@ -926,14 +1013,13 @@ class KontenLandingController extends Controller
             Cache::put('humas.kontak_sekolah', $dataSimpan);
         }
 
-        // Sinkronkan juga ke kolom dasar tabel sekolah jika tersedia
         $sekolah = Sekolah::query()->first();
         if ($sekolah) {
             $sekolah->update(array_filter([
                 'alamat' => $dataSimpan['alamat'] ?? $sekolah->alamat,
                 'telepon' => $dataSimpan['telepon'] ?? $sekolah->telepon,
                 'email' => $dataSimpan['email'] ?? $sekolah->email,
-            ], fn($val) => $val !== null));
+            ], fn ($val) => $val !== null));
         }
 
         $pesan = $status === 'draft'
@@ -997,7 +1083,7 @@ class KontenLandingController extends Controller
                     'tautan' => Route::has('humas.beranda.edit')
                         ? route('humas.beranda.edit')
                         : url('/humas/beranda'),
-                    'tautan_pratinjau' => $urlPratinjau . '#beranda',
+                    'tautan_pratinjau' => $urlPratinjau.'#beranda',
                 ]);
             }
         }
@@ -1012,7 +1098,7 @@ class KontenLandingController extends Controller
                 'tautan' => Route::has('humas.profil-sekolah.edit')
                     ? route('humas.profil-sekolah.edit')
                     : url('/humas/profil'),
-                'tautan_pratinjau' => $urlPratinjau . '#profil',
+                'tautan_pratinjau' => $urlPratinjau.'#profil',
             ]);
         }
 
@@ -1027,7 +1113,7 @@ class KontenLandingController extends Controller
                     'tautan' => Route::has('humas.kontak.edit')
                         ? route('humas.kontak.edit')
                         : url('/humas/kontak'),
-                    'tautan_pratinjau' => $urlPratinjau . '#kontak',
+                    'tautan_pratinjau' => $urlPratinjau.'#kontak',
                 ]);
             }
         }
@@ -1040,7 +1126,7 @@ class KontenLandingController extends Controller
                     'status' => $prog->aktif ? 'Published' : 'Draft',
                     'diubah_pada' => $prog->diubah_pada ?? $prog->dibuat_pada,
                     'tautan' => route('humas.program.edit', $prog),
-                    'tautan_pratinjau' => $prog->aktif ? $urlPratinjau . '#program-' . $prog->id : null,
+                    'tautan_pratinjau' => $prog->aktif ? $urlPratinjau.'#program-'.$prog->id : null,
                 ]);
             }
         }
@@ -1053,7 +1139,7 @@ class KontenLandingController extends Controller
                     'status' => $pres->aktif ? 'Published' : 'Draft',
                     'diubah_pada' => $pres->diubah_pada ?? $pres->dibuat_pada,
                     'tautan' => route('humas.prestasi.edit', $pres),
-                    'tautan_pratinjau' => $pres->aktif ? $urlPratinjau . '#prestasi-' . $pres->id : null,
+                    'tautan_pratinjau' => $pres->aktif ? $urlPratinjau.'#prestasi-'.$pres->id : null,
                 ]);
             }
         }
@@ -1066,7 +1152,7 @@ class KontenLandingController extends Controller
                     'status' => $guru->aktif ? 'Published' : 'Draft',
                     'diubah_pada' => $guru->diubah_pada ?? $guru->dibuat_pada,
                     'tautan' => route('humas.guru.edit', $guru),
-                    'tautan_pratinjau' => $guru->aktif ? $urlPratinjau . '#guru-' . $guru->id : null,
+                    'tautan_pratinjau' => $guru->aktif ? $urlPratinjau.'#guru-'.$guru->id : null,
                 ]);
             }
         }
@@ -1099,30 +1185,30 @@ class KontenLandingController extends Controller
 
     public function previewLanding(): View
     {
-        $sekolah = Sekolah::query()->first();
+        $sekolah = Sekolah::query()->with('fotoGedung')->first();
 
         $misiSekolah = collect();
         if (Schema::hasTable('misi_sekolah')) {
-            $misiSekolah = DB::table('misi_sekolah')
+            $misiSekolah = MisiSekolah::query()
                 ->orderBy('urutan')
                 ->orderBy('id')
                 ->get();
         }
 
         $programUnggulan = Schema::hasTable('program_unggulan')
-            ? ProgramUnggulan::query()->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
+            ? ProgramUnggulan::query()->with('foto')->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
             : collect();
 
         $profilGuruPublik = Schema::hasTable('profil_guru_publik')
-            ? ProfilGuruPublik::query()->with('pegawai')->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
+            ? ProfilGuruPublik::query()->with(['pegawai', 'foto'])->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
             : collect();
 
         $prestasiSekolah = Schema::hasTable('prestasi_sekolah')
-            ? PrestasiSekolah::query()->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
+            ? PrestasiSekolah::query()->with('foto')->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
             : collect();
 
         $kontenBeranda = Schema::hasTable('konten_beranda')
-            ? KontenBeranda::query()->latest('id')->first()
+            ? KontenBeranda::query()->with('banner')->latest('id')->first()
             : null;
 
         $kontak = $this->ambilKontakSekolah();

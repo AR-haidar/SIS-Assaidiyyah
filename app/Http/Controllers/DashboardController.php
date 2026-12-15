@@ -19,9 +19,9 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\Tagihan;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -37,9 +37,7 @@ class DashboardController extends Controller
         $totalPegawai = Pegawai::query()->count();
         $totalRombel = Rombel::query()->count();
         $totalPengguna = Pengguna::query()->count();
-        $pengumumanAktifCount = Pengumuman::query()
-            ->where('status', StatusPengumuman::Terbit->value)
-            ->count();
+        $pengumumanAktifCount = $this->queryPengumumanTayang()->count();
 
         $kataKunci = trim((string) $request->query('search', ''));
         $modul = trim((string) $request->query('modul', ''));
@@ -48,10 +46,11 @@ class DashboardController extends Controller
         $queryLog = LogAktivitas::query()
             ->when($modul !== '', fn ($q) => $q->where('modul', $modul))
             ->when($kataKunci !== '', function ($q) use ($kataKunci): void {
-                $q->where(function ($sub) use ($kataKunci): void {
-                    $sub->where('ringkasan', 'like', '%'.$kataKunci.'%')
-                        ->orWhere('aksi', 'like', '%'.$kataKunci.'%')
-                        ->orWhere('modul', 'like', '%'.$kataKunci.'%');
+                $pola = '%'.mb_strtolower($kataKunci).'%';
+                $q->where(function ($sub) use ($pola): void {
+                    $sub->whereRaw("LOWER(COALESCE(ringkasan, '')) LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(COALESCE(aksi, '')) LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(COALESCE(modul, '')) LIKE ?", [$pola]);
                 });
             });
 
@@ -72,11 +71,8 @@ class DashboardController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        $pengumumanAktif = Pengumuman::query()
-            ->where('status', StatusPengumuman::Terbit->value)
-            ->orderByDesc('disematkan')
-            ->orderByDesc('tanggal_terbit')
-            ->orderByDesc('id')
+        $pengumumanAktif = $this->queryPengumumanTayang()
+            ->with('kategori')
             ->limit(5)
             ->get();
 
@@ -92,6 +88,14 @@ class DashboardController extends Controller
             ],
             'aktivitasTerbaru' => $aktivitasTerbaru,
             'pengumumanAktif' => $pengumumanAktif,
+            'daftarModul' => [
+                'siswa' => 'Kesiswaan',
+                'pegawai' => 'Kepegawaian (GTK)',
+                'wali_kelas' => 'Wali Kelas & Rombel',
+                'akun_staf' => 'Akun Staf',
+                'pengumuman' => 'Pengumuman',
+                'sekolah' => 'Data Sekolah',
+            ],
         ]);
     }
 
@@ -192,9 +196,8 @@ class DashboardController extends Controller
             : 0;
 
         $daftarPengumuman = class_exists(Pengumuman::class)
-            ? Pengumuman::query()
-                ->when(method_exists(Pengumuman::class, 'scopeTerbit'), fn ($q) => $q->terbit())
-                ->latest('tanggal_terbit')
+            ? $this->queryPengumumanTayang()
+                ->with('kategori')
                 ->limit(5)
                 ->get()
             : collect();
@@ -476,7 +479,7 @@ class DashboardController extends Controller
             'kode_pembayaran' => $kodePembayaran,
         ];
 
-        // 3. Pengumuman madrasah (status 'terbit' & khusus sasaran siswa)
+        // 3. Pengumuman madrasah (status 'terbit', dalam masa tayang & khusus sasaran siswa)
         $daftarPengumuman = collect();
         $statistikPengumuman = [
             'total' => 0,
@@ -497,11 +500,7 @@ class DashboardController extends Controller
             $tabelPengumuman = $pengumumanModel->getTable();
 
             if (Schema::hasTable($tabelPengumuman)) {
-                $pengumumanQuery = Pengumuman::query();
-
-                if (Schema::hasColumn($tabelPengumuman, 'status')) {
-                    $pengumumanQuery->where('status', 'terbit');
-                }
+                $pengumumanQuery = $this->queryPengumumanTayang();
 
                 if (Schema::hasTable('pengumuman_sasaran')) {
                     $rombelId = $rombelAktif?->getKey();
@@ -537,12 +536,6 @@ class DashboardController extends Controller
                                 }
                             });
                     });
-                }
-
-                if (Schema::hasColumn($tabelPengumuman, 'tanggal_terbit')) {
-                    $pengumumanQuery->orderByDesc('tanggal_terbit');
-                } else {
-                    $pengumumanQuery->latest('id');
                 }
 
                 $daftarPengumuman = $pengumumanQuery->limit(10)->get();
@@ -702,10 +695,7 @@ class DashboardController extends Controller
         })->values();
 
         // 5. Pengumuman terbit
-        $daftarPengumuman = Pengumuman::query()
-            ->where('status', StatusPengumuman::Terbit->value)
-            ->latest('tanggal_terbit')
-            ->latest('id')
+        $daftarPengumuman = $this->queryPengumumanTayang()
             ->limit(5)
             ->get();
 
@@ -736,6 +726,35 @@ class DashboardController extends Controller
             'rekapPerTingkat' => $rekapPerTingkat,
             'daftarPengumuman' => $daftarPengumuman,
         ]);
+    }
+
+    /**
+     * Query dasar pengumuman berstatus terbit yang sedang dalam rentang waktu tayang.
+     *
+     * @return Builder<Pengumuman>
+     */
+    private function queryPengumumanTayang(): Builder
+    {
+        $query = Pengumuman::query()
+            ->where('status', StatusPengumuman::Terbit->value)
+            ->where(function ($q): void {
+                $q->whereNull('tanggal_terbit')
+                    ->orWhere('tanggal_terbit', '<=', now());
+            })
+            ->where(function ($q): void {
+                $q->whereNull('tayang_selesai')
+                    ->orWhere('tayang_selesai', '>=', now()->startOfDay());
+            })
+            ->orderByDesc('disematkan');
+
+        $driver = DB::connection()->getDriverName();
+        if ($driver === 'pgsql') {
+            $query->orderByRaw('tanggal_terbit DESC NULLS LAST');
+        } else {
+            $query->orderByRaw('tanggal_terbit IS NULL ASC')->orderByDesc('tanggal_terbit');
+        }
+
+        return $query->orderByDesc('id');
     }
 
     private function nilaiEnum(mixed $value): string

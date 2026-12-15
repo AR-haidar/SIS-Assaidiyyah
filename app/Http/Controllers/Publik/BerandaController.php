@@ -53,6 +53,7 @@ class BerandaController extends Controller
 
         $kontenBeranda = Schema::hasTable('konten_beranda')
             ? KontenBeranda::query()
+                ->with('banner')
                 ->where('status', 'terbit')
                 ->latest('id')
                 ->first()
@@ -61,7 +62,7 @@ class BerandaController extends Controller
         return view('home', [
             'portal' => route(PortalPublik::rute($request)),
             'sekolah' => Schema::hasTable('sekolah') ? Sekolah::with('fotoGedung')->first() : null,
-            'misiSekolah' => Schema::hasTable('misi_sekolah') ? MisiSekolah::query()->orderBy('urutan')->get() : collect(),
+            'misiSekolah' => Schema::hasTable('misi_sekolah') ? MisiSekolah::query()->orderBy('urutan')->orderBy('id')->get() : collect(),
             'programUnggulan' => $programUnggulan,
             'profilGuruPublik' => $profilGuruPublik,
             'prestasiSekolah' => $prestasiSekolah,
@@ -104,6 +105,7 @@ class BerandaController extends Controller
     {
         $berkas = match ($jenis) {
             'gedung' => Sekolah::query()->findOrFail($id)->fotoGedung,
+            'beranda', 'banner' => KontenBeranda::query()->findOrFail($id)->banner,
             'program' => ProgramUnggulan::query()->where('aktif', true)->findOrFail($id)->foto,
             'guru' => ProfilGuruPublik::query()->where('aktif', true)->findOrFail($id)->foto,
             'prestasi' => PrestasiSekolah::query()->where('aktif', true)->findOrFail($id)->foto,
@@ -112,7 +114,8 @@ class BerandaController extends Controller
 
         abort_unless($berkas instanceof Berkas && in_array($berkas->mime, ['image/jpeg', 'image/png', 'image/webp'], true), 404);
 
-        $disk = Storage::disk('local');
+        $diskName = $berkas->diskPenyimpanan();
+        $disk = Storage::disk($diskName);
         abort_unless($disk->exists($berkas->path), 404);
 
         return new StreamedResponse(function () use ($disk, $berkas): void {
