@@ -36,10 +36,16 @@
             <span>Tahun Ajaran</span><span class="semester-badge">{{ $tahunAjaranAktif ?? '2026/2027' }}</span>
         </div>
         <div class="topbar-divider"></div>
-        @php($pengguna = auth()->user())
+        @php
+            $pengguna = auth()->user();
+            $pegawaiAktif = $pegawai ?? $pengguna?->pegawai;
+            $identitasPegawai = filled($pegawaiAktif?->nip)
+                ? 'NIP ' . $pegawaiAktif->nip
+                : (filled($pegawaiAktif?->nuptk) ? 'NUPTK ' . $pegawaiAktif->nuptk : '');
+        @endphp
         <div class="topbar-user-info">
             <span class="topbar-user-role">{{ $pengguna?->nama_tampil ?? 'Operator' }}</span>
-            <span class="topbar-user-nip">Operator{{ filled($pengguna?->pegawai?->nip) ? ' · NIP ' . $pengguna->pegawai->nip : '' }}</span>
+            <span class="topbar-user-nip">Operator{{ $identitasPegawai !== '' ? ' · ' . $identitasPegawai : '' }}</span>
         </div>
         <div class="topbar-avatar-box" title="Profil Operator">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"

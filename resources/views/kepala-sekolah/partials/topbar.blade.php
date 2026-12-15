@@ -16,13 +16,16 @@
             <span>Tahun Ajaran</span><span class="semester-badge">{{ $tahunAjaranAktif ?? '2026/2027' }}</span>
         </div>
         <div class="topbar-divider"></div>
-        @php($pengguna = auth()->user())
+        @php
+            $pengguna = auth()->user();
+            $pegawaiAktif = $pegawai ?? $pengguna?->pegawai;
+            $identitasPegawai = filled($pegawaiAktif?->nip)
+                ? 'NIP ' . $pegawaiAktif->nip
+                : (filled($pegawaiAktif?->nuptk) ? 'NUPTK ' . $pegawaiAktif->nuptk : '');
+        @endphp
         <div class="topbar-user-info">
-            <strong>{{ $pengguna?->nama_tampil }}</strong>
-            <span>Kepala Sekolah</span>
-            @if (filled($nip = $pengguna?->pegawai?->nip))
-                <small class="ks-user-nip">NIP {{ $nip }}</small>
-            @endif
+            <strong>{{ $pengguna?->nama_tampil ?? 'Kepala Sekolah' }}</strong>
+            <span>Kepala Sekolah{{ $identitasPegawai !== '' ? ' · ' . $identitasPegawai : '' }}</span>
         </div>
         <div class="topbar-avatar-box" title="Profil Kepala Sekolah">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>

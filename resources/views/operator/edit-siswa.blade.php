@@ -379,6 +379,48 @@
             font-size: 14px;
             color: #64748b;
         }
+
+        .operator-student-create .operator-alert-box {
+            margin: 0 0 16px;
+            padding: 13px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        .operator-student-create .operator-alert-box.status {
+            border: 1px solid #a7f3d0;
+            background: #ecfdf5;
+            color: #065f46;
+            font-weight: 600;
+        }
+
+        .operator-student-create .operator-alert-box.error {
+            border: 1px solid #fecaca;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        .operator-student-create .operator-alert-box ul {
+            margin: 6px 0 0 18px;
+            padding: 0;
+        }
+
+        .operator-student-create .field-error-msg {
+            display: block;
+            margin-top: 4px;
+            color: #b91c1c;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .operator-student-create input.is-invalid,
+        .operator-student-create select.is-invalid,
+        .operator-student-create textarea.is-invalid {
+            border-color: #dc2626 !important;
+            background: #fff5f5 !important;
+        }
     </style>
 
     <section class="operator-student-create">
@@ -398,11 +440,11 @@
         </p>
 
         @if (session('status'))
-            <div role="status">{{ session('status') }}</div>
+            <div class="operator-alert-box status" role="status">{{ session('status') }}</div>
         @endif
 
         @if ($errors->any())
-            <div role="alert">
+            <div class="operator-alert-box error" role="alert">
                 <strong>Periksa kembali isian formulir:</strong>
                 <ul>
                     @foreach ($errors->all() as $error)
@@ -411,6 +453,8 @@
                 </ul>
             </div>
         @endif
+
+        <div id="client-validation-alert" class="operator-alert-box error" role="alert" style="display: none;"></div>
 
         <div class="operator-manage-grid">
             {{-- Panel Penempatan Rombel --}}
@@ -495,8 +539,8 @@
             </section>
         </div>
 
-        <form method="POST" action="{{ route('operator.siswa.update', $siswa) }}" enctype="multipart/form-data"
-            class="operator-student-create-form">
+        <form id="form-edit-siswa" method="POST" action="{{ route('operator.siswa.update', $siswa) }}" enctype="multipart/form-data"
+            class="operator-student-create-form" novalidate>
             @csrf
             @method('PUT')
 
@@ -513,34 +557,49 @@
                     <label>
                         <span>NIS Lokal (Opsional)</span>
                         <input type="text" name="nis" value="{{ old('nis', $siswa->nis) }}" maxlength="20"
-                            placeholder="Contoh: 2526001">
+                            class="@error('nis') is-invalid @enderror" placeholder="Contoh: 2526001">
+                        @error('nis')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
                         <span>NISN (10 digit) <b>*</b></span>
                         <input type="text" name="nisn" value="{{ old('nisn', $siswa->nisn) }}" maxlength="10"
-                            inputmode="numeric" placeholder="10 digit nomor NISN">
+                            inputmode="numeric" data-required-verify="NISN (10 digit)" data-digit-length="10"
+                            class="@error('nisn') is-invalid @enderror" placeholder="10 digit nomor NISN">
+                        @error('nisn')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
-                        <span>Tahun Masuk / Angkatan</span>
+                        <span>Tahun Masuk / Angkatan <b>*</b></span>
                         <input type="number" name="tahun_masuk"
                             value="{{ old('tahun_masuk', $siswa->tahun_masuk ?? now()->year) }}" min="1900"
-                            max="{{ (int) now()->format('Y') + 1 }}">
+                            max="{{ (int) now()->format('Y') + 1 }}" data-required-verify="Tahun Masuk / Angkatan"
+                            class="@error('tahun_masuk') is-invalid @enderror">
+                        @error('tahun_masuk')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <div>
                         <label for="status_masuk_input">
-                            <span>Status Masuk</span>
+                            <span>Status Masuk <b>*</b></span>
                         </label>
                         <input type="text" id="status_masuk_input" name="status_masuk_input" list="daftar-status-masuk"
                             value="{{ $statusMasukAwal }}" maxlength="100" autocomplete="off"
+                            data-required-verify="Status Masuk" class="@error('status_masuk_input') is-invalid @enderror"
                             placeholder="Ketik atau pilih status masuk (misal: Siswa Baru, Pindahan)">
                         <datalist id="daftar-status-masuk">
                             @foreach ($opsiStatusMasuk as $item)
                                 <option value="{{ $item->label }}"></option>
                             @endforeach
                         </datalist>
+                        @error('status_masuk_input')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <div>
@@ -549,19 +608,26 @@
                         </label>
                         <input type="text" id="rombel_input" name="rombel_input" list="daftar-rombel"
                             value="{{ $rombelAktifAwal }}" maxlength="50" autocomplete="off"
+                            class="@error('rombel_input') is-invalid @enderror"
                             placeholder="Ketik atau pilih rombel (misal: 1A, 4B)">
                         <datalist id="daftar-rombel">
                             @foreach ($daftarRombel as $rombel)
                                 <option value="{{ $rombel->nama }}"></option>
                             @endforeach
                         </datalist>
+                        @error('rombel_input')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <label>
                         <span>Nomor KIP / PIP (Opsional)</span>
                         <input type="text" name="nomor_kip_pip"
                             value="{{ old('nomor_kip_pip', $siswa->nomor_kip_pip) }}" maxlength="50"
-                            placeholder="Nomor KIP/PIP jika ada">
+                            class="@error('nomor_kip_pip') is-invalid @enderror" placeholder="Nomor KIP/PIP jika ada">
+                        @error('nomor_kip_pip')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
                 </div>
             </section>
@@ -579,27 +645,45 @@
                     <label>
                         <span>Nama Lengkap Sesuai Akta <b>*</b></span>
                         <input type="text" name="nama_lengkap"
-                            value="{{ old('nama_lengkap', $siswa->nama_lengkap) }}" required
+                            value="{{ old('nama_lengkap', $siswa->nama_lengkap) }}"
+                            data-required-draft="Nama Lengkap Siswa" data-required-verify="Nama Lengkap Siswa"
+                            class="@error('nama_lengkap') is-invalid @enderror"
                             placeholder="Masukkan nama lengkap siswa...">
+                        @error('nama_lengkap')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
                         <span>NIK Siswa (16 digit) <b>*</b></span>
                         <input type="text" name="nik" value="{{ old('nik', $siswa->nik) }}" maxlength="16"
-                            inputmode="numeric" placeholder="16 digit NIK sesuai KK">
+                            inputmode="numeric" data-required-verify="NIK Siswa (16 digit)" data-digit-length="16"
+                            class="@error('nik') is-invalid @enderror" placeholder="16 digit NIK sesuai KK">
+                        @error('nik')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
                         <span>Tempat Lahir <b>*</b></span>
                         <input type="text" name="tempat_lahir"
-                            value="{{ old('tempat_lahir', $siswa->tempat_lahir) }}" placeholder="Kota / Kabupaten">
+                            value="{{ old('tempat_lahir', $siswa->tempat_lahir) }}"
+                            data-required-verify="Tempat Lahir" class="@error('tempat_lahir') is-invalid @enderror"
+                            placeholder="Kota / Kabupaten">
+                        @error('tempat_lahir')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
                         <span>Tanggal Lahir <b>*</b></span>
                         <input type="date" name="tanggal_lahir"
                             value="{{ old('tanggal_lahir', optional($siswa->tanggal_lahir)->format('Y-m-d') ?? $siswa->tanggal_lahir) }}"
-                            max="{{ now()->toDateString() }}">
+                            max="{{ now()->toDateString() }}" data-required-verify="Tanggal Lahir"
+                            class="@error('tanggal_lahir') is-invalid @enderror">
+                        @error('tanggal_lahir')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
@@ -612,7 +696,8 @@
                                     : (string) ($siswa->jenis_kelamin ?? ''),
                             );
                         @endphp
-                        <select name="jenis_kelamin">
+                        <select name="jenis_kelamin" data-required-verify="Jenis Kelamin"
+                            class="@error('jenis_kelamin') is-invalid @enderror">
                             <option value="">Pilih Jenis Kelamin</option>
                             @foreach ($opsiJenisKelamin as $kodeJk => $labelJk)
                                 <option value="{{ $kodeJk }}" @selected($jkTerpilih === $kodeJk)>
@@ -620,24 +705,39 @@
                                 </option>
                             @endforeach
                         </select>
+                        @error('jenis_kelamin')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
                         <span>Kebutuhan Khusus (Opsional)</span>
                         <input type="text" name="kebutuhan_khusus"
                             value="{{ old('kebutuhan_khusus', $siswa->kebutuhan_khusus) }}"
+                            class="@error('kebutuhan_khusus') is-invalid @enderror"
                             placeholder="Kosongkan jika tidak ada">
+                        @error('kebutuhan_khusus')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
                         <span>Disabilitas (Opsional)</span>
                         <input type="text" name="disabilitas" value="{{ old('disabilitas', $siswa->disabilitas) }}"
-                            placeholder="Kosongkan jika tidak ada">
+                            class="@error('disabilitas') is-invalid @enderror" placeholder="Kosongkan jika tidak ada">
+                        @error('disabilitas')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label class="wide">
-                        <span>Alamat Tempat Tinggal Lengkap</span>
-                        <textarea name="alamat" rows="2" placeholder="Nama jalan, RT/RW, Dusun, Desa/Kelurahan, Kecamatan">{{ old('alamat', $siswa->alamat) }}</textarea>
+                        <span>Alamat Tempat Tinggal Lengkap <b>*</b></span>
+                        <textarea name="alamat" rows="2" data-required-verify="Alamat Tempat Tinggal Lengkap"
+                            class="@error('alamat') is-invalid @enderror"
+                            placeholder="Nama jalan, RT/RW, Dusun, Desa/Kelurahan, Kecamatan">{{ old('alamat', $siswa->alamat) }}</textarea>
+                        @error('alamat')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
                 </div>
             </section>
@@ -653,55 +753,82 @@
 
                 <div class="operator-student-fields operator-student-parents">
                     <label>
-                        <span>Nama Lengkap Ayah Kandung</span>
+                        <span>Nama Lengkap Ayah Kandung <b>*</b></span>
                         <input type="text" name="nama_ayah" value="{{ old('nama_ayah', $siswa->nama_ayah) }}"
-                            placeholder="Nama ayah...">
+                            data-required-verify="Nama Lengkap Ayah Kandung"
+                            class="@error('nama_ayah') is-invalid @enderror" placeholder="Nama ayah...">
+                        @error('nama_ayah')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
                         <span>NIK Ayah (16 digit, Opsional)</span>
                         <input type="text" name="nik_ayah" value="{{ old('nik_ayah', $siswa->nik_ayah) }}"
-                            maxlength="16" inputmode="numeric" placeholder="16 digit NIK ayah">
+                            maxlength="16" inputmode="numeric" data-digit-length="16"
+                            class="@error('nik_ayah') is-invalid @enderror" placeholder="16 digit NIK ayah">
+                        @error('nik_ayah')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <div>
                         <label for="pekerjaan_ayah_input">
-                            <span>Pekerjaan Ayah</span>
+                            <span>Pekerjaan Ayah (Opsional)</span>
                         </label>
                         <input type="text" id="pekerjaan_ayah_input" name="pekerjaan_ayah_input"
                             list="daftar-pekerjaan-ayah" value="{{ $pekerjaanAyahAwal }}" maxlength="100"
-                            autocomplete="off"
+                            autocomplete="off" class="@error('pekerjaan_ayah_input') is-invalid @enderror"
                             placeholder="Ketik atau pilih pekerjaan ayah (misal: Petani, Pedagang, Guru)">
                         <datalist id="daftar-pekerjaan-ayah">
                             @foreach ($opsiPekerjaan as $pekerjaan)
                                 <option value="{{ $pekerjaan->label }}"></option>
                             @endforeach
                         </datalist>
+                        @error('pekerjaan_ayah_input')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </div>
 
                     <label>
                         <span>Nama Lengkap Ibu Kandung <b>*</b></span>
                         <input type="text" name="nama_ibu" value="{{ old('nama_ibu', $siswa->nama_ibu) }}"
-                            placeholder="Nama ibu...">
+                            data-required-verify="Nama Lengkap Ibu Kandung"
+                            class="@error('nama_ibu') is-invalid @enderror" placeholder="Nama ibu...">
+                        @error('nama_ibu')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
                         <span>NIK Ibu (16 digit, Opsional)</span>
                         <input type="text" name="nik_ibu" value="{{ old('nik_ibu', $siswa->nik_ibu) }}"
-                            maxlength="16" inputmode="numeric" placeholder="16 digit NIK ibu">
+                            maxlength="16" inputmode="numeric" data-digit-length="16"
+                            class="@error('nik_ibu') is-invalid @enderror" placeholder="16 digit NIK ibu">
+                        @error('nik_ibu')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
                         <span>Nama Wali (Opsional)</span>
                         <input type="text" name="nama_wali" value="{{ old('nama_wali', $siswa->nama_wali) }}"
-                            placeholder="Nama wali jika ada">
+                            class="@error('nama_wali') is-invalid @enderror" placeholder="Nama wali jika ada">
+                        @error('nama_wali')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
 
                     <label>
-                        <span>Nomor WhatsApp / HP Orang Tua</span>
+                        <span>Nomor WhatsApp / HP Orang Tua <b>*</b></span>
                         <input type="tel" name="no_whatsapp_orang_tua"
                             value="{{ old('no_whatsapp_orang_tua', $siswa->no_whatsapp_orang_tua) }}"
+                            data-required-verify="Nomor WhatsApp / HP Orang Tua"
+                            class="@error('no_whatsapp_orang_tua') is-invalid @enderror"
                             placeholder="Contoh: 081234567890">
+                        @error('no_whatsapp_orang_tua')
+                            <span class="field-error-msg">{{ $message }}</span>
+                        @enderror
                     </label>
                 </div>
             </section>
@@ -777,4 +904,100 @@
             </div>
         </section>
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('form-edit-siswa');
+            const alertBox = document.getElementById('client-validation-alert');
+            if (!form || !alertBox) return;
+
+            function bersihkanErrorKlien() {
+                alertBox.style.display = 'none';
+                alertBox.innerHTML = '';
+                form.querySelectorAll('.js-client-error').forEach((el) => el.remove());
+                form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
+            }
+
+            function tandaiFieldError(field, pesan) {
+                field.classList.add('is-invalid');
+                const parent = field.closest('label, div');
+                if (parent && !parent.querySelector('.js-client-error')) {
+                    const span = document.createElement('span');
+                    span.className = 'field-error-msg js-client-error';
+                    span.textContent = pesan;
+                    parent.appendChild(span);
+                }
+            }
+
+            form.addEventListener('submit', function(e) {
+                bersihkanErrorKlien();
+
+                const submitter = e.submitter;
+                const modeStatus = submitter && submitter.name === 'status_data' ?
+                    submitter.value :
+                    'terverifikasi';
+                const isVerifikasi = modeStatus === 'terverifikasi';
+
+                const daftarError = [];
+                let fieldPertamaError = null;
+
+                form.querySelectorAll('[data-digit-length]').forEach(function(field) {
+                    const nilai = field.value.trim();
+                    const wajibDigit = parseInt(field.getAttribute('data-digit-length') || '0', 10);
+                    if (nilai !== '' && !new RegExp('^\\d{' + wajibDigit + '}$').test(nilai)) {
+                        const label = field.getAttribute('data-required-verify') || field.name;
+                        const pesan = label + ' harus terdiri dari tepat ' + wajibDigit + ' digit angka.';
+                        tandaiFieldError(field, pesan);
+                        daftarError.push(pesan);
+                        if (!fieldPertamaError) fieldPertamaError = field;
+                    }
+                });
+
+                const selectorWajib = isVerifikasi ? '[data-required-verify]' : '[data-required-draft]';
+                form.querySelectorAll(selectorWajib).forEach(function(field) {
+                    const nilai = field.value.trim();
+                    if (nilai === '') {
+                        const label = isVerifikasi ?
+                            field.getAttribute('data-required-verify') :
+                            field.getAttribute('data-required-draft');
+                        const pesan = isVerifikasi ?
+                            label + ' wajib diisi untuk verifikasi (atau simpan sebagai Draf).' :
+                            label + ' wajib diisi meskipun disimpan sebagai Draf.';
+                        tandaiFieldError(field, pesan);
+                        daftarError.push(pesan);
+                        if (!fieldPertamaError) fieldPertamaError = field;
+                    }
+                });
+
+                if (daftarError.length > 0) {
+                    e.preventDefault();
+
+                    const judul = isVerifikasi ?
+                        'Data belum lengkap untuk diverifikasi. Lengkapi seluruh kolom wajib (*) di bawah ini, atau klik "Simpan Perubahan (Draf)":' :
+                        'Formulir belum dapat disimpan sebagai Draf karena masih kosong:';
+
+                    const ul = document.createElement('ul');
+                    daftarError.forEach(function(msg) {
+                        const li = document.createElement('li');
+                        li.textContent = msg;
+                        ul.appendChild(li);
+                    });
+
+                    const strong = document.createElement('strong');
+                    strong.textContent = judul;
+
+                    alertBox.appendChild(strong);
+                    alertBox.appendChild(ul);
+                    alertBox.style.display = 'block';
+
+                    if (fieldPertamaError) {
+                        fieldPertamaError.focus({ preventScroll: true });
+                        fieldPertamaError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } else {
+                        alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            });
+        });
+    </script>
 @endsection

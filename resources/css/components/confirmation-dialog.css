@@ -149,7 +149,7 @@ body .confirmation-dialog .confirmation-dialog__actions button[value="confirm"]:
 }
 
 /* Gaya dialog konfirmasi identik dengan revamp/juan khusus Guru, Kepala Sekolah, & Operator */
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog {
     --dialog-button: var(--dialog-accent);
     width: min(440px, calc(100% - 32px));
     padding: 24px;
@@ -160,11 +160,11 @@ body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog {
     box-shadow: 0 18px 50px rgba(15, 30, 55, .22);
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog .confirmation-dialog__icon {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog .confirmation-dialog__icon {
     display: none;
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog h2 {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog h2 {
     margin: 0;
     color: #173b66 !important;
     font-size: 19px;
@@ -172,21 +172,21 @@ body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog h
     line-height: 1.35;
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog p {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog p {
     margin: 8px 0 0;
     color: #536b89;
     font-size: 14px;
     line-height: 1.55;
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog .confirmation-dialog__actions {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog .confirmation-dialog__actions {
     gap: 8px;
     margin-top: 20px;
     padding-top: 0;
     border-top: 0;
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog .confirmation-dialog__actions button {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog .confirmation-dialog__actions button {
     min-height: 38px;
     padding: 7px 14px;
     border-radius: 8px;
@@ -194,37 +194,37 @@ body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog .
     font-weight: 600;
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog .confirmation-dialog__actions button[value="cancel"] {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog .confirmation-dialog__actions button[value="cancel"] {
     background: #fff !important;
     border-color: #cbd8e7 !important;
     color: #405875 !important;
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog .confirmation-dialog__actions button[value="cancel"]:hover {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog .confirmation-dialog__actions button[value="cancel"]:hover {
     background: #edf4fc !important;
     border-color: #9eb8d5 !important;
     color: #206bc7 !important;
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog--danger .confirmation-dialog__actions button[value="confirm"] {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog--danger .confirmation-dialog__actions button[value="confirm"] {
     background: #dc2626 !important;
     border-color: #dc2626 !important;
     color: #fff !important;
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog--danger .confirmation-dialog__actions button[value="confirm"]:hover {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog--danger .confirmation-dialog__actions button[value="confirm"]:hover {
     background: #b91c1c !important;
     border-color: #b91c1c !important;
     color: #fff !important;
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog:not(.confirmation-dialog--danger) .confirmation-dialog__actions button[value="confirm"] {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog:not(.confirmation-dialog--danger) .confirmation-dialog__actions button[value="confirm"] {
     background: #206bc7 !important;
     border-color: #206bc7 !important;
     color: #fff !important;
 }
 
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .confirmation-dialog:not(.confirmation-dialog--danger) .confirmation-dialog__actions button[value="confirm"]:hover {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .confirmation-dialog:not(.confirmation-dialog--danger) .confirmation-dialog__actions button[value="confirm"]:hover {
     background: #1956a3 !important;
     border-color: #1956a3 !important;
     color: #fff !important;

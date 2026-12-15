@@ -118,9 +118,68 @@ class PresensiSiswaController extends Controller
             ];
         });
 
+        $semuaLog = $daftarSiswa->flatMap(fn (Siswa $siswa) => $siswa->presensi);
+
+        $mingguBuckets = [
+            1 => ['label' => 'Minggu 1', 'rentang' => 'Tgl 1–7', 'hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0],
+            2 => ['label' => 'Minggu 2', 'rentang' => 'Tgl 8–14', 'hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0],
+            3 => ['label' => 'Minggu 3', 'rentang' => 'Tgl 15–21', 'hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0],
+            4 => ['label' => 'Minggu 4', 'rentang' => 'Tgl 22–31', 'hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0],
+        ];
+
+        $totalKomposisi = ['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpa' => 0];
+
+        foreach ($semuaLog as $log) {
+            $statusKode = strtolower((string) ($log->status?->value ?? $log->status ?? ''));
+            if (! array_key_exists($statusKode, $totalKomposisi)) {
+                continue;
+            }
+
+            $totalKomposisi[$statusKode]++;
+
+            $hari = 1;
+            if (! empty($log->tanggal)) {
+                try {
+                    $hari = (int) Carbon::parse((string) $log->tanggal)->day;
+                } catch (\Throwable) {
+                    $hari = 1;
+                }
+            }
+
+            $indexMinggu = $hari <= 7 ? 1 : ($hari <= 14 ? 2 : ($hari <= 21 ? 3 : 4));
+            $mingguBuckets[$indexMinggu][$statusKode]++;
+        }
+
+        $distribusiMingguan = collect($mingguBuckets)->map(function (array $bucket): array {
+            $total = $bucket['hadir'] + $bucket['izin'] + $bucket['sakit'] + $bucket['alpa'];
+
+            return array_merge($bucket, [
+                'total' => $total,
+                'hadir_persen' => $total > 0 ? round(($bucket['hadir'] / $total) * 100, 1) : 0.0,
+                'izin_persen' => $total > 0 ? round(($bucket['izin'] / $total) * 100, 1) : 0.0,
+                'sakit_persen' => $total > 0 ? round(($bucket['sakit'] / $total) * 100, 1) : 0.0,
+                'alpa_persen' => $total > 0 ? round(($bucket['alpa'] / $total) * 100, 1) : 0.0,
+            ]);
+        })->values();
+
+        $grandTotal = array_sum($totalKomposisi);
+        $komposisiStatus = [
+            'total' => $grandTotal,
+            'hadir' => $totalKomposisi['hadir'],
+            'izin' => $totalKomposisi['izin'],
+            'sakit' => $totalKomposisi['sakit'],
+            'alpa' => $totalKomposisi['alpa'],
+            'hadir_persen' => $grandTotal > 0 ? round(($totalKomposisi['hadir'] / $grandTotal) * 100, 1) : 0.0,
+            'izin_persen' => $grandTotal > 0 ? round(($totalKomposisi['izin'] / $grandTotal) * 100, 1) : 0.0,
+            'sakit_persen' => $grandTotal > 0 ? round(($totalKomposisi['sakit'] / $grandTotal) * 100, 1) : 0.0,
+            'alpa_persen' => $grandTotal > 0 ? round(($totalKomposisi['alpa'] / $grandTotal) * 100, 1) : 0.0,
+        ];
+
         return view('wali-kelas.presensi-absensi', [
             'rombelTerpilih' => $rombel,
             'rekapSiswa' => $rekapSiswa,
+            'distribusiMingguan' => $distribusiMingguan,
+            'komposisiStatus' => $komposisiStatus,
             'bulan' => $bulan,
             'tahun' => $tahun,
         ]);

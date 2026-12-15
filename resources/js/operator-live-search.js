@@ -7,13 +7,21 @@ function initLiveSearchForms() {
         const targetSelector = form.getAttribute('data-live-target');
         if (!targetSelector) continue;
 
+        const targetSelectors = targetSelector
+            .split(',')
+            .map((item) => item.trim())
+            .filter(Boolean);
+        if (targetSelectors.length === 0) continue;
+
         let debounceTimer = null;
         let activeController = null;
         let requestVersion = 0;
 
         const executeSearch = async () => {
-            const target = document.querySelector(targetSelector);
-            if (!target) return;
+            const targets = targetSelectors
+                .map((sel) => [sel, document.querySelector(sel)])
+                .filter(([, el]) => Boolean(el));
+            if (targets.length === 0) return;
 
             const rawAction = form.getAttribute('action') || window.location.pathname;
             let pathname = window.location.pathname;
@@ -39,8 +47,10 @@ function initLiveSearchForms() {
             }
             activeController = new AbortController();
 
-            target.style.opacity = '0.6';
-            target.style.transition = 'opacity 120ms ease';
+            for (const [, el] of targets) {
+                el.style.opacity = '0.6';
+                el.style.transition = 'opacity 120ms ease';
+            }
 
             try {
                 const response = await fetch(url.toString(), {
@@ -53,10 +63,14 @@ function initLiveSearchForms() {
 
                 const html = await response.text();
                 const parsed = new DOMParser().parseFromString(html, 'text/html');
-                const freshTarget = parsed.querySelector(targetSelector);
 
-                if (freshTarget && version === requestVersion) {
-                    target.innerHTML = freshTarget.innerHTML;
+                if (version === requestVersion) {
+                    for (const [sel, el] of targets) {
+                        const freshTarget = parsed.querySelector(sel);
+                        if (freshTarget) {
+                            el.innerHTML = freshTarget.innerHTML;
+                        }
+                    }
                     window.history.replaceState({}, '', url.toString());
                     syncAllBulkToolbars();
                 }
@@ -64,7 +78,9 @@ function initLiveSearchForms() {
                 if (err && err.name === 'AbortError') return;
             } finally {
                 if (version === requestVersion) {
-                    target.style.opacity = '1';
+                    for (const [, el] of targets) {
+                        el.style.opacity = '1';
+                    }
                 }
             }
         };
@@ -75,7 +91,7 @@ function initLiveSearchForms() {
             executeSearch();
         });
 
-        for (const input of form.querySelectorAll('input[type="search"], input[type="text"]')) {
+        for (const input of form.querySelectorAll('input[type="search"], input[type="text"], input[type="number"]')) {
             input.addEventListener('input', () => {
                 clearTimeout(debounceTimer);
                 debounceTimer = setTimeout(executeSearch, 220);
@@ -257,6 +273,16 @@ document.addEventListener('click', (event) => {
         return;
     }
 
+    // Klik area sel checkbox (.op-check-col) untuk memperluas area klik
+    const checkCell = target.closest('.op-check-col');
+    if (checkCell && !target.matches('input[type="checkbox"]')) {
+        const cb = checkCell.querySelector('input[type="checkbox"]');
+        if (cb instanceof HTMLInputElement && !cb.disabled) {
+            cb.click();
+        }
+        return;
+    }
+
     // Tombol Batal Pilih pada bulk toolbar
     const clearBtn = target.closest('[data-bulk-clear]');
     if (clearBtn) {
@@ -317,7 +343,12 @@ function syncBulkToolbar(group) {
     const selectAll = document.querySelector(`[data-bulk-select-all="${group}"]`);
     const toolbar = document.querySelector(`[data-bulk-toolbar="${group}"]`);
     const countEl = toolbar ? toolbar.querySelector('[data-bulk-count]') : null;
-    const checkedCount = items.filter((cb) => cb.checked).length;
+    let checkedCount = 0;
+
+    for (const cb of items) {
+        if (cb.checked) checkedCount += 1;
+        cb.closest('tr')?.classList.toggle('is-selected', cb.checked);
+    }
 
     if (countEl) countEl.textContent = String(checkedCount);
     if (toolbar) toolbar.hidden = checkedCount === 0;

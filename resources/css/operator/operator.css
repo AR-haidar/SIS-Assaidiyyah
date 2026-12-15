@@ -1474,12 +1474,20 @@ body.operator-page .operator-main .ks-page-heading h1 {
 
 .op-floating-modal__header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
+    flex-wrap: wrap;
     padding: 18px 22px;
     border-bottom: 1px solid #e5ebf2;
     background: #f8fbff;
+}
+
+.op-floating-modal__head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 .op-floating-modal__header h2 {
@@ -1536,26 +1544,48 @@ body.operator-page .operator-main .ks-page-heading h1 {
 }
 
 .op-modal-section {
-    padding: 16px;
     border: 1px solid #e5ebf2;
     border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.op-modal-section__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #edf2f7;
     background: #f8fafc;
+    color: #206bc7;
+}
+
+.op-modal-section__head svg {
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+.op-modal-section__head h3 {
+    margin: 0;
+    color: #173b66 !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+}
+
+.op-modal-section__head p {
+    margin: 2px 0 0;
+    color: #60758d;
+    font-size: 12px !important;
+    line-height: 1.4;
+}
+
+.op-modal-section__body {
+    padding: 14px 16px 16px;
     display: flex;
     flex-direction: column;
     gap: 12px;
-}
-
-.op-modal-section header h3 {
-    margin: 0;
-    color: #173b66 !important;
-    font-size: 15px !important;
-    font-weight: 600;
-}
-
-.op-modal-section header p {
-    margin: 3px 0 0;
-    color: #60758d;
-    font-size: 12.5px !important;
 }
 
 .op-modal-inline-form {
@@ -2255,24 +2285,71 @@ body.operator-page .operator-main .ks-page-heading h1 {
     gap: 8px;
 }
 
+@keyframes opBulkPop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 14px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
 .operator-page .op-bulk-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 90;
+    width: max-content;
+    max-width: calc(100vw - 32px);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-    padding: 12px 16px;
-    border: 1px solid #bfdbfe;
-    border-radius: 10px;
-    background: #eff6ff;
+    gap: 16px;
+    margin: 0;
+    padding: 10px 14px 10px 16px;
+    border: 1px solid #c8dcf7;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(8px);
     color: #173b66;
     font-size: 13.5px;
-    font-weight: 500;
+    font-weight: 600;
+    box-shadow: 0 18px 44px rgba(15, 30, 55, 0.22);
+    animation: opBulkPop 0.18s ease-out;
 }
 
 .operator-page .op-bulk-bar[hidden] {
     display: none !important;
+}
+
+.operator-page .op-bulk-bar > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #173b66;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.operator-page .op-bulk-bar [data-bulk-count] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #eaf2ff;
+    border: 1px solid #c8dcf7;
+    color: #206bc7;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
 .operator-page .op-bulk-bar__actions {
@@ -2283,19 +2360,86 @@ body.operator-page .operator-main .ks-page-heading h1 {
 }
 
 .operator-page .op-check-col {
-    width: 44px;
+    width: 48px;
     text-align: center !important;
     padding-inline: 10px !important;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease;
+}
+
+.operator-page .operator-data-table thead th.op-check-col:hover,
+.operator-page .operator-data-table tbody td.op-check-col:hover {
+    background: #edf4fc !important;
 }
 
 .operator-page .op-checkbox {
-    width: 17px;
-    height: 17px;
-    border-radius: 4px;
-    accent-color: #206bc7;
-    cursor: pointer;
-    display: block;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
     margin: 0 auto;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid #bfd0e2;
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.operator-page .op-check-col:hover .op-checkbox:not(:checked):not(:indeterminate) {
+    border-color: #206bc7;
+    background: #f0f6ff;
+}
+
+.operator-page .op-checkbox:focus-visible {
+    outline: 2px solid #206bc7;
+    outline-offset: 2px;
+}
+
+.operator-page .op-checkbox:checked {
+    border-color: #206bc7;
+    background-color: #206bc7;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 13px 13px;
+}
+
+.operator-page .op-checkbox:indeterminate {
+    border-color: #206bc7;
+    background-color: #206bc7;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='3.5' y1='8' x2='12.5' y2='8'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 13px 13px;
+}
+
+.operator-page .operator-data-table tbody tr.is-selected td {
+    background: #edf5ff !important;
+}
+
+.operator-page .operator-data-table tbody tr.is-selected:hover td {
+    background: #e3f0ff !important;
+}
+
+.operator-page .operator-data-table tbody tr.is-selected td.op-check-col {
+    box-shadow: inset 3px 0 0 #206bc7;
+}
+
+@media (max-width: 640px) {
+    .operator-page .op-bulk-bar {
+        width: calc(100vw - 24px);
+        bottom: 14px;
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .operator-page .op-bulk-bar__actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
 }
 
 .operator-page .op-ss__trigger:hover {
@@ -2321,4 +2465,32 @@ body.operator-page .operator-main .ks-page-heading h1 {
     border-color: #1956a3 !important;
     color: #fff !important;
     box-shadow: none !important;
+}
+
+/* Profil Operator — seragam 100% dengan Profil Guru & Kepala Sekolah */
+.operator-page .op-page-heading {
+    margin: 0 0 22px;
+}
+.operator-page .op-page-heading h1 {
+    margin: 0;
+    color: #173b66 !important;
+    font-size: clamp(24px, 2.4vw, 28px) !important;
+    line-height: 1.25;
+    font-weight: 700 !important;
+    letter-spacing: -0.4px;
+}
+.operator-page .op-page-heading p {
+    margin: 6px 0 0;
+    color: #60758d;
+    font-size: 14px !important;
+    line-height: 1.5;
+}
+.operator-page .guru-profile-card,
+.operator-page .guru-profile-section {
+    box-shadow: none;
+}
+.operator-page .guru-profile-section > h2 {
+    color: #173b66 !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
 }

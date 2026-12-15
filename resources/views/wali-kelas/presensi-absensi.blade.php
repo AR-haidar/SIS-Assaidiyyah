@@ -6,20 +6,34 @@
         $rekapSiswa = collect($rekapSiswa ?? []);
         $rataRataKelas =
             $rataRataKelas ??
-            ($rekapSiswa->isNotEmpty() ? number_format((float) $rekapSiswa->avg('persentase'), 1) : '-');
+            ($rekapSiswa->isNotEmpty() ? number_format((float) $rekapSiswa->avg('persentase'), 1) : null);
         $siswaHadirPenuh =
             $siswaHadirPenuh ??
             ($rekapSiswa->isNotEmpty() ? $rekapSiswa->where('persentase', '>=', 100)->count() : null);
 
+        $distribusiMingguan = collect($distribusiMingguan ?? []);
+        $komposisiStatus = $komposisiStatus ?? [
+            'total' => 0,
+            'hadir' => 0,
+            'izin' => 0,
+            'sakit' => 0,
+            'alpa' => 0,
+            'hadir_persen' => 0.0,
+            'izin_persen' => 0.0,
+            'sakit_persen' => 0.0,
+            'alpa_persen' => 0.0,
+        ];
+        $adaDataGrafik = (int) ($komposisiStatus['total'] ?? 0) > 0;
+
         $bulanTerpilih = (string) ($bulan ?? request('bulan', ''));
-        $tahunTerpilih = (string) ($tahun ?? request('tahun', date('Y')));
+        $tahunTerpilih = (string) ($tahun ?? request('tahun', ''));
         $rombelAktif = $rombelTerpilih ?? ($rombel ?? null);
         $rombelNama = $rombelAktif?->nama ?? ($rombelLabel ?? '-');
 
-        $presensiUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.presensi-absensi.index')
-            ? route('wali_kelas.presensi-absensi.index')
-            : (\Illuminate\Support\Facades\Route::has('wali_kelas.presensi.index')
-                ? route('wali_kelas.presensi.index')
+        $presensiUrl = \Illuminate\Support\Facades\Route::has('wali_kelas.presensi.index')
+            ? route('wali_kelas.presensi.index')
+            : (\Illuminate\Support\Facades\Route::has('wali_kelas.presensi-absensi.index')
+                ? route('wali_kelas.presensi-absensi.index')
                 : url('/wali-kelas/presensi-absensi'));
 
         $urlInputHarian = \Illuminate\Support\Facades\Route::has('wali_kelas.presensi.siswa.index')
@@ -30,387 +44,30 @@
             : url('/wali-kelas/presensi/siswa');
     @endphp
 
-    <style>
-        .wali-presensi-page {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            width: 100%;
-            max-width: none;
-        }
-
-        .wali-presensi-page .wali-page-head {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            width: 100%;
-        }
-
-        .wali-presensi-page .wali-page-head h1 {
-            margin: 0;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .wali-presensi-page .wali-page-head p {
-            margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
-        }
-
-        .wali-presensi-page .wali-stat-row {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
-            width: 100%;
-        }
-
-        .wali-presensi-page .wali-stat-box {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 16px 18px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .wali-presensi-page .wali-stat-ico {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 44px;
-            height: 44px;
-            border-radius: 11px;
-            background: #eff6ff;
-            color: #2563eb;
-            flex-shrink: 0;
-        }
-
-        .wali-presensi-page .wali-stat-ico.is-green {
-            background: #ecfdf5;
-            color: #059669;
-        }
-
-        .wali-presensi-page .wali-stat-text {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            min-width: 0;
-        }
-
-        .wali-presensi-page .wali-stat-text span {
-            font-size: 11.5px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: #64748b;
-        }
-
-        .wali-presensi-page .wali-stat-text strong {
-            font-size: 20px;
-            font-weight: 700;
-            color: #0f172a;
-            line-height: 1.2;
-        }
-
-        .wali-presensi-page .wali-panel {
-            display: flex;
-            flex-direction: column;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-            overflow: hidden;
-        }
-
-        .wali-presensi-page .wali-panel-head {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 15px 20px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-        }
-
-        .wali-presensi-page .wali-panel-head h2 {
-            margin: 0;
-            font-size: 15.5px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .wali-presensi-page .wali-panel-body {
-            padding: 18px 20px;
-        }
-
-        .wali-presensi-page .wali-filter-form {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            gap: 12px;
-        }
-
-        .wali-presensi-page .wali-filter-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            min-width: 170px;
-        }
-
-        .wali-presensi-page .wali-filter-group label {
-            font-size: 11.5px;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            text-transform: uppercase;
-            color: #475569;
-        }
-
-        .wali-presensi-page .wali-filter-group select,
-        .wali-presensi-page .wali-filter-group input {
-            min-height: 40px;
-            padding: 0 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
-            font-size: 13px;
-            color: #0f172a;
-            box-sizing: border-box;
-        }
-
-        .wali-presensi-page .wali-filter-group select:focus,
-        .wali-presensi-page .wali-filter-group input:focus {
-            outline: 0;
-            background: #ffffff;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-
-        .wali-presensi-page .wali-btn-primary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            min-height: 40px;
-            padding: 0 16px;
-            border: 1px solid #1d4ed8;
-            border-radius: 10px;
-            background: #1d4ed8;
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .wali-presensi-page .wali-btn-primary:hover {
-            background: #1e40af;
-        }
-
-        .wali-presensi-page .wali-btn-reset {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 40px;
-            padding: 0 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #334155;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-        .wali-presensi-page .wali-btn-reset:hover {
-            background: #f1f5f9;
-        }
-
-        .wali-presensi-page .wali-workspace {
-            display: grid;
-            grid-template-columns: minmax(280px, 1fr) minmax(0, 1.85fr);
-            gap: 18px;
-            align-items: start;
-            width: 100%;
-        }
-
-        .wali-presensi-page .wali-chart-box {
-            position: relative;
-            height: 190px;
-            border: 1px dashed #cbd5e1;
-            border-radius: 12px;
-            background: #f8fafc;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 14px;
-            box-sizing: border-box;
-        }
-
-        .wali-presensi-page .wali-chart-lines {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            flex: 1;
-        }
-
-        .wali-presensi-page .wali-chart-lines span {
-            display: block;
-            border-bottom: 1px dashed #e2e8f0;
-            width: 100%;
-        }
-
-        .wali-presensi-page .wali-chart-weeks {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 6px;
-            padding-top: 10px;
-            font-size: 11.5px;
-            font-weight: 600;
-            color: #64748b;
-            text-align: center;
-        }
-
-        .wali-presensi-page .wali-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 14px;
-            font-size: 12px;
-            color: #475569;
-        }
-
-        .wali-presensi-page .wali-legend span {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .wali-presensi-page .wali-legend i {
-            display: inline-block;
-            width: 10px;
-            height: 10px;
-            border-radius: 999px;
-        }
-
-        .wali-presensi-page .wali-legend .dot-hadir {
-            background: #10b981;
-        }
-
-        .wali-presensi-page .wali-legend .dot-izin {
-            background: #3b82f6;
-        }
-
-        .wali-presensi-page .wali-legend .dot-sakit {
-            background: #f59e0b;
-        }
-
-        .wali-presensi-page .wali-legend .dot-alpa {
-            background: #ef4444;
-        }
-
-        .wali-presensi-page .wali-table-wrap {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        .wali-presensi-page table.wali-grid-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 13px;
-        }
-
-        .wali-presensi-page table.wali-grid-table thead th {
-            padding: 11px 14px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: #475569;
-            white-space: nowrap;
-        }
-
-        .wali-presensi-page table.wali-grid-table tbody td {
-            padding: 12px 14px;
-            border-bottom: 1px solid #f1f5f9;
-            color: #1e293b;
-            vertical-align: middle;
-        }
-
-        .wali-presensi-page table.wali-grid-table tbody tr:hover {
-            background: #f8fafc;
-        }
-
-        .wali-presensi-page .wali-empty-state {
-            padding: 40px 16px;
-            text-align: center;
-        }
-
-        .wali-presensi-page .wali-empty-state strong {
-            display: block;
-            margin-bottom: 4px;
-            font-size: 14.5px;
-            color: #0f172a;
-        }
-
-        .wali-presensi-page .wali-empty-state p {
-            margin: 0 auto;
-            max-width: 420px;
-            font-size: 13px;
-            color: #64748b;
-            line-height: 1.5;
-        }
-
-        .wali-presensi-page .wali-panel-foot {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 12px 20px;
-            background: #f8fafc;
-            border-top: 1px solid #e2e8f0;
-            font-size: 12.5px;
-            color: #64748b;
-        }
-
-        @media (max-width: 1024px) {
-
-            .wali-presensi-page .wali-stat-row,
-            .wali-presensi-page .wali-workspace {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-
-    <section class="wali-presensi-page">
-        <header class="wali-page-head">
+    <section class="wali-section">
+        <header class="wali-page-heading">
             <div>
                 <h1>Rekapitulasi Kehadiran Kelas</h1>
                 <p>Akumulasi persentase dan rekapitulasi kehadiran
-                    siswa{{ $rombelNama !== '-' ? ' kelas ' . $rombelNama : '' }}</p>
+                    siswa{{ $rombelNama !== '-' ? ' kelas ' . $rombelNama : '' }}.</p>
             </div>
 
             <a href="{{ $urlInputHarian }}" class="wali-btn-primary">
-                + Input Presensi Harian
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Input Presensi Harian</span>
             </a>
         </header>
 
-        <section class="wali-panel" aria-label="Filter periode rekapitulasi">
-            <div class="wali-panel-body">
-                <form method="GET" action="{{ $presensiUrl }}" class="wali-filter-form">
-                    <div class="wali-filter-group">
+        <section class="wali-card" aria-label="Filter periode rekapitulasi">
+            <div class="wali-card-body">
+                <form method="GET" action="{{ $presensiUrl }}" class="wali-inline-filter" data-live-search-form
+                    data-live-target="#wali-presensi-results">
+                    <div class="wali-field-group">
                         <label for="bulan">Bulan</label>
                         <select id="bulan" name="bulan">
                             <option value="">Semua Bulan</option>
@@ -422,128 +79,241 @@
                         </select>
                     </div>
 
-                    <div class="wali-filter-group" style="min-width:120px;">
+                    <div class="wali-field-group wali-field-group--compact">
                         <label for="tahun">Tahun</label>
-                        <input id="tahun" type="number" name="tahun" value="{{ $tahunTerpilih }}" min="2020"
-                            max="2035">
+                        <input id="tahun" type="number" name="tahun" value="{{ $tahunTerpilih }}"
+                            placeholder="{{ date('Y') }}" min="2020" max="2035">
                     </div>
-
-                    <button type="submit" class="wali-btn-primary">Terapkan Filter</button>
-                    <a href="{{ $presensiUrl }}" class="wali-btn-reset">Reset</a>
                 </form>
             </div>
         </section>
 
-        <section class="wali-stat-row" aria-label="Ringkasan kehadiran kelas">
-            <div class="wali-stat-box">
-                <span class="wali-stat-ico is-green" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                        <polyline points="22 4 12 14.01 9 11.01" />
-                    </svg>
-                </span>
-                <div class="wali-stat-text">
-                    <span>Rata-rata Kehadiran Kelas</span>
-                    <strong>{{ $rataRataKelas === '-' ? '-%' : $rataRataKelas . '%' }}</strong>
-                </div>
-            </div>
-
-            <div class="wali-stat-box">
-                <span class="wali-stat-ico" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                        <circle cx="9" cy="7" r="4" />
-                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                    </svg>
-                </span>
-                <div class="wali-stat-text">
-                    <span>Siswa Hadir Penuh (100%)</span>
-                    <strong>{{ $siswaHadirPenuh !== null ? $siswaHadirPenuh . ' Siswa' : '- Siswa' }}</strong>
-                </div>
-            </div>
-        </section>
-
-        <div class="wali-workspace">
-            <section class="wali-panel" aria-labelledby="attendanceChartTitle">
-                <header class="wali-panel-head">
-                    <h2 id="attendanceChartTitle">Distribusi Presensi Bulanan</h2>
-                </header>
-
-                <div class="wali-panel-body">
-                    <div class="wali-chart-box" role="img" aria-label="Grafik distribusi kehadiran mingguan">
-                        <div class="wali-chart-lines">
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                            <span></span>
-                        </div>
-                        <div class="wali-chart-weeks">
-                            <span>Minggu 1</span>
-                            <span>Minggu 2</span>
-                            <span>Minggu 3</span>
-                            <span>Minggu 4</span>
-                        </div>
+        <div id="wali-presensi-results" class="wali-stack">
+            <section class="wali-kpi-grid wali-kpi-grid--2" aria-label="Ringkasan kehadiran kelas">
+                <article class="wali-kpi-card">
+                    <span class="wali-kpi-icon is-green" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                    </span>
+                    <div class="wali-kpi-meta">
+                        <span>RATA-RATA KEHADIRAN KELAS</span>
+                        <strong>{{ $rataRataKelas !== null ? $rataRataKelas : '-' }} <small>%</small></strong>
                     </div>
+                </article>
 
-                    <div class="wali-legend" aria-label="Legenda status presensi">
-                        <span><i class="dot-hadir"></i>Hadir (H)</span>
-                        <span><i class="dot-izin"></i>Izin (I)</span>
-                        <span><i class="dot-sakit"></i>Sakit (S)</span>
-                        <span><i class="dot-alpa"></i>Alpa (A)</span>
+                <article class="wali-kpi-card">
+                    <span class="wali-kpi-icon" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                    </span>
+                    <div class="wali-kpi-meta">
+                        <span>SISWA HADIR PENUH (100%)</span>
+                        <strong>{{ $siswaHadirPenuh !== null ? $siswaHadirPenuh : '-' }} <small>Siswa</small></strong>
                     </div>
-                </div>
+                </article>
             </section>
 
-            <section class="wali-panel" aria-labelledby="attendanceTableTitle">
-                <header class="wali-panel-head">
-                    <h2 id="attendanceTableTitle">Rekapitulasi Presensi per Siswa</h2>
-                </header>
+            <div class="wali-presensi-workspace">
+                <section class="wali-card" aria-labelledby="attendanceChartTitle">
+                    <header class="wali-card-head">
+                        <div>
+                            <h2 id="attendanceChartTitle">Distribusi Presensi Bulanan</h2>
+                            <p class="wali-card-sub">
+                                {{ $adaDataGrafik ? 'Persentase real-time dari ' . number_format($komposisiStatus['total'], 0, ',', '.') . ' catatan presensi' : 'Menunggu pencatatan presensi kelas' }}
+                            </p>
+                        </div>
+                    </header>
 
-                <div class="wali-table-wrap">
-                    <table class="wali-grid-table">
-                        <thead>
-                            <tr>
-                                <th style="width:52px;">No</th>
-                                <th>Nama Siswa</th>
-                                <th>Hadir</th>
-                                <th>Izin</th>
-                                <th>Sakit</th>
-                                <th>Alpa</th>
-                                <th>% Kehadiran</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($rekapSiswa as $idx => $baris)
-                                <tr>
-                                    <td>{{ $idx + 1 }}</td>
-                                    <td><strong>{{ $baris['nama_lengkap'] ?? '-' }}</strong></td>
-                                    <td>{{ (int) ($baris['hadir'] ?? 0) }}</td>
-                                    <td>{{ (int) ($baris['izin'] ?? 0) }}</td>
-                                    <td>{{ (int) ($baris['sakit'] ?? 0) }}</td>
-                                    <td>{{ (int) ($baris['alpa'] ?? 0) }}</td>
-                                    <td>{{ number_format((float) ($baris['persentase'] ?? 0), 1) }}%</td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="7" class="wali-empty-state">
-                                        <strong>Belum Ada Data Rekapitulasi Terpilih</strong>
-                                        <p>Pilih rentang bulan untuk mengkalkulasi kehadiran siswa kelas binaan secara
-                                            menyeluruh.</p>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                    <div class="wali-card-body">
+                        <div class="wali-chart-canvas" role="group"
+                            aria-label="Grafik distribusi kehadiran mingguan">
+                            <div class="wali-chart-yaxis" aria-hidden="true">
+                                <span>100%</span>
+                                <span>75%</span>
+                                <span>50%</span>
+                                <span>25%</span>
+                                <span>0%</span>
+                            </div>
+                            <div class="wali-chart-plot">
+                                <div class="wali-chart-grid" aria-hidden="true">
+                                    <i></i><i></i><i></i><i></i><i></i>
+                                </div>
 
-                <footer class="wali-panel-foot">
-                    <span>Menampilkan <strong>{{ $rekapSiswa->count() }}</strong> dari
-                        <strong>{{ $rekapSiswa->count() }}</strong> data</span>
-                </footer>
-            </section>
+                                @if ($adaDataGrafik && $distribusiMingguan->isNotEmpty())
+                                    <div class="wali-chart-groups">
+                                        @foreach ($distribusiMingguan as $minggu)
+                                            @php
+                                                $pH = (float) ($minggu['hadir_persen'] ?? 0);
+                                                $pI = (float) ($minggu['izin_persen'] ?? 0);
+                                                $pS = (float) ($minggu['sakit_persen'] ?? 0);
+                                                $pA = (float) ($minggu['alpa_persen'] ?? 0);
+                                                $adaMinggu = (int) ($minggu['total'] ?? 0) > 0;
+                                            @endphp
+                                            <div class="wali-chart-week">
+                                                <div class="wali-chart-bars">
+                                                    <span class="wali-bar is-hadir {{ $pH <= 0 ? 'is-zero' : '' }}"
+                                                        style="height: {{ $pH > 0 ? max(4, min(100, $pH)) : 0 }}%;"
+                                                        data-tooltip="{{ $minggu['label'] }} · Hadir: {{ $minggu['hadir'] }} ({{ number_format($pH, 1, ',', '.') }}%)"
+                                                        aria-label="{{ $minggu['label'] }} Hadir {{ $minggu['hadir'] }} ({{ number_format($pH, 1, ',', '.') }}%)"
+                                                        @if ($pH > 0) tabindex="0" @endif></span>
+                                                    <span class="wali-bar is-izin {{ $pI <= 0 ? 'is-zero' : '' }}"
+                                                        style="height: {{ $pI > 0 ? max(4, min(100, $pI)) : 0 }}%;"
+                                                        data-tooltip="{{ $minggu['label'] }} · Izin: {{ $minggu['izin'] }} ({{ number_format($pI, 1, ',', '.') }}%)"
+                                                        aria-label="{{ $minggu['label'] }} Izin {{ $minggu['izin'] }} ({{ number_format($pI, 1, ',', '.') }}%)"
+                                                        @if ($pI > 0) tabindex="0" @endif></span>
+                                                    <span class="wali-bar is-sakit {{ $pS <= 0 ? 'is-zero' : '' }}"
+                                                        style="height: {{ $pS > 0 ? max(4, min(100, $pS)) : 0 }}%;"
+                                                        data-tooltip="{{ $minggu['label'] }} · Sakit: {{ $minggu['sakit'] }} ({{ number_format($pS, 1, ',', '.') }}%)"
+                                                        aria-label="{{ $minggu['label'] }} Sakit {{ $minggu['sakit'] }} ({{ number_format($pS, 1, ',', '.') }}%)"
+                                                        @if ($pS > 0) tabindex="0" @endif></span>
+                                                    <span class="wali-bar is-alpa {{ $pA <= 0 ? 'is-zero' : '' }}"
+                                                        style="height: {{ $pA > 0 ? max(4, min(100, $pA)) : 0 }}%;"
+                                                        data-tooltip="{{ $minggu['label'] }} · Alpa: {{ $minggu['alpa'] }} ({{ number_format($pA, 1, ',', '.') }}%)"
+                                                        aria-label="{{ $minggu['label'] }} Alpa {{ $minggu['alpa'] }} ({{ number_format($pA, 1, ',', '.') }}%)"
+                                                        @if ($pA > 0) tabindex="0" @endif></span>
+                                                </div>
+                                                <span class="wali-chart-week-label" title="{{ $minggu['rentang'] }}">
+                                                    {{ $minggu['label'] }}
+                                                </span>
+                                                <small class="wali-chart-week-sub">
+                                                    {{ $adaMinggu ? $minggu['total'] . ' log' : '—' }}
+                                                </small>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="wali-chart-empty">
+                                        Belum ada data presensi pada periode terpilih.
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+
+                        @if ($adaDataGrafik)
+                            <div class="wali-chart-composition" aria-label="Komposisi total kehadiran periode terpilih">
+                                <div class="wali-composition-head">
+                                    <span>Komposisi Periode Terpilih</span>
+                                    <strong>{{ number_format((float) $komposisiStatus['hadir_persen'], 1, ',', '.') }}% Hadir</strong>
+                                </div>
+                                <div class="wali-composition-track">
+                                    @if ($komposisiStatus['hadir_persen'] > 0)
+                                        <span class="is-hadir"
+                                            style="width: {{ $komposisiStatus['hadir_persen'] }}%;"
+                                            title="Hadir {{ number_format((float) $komposisiStatus['hadir_persen'], 1, ',', '.') }}%"></span>
+                                    @endif
+                                    @if ($komposisiStatus['izin_persen'] > 0)
+                                        <span class="is-izin"
+                                            style="width: {{ $komposisiStatus['izin_persen'] }}%;"
+                                            title="Izin {{ number_format((float) $komposisiStatus['izin_persen'], 1, ',', '.') }}%"></span>
+                                    @endif
+                                    @if ($komposisiStatus['sakit_persen'] > 0)
+                                        <span class="is-sakit"
+                                            style="width: {{ $komposisiStatus['sakit_persen'] }}%;"
+                                            title="Sakit {{ number_format((float) $komposisiStatus['sakit_persen'], 1, ',', '.') }}%"></span>
+                                    @endif
+                                    @if ($komposisiStatus['alpa_persen'] > 0)
+                                        <span class="is-alpa"
+                                            style="width: {{ $komposisiStatus['alpa_persen'] }}%;"
+                                            title="Alpa {{ number_format((float) $komposisiStatus['alpa_persen'], 1, ',', '.') }}%"></span>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+
+                        <div class="wali-legend-grid" aria-label="Legenda status presensi">
+                            <span>
+                                <i class="dot-hadir"></i>
+                                <span>Hadir (H)</span>
+                                <b>{{ $adaDataGrafik ? number_format((float) $komposisiStatus['hadir_persen'], 1, ',', '.') . '%' : '-%' }}</b>
+                            </span>
+                            <span>
+                                <i class="dot-izin"></i>
+                                <span>Izin (I)</span>
+                                <b>{{ $adaDataGrafik ? number_format((float) $komposisiStatus['izin_persen'], 1, ',', '.') . '%' : '-%' }}</b>
+                            </span>
+                            <span>
+                                <i class="dot-sakit"></i>
+                                <span>Sakit (S)</span>
+                                <b>{{ $adaDataGrafik ? number_format((float) $komposisiStatus['sakit_persen'], 1, ',', '.') . '%' : '-%' }}</b>
+                            </span>
+                            <span>
+                                <i class="dot-alpa"></i>
+                                <span>Alpa (A)</span>
+                                <b>{{ $adaDataGrafik ? number_format((float) $komposisiStatus['alpa_persen'], 1, ',', '.') . '%' : '-%' }}</b>
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="wali-card" aria-labelledby="attendanceTableTitle">
+                    <header class="wali-card-head">
+                        <div>
+                            <h2 id="attendanceTableTitle">Rekapitulasi Presensi per Siswa</h2>
+                            <p class="wali-card-sub">Rincian akumulasi status kehadiran masing-masing siswa.</p>
+                        </div>
+                    </header>
+
+                    <div class="wali-table-wrap">
+                        <table class="wali-table">
+                            <thead>
+                                <tr>
+                                    <th class="is-center" style="width:52px;">No</th>
+                                    <th>Nama Siswa</th>
+                                    <th class="is-center">Hadir</th>
+                                    <th class="is-center">Izin</th>
+                                    <th class="is-center">Sakit</th>
+                                    <th class="is-center">Alpa</th>
+                                    <th class="is-center">% Kehadiran</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($rekapSiswa as $idx => $baris)
+                                    @php
+                                        $persen = (float) ($baris['persentase'] ?? 0);
+                                        $persenClass = $persen >= 90 ? 'is-lunas' : ($persen >= 75 ? 'is-pending' : 'is-unpaid');
+                                    @endphp
+                                    <tr>
+                                        <td class="is-center">{{ $idx + 1 }}</td>
+                                        <td><strong>{{ $baris['nama_lengkap'] ?? '-' }}</strong></td>
+                                        <td class="is-center">{{ (int) ($baris['hadir'] ?? 0) }}</td>
+                                        <td class="is-center">{{ (int) ($baris['izin'] ?? 0) }}</td>
+                                        <td class="is-center">{{ (int) ($baris['sakit'] ?? 0) }}</td>
+                                        <td class="is-center">{{ (int) ($baris['alpa'] ?? 0) }}</td>
+                                        <td class="is-center">
+                                            <span class="wali-pill {{ $persenClass }}">
+                                                {{ number_format($persen, 1) }}%
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="7" class="wali-empty-cell">
+                                            <strong>Belum Ada Data Rekapitulasi Terpilih</strong>
+                                            <p>Pilih rentang bulan untuk mengkalkulasi kehadiran siswa kelas binaan
+                                                secara menyeluruh.</p>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <footer class="wali-card-foot">
+                        <span>Menampilkan <strong>{{ $rekapSiswa->count() }}</strong> dari
+                            <strong>{{ $rekapSiswa->count() }}</strong> data</span>
+                    </footer>
+                </section>
+            </div>
         </div>
     </section>
 @endsection

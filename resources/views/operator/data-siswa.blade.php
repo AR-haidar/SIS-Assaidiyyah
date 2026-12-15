@@ -229,9 +229,22 @@
                     <span><strong data-bulk-count>0</strong> siswa dipilih</span>
                     <div class="op-bulk-bar__actions">
                         <button type="button" class="operator-secondary-button" style="min-height: 34px; padding: 0 12px;"
-                            data-bulk-clear="siswa">Batal Pilih</button>
+                            data-bulk-clear="siswa">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18" />
+                                <line x1="6" y1="6" x2="18" y2="18" />
+                            </svg>
+                            <span>Batal Pilih</span>
+                        </button>
                         <button type="submit" form="form-bulk-siswa" class="operator-table-btn operator-table-btn--danger">
-                            Arsipkan Terpilih
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="4" width="20" height="5" rx="1" />
+                                <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
+                                <path d="M10 13h4" />
+                            </svg>
+                            <span>Arsipkan Terpilih</span>
                         </button>
                     </div>
                 </div>
@@ -379,31 +392,51 @@
                 @php
                     $modalId = 'modal-kelola-siswa-' . $siswa->id;
                     $statusValue = $siswa->status_data?->value;
+                    $bagianNama = preg_split('/\s+/', trim((string) ($siswa->nama_lengkap ?? 'S'))) ?: [];
+                    $inisialSiswa = mb_strtoupper(
+                        mb_substr($bagianNama[0] ?? 'S', 0, 1) .
+                        (isset($bagianNama[1]) ? mb_substr($bagianNama[1], 0, 1) : '')
+                    );
                 @endphp
                 <dialog id="{{ $modalId }}" class="op-floating-modal" aria-labelledby="{{ $modalId }}-title">
                     <div class="op-floating-modal__header">
-                        <div>
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <div class="detail-modal__identity">
+                            <span class="detail-modal__icon detail-modal__icon--avatar" aria-hidden="true">{{ $inisialSiswa }}</span>
+                            <div class="detail-modal__heading">
                                 <h2 id="{{ $modalId }}-title">{{ $siswa->nama_lengkap }}</h2>
-                                @if ($statusValue === 'terverifikasi')
-                                    <span class="op-badge is-green">Terverifikasi</span>
-                                @elseif ($statusValue === 'draf')
-                                    <span class="op-badge is-amber">Draf</span>
-                                @endif
+                                <div class="detail-modal__badges">
+                                    @if ($statusValue === 'terverifikasi')
+                                        <span class="detail-modal__pill is-green">Terverifikasi</span>
+                                    @elseif ($statusValue === 'draf')
+                                        <span class="detail-modal__pill is-amber">Draf</span>
+                                    @endif
+                                    <span class="detail-modal__pill is-neutral">NISN: {{ $siswa->nisn ?? '—' }}</span>
+                                    @if (filled($siswa->nik))
+                                        <span class="detail-modal__pill is-neutral">NIK: {{ $siswa->nik }}</span>
+                                    @endif
+                                </div>
                             </div>
-                            <p>NISN: {{ $siswa->nisn ?? '—' }} &bull; NIK: {{ $siswa->nik ?? '—' }}</p>
                         </div>
-                        <div style="display: flex; align-items: center; gap: 8px;">
+                        <div class="op-floating-modal__head-actions">
                             <a href="{{ route('operator.siswa.edit', $siswa) }}" class="operator-secondary-button"
-                                style="min-height: 36px;">Edit Biodata Lengkap</a>
-                            <button type="button" class="op-floating-modal__close" data-student-modal-close
+                                style="min-height: 36px;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 20h9" />
+                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                </svg>
+                                <span>Edit Biodata</span>
+                            </a>
+                            <button type="button" class="detail-modal__close" data-student-modal-close
                                 aria-label="Tutup panel kelola siswa">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                     stroke-linejoin="round" aria-hidden="true">
                                     <line x1="18" y1="6" x2="6" y2="18" />
                                     <line x1="6" y1="6" x2="18" y2="18" />
                                 </svg>
+                                <span>Tutup</span>
                             </button>
                         </div>
                     </div>
@@ -411,74 +444,92 @@
                     <div class="op-floating-modal__body">
                         <div class="op-modal-grid">
                             <section class="op-modal-section">
-                                <header>
-                                    <h3>Penempatan Rombel</h3>
-                                    <p>Satu siswa hanya menempati satu rombel per tahun ajaran.</p>
+                                <header class="op-modal-section__head">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" />
+                                    </svg>
+                                    <div>
+                                        <h3>Penempatan Rombel</h3>
+                                        <p>Satu siswa hanya menempati satu rombel per tahun ajaran.</p>
+                                    </div>
                                 </header>
-                                <form method="POST" action="{{ route('operator.siswa.rombel', $siswa) }}"
-                                    class="op-modal-inline-form">
-                                    @csrf
-                                    <select name="rombel_id" required class="op-select">
-                                        <option value="">Pilih Rombel Tujuan</option>
-                                        @foreach ($daftarRombel as $rombel)
-                                            <option value="{{ $rombel->id }}">
-                                                {{ $rombel->nama }}{{ $rombel->tahunAjaran ? ' (' . $rombel->tahunAjaran->kode . ')' : '' }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <button type="submit" class="operator-primary-button" style="min-height: 38px;">
-                                        Tetapkan
-                                    </button>
-                                </form>
+                                <div class="op-modal-section__body">
+                                    <form method="POST" action="{{ route('operator.siswa.rombel', $siswa) }}"
+                                        class="op-modal-inline-form">
+                                        @csrf
+                                        <select name="rombel_id" required class="op-select">
+                                            <option value="">Pilih Rombel Tujuan</option>
+                                            @foreach ($daftarRombel as $rombel)
+                                                <option value="{{ $rombel->id }}">
+                                                    {{ $rombel->nama }}{{ $rombel->tahunAjaran ? ' (' . $rombel->tahunAjaran->kode . ')' : '' }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <button type="submit" class="operator-primary-button" style="min-height: 38px;">
+                                            Tetapkan
+                                        </button>
+                                    </form>
 
-                                <div class="op-modal-list">
-                                    @forelse ($siswa->keanggotaanRombel as $anggota)
-                                        <div class="op-modal-list-item">
-                                            <strong>{{ $anggota->rombel?->nama ?? '—' }}</strong>
-                                            <span>Tahun Ajaran: {{ $anggota->rombel?->tahunAjaran?->kode ?? '—' }}</span>
-                                        </div>
-                                    @empty
-                                        <p class="op-modal-empty">Belum ada riwayat penempatan rombel.</p>
-                                    @endforelse
+                                    <div class="op-modal-list">
+                                        @forelse ($siswa->keanggotaanRombel as $anggota)
+                                            <div class="op-modal-list-item">
+                                                <strong>{{ $anggota->rombel?->nama ?? '—' }}</strong>
+                                                <span>Tahun Ajaran: {{ $anggota->rombel?->tahunAjaran?->kode ?? '—' }}</span>
+                                            </div>
+                                        @empty
+                                            <p class="op-modal-empty">Belum ada riwayat penempatan rombel.</p>
+                                        @endforelse
+                                    </div>
                                 </div>
                             </section>
 
                             <section class="op-modal-section">
-                                <header>
-                                    <h3>Akun Login &amp; PIN Siswa</h3>
-                                    <p>Username memakai NISN siswa dan PIN 6 digit angka.</p>
-                                </header>
-
-                                @if ($siswa->pengguna)
-                                    <div class="op-alert is-success" style="padding: 10px 12px;">
-                                        <div>
-                                            <div>Username Aktif: <strong>{{ $siswa->pengguna->username }}</strong></div>
-                                            <small style="color: #047857;">Status Akun:
-                                                {{ $siswa->pengguna->aktif ? 'Aktif' : 'Nonaktif' }}</small>
-                                        </div>
+                                <header class="op-modal-section__head">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                    </svg>
+                                    <div>
+                                        <h3>Akun Login &amp; PIN Siswa</h3>
+                                        <p>Username memakai NISN siswa dan PIN 6 digit angka.</p>
                                     </div>
+                                </header>
+                                <div class="op-modal-section__body">
+                                    @if ($siswa->pengguna)
+                                        <div class="op-alert is-success" style="padding: 10px 12px;">
+                                            <div>
+                                                <div>Username Aktif: <strong>{{ $siswa->pengguna->username }}</strong></div>
+                                                <small style="color: #047857;">Status Akun:
+                                                    {{ $siswa->pengguna->aktif ? 'Aktif' : 'Nonaktif' }}</small>
+                                            </div>
+                                        </div>
 
-                                    <form method="POST" action="{{ route('operator.siswa.akun.reset-pin', $siswa) }}"
-                                        class="op-modal-inline-form">
-                                        @csrf
-                                        @method('PATCH')
-                                        <input type="text" name="pin_baru" maxlength="6" pattern="[0-9]{6}" required
-                                            placeholder="PIN baru 6 digit" class="op-input">
-                                        <button type="submit" class="operator-secondary-button" style="min-height: 38px;">
-                                            Reset PIN
-                                        </button>
-                                    </form>
-                                @else
-                                    <form method="POST" action="{{ route('operator.siswa.akun.buat', $siswa) }}"
-                                        class="op-modal-inline-form">
-                                        @csrf
-                                        <input type="text" name="pin" maxlength="6" pattern="[0-9]{6}" required
-                                            placeholder="Buat PIN 6 digit angka" class="op-input">
-                                        <button type="submit" class="operator-primary-button" style="min-height: 38px;">
-                                            Buat Akun Siswa
-                                        </button>
-                                    </form>
-                                @endif
+                                        <form method="POST" action="{{ route('operator.siswa.akun.reset-pin', $siswa) }}"
+                                            class="op-modal-inline-form">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="text" name="pin_baru" maxlength="6" pattern="[0-9]{6}" required
+                                                placeholder="PIN baru 6 digit" class="op-input">
+                                            <button type="submit" class="operator-secondary-button" style="min-height: 38px;">
+                                                Reset PIN
+                                            </button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('operator.siswa.akun.buat', $siswa) }}"
+                                            class="op-modal-inline-form">
+                                            @csrf
+                                            <input type="text" name="pin" maxlength="6" pattern="[0-9]{6}" required
+                                                placeholder="Buat PIN 6 digit angka" class="op-input">
+                                            <button type="submit" class="operator-primary-button" style="min-height: 38px;">
+                                                Buat Akun Siswa
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </section>
                         </div>
                     </div>

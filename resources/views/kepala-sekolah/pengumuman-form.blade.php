@@ -137,9 +137,9 @@
                 <label class="ks-field">
                     <span>Status Naskah</span>
                     <select name="status" required>
-                        @foreach ($opsiStatus as $nilai => $label)
-                            <option value="{{ $nilai }}" @selected((string) $statusSaatIni === (string) $nilai)>{{ $label }}</option>
-                        @endforeach
+                        <option value="draft" @selected((string) $statusSaatIni === 'draft')>Simpan sebagai Draf</option>
+                        <option value="terbit" @selected((string) $statusSaatIni === 'terbit')>Langsung Terbitkan</option>
+                        <option value="terjadwal" @selected((string) $statusSaatIni === 'terjadwal')>Jadwalkan Penayangan</option>
                     </select>
                 </label>
 

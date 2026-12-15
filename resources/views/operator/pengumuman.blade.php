@@ -156,9 +156,22 @@
                 <span><strong data-bulk-count>0</strong> pengumuman dipilih</span>
                 <div class="op-bulk-bar__actions">
                     <button type="button" class="operator-secondary-button" style="min-height: 34px; padding: 0 12px;"
-                        data-bulk-clear="pengumuman">Batal Pilih</button>
+                        data-bulk-clear="pengumuman">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                        <span>Batal Pilih</span>
+                    </button>
                     <button type="submit" form="form-bulk-pengumuman" class="operator-table-btn operator-table-btn--danger">
-                        Hapus Terpilih
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                            <path d="M10 11v6M14 11v6" />
+                        </svg>
+                        <span>Hapus Terpilih</span>
                     </button>
                 </div>
             </div>

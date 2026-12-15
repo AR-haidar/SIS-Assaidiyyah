@@ -51,6 +51,13 @@ class SimpanPengumumanRequest extends FormRequest
                 'disematkan' => $this->boolean('disematkan'),
             ]);
         }
+
+        if ($this->input('status') === 'terjadwal') {
+            $this->merge([
+                'mode_publikasi' => 'terjadwal',
+                'status' => 'terbit',
+            ]);
+        }
     }
 
     /**
@@ -58,12 +65,14 @@ class SimpanPengumumanRequest extends FormRequest
      */
     public function rules(): array
     {
+        $wajibJadwal = $this->input('mode_publikasi') === 'terjadwal';
+
         return [
             'judul' => ['required', 'string', 'max:200'],
             'kategori_id' => ['nullable', 'max:100'],
             'kategori' => ['nullable', 'string', 'max:100'],
             'nomor_surat' => ['nullable', 'string', 'max:120'],
-            'tanggal_terbit' => ['nullable', 'date'],
+            'tanggal_terbit' => [$wajibJadwal ? 'required' : 'nullable', 'date'],
             'tayang_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_terbit'],
             'sasaran_daftar' => ['required', 'array', 'min:1'],
             'sasaran_daftar.*' => ['required', 'string', 'max:100'],

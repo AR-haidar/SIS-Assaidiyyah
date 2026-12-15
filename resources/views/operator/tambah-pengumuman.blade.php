@@ -15,7 +15,17 @@
             : (\Illuminate\Support\Facades\Route::has('operator.pengumuman.store')
                 ? route('operator.pengumuman.store')
                 : url('/operator/pengumuman'));
-        $statusSaatIni = old('status', $isEdit ? ($pengumuman->status?->value ?? (string) $pengumuman->status) : 'draft');
+        $statusDefault = $isEdit ? ($pengumuman->status?->value ?? (string) $pengumuman->status) : 'draft';
+        if (
+            $statusDefault === 'terbit'
+            && ! empty($pengumuman->tanggal_terbit)
+            && \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->isFuture()
+        ) {
+            $statusDefault = 'terjadwal';
+        }
+        $statusSaatIni = old('mode_publikasi') === 'terjadwal'
+            ? 'terjadwal'
+            : old('status', $statusDefault);
         $sasaranTerpilih = old('sasaran', is_array($sasaranTerpilih ?? null) ? $sasaranTerpilih : []);
         $sasaranTerpilih = is_array($sasaranTerpilih) ? $sasaranTerpilih : [$sasaranTerpilih];
     @endphp
@@ -188,18 +198,21 @@
                                 </span>
                             </label>
                             <label class="op-choice-card">
-                                <input type="radio" name="status" value="arsip" @checked($statusSaatIni === 'arsip')>
+                                <input type="radio" name="status" value="terjadwal" @checked($statusSaatIni === 'terjadwal')>
                                 <span>
-                                    <strong>Arsipkan</strong>
-                                    <small>Simpan ke arsip dokumen madrasah</small>
+                                    <strong>Jadwalkan Penayangan</strong>
+                                    <small>Terbit otomatis sesuai tanggal mulai tayang</small>
                                 </span>
                             </label>
                         </div>
                     </fieldset>
 
                     <div class="op-field">
-                        <label for="ann-mulai">Tanggal Mulai Tayang</label>
+                        <label for="ann-mulai">
+                            Tanggal Mulai Tayang <span id="ann-mulai-req" class="op-required" @if ($statusSaatIni !== 'terjadwal') hidden @endif>*</span>
+                        </label>
                         <input id="ann-mulai" type="date" name="tanggal_terbit" class="op-input"
+                            @if ($statusSaatIni === 'terjadwal') required @endif
                             value="{{ old('tanggal_terbit', isset($pengumuman->tanggal_terbit) ? \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->format('Y-m-d') : '') }}">
                     </div>
 
@@ -222,17 +235,61 @@
 
             <footer class="op-ann-editor-footer">
                 <a href="{{ $urlIndex }}" class="operator-secondary-button">Batal</a>
-                <button type="submit" name="status" value="draft" class="operator-secondary-button">Simpan Draf</button>
-                <button type="submit" name="status" value="terbit" class="operator-primary-button">
+                <button type="submit" id="op-ann-draft-btn" name="status" value="draft" class="operator-secondary-button"
+                    formnovalidate @if ($statusSaatIni === 'draft') hidden style="display: none;" @endif>Simpan Draf</button>
+                <button type="submit" id="op-ann-submit-btn" class="operator-primary-button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
                         <polyline points="17 21 17 13 7 13 7 21" />
                         <polyline points="7 3 7 8 15 8" />
                     </svg>
-                    <span>{{ $isEdit ? 'Simpan & Terbitkan' : 'Publikasikan Pengumuman' }}</span>
+                    <span id="op-ann-submit-label">{{ $statusSaatIni === 'terjadwal' ? 'Jadwalkan Penayangan' : ($isEdit ? 'Simpan & Terbitkan' : 'Publikasikan Pengumuman') }}</span>
                 </button>
             </footer>
         </form>
     </section>
+
+    <script>
+        (function() {
+            const radios = document.querySelectorAll('input[name="status"][type="radio"]');
+            const mulaiInput = document.getElementById('ann-mulai');
+            const mulaiReq = document.getElementById('ann-mulai-req');
+            const draftBtn = document.getElementById('op-ann-draft-btn');
+            const submitLabel = document.getElementById('op-ann-submit-label');
+            const isEdit = @json($isEdit);
+            if (!radios.length || !mulaiInput) return;
+
+            const syncMode = (focusDate) => {
+                const active = document.querySelector('input[name="status"][type="radio"]:checked')?.value || 'draft';
+                const isScheduled = active === 'terjadwal';
+                const isDraft = active === 'draft';
+                mulaiInput.required = isScheduled;
+                if (mulaiReq) mulaiReq.hidden = !isScheduled;
+                if (draftBtn) {
+                    draftBtn.hidden = isDraft;
+                    draftBtn.style.display = isDraft ? 'none' : '';
+                }
+
+                if (submitLabel) {
+                    if (isScheduled) {
+                        submitLabel.textContent = 'Jadwalkan Penayangan';
+                    } else if (isDraft) {
+                        submitLabel.textContent = 'Simpan sebagai Draf';
+                    } else {
+                        submitLabel.textContent = isEdit ? 'Simpan & Terbitkan' : 'Publikasikan Pengumuman';
+                    }
+                }
+
+                if (isScheduled && focusDate && !mulaiInput.value) {
+                    mulaiInput.focus();
+                }
+            };
+
+            radios.forEach((radio) => {
+                radio.addEventListener('change', () => syncMode(true));
+            });
+            syncMode(false);
+        })();
+    </script>
 @endsection

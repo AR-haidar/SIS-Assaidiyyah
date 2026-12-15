@@ -104,7 +104,7 @@
                     </svg>
                 </span>
                 <div class="operator-stat-meta">
-                    <span>KELAS / ROMBEL</span>
+                    <span>KELAS</span>
                     <strong>{{ isset($statistik['total_kelas']) ? number_format((int) $statistik['total_kelas'], 0, ',', '.') : (isset($statistik['total_rombel']) ? number_format((int) $statistik['total_rombel'], 0, ',', '.') : '-') }} <small>Kelas</small></strong>
                 </div>
             </article>
@@ -303,30 +303,14 @@
                                     </button>
                                 </article>
 
-                                <dialog id="{{ $detailId }}" class="guru-announcement-dialog ks-announcement-dialog"
-                                    aria-labelledby="{{ $detailId }}-title">
-                                    <div class="guru-announcement-dialog__header">
-                                        <div>
-                                            <span class="guru-announcement-dialog__meta">{{ $kategoriLabel }} &bull;
-                                                {{ $tanggalTerbit }}</span>
-                                            <h2 id="{{ $detailId }}-title">{{ $item->judul }}</h2>
-                                        </div>
-                                        <form method="dialog">
-                                            <button type="submit" class="guru-announcement-dialog__close">Tutup</button>
-                                        </form>
-                                    </div>
-                                    <div class="guru-announcement-dialog__body">
-                                        {!! nl2br(e(strip_tags((string) ($item->isi ?? 'Tidak ada deskripsi.')))) !!}
-                                        @if ($item->nomor_surat)
-                                            <p class="ks-announcement-dialog__extra">Nomor surat: {{ $item->nomor_surat }}</p>
-                                        @endif
-                                        @if ($item->tayang_selesai)
-                                            <p class="ks-announcement-dialog__extra">Tayang hingga:
-                                                {{ \Illuminate\Support\Carbon::parse($item->tayang_selesai)->translatedFormat('d M Y') }}
-                                            </p>
-                                        @endif
-                                    </div>
-                                </dialog>
+                                @include('shared.modal-detail-pengumuman', [
+                                    'dialogId' => $detailId,
+                                    'item' => $item,
+                                    'kategori' => $kategoriLabel,
+                                    'lampiranRoute' => \Illuminate\Support\Facades\Route::has('operator.pengumuman.lampiran')
+                                        ? 'operator.pengumuman.lampiran'
+                                        : null,
+                                ])
                             @endforeach
                         </div>
                     @else

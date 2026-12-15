@@ -5,11 +5,14 @@
     $namaPeran = match ($peran ?? 'guru') {
         'wali' => 'Wali Kelas',
         'kepala' => 'Kepala Madrasah',
+        'operator' => 'Operator',
         default => 'Guru',
     };
-    $jabatan = $peran === 'kepala'
-        ? ($pegawai?->jenisGtk?->label ?: 'Kepala Madrasah')
-        : $pegawai?->jenisGtk?->label;
+    $jabatan = match ($peran ?? 'guru') {
+        'kepala' => $pegawai?->jenisGtk?->label ?: 'Kepala Madrasah',
+        'operator' => $pegawai?->jenisGtk?->label ?: 'Operator Tata Usaha',
+        default => $pegawai?->jenisGtk?->label,
+    };
     $tempatTanggalLahir = implode(', ', array_filter([
         $pegawai?->tempat_lahir,
         $pegawai?->tanggal_lahir?->translatedFormat('d M Y'),
@@ -101,6 +104,11 @@
                     <article><span>Jumlah Siswa</span><strong>{{ $nilai($jumlahSiswa) }}</strong></article>
                 @elseif ($peran === 'kepala')
                     <article><span>Jabatan</span><strong>{{ $nilai($jabatan) }}</strong></article>
+                    <article><span>Unit Madrasah</span><strong>{{ $namaMadrasah }}</strong></article>
+                    <article><span>Peran Aktif</span><strong>{{ $namaPeran }}</strong></article>
+                @elseif ($peran === 'operator')
+                    <article><span>Jabatan / Jenis GTK</span><strong>{{ $nilai($jabatan) }}</strong></article>
+                    <article><span>Penempatan</span><strong>{{ $nilai($pegawai?->penempatan) }}</strong></article>
                     <article><span>Unit Madrasah</span><strong>{{ $namaMadrasah }}</strong></article>
                     <article><span>Peran Aktif</span><strong>{{ $namaPeran }}</strong></article>
                 @else

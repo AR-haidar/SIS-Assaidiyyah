@@ -95,7 +95,14 @@
                 <span><strong data-bulk-count>0</strong> data siswa terarsip dipilih</span>
                 <div class="op-bulk-bar__actions">
                     <button type="button" class="operator-secondary-button" style="min-height: 34px; padding: 0 12px;"
-                        data-bulk-clear="arsip-siswa">Batal Pilih</button>
+                        data-bulk-clear="arsip-siswa">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                        <span>Batal Pilih</span>
+                    </button>
                     <button type="button" class="operator-table-btn operator-table-btn--primary"
                         data-bulk-submit="arsip-siswa" data-bulk-target-form="form-bulk-arsip-siswa-restore">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"

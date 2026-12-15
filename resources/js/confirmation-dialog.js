@@ -121,7 +121,7 @@ document.addEventListener('submit', async (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || event.defaultPrevented || acceptedForms.has(form)) return;
 
-    const isRevampRole = document.body?.matches('.guru-page, .kepala-sekolah-page, .operator-page') ?? false;
+    const isRevampRole = document.body?.matches('.guru-page, .kepala-sekolah-page, .operator-page, .wali-page') ?? false;
     const submitter = event.submitter;
     const isDraft = form.elements.namedItem('status_publikasi')?.value === 'draft';
     const dialogId = (isDraft ? form.dataset.confirmDraftDialog : undefined) ?? form.dataset.confirmDialog;

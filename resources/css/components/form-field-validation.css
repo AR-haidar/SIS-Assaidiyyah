@@ -25,19 +25,19 @@
 
 .form-field-message[hidden] { display: none !important; }
 
-body:not(.guru-page, .kepala-sekolah-page, .operator-page) [data-inline-validation] :is(input, select, textarea):is([aria-invalid="true"], .form-field-error-visible) {
+body:not(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) [data-inline-validation] :is(input, select, textarea):is([aria-invalid="true"], .form-field-error-visible) {
     border-color: #eb2525 !important;
     outline-color: #eb2525;
 }
 
-body:not(.guru-page, .kepala-sekolah-page, .operator-page) [data-inline-validation] input[type="file"][aria-invalid="true"],
-body:not(.guru-page, .kepala-sekolah-page, .operator-page) :is([data-validation-surface], .input-wrapper, .tagihan-drop, label:has(input[type="file"].sr-only)):has([aria-invalid="true"]) {
+body:not(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) [data-inline-validation] input[type="file"][aria-invalid="true"],
+body:not(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) :is([data-validation-surface], .input-wrapper, .tagihan-drop, label:has(input[type="file"].sr-only)):has([aria-invalid="true"]) {
     border-color: #eb2525 !important;
     background-color: #fff3f3;
 }
 
 /* Gaya validasi identik dengan revamp/juan khusus Guru, Kepala Sekolah, & Operator */
-body:is(.guru-page, .kepala-sekolah-page, .operator-page) .form-field-message {
+body:is(.guru-page, .kepala-sekolah-page, .operator-page, .wali-page) .form-field-message {
     color: #a62d2a;
     font-size: 13px;
     line-height: 1.45;

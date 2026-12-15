@@ -199,9 +199,22 @@
                 <span><strong data-bulk-count>0</strong> pegawai dipilih</span>
                 <div class="op-bulk-bar__actions">
                     <button type="button" class="operator-secondary-button" style="min-height: 34px; padding: 0 12px;"
-                        data-bulk-clear="pegawai">Batal Pilih</button>
+                        data-bulk-clear="pegawai">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                        <span>Batal Pilih</span>
+                    </button>
                     <button type="submit" form="form-bulk-pegawai" class="operator-table-btn operator-table-btn--danger">
-                        Arsipkan Terpilih
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="4" width="20" height="5" rx="1" />
+                            <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
+                            <path d="M10 13h4" />
+                        </svg>
+                        <span>Arsipkan Terpilih</span>
                     </button>
                 </div>
             </div>
