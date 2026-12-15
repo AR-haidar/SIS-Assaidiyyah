@@ -245,12 +245,6 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
-<<<<<<< HEAD
-                                    <a href="{{ route('keuangan.tagihan.show', ['tagihan' => $tagihan] + $parameterDaftar) }}"
-                                        class="action-button">
-                                        Detail
-                                    </a>
-=======
                                     <div class="flex flex-row flex-wrap items-center gap-2">
                                     @if ($pembayaranAktif)
                                         <a href="{{ route('keuangan.pembayaran.show', ['pembayaran' => $pembayaranAktif] + $parameterDaftar) }}"
@@ -263,7 +257,6 @@
                                             class="keuangan-button keuangan-button-primary">Pilih Metode</a>
                                     @endif
                                 </div>
->>>>>>> aa0aa2f83df4ad2d1f28d81c55f9456cfc5deda3
                                 </td>
                             </tr>
                         @empty
