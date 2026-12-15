@@ -102,7 +102,7 @@ class PembayaranController extends Controller
             'qris' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
         ]);
 
-        $pengaturan = PengaturanKeuangan::query()->first() ?? new PengaturanKeuangan();
+        $pengaturan = PengaturanKeuangan::query()->first() ?? new PengaturanKeuangan;
         $berkasLama = $pengaturan->qris_berkas_id ? $pengaturan->qris : null;
         $berkasBaru = $berkasLama
             ? $berkasService->ganti($berkasLama, $validated['qris'], 'keuangan/qris')
@@ -122,7 +122,7 @@ class PembayaranController extends Controller
             'bank_pemilik_rekening' => ['required', 'string', 'max:100'],
         ]);
 
-        $pengaturan = PengaturanKeuangan::query()->first() ?? new PengaturanKeuangan();
+        $pengaturan = PengaturanKeuangan::query()->first() ?? new PengaturanKeuangan;
         $pengaturan->fill($data)->save();
 
         return back()->with('status', 'Rekening resmi berhasil disimpan.');

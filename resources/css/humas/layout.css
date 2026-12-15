@@ -1,68 +1,17 @@
-.humas-page {
-    --humas-topbar-height: 60px;
-}
-
-.humas-page .siswa-topbar {
-    position: sticky;
-    top: 0;
-    z-index: 52;
-    display: flex;
-    height: var(--humas-topbar-height);
-    flex-shrink: 0;
-}
-
-.humas-page .siswa-topbar :is(.topbar-left, .topbar-right, .topbar-user-info, .topbar-brand-wrap, .topbar-brand-text) {
-    min-width: 0;
-}
-
-.humas-page .siswa-topbar :is(.topbar-school-name, .topbar-system-name, .topbar-user-role, .topbar-user-nip) {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: 600;
-}
-
-.humas-page .siswa-topbar .topbar-user-info .topbar-user-nip {
-    display: block !important;
-}
-
-.humas-page .siswa-topbar .topbar-avatar-box {
-    flex-shrink: 0;
-}
-
-.humas-page .siswa-topbar .sidebar-toggle-btn {
-    display: none;
-}
-
-.humas-page .sidebar-toggle-btn:focus-visible {
-    outline: 2px solid #206bc7;
-    outline-offset: 2px;
-}
-
-.humas-page .sidebar-toggle-btn .humas-menu-close,
-.humas-page .sidebar-toggle-btn[aria-expanded="true"] .humas-menu-open {
-    display: none;
-}
-
-.humas-page .sidebar-toggle-btn[aria-expanded="true"] .humas-menu-close {
-    display: flex;
-}
-
 .humas-page .siswa-layout {
     width: 100%;
     min-width: 0;
-    min-height: calc(100dvh - var(--humas-topbar-height));
+    min-height: calc(100dvh - var(--portal-topbar-height));
     padding-top: 0;
 }
 
 .humas-page .siswa-sidebar {
     position: sticky;
-    inset: var(--humas-topbar-height) auto auto;
+    inset: var(--portal-topbar-height) auto auto;
     flex: 0 0 248px;
     width: 248px;
     min-width: 0;
-    height: calc(100dvh - var(--humas-topbar-height));
+    height: calc(100dvh - var(--portal-topbar-height));
     padding: 0;
     transform: none;
     box-shadow: none;
@@ -82,18 +31,12 @@
     color: #fff !important;
 }
 
-.humas-page .siswa-sidebar .humas-logout-button {
-    --action-hover: var(--action-danger-hover);
-    --action-hover-text: #fff;
-    --action-focus: var(--action-danger-hover);
-}
-
 .humas-page .siswa-main.humas-main {
     flex: 1 1 auto;
     width: auto;
     min-width: 0;
     max-width: 100%;
-    min-height: calc(100dvh - var(--humas-topbar-height));
+    min-height: calc(100dvh - var(--portal-topbar-height));
     margin-left: 0;
     overflow-x: clip;
     background-color: #edf3fa;
@@ -108,19 +51,9 @@
         overflow: hidden;
     }
 
-    .humas-page .siswa-topbar {
-        padding-inline: 16px;
-    }
-
-    .humas-page .siswa-topbar .sidebar-toggle-btn {
-        display: inline-flex;
-        width: 44px;
-        height: 44px;
-    }
-
     .humas-page .siswa-sidebar {
         position: fixed;
-        inset: var(--humas-topbar-height) auto 0 0;
+        inset: var(--portal-topbar-height) auto 0 0;
         z-index: 51;
         width: min(288px, calc(100% - 48px));
         height: auto;
@@ -140,48 +73,19 @@
     .humas-sidebar-backdrop.is-open {
         display: block;
         position: fixed;
-        inset: var(--humas-topbar-height) 0 0;
+        inset: var(--portal-topbar-height) 0 0;
         z-index: 50;
         background: rgba(15, 23, 42, .38);
     }
 
-    .humas-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item, .humas-logout-button) {
+    .humas-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item) {
         min-height: 44px;
-    }
-}
-
-@media (max-width: 900px) {
-    .humas-page .siswa-topbar .topbar-system-name {
-        display: none;
     }
 }
 
 @media (max-width: 640px) {
     body.humas-page {
         --portal-gutter: clamp(12px, 4vw, 20px);
-    }
-
-    .humas-page .siswa-topbar {
-        padding-inline: var(--portal-gutter);
-        gap: 8px;
-    }
-
-    .humas-page .siswa-topbar :is(.topbar-left, .topbar-right) {
-        gap: 8px;
-    }
-
-    .humas-page .siswa-topbar .topbar-right {
-        flex: 1 1 0;
-        justify-content: flex-end;
-    }
-
-    .humas-page .siswa-topbar .topbar-user-info {
-        max-width: 100%;
-    }
-
-    .humas-page .siswa-topbar .topbar-avatar-box {
-        flex: 0 0 34px;
-        height: 34px;
     }
 
     .humas-page .confirmation-dialog--compact {
@@ -192,16 +96,6 @@
 
     .humas-page .confirmation-dialog--compact .confirmation-dialog__actions button {
         min-height: 44px;
-    }
-}
-
-@media (max-width: 480px) {
-    .humas-page .siswa-topbar .topbar-brand-text {
-        display: none;
-    }
-
-    .humas-page .siswa-topbar .topbar-logo-slot {
-        width: 42px;
     }
 }
 

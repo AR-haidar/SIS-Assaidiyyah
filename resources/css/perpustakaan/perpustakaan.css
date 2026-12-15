@@ -6,77 +6,13 @@ body.siswa-page.perpustakaan-page {
     color: #173f75;
 }
 
-.perpustakaan-page .topbar-school-name { color: #173f75; font-weight: 700; }
-.perpustakaan-page .topbar-user-role { color: #173f75; font-weight: 600; }
-.perpustakaan-page .semester-badge { background-color: #173f75; font-weight: 600; }
-
-.perpustakaan-page .siswa-topbar {
-    border-bottom-color: #e8edf5;
-    box-shadow: none;
+.perpustakaan-page .siswa-layout {
+    min-height: calc(100dvh - var(--portal-topbar-height));
 }
 
-.perpustakaan-page .topbar-left,
-.perpustakaan-page .topbar-brand-wrap,
-.perpustakaan-page .topbar-brand-text {
-    min-width: 0;
-}
-
-.perpustakaan-logo {
-    display: block;
-    flex: none;
-    width: 72px;
-    height: auto;
-}
-
-.perpustakaan-page .sidebar-toggle-btn {
-    width: 36px;
-    height: 36px;
-    flex: none;
-    align-self: flex-end;
-    margin: 8px;
-    background-color: transparent;
-    border: 0;
-    border-radius: 5px;
-}
-
-.perpustakaan-page .topbar-brand-wrap:hover .topbar-school-name {
-    color: var(--action-primary-hover);
-    text-decoration: underline;
-}
-
-.perpustakaan-page .topbar-right {
-    flex: none;
-    gap: 10px;
-}
-
-.perpustakaan-page .topbar-semester-box {
-    gap: 6px;
-    padding: 4px 8px;
-    border: 1px solid #e8edf5;
-    border-radius: 4px;
-    font-size: 11px;
-}
-
-.perpustakaan-page .semester-badge {
-    padding: 2px 5px;
-    border-radius: 3px;
-    background-color: var(--perpustakaan-nav-active);
-    color: var(--perpustakaan-nav-text);
-    font-size: 10px;
-}
-
-.perpustakaan-page .topbar-divider {
-    height: 24px;
-}
-
-.perpustakaan-page .topbar-avatar-box {
-    width: 32px;
-    height: 32px;
-    border: 0;
-    border-radius: 9px;
-    background-color: #0753a0;
-    color: #fff;
-    cursor: default;
+.perpustakaan-page .siswa-sidebar {
+    top: var(--portal-topbar-height);
+    height: calc(100dvh - var(--portal-topbar-height));
 }
 
 .perpustakaan-page .siswa-sidebar,
@@ -85,23 +21,7 @@ body.siswa-page.perpustakaan-page {
 }
 
 .perpustakaan-page .sidebar-nav {
-    padding: 0 8px 24px;
-}
-
-.perpustakaan-sidebar-menu {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-}
-
-.perpustakaan-page .siswa-sidebar.is-collapsed {
-    width: 53px;
-    overflow: hidden;
-    box-shadow: none;
-}
-
-.perpustakaan-page .siswa-sidebar.is-collapsed .perpustakaan-sidebar-menu {
-    display: none;
+    padding: 12px 8px 24px;
 }
 
 .perpustakaan-page .sidebar-nav-item {
@@ -122,62 +42,55 @@ body.siswa-page.perpustakaan-page {
     color: var(--perpustakaan-nav-text);
 }
 
-.perpustakaan-page .sidebar-home-link {
-    margin: 0 8px 8px;
-    border-radius: 4px;
-}
-
-.perpustakaan-page :is(.topbar-brand-wrap, .sidebar-nav-item):focus-visible {
+.perpustakaan-page .sidebar-nav-item:focus-visible {
     outline: 2px solid var(--action-primary-background);
     outline-offset: 2px;
 }
 
-.perpustakaan-logout {
-    --action-background: transparent;
-    --action-text: #536b89;
+.perpustakaan-sidebar-backdrop {
+    display: none;
 }
 
-@media (max-width: 768px) {
-    .perpustakaan-page .siswa-layout {
-        padding-inline-start: 53px;
-    }
-}
-
-@media (max-width: 600px) {
-    .perpustakaan-page .siswa-topbar {
-        gap: 8px;
-        padding-inline: 12px;
-    }
-
-    .perpustakaan-page :is(.topbar-left, .topbar-brand-wrap, .topbar-right) {
-        gap: 6px;
-    }
-
-    .perpustakaan-logo {
-        width: 52px;
-    }
-
-    .perpustakaan-page .topbar-school-name {
-        font-size: 13px;
-    }
-
-    .perpustakaan-page .topbar-system-name {
-        font-size: 10px;
-    }
-
-    .perpustakaan-page :is(.topbar-school-name, .topbar-system-name) {
+@media (width < 1024px) {
+    .perpustakaan-page:has(.siswa-sidebar.is-open) {
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
-    .perpustakaan-page .topbar-user-role {
-        font-size: 11px;
+    .perpustakaan-page .siswa-sidebar {
+        position: fixed;
+        inset: var(--portal-topbar-height) auto 0 0;
+        z-index: 51;
+        width: min(288px, calc(100% - 48px));
+        height: auto;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        overscroll-behavior: contain;
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform .22s ease, visibility .22s;
     }
 
-    .perpustakaan-page .topbar-divider,
-    .perpustakaan-page .topbar-semester-box {
-        display: none;
+    .perpustakaan-page .siswa-sidebar.is-open {
+        visibility: visible;
+        transform: translateX(0);
+        box-shadow: 12px 0 28px rgba(15, 23, 42, .15);
+    }
+
+    .perpustakaan-sidebar-backdrop.is-open {
+        display: block;
+        position: fixed;
+        inset: var(--portal-topbar-height) 0 0;
+        z-index: 50;
+        background: rgba(15, 23, 42, .38);
+    }
+
+    .perpustakaan-page .sidebar-nav-item {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .perpustakaan-page .siswa-sidebar {
+        transition: none;
     }
 }
 

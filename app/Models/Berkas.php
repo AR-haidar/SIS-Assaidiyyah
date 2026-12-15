@@ -22,6 +22,7 @@ class Berkas extends Model
     protected $fillable = [
         'nama_asli',
         'path',
+        'disk',
         'mime',
         'ukuran_byte',
         'diunggah_oleh',
@@ -32,8 +33,38 @@ class Berkas extends Model
         return $this->belongsTo(Pengguna::class, 'diunggah_oleh');
     }
 
+    public function diskPenyimpanan(): string
+    {
+        if (is_string($this->disk) && $this->disk !== '') {
+            return $this->disk;
+        }
+
+        if ($this->path !== '' && Storage::disk('public')->exists($this->path)) {
+            return 'public';
+        }
+
+        return 'local';
+    }
+
     public function tersediaDiPenyimpanan(): bool
     {
-        return Storage::disk('local')->fileExists($this->path);
+        if (! is_string($this->path) || $this->path === '') {
+            return false;
+        }
+
+        return Storage::disk($this->diskPenyimpanan())->exists($this->path);
+    }
+
+    public function urlPublik(): ?string
+    {
+        if (! $this->tersediaDiPenyimpanan()) {
+            return null;
+        }
+
+        if ($this->diskPenyimpanan() === 'public') {
+            return '/storage/'.ltrim($this->path, '/');
+        }
+
+        return null;
     }
 }

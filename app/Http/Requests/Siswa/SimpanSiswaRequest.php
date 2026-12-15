@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Siswa;
 
 use App\Enums\JenisKelamin;
+use App\Enums\StatusDataSiswa;
 use App\Models\Siswa;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,20 +15,46 @@ class SimpanSiswaRequest extends FormRequest
         return true;
     }
 
+    public function hendakVerifikasi(): bool
+    {
+        $statusInput = (string) $this->input('status_data', '');
+        $aksiInput = (string) $this->input('aksi', '');
+
+        if ($statusInput === StatusDataSiswa::Draft->value || $aksiInput === 'draf') {
+            return false;
+        }
+
+        if ($statusInput === StatusDataSiswa::Terverifikasi->value || $aksiInput === 'verifikasi') {
+            return true;
+        }
+
+        return (bool) $this->routeIs('*.verifikasi');
+    }
+
     /**
-     * @return array<string, array<int, mixed>>
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
-        $routeSiswa = $this->route('siswa');
-        $siswaId = $routeSiswa instanceof Siswa
-            ? $routeSiswa->getKey()
-            : (is_numeric($routeSiswa) ? (int) $routeSiswa : null);
+        $siswaRoute = $this->route('siswa');
+        $siswa = $siswaRoute instanceof Siswa ? $siswaRoute : null;
+        $siswaId = $siswa instanceof Siswa
+            ? $siswa->getKey()
+            : (is_numeric($siswaRoute) ? (int) $siswaRoute : null);
 
-        $tahunMaks = (int) now()->format('Y') + 1;
+        $wajibVerifikasi = $this->hendakVerifikasi();
+        $aturanIntiVerifikasi = fn (mixed $nilaiTersimpan): array => $wajibVerifikasi && blank($nilaiTersimpan)
+            ? ['required']
+            : ['nullable'];
 
         return [
-            // Langkah 1: Akademik
+            'nama_lengkap' => [
+                $siswa instanceof Siswa && filled($siswa->nama_lengkap) ? 'sometimes' : 'required',
+                'string',
+                'max:150',
+            ],
+
+            // Identitas akademik & registrasi
             'nis' => [
                 'nullable',
                 'string',
@@ -37,8 +64,7 @@ class SimpanSiswaRequest extends FormRequest
                     ->whereNull('dihapus_pada'),
             ],
             'nisn' => [
-                'nullable',
-                'string',
+                ...$aturanIntiVerifikasi($siswa?->nisn),
                 'digits:10',
                 Rule::unique('siswa', 'nisn')
                     ->ignore($siswaId)
@@ -48,157 +74,116 @@ class SimpanSiswaRequest extends FormRequest
                 'nullable',
                 'integer',
                 'min:1900',
-                'max:'.$tahunMaks,
+                'max:'.((int) now()->format('Y') + 1),
             ],
             'status_masuk_id' => [
-                'nullable',
+                ...$aturanIntiVerifikasi($siswa?->status_masuk_id),
                 'integer',
+                Rule::exists('referensi', 'id')
+                    ->where('kelompok', 'status_masuk')
+                    ->where('aktif', true),
             ],
             'status_masuk_input' => [
                 'nullable',
                 'string',
                 'max:100',
             ],
-            'status_masuk_manual' => [
-                'nullable',
-                'string',
-                'max:100',
-            ],
+            'status_masuk_manual' => ['nullable', 'string', 'max:100'],
             'status_kesiswaan_id' => [
                 'nullable',
                 'integer',
+                Rule::exists('referensi', 'id')
+                    ->where('kelompok', 'status_kesiswaan')
+                    ->where('aktif', true),
             ],
-            'status_kesiswaan_input' => [
-                'nullable',
-                'string',
-                'max:100',
-            ],
-            'status_kesiswaan_manual' => [
-                'nullable',
-                'string',
-                'max:100',
-            ],
-            'rombel_id' => [
-                'nullable',
-                'integer',
-            ],
-            'rombel_input' => [
-                'nullable',
-                'string',
-                'max:50',
-            ],
-            'nomor_kip_pip' => [
-                'nullable',
-                'string',
-                'max:50',
-            ],
+            'status_kesiswaan_input' => ['nullable', 'string', 'max:100'],
+            'status_kesiswaan_manual' => ['nullable', 'string', 'max:100'],
+            'rombel_id' => ['nullable', 'integer', 'exists:rombel,id'],
+            'rombel_input' => ['nullable', 'string', 'max:50'],
+            'nomor_kip_pip' => ['nullable', 'string', 'max:50'],
 
-            // Langkah 2: Biodata
+            // Biodata diri siswa
             'nik' => [
-                'nullable',
-                'string',
+                ...$aturanIntiVerifikasi($siswa?->nik),
                 'digits:16',
                 Rule::unique('siswa', 'nik')
                     ->ignore($siswaId)
                     ->whereNull('dihapus_pada'),
             ],
-            'nama_lengkap' => [
-                'nullable',
-                'string',
-                'max:150',
-            ],
-            'tempat_lahir' => [
-                'nullable',
-                'string',
-                'max:80',
-            ],
-            'tanggal_lahir' => [
-                'nullable',
-                'date',
-                'before_or_equal:today',
-            ],
+            'tempat_lahir' => ['nullable', 'string', 'max:80'],
+            'tanggal_lahir' => ['nullable', 'date', 'before_or_equal:today'],
             'jenis_kelamin' => [
-                'nullable',
+                ...$aturanIntiVerifikasi($siswa?->jenis_kelamin),
                 Rule::enum(JenisKelamin::class),
             ],
-            'kebutuhan_khusus' => [
-                'nullable',
-                'string',
-                'max:150',
-            ],
-            'disabilitas' => [
-                'nullable',
-                'string',
-                'max:150',
-            ],
-            'alamat' => [
-                'nullable',
-                'string',
-                'max:2000',
-            ],
+            'kebutuhan_khusus' => ['nullable', 'string', 'max:150'],
+            'disabilitas' => ['nullable', 'string', 'max:150'],
+            'alamat' => ['nullable', 'string', 'max:1000'],
 
-            // Langkah 3: Orang Tua / Wali
-            'nama_ayah' => [
-                'nullable',
-                'string',
-                'max:150',
-            ],
-            'nik_ayah' => [
-                'nullable',
-                'string',
-                'digits:16',
-            ],
+            // Data orang tua / wali
+            'nama_ayah' => ['nullable', 'string', 'max:150'],
+            'nik_ayah' => ['nullable', 'digits:16'],
             'pekerjaan_ayah_id' => [
                 'nullable',
                 'integer',
+                Rule::exists('referensi', 'id')
+                    ->where('kelompok', 'pekerjaan')
+                    ->where('aktif', true),
             ],
-            'pekerjaan_ayah_input' => [
-                'nullable',
-                'string',
-                'max:100',
-            ],
-            'nama_ibu' => [
-                'nullable',
-                'string',
-                'max:150',
-            ],
-            'nik_ibu' => [
-                'nullable',
-                'string',
-                'digits:16',
-            ],
-            'nama_wali' => [
-                'nullable',
-                'string',
-                'max:150',
-            ],
+            'pekerjaan_ayah_input' => ['nullable', 'string', 'max:100'],
+            'nama_ibu' => ['nullable', 'string', 'max:150'],
+            'nik_ibu' => ['nullable', 'digits:16'],
+            'nama_wali' => ['nullable', 'string', 'max:150'],
             'no_whatsapp_orang_tua' => [
                 'nullable',
                 'string',
                 'max:20',
-                'regex:/^[0-9+\-\s()]{6,20}$/',
+                'regex:/^[0-9+\-\s]{6,20}$/',
             ],
 
-            // Langkah 4: Berkas Siswa
-            'pasfoto' => [
-                'nullable',
-                'file',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:51200',
-            ],
-            'kartu_keluarga' => [
-                'nullable',
-                'file',
-                'mimes:jpg,jpeg,png,webp,pdf',
-                'max:51200',
-            ],
-            'akta_lahir' => [
-                'nullable',
-                'file',
-                'mimes:jpg,jpeg,png,webp,pdf',
-                'max:51200',
-            ],
+            // Status & berkas
+            'status_data' => ['nullable', Rule::enum(StatusDataSiswa::class)],
+            'aksi' => ['nullable', 'string', 'max:30'],
+            'pin' => ['nullable', 'digits:6'],
+            'pasfoto' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'kartu_keluarga' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
+            'akta_lahir' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:5120'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'nama_lengkap' => 'Nama lengkap siswa',
+            'nis' => 'NIS lokal',
+            'nisn' => 'NISN',
+            'tahun_masuk' => 'Tahun masuk',
+            'status_masuk_id' => 'Status masuk',
+            'status_masuk_input' => 'Status masuk',
+            'rombel_id' => 'Rombel',
+            'rombel_input' => 'Rombel awal',
+            'nomor_kip_pip' => 'Nomor KIP / PIP',
+            'nik' => 'NIK siswa',
+            'tempat_lahir' => 'Tempat lahir',
+            'tanggal_lahir' => 'Tanggal lahir',
+            'jenis_kelamin' => 'Jenis kelamin',
+            'kebutuhan_khusus' => 'Kebutuhan khusus',
+            'disabilitas' => 'Disabilitas',
+            'alamat' => 'Alamat tempat tinggal',
+            'nama_ayah' => 'Nama ayah kandung',
+            'nik_ayah' => 'NIK ayah',
+            'pekerjaan_ayah_id' => 'Pekerjaan ayah',
+            'pekerjaan_ayah_input' => 'Pekerjaan ayah',
+            'nama_ibu' => 'Nama ibu kandung',
+            'nik_ibu' => 'NIK ibu',
+            'nama_wali' => 'Nama wali',
+            'no_whatsapp_orang_tua' => 'Nomor WhatsApp / HP orang tua',
+            'pasfoto' => 'Pasfoto resmi',
+            'kartu_keluarga' => 'Kartu Keluarga (KK)',
+            'akta_lahir' => 'Akta Kelahiran',
         ];
     }
 
@@ -208,57 +193,31 @@ class SimpanSiswaRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nis.max' => 'NIS terlalu panjang (maksimal 20 karakter).',
-            'nis.unique' => 'NIS ini sudah terdaftar pada siswa lain.',
-
-            'nisn.digits' => 'NISN harus terdiri dari 10 angka.',
-            'nisn.unique' => 'NISN ini sudah terdaftar pada siswa lain.',
-
-            'tahun_masuk.integer' => 'Tahun masuk harus diisi dengan angka tahun.',
-            'tahun_masuk.min' => 'Tahun masuk tidak boleh sebelum tahun 1900.',
-            'tahun_masuk.max' => 'Tahun masuk tidak boleh melebihi tahun depan.',
-
-            'status_masuk_input.max' => 'Status masuk terlalu panjang (maksimal 100 karakter).',
-            'status_masuk_manual.max' => 'Status masuk manual terlalu panjang (maksimal 100 karakter).',
-            'status_kesiswaan_input.max' => 'Status kesiswaan terlalu panjang (maksimal 100 karakter).',
-            'status_kesiswaan_manual.max' => 'Status kesiswaan manual terlalu panjang (maksimal 100 karakter).',
-            'rombel_input.max' => 'Nama rombel terlalu panjang (maksimal 50 karakter).',
-            'nomor_kip_pip.max' => 'Nomor KIP/PIP terlalu panjang (maksimal 50 karakter).',
-
-            'nik.digits' => 'NIK siswa harus terdiri dari 16 angka.',
-            'nik.unique' => 'NIK siswa ini sudah terdaftar pada siswa lain.',
-
-            'nama_lengkap.max' => 'Nama lengkap terlalu panjang (maksimal 150 karakter).',
-            'tempat_lahir.max' => 'Tempat lahir terlalu panjang (maksimal 80 karakter).',
-
-            'tanggal_lahir.date' => 'Masukkan tanggal lahir yang benar.',
-            'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh melebihi hari ini.',
-
-            'jenis_kelamin.enum' => 'Silakan pilih jenis kelamin Laki-laki atau Perempuan.',
-            'kebutuhan_khusus.max' => 'Isian kebutuhan khusus terlalu panjang (maksimal 150 karakter).',
-            'disabilitas.max' => 'Isian disabilitas terlalu panjang (maksimal 150 karakter).',
-            'alamat.max' => 'Alamat terlalu panjang (maksimal 2000 karakter).',
-
-            'nama_ayah.max' => 'Nama ayah terlalu panjang (maksimal 150 karakter).',
-            'nik_ayah.digits' => 'NIK ayah harus terdiri dari 16 angka.',
-            'pekerjaan_ayah_input.max' => 'Pekerjaan ayah terlalu panjang (maksimal 100 karakter).',
-
-            'nama_ibu.max' => 'Nama ibu terlalu panjang (maksimal 150 karakter).',
-            'nik_ibu.digits' => 'NIK ibu harus terdiri dari 16 angka.',
-            'nama_wali.max' => 'Nama wali terlalu panjang (maksimal 150 karakter).',
-
-            'no_whatsapp_orang_tua.max' => 'Nomor WhatsApp orang tua terlalu panjang.',
-            'no_whatsapp_orang_tua.regex' => 'Nomor WhatsApp orang tua tidak sesuai. Gunakan angka (6–20 digit).',
-
-            'pasfoto.image' => 'Pasfoto harus berupa file gambar.',
-            'pasfoto.mimes' => 'Pasfoto harus berformat JPG, JPEG, PNG, atau WEBP.',
-            'pasfoto.max' => 'Ukuran pasfoto maksimal 50 MB.',
-
-            'kartu_keluarga.mimes' => 'Kartu Keluarga harus berformat PDF, JPG, JPEG, PNG, atau WEBP.',
-            'kartu_keluarga.max' => 'Ukuran file Kartu Keluarga maksimal 50 MB.',
-
-            'akta_lahir.mimes' => 'Akta lahir harus berformat PDF, JPG, JPEG, PNG, atau WEBP.',
-            'akta_lahir.max' => 'Ukuran file akta lahir maksimal 50 MB.',
+            'nama_lengkap.required' => 'Nama lengkap siswa wajib diisi sebelum menyimpan data (termasuk saat disimpan sebagai Draf).',
+            'required' => ':attribute wajib diisi untuk menyimpan data sebagai Terverifikasi. Jika belum lengkap, pilih "Simpan sebagai Draf".',
+            'status_masuk_input.required_without_all' => 'Status masuk wajib diisi untuk menyimpan data sebagai Terverifikasi. Jika belum lengkap, pilih "Simpan sebagai Draf".',
+            'string' => ':attribute harus berupa teks.',
+            'integer' => ':attribute harus berupa angka bulat.',
+            'date' => ':attribute harus berupa tanggal yang valid.',
+            'tanggal_lahir.before_or_equal' => ':attribute tidak boleh melebihi tanggal hari ini.',
+            'tahun_masuk.min' => ':attribute minimal tahun :min.',
+            'tahun_masuk.max' => ':attribute maksimal tahun :max.',
+            'nisn.digits' => ':attribute harus terdiri dari tepat 10 digit angka.',
+            'nisn.unique' => ':attribute sudah digunakan oleh siswa lain.',
+            'nis.unique' => ':attribute sudah digunakan oleh siswa lain.',
+            'nik.digits' => ':attribute harus terdiri dari tepat 16 digit angka.',
+            'nik.unique' => ':attribute sudah digunakan oleh siswa lain.',
+            'nik_ayah.digits' => ':attribute harus terdiri dari tepat 16 digit angka.',
+            'nik_ibu.digits' => ':attribute harus terdiri dari tepat 16 digit angka.',
+            'jenis_kelamin.*' => 'Pilih jenis kelamin yang valid.',
+            'status_masuk_id.exists' => ':attribute tidak valid atau tidak aktif.',
+            'status_kesiswaan_id.exists' => ':attribute tidak valid atau tidak aktif.',
+            'pekerjaan_ayah_id.exists' => ':attribute tidak valid atau tidak aktif.',
+            'no_whatsapp_orang_tua.regex' => 'Format :attribute tidak valid (gunakan 6–20 digit angka).',
+            'pasfoto.mimes' => ':attribute harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'kartu_keluarga.mimes' => ':attribute harus berformat PDF, JPG, JPEG, PNG, atau WEBP.',
+            'akta_lahir.mimes' => ':attribute harus berformat PDF, JPG, JPEG, PNG, atau WEBP.',
+            '*.max' => 'Ukuran atau panjang :attribute melebihi batas maksimal.',
         ];
     }
 }

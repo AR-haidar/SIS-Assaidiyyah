@@ -11,20 +11,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/keuangan/revisi.css', 'resources/js/app.js'])
     <style>
-        .siswa-student-page .siswa-topbar :is(.topbar-school-name, .topbar-system-name, .topbar-semester-label, .semester-badge, .topbar-user-role, .topbar-user-nip),
         .siswa-student-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item),
         .siswa-student-page .siswa-sidebar .sidebar-footer .action-button {
             font-weight: 600;
         }
 
-        .siswa-student-page .siswa-sidebar .siswa-logout-button {
-            --action-hover: var(--action-danger-hover);
-            --action-hover-text: #fff;
-            --action-focus: var(--action-danger-hover);
-        }
-
         .siswa-student-page {
-            --siswa-topbar-height: 64px;
             --action-primary-background: var(--portal-button-primary);
             --action-primary-hover: var(--portal-button-primary-hover);
             --action-secondary-text: var(--portal-button-primary);
@@ -46,7 +38,7 @@
 
         .siswa-student-page .siswa-layout {
             min-width: 0;
-            min-height: calc(100dvh - var(--siswa-topbar-height));
+            min-height: calc(100dvh - var(--portal-topbar-height));
         }
 
         .siswa-student-page .siswa-main {
@@ -56,8 +48,8 @@
         }
 
         .siswa-student-page .siswa-sidebar {
-            top: var(--siswa-topbar-height);
-            height: calc(100dvh - var(--siswa-topbar-height));
+            top: var(--portal-topbar-height);
+            height: calc(100dvh - var(--portal-topbar-height));
         }
 
         .siswa-student-page .siswa-main:has(> .siswa-page-back) {
@@ -81,7 +73,7 @@
 
             .siswa-student-page .siswa-sidebar {
                 position: fixed;
-                inset: var(--siswa-topbar-height) auto 0 0;
+                inset: var(--portal-topbar-height) auto 0 0;
                 z-index: 51;
                 width: min(288px, calc(100% - 48px));
                 height: auto;
@@ -101,12 +93,12 @@
             .siswa-sidebar-backdrop.is-open {
                 display: block;
                 position: fixed;
-                inset: var(--siswa-topbar-height) 0 0;
+                inset: var(--portal-topbar-height) 0 0;
                 z-index: 50;
                 background: rgba(15, 23, 42, .38);
             }
 
-            .siswa-student-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item, .siswa-logout-button) {
+            .siswa-student-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item) {
                 min-height: 44px;
             }
         }
@@ -140,7 +132,7 @@
     @stack('styles')
 </head>
 
-<body class="siswa-page siswa-student-page font-sans antialiased text-slate-900 @yield('page-class')">
+<body class="siswa-page portal-shell siswa-student-page font-sans antialiased text-slate-900 @yield('page-class')">
 
     @include('siswa.partials.topbar')
 

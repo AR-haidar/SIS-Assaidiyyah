@@ -84,6 +84,8 @@ class SiswaController extends Controller
         $tervalidasi = $request->validated();
         $rombelId = $this->selesaikanRombelDariInput($tervalidasi);
         $payload = $this->siapkanDataSiswa($tervalidasi);
+        $payload['status_data'] = StatusDataSiswa::Draft;
+
         $siswa = $simpanSiswa->handle($payload, null, $berkas);
 
         $this->sinkronkanRombel($siswa, $aturRombelSiswa, $rombelId);
@@ -100,7 +102,7 @@ class SiswaController extends Controller
             $flash['status'] = 'Draf data siswa dan akun login siswa berhasil dibuat.';
         }
 
-        if ($request->input('status_data') === StatusDataSiswa::Terverifikasi->value || $request->input('aksi') === 'verifikasi') {
+        if ($request->hendakVerifikasi()) {
             $siswa = $verifikasiSiswa->handle($siswa);
             $flash['status'] = 'Data siswa berhasil disimpan dan diverifikasi.';
         }
@@ -155,9 +157,9 @@ class SiswaController extends Controller
                 : 'Data siswa berhasil diperbarui.',
         ];
 
-        if (! $simpanDrafDipilih && ($request->input('status_data') === StatusDataSiswa::Terverifikasi->value || $request->input('aksi') === 'verifikasi')) {
+        if (! $simpanDrafDipilih && $request->hendakVerifikasi()) {
             $verifikasiSiswa->handle($siswa);
-            $flash['status'] = 'Data siswa berhasil diperbarui dan diverifikasi.';
+            $flash['status'] = 'Data siswa berhasil diperbarui dan terverifikasi.';
         }
 
         return redirect()
