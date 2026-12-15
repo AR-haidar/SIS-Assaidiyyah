@@ -52,6 +52,12 @@ class SimpanPengumumanRequest extends FormRequest
             ]);
         }
 
+        if ($this->has('kirim_whatsapp')) {
+            $this->merge([
+                'kirim_whatsapp' => $this->boolean('kirim_whatsapp'),
+            ]);
+        }
+
         if ($this->input('status') === 'terjadwal') {
             $this->merge([
                 'mode_publikasi' => 'terjadwal',
@@ -81,6 +87,7 @@ class SimpanPengumumanRequest extends FormRequest
             'isi' => ['required', 'string'],
             'status' => ['required', 'string', Rule::in(['draft', 'terbit', 'arsip'])],
             'disematkan' => ['nullable', 'boolean'],
+            'kirim_whatsapp' => ['nullable', 'boolean'],
             'lampiran' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf,doc,docx', 'max:15360'],
         ];
     }

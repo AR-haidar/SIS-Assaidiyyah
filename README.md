@@ -1,66 +1,201 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIS-Assaidiyyah (Sistem Informasi Madrasah MI Assaidiyyah)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi Sistem Informasi Madrasah berbasis web untuk **MI Assaidiyyah** (Cipanas, Cianjur) yang dibangun menggunakan **Laravel 12** (monolith Blade) dan **PostgreSQL**. Sistem ini mencakup portal multi-peran (Operator, Kepala Sekolah, Guru, Wali Kelas, Keuangan, Pustakawan, Humas, dan Siswa) serta halaman beranda publik dan perpustakaan digital.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Prasyarat Sistem (System Requirements)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Pastikan lingkungan pengembangan lokal Anda telah terpasang komponen berikut:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **PHP** `>= 8.2` (disarankan PHP 8.2 / 8.3) dengan ekstensi aktif:
+    - `pdo_pgsql`, `pgsql`
+    - `mbstring`, `xml`, `curl`, `zip`, `gd`, `fileinfo`, `openssl`, `tokenizer`, `ctype`
+- **Composer** `>= 2.x`
+- **PostgreSQL** `>= 14` (termasuk utilitas CLI `psql` / `createdb` atau pgAdmin)
+- **Node.js** `>= 18.x` & **NPM** (untuk kompilasi aset Vite)
+- **Git**
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Langkah-Langkah Instalasi
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 1. Clone Repositori
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Buka terminal (`cmd.exe`, PowerShell, atau Git Bash), masuk ke direktori kerja Anda, lalu clone repositori proyek:
 
-## Laravel Sponsors
+```bash
+git clone <url-repositori-anda> SIS-Assaidiyyah
+cd SIS-Assaidiyyah
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 2. Instal Dependensi Backend (PHP) & Frontend (Node.js)
 
-### Premium Partners
+Jalankan perintah berikut untuk mengunduh seluruh paket Laravel dan aset frontend:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```bash
+composer install
+npm install
+```
 
-## Contributing
+### 3. Konfigurasi File Environment (`.env`)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Salin file contoh `.env.example` menjadi `.env`:
 
-## Code of Conduct
+- **Windows (Command Prompt / `cmd.exe`):**
+    
+    ```bash
+    copy .env.example .env
+    ```
+    
+- **PowerShell / Linux / macOS:**
+    
+    ```bash
+    cp .env.example .env
+    ```
+    
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Buka file `.env` menggunakan editor teks, lalu sesuaikan pengaturan aplikasi dan koneksi **PostgreSQL** Anda:
 
-## Security Vulnerabilities
+```
+APP_NAME="SIS Assaidiyyah"
+APP_ENV=local
+APP_DEBUG=true
+APP_TIMEZONE=Asia/Jakarta
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=id
+APP_URL=http://127.0.0.1:8000
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=sim_madrasah
+DB_USERNAME=postgres
+DB_PASSWORD=password_postgres_anda
 
-## License
+FILESYSTEM_DISK=local
+SESSION_DRIVER=database
+QUEUE_CONNECTION=database
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+> **Catatan Penting:** Pastikan `APP_TIMEZONE=Asia/Jakarta` sudah diatur karena seluruh kolom waktu di database menggunakan tipe `timestamp` tanpa zona waktu.
+> 
+
+### 4. Generate Application Key
+
+Buat kunci enkripsi aplikasi Laravel:
+
+```bash
+php artisan key:generate
+```
+
+### 5. Buat Database PostgreSQL
+
+Buat dua database di PostgreSQL (melalui pgAdmin atau terminal `psql`):
+
+1. `sim_madrasah` — database utama aplikasi.
+2. `sim_madrasah_test` — database khusus untuk menjalankan pengujian otomatis (Pest / PHPUnit).
+
+Jika menggunakan terminal PostgreSQL (`psql`):
+
+```sql
+CREATE DATABASE sim_madrasah;
+CREATE DATABASE sim_madrasah_test;
+```
+
+### 6. Jalankan Migrasi & Seeder Database
+
+Jalankan migrasi untuk membuat seluruh tabel beserta data awal (peran, referensi sistem, akun demo, data akademik, dll.):
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+### 7. Buat Symbolic Link Storage
+
+Hubungkan folder `storage/app/public` ke `public/storage` agar berkas tampilan publik (pasfoto, sampul buku, foto profil/prestasi sekolah) dapat diakses oleh browser:
+
+```bash
+php artisan storage:link
+```
+
+### 8. Build Aset Frontend (Vite)
+
+Kompilasi file CSS dan JavaScript:
+
+```bash
+npm run build
+```
+
+*(Atau gunakan `npm run dev` pada terminal terpisah selama proses pengembangan berlangsung.)*
+
+---
+
+## Menjalankan Aplikasi
+
+Jalankan server pengembangan lokal Laravel:
+
+```bash
+php artisan serve
+```
+
+Aplikasi dapat diakses melalui browser pada alamat:
+**`http://127.0.0.1:8000`**
+
+### Menjalankan Queue Worker (Opsional / Bila Diperlukan)
+
+Karena proyek ini menggunakan `QUEUE_CONNECTION=database` untuk proses latar belakang (seperti pembuatan tagihan massal), jalankan *worker* pada terminal terpisah saat menguji fitur berbasis antrean:
+
+```bash
+php artisan queue:work --tries=3 --timeout=90
+```
+
+---
+
+## Pengujian & Kualitas Kode (Quality Gate)
+
+Proyek ini dilengkapi dengan **Pest / PHPUnit** untuk pengujian otomatis, **Laravel Pint** untuk standar gaya kode, dan **Larastan** untuk analisis statis:
+
+```bash
+# Menjalankan seluruh test suite
+php artisan test
+
+# Memeriksa format gaya kode (tanpa mengubah file)
+vendor/bin/pint --test
+
+# Merapikan format gaya kode secara otomatis
+vendor/bin/pint
+
+# Menjalankan analisis statis Larastan (Level 5)
+vendor/bin/phpstan analyse --memory-limit=1G
+```
+
+---
+
+## Struktur Direktori Utama
+
+- `app/Actions/` — Logika bisnis terisolasi (satu kelas untuk satu aksi dengan transaksi database).
+- `app/Enums/` — PHP Backed Enums yang selaras dengan constraint enum di PostgreSQL.
+- `app/Http/Controllers/<Peran>/` — Controller tipis yang dikelompokkan berdasarkan peran pengguna.
+- `app/Http/Requests/` — Validasi input dan otorisasi *Form Request*.
+- `app/Services/` — Layanan bersama seperti `BerkasService` (manajemen unggah & *stream* berkas `public`/`private`).
+- `routes/modules/<peran>/` — Definisi route per modul yang dimuat otomatis (*auto-loader*).
+- `resources/views/<peran>/` — Tampilan Blade untuk masing-masing portal peran dan halaman publik.
+- `database/seeders/` — Seeder modular berdasarkan konteks domain (Peran, Referensi, Profil Sekolah, Akademik & Kepegawaian, Kesiswaan, Presensi, Keuangan, Pengumuman & Perpustakaan).
+
+---
+
+## Pemecahan Masalah Umum (Troubleshooting)
+
+1. **Error `could not find driver` saat migrasi:**
+Buka file `php.ini` Anda, lalu hapus tanda titik koma (`;`) pada baris `extension=pdo_pgsql` dan `extension=pgsql`, kemudian mulai ulang terminal/server.
+2. **Perintah `vendor\bin\pint` atau `phpstan` tidak dikenali di Windows:**
+Gunakan garis miring terbalik (`\`) di `cmd.exe`, misalnya `vendor\bin\pint --test`, atau pastikan `composer install` telah selesai tanpa error.
+3. **Gambar atau sampul buku tidak muncul:**
+Pastikan perintah `php artisan storage:link` sudah dijalankan dan folder `public/storage` telah terbentuk.
+4. **Perubahan route atau tampilan Blade tidak terbaca:**
+Bersihkan cache Laravel dengan menjalankan:
+    
+    ```bash
+    php artisan optimize:clear
+    ```

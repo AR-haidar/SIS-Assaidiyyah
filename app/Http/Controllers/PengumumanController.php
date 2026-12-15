@@ -10,6 +10,7 @@ use App\Models\Peran;
 use App\Models\Referensi;
 use App\Models\Rombel;
 use App\Services\BerkasService;
+use App\Services\NotifikasiWhatsAppService;
 use App\Support\IstilahTagihan;
 use App\Support\LogAktivitas;
 use Illuminate\Http\RedirectResponse;
@@ -181,9 +182,14 @@ class PengumumanController extends Controller
             ringkasan: "Menyimpan pengumuman '{$pengumuman->judul}' dengan status {$status}.",
         );
 
+        $harusKirimWa = $status === StatusPengumuman::Terbit->value
+            && ($request->has('kirim_whatsapp') ? $request->boolean('kirim_whatsapp') : true);
+
+        $catatanWa = $harusKirimWa ? $this->kirimNotifikasiWhatsApp($pengumuman) : '';
+
         return redirect()
             ->route($this->prefixRoute($request).'pengumuman.index')
-            ->with('status', 'Pengumuman berhasil disimpan.');
+            ->with('status', 'Pengumuman berhasil disimpan.'.$catatanWa);
     }
 
     public function edit(Request $request, Pengumuman $pengumuman): View
@@ -211,7 +217,8 @@ class PengumumanController extends Controller
     {
         $prefix = $this->prefixPeran($request);
         $data = $request->validated();
-        $status = (string) ($data['status'] ?? ($pengumuman->status?->value ?? (string) $pengumuman->status));
+        $statusSebelum = $pengumuman->status?->value ?? (string) $pengumuman->status;
+        $status = (string) ($data['status'] ?? $statusSebelum);
 
         $kategoriInput = $data['kategori_id'] ?? ($data['kategori'] ?? null);
         $kategoriId = $this->selesaikanKategoriId(
@@ -244,11 +251,18 @@ class PengumumanController extends Controller
             ringkasan: "Memperbarui pengumuman '{$pengumuman->judul}' dengan status {$status}.",
         );
 
+        $harusKirimWa = $status === StatusPengumuman::Terbit->value
+            && ($request->has('kirim_whatsapp')
+                ? $request->boolean('kirim_whatsapp')
+                : $statusSebelum !== StatusPengumuman::Terbit->value);
+
+        $catatanWa = $harusKirimWa ? $this->kirimNotifikasiWhatsApp($pengumuman) : '';
+
         $routeIndex = "{$prefix}.pengumuman.index";
 
         return redirect()
             ->route(Route::has($routeIndex) ? $routeIndex : 'operator.pengumuman.index')
-            ->with('status', 'Pengumuman berhasil diperbarui.');
+            ->with('status', 'Pengumuman berhasil diperbarui.'.$catatanWa);
     }
 
     public function destroy(Request $request, Pengumuman $pengumuman): RedirectResponse
@@ -523,5 +537,34 @@ class PengumumanController extends Controller
         }
 
         return 'operator';
+    }
+
+    private function kirimNotifikasiWhatsApp(Pengumuman $pengumuman): string
+    {
+        try {
+            $hasil = app(NotifikasiWhatsAppService::class)->kirimPengumuman($pengumuman->fresh() ?? $pengumuman);
+
+            if ($hasil['dijadwalkan']) {
+                return ' Notifikasi WhatsApp dijadwalkan mengikuti tanggal mulai tayang.';
+            }
+
+            if ($hasil['total'] === 0) {
+                return '';
+            }
+
+            if ($hasil['terkirim'] > 0) {
+                $mode = $hasil['driver'] === 'log' ? ' (simulasi log)' : '';
+
+                return " Notifikasi WhatsApp{$mode} diteruskan ke {$hasil['terkirim']} penerima.";
+            }
+
+            if ($hasil['gagal'] > 0) {
+                return ' Notifikasi WhatsApp belum terkirim ke gateway (periksa konfigurasi).';
+            }
+        } catch (\Throwable) {
+            // Jangan sampai kendala gateway mengganggu penyimpanan pengumuman.
+        }
+
+        return '';
     }
 }
