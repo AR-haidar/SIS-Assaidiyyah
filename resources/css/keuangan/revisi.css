@@ -563,42 +563,42 @@ body.keuangan-page .keuangan-main .keuangan-dashboard form.keuangan-filter-pills
     color: #fff;
 }
 
-.keuangan-qris-dialog {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    width: min(calc(100vw - 40px), 540px);
-    min-width: 0;
-    max-width: none;
-    max-height: calc(100dvh - 32px);
-    padding: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-width: none;
-    box-sizing: border-box;
-    border: 0;
-    border-radius: 14px;
-    background-clip: padding-box;
-    background: #fff;
-    color: var(--portal-text);
-    box-shadow: 0 20px 60px rgb(15 23 42 / 25%);
+.keuangan-method-choice-page > header h1 { margin: 0; color: #173b67; font-size: 1.5rem; font-weight: 700; }
+.keuangan-method-choice-page > header p { margin-top: 4px; color: #64748b; font-size: .875rem; }
+.keuangan-method-summary,
+.keuangan-method-select-section { min-width: 0; }
+.keuangan-method-summary { padding: 20px; border: 1px solid #dce5f0; border-radius: 10px; background: #fff; }
+.keuangan-method-summary > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #e8eef5; }
+.keuangan-method-summary > header h2,
+.keuangan-method-select-section > h2 { margin: 0; color: #173b67; font-size: 1rem; font-weight: 700; }
+.keuangan-method-summary > header span { padding: 4px 10px; border-radius: 999px; background: #fff4d6; color: #956400; font-size: .7rem; font-weight: 650; }
+.keuangan-method-summary dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 22px; margin: 16px 0 0; }
+.keuangan-method-summary dl > div { min-width: 0; }
+.keuangan-method-summary dt { margin-bottom: 4px; color: #718096; font-size: .7rem; }
+.keuangan-method-summary dd { margin: 0; overflow-wrap: anywhere; color: #334155; font-size: .875rem; font-weight: 600; }
+.keuangan-method-summary dd.is-amount { color: #206bc7; }
+.keuangan-method-select-section > h2 { margin-bottom: 12px; }
+.keuangan-method-choice-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; }
+.keuangan-method-choice-card { position: relative; min-height: 128px; padding: 16px; display: grid; grid-template-columns: 38px minmax(0, 1fr) 20px; align-items: start; gap: 12px; border: 1px solid #dce5f0; border-radius: 9px; background: #fff; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease; }
+.keuangan-method-choice-card:hover { border-color: #8db7e8; }
+.keuangan-method-choice-card.is-selected { border: 2px solid #206bc7; padding: 15px; background: #edf5ff; box-shadow: 0 0 0 2px rgb(32 107 199 / 5%); }
+.keuangan-method-choice-card.is-disabled { opacity: .6; cursor: not-allowed; }
+.keuangan-method-choice-card input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.keuangan-method-choice-card:has(input:focus-visible) { outline: 3px solid rgb(32 107 199 / 30%); outline-offset: 2px; }
+.keuangan-method-choice-icon { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid #dce5f0; border-radius: 6px; background: #f8fafc; color: #206bc7; }
+.keuangan-method-choice-copy { display: flex; flex-direction: column; gap: 5px; }
+.keuangan-method-choice-copy strong { color: #173b67; font-size: .9rem; }
+.keuangan-method-choice-copy > span { color: #64748b; font-size: .75rem; line-height: 1.45; }
+.keuangan-method-choice-indicator { width: 17px; height: 17px; border: 2px solid #dce5f0; border-radius: 50%; background: #fff; }
+.is-selected .keuangan-method-choice-indicator { border-color: #206bc7; background: #206bc7; box-shadow: inset 0 0 0 4px #fff; }
+.keuangan-method-choice-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid #e8eef5; }
+.keuangan-method-choice-actions .keuangan-button { min-height: 40px; padding-inline: 16px; font-size: .8125rem; }
+@media (max-width: 760px) {
+    .keuangan-method-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.keuangan-qris-dialog::backdrop { background: rgb(15 23 42 / 55%); }
-.keuangan-qris-dialog-content { width: 100%; min-width: 0; box-sizing: border-box; padding: clamp(16px, 4vw, 24px); overflow-wrap: anywhere; text-align: center; }
-.keuangan-qris-dialog-content header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0; }
-.keuangan-qris-dialog-content h2 { margin: 0; color: #173b67; font-size: 1.1rem; font-weight: 700; text-align: left; }
-.keuangan-qris-dialog-content header button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f1f5f9; color: #475569; font-size: 22px; }
-.keuangan-qris-dialog-content > p:first-of-type { max-width: 100%; margin: 14px 0; color: #334155; font-weight: 650; white-space: normal !important; overflow-wrap: anywhere; }
-.keuangan-qris-dialog-content > img { display: block; width: min(100%, 360px); max-height: min(48dvh, 400px); aspect-ratio: 1; margin: 0 auto; padding: 8px; box-sizing: border-box; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; object-fit: contain; }
-.keuangan-qris-help { display: block; width: 100%; max-width: 34rem; margin: 14px auto; color: #64748b; font-size: .8125rem; line-height: 1.5; white-space: normal !important; overflow-wrap: anywhere; }
-.keuangan-qris-dialog-content form { width: 100%; min-width: 0; }
-.keuangan-qris-dialog-content form button { width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; justify-content: center; white-space: normal; }
-.keuangan-qris-dialog::-webkit-scrollbar { display: none; }
-@media (max-width: 480px) {
-    .keuangan-qris-dialog { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); border-radius: 12px; }
-    .keuangan-qris-dialog-content > img { width: min(100%, 320px); max-height: 38dvh; }
+@media (max-width: 520px) {
+    .keuangan-method-choice-grid { grid-template-columns: 1fr; }
+    .keuangan-method-summary { padding: 14px; }
+    .keuangan-method-choice-card { min-height: 104px; }
+    .keuangan-method-choice-actions .keuangan-button { padding-inline: 10px; }
 }
-.keuangan-payment-method-select { min-height: 34px; padding: 5px 26px 5px 9px; border: 1px solid #dce5f0; border-radius: 6px; background: #fff; color: #334155; font-size: .75rem; }
-.keuangan-payment-method-select:focus-visible { border-color: #206bc7; outline: 2px solid rgb(32 107 199 / 15%); }
-.keuangan-page [data-payment-cash][hidden],
-.keuangan-page [data-payment-qris][hidden] { display: none !important; }

@@ -13,7 +13,12 @@ class PengaturanKeuangan extends Model
 
     public const CREATED_AT = null;
 
-    protected $fillable = ['qris_berkas_id'];
+    protected $fillable = [
+        'qris_berkas_id',
+        'bank_nama',
+        'bank_nomor_rekening',
+        'bank_pemilik_rekening',
+    ];
 
     public function qris(): BelongsTo
     {
