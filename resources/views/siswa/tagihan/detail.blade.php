@@ -209,7 +209,7 @@
 
                 <footer class="tagihan-actions">
                     <button type="submit" class="tagihan-button tagihan-button-primary">
-                        Lanjutkan <x-landing-icon name="arrow" :size="16" />
+                        Lanjutkan ke Pembayaran <x-landing-icon name="arrow" :size="16" />
                     </button>
                 </footer>
             </form>

@@ -21,6 +21,7 @@ Route::prefix('tagihan')->name('tagihan.')->group(function (): void {
 
 Route::prefix('pembayaran')->name('pembayaran.')->group(function (): void {
     Route::get('/pengaturan', [PembayaranController::class, 'pengaturanQris'])->name('pengaturan');
+    Route::post('/pengaturan', [PembayaranController::class, 'simpanPengaturan'])->name('simpan-pengaturan');
     Route::get('/pengaturan-qris', fn () => redirect()->route('keuangan.pembayaran.pengaturan'))->name('pengaturan-qris');
     Route::post('/pengaturan-qris', [PembayaranController::class, 'simpanQris'])->name('simpan-qris');
     Route::post('/pengaturan-rekening', [PembayaranController::class, 'simpanRekening'])->name('simpan-rekening');

@@ -152,29 +152,14 @@
             </div>
 
             <aside class="space-y-6">
-                @if ($opsiMetodePembayaran->isNotEmpty())
+                @if ($bolehProsesPembayaran)
                     <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
                         <header class="border-b border-slate-100 pb-3">
-                            <h2 class="text-base font-bold text-slate-900">Catat Pembayaran</h2>
+                            <h2 class="text-base font-bold text-slate-900">Pembayaran Tagihan</h2>
+                            <p class="mt-1 text-xs text-slate-500">Pilih Tunai atau QRIS untuk melanjutkan proses pembayaran.</p>
                         </header>
-                        <form method="POST" action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}"
-                            data-confirm-action="payment" class="space-y-3">
-                            @csrf
-                            <input type="hidden" name="nominal" value="{{ (float) $tagihan->nominal }}">
-                            <input type="hidden" name="langsung_setujui" value="1">
-                            <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-700">
-                                <span>Metode Pembayaran</span>
-                                <select name="metode_pembayaran_id" required
-                                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
-                                    @foreach ($opsiMetodePembayaran as $metode)
-                                        <option value="{{ $metode->id }}" @selected((string) old('metode_pembayaran_id') === (string) $metode->id)>
-                                            {{ $metode->label }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </label>
-                            <button type="submit" class="action-button action-button--primary w-full">Lunasi</button>
-                        </form>
+                        <a href="{{ route('keuangan.pembayaran.pilih-metode', ['tagihan' => $tagihan->id] + request()->query()) }}"
+                            class="action-button action-button--primary w-full">Proses Pembayaran</a>
                     </section>
                 @endif
 

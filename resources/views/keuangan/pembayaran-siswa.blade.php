@@ -23,23 +23,12 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('keuangan.pembayaran.pengaturan') }}"
-<<<<<<< HEAD
-                    class="action-button action-button--quiet inline-flex items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-                        aria-hidden="true">
-                        <rect x="3" y="3" width="7" height="7" rx="1" />
-                        <rect x="14" y="3" width="7" height="7" rx="1" />
-                        <rect x="3" y="14" width="7" height="7" rx="1" />
-                        <path d="M14 14h3v3h-3zM20 14v2M17 20h4M20 18v3" />
-=======
                     class="keuangan-button keuangan-settings-button inline-flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 6h16M4 12h16M4 18h16" />
                         <circle cx="9" cy="6" r="2" fill="white" />
                         <circle cx="15" cy="12" r="2" fill="white" />
                         <circle cx="11" cy="18" r="2" fill="white" />
->>>>>>> f61dd4a20b10539e8d60c8ec8e3431fa47e5ff58
                     </svg>
                     <span>Atur Metode Pembayaran</span>
                 </a>
@@ -274,7 +263,7 @@
                                         </a>
                                         @if (in_array($statusVerifikasi, [null, 'ditolak'], true))
                                             <a href="{{ route('keuangan.pembayaran.pilih-metode', ['tagihan' => $tagihan->id] + $parameterDaftar) }}"
-                                                class="keuangan-button keuangan-button-primary">Pilih Metode</a>
+                                                class="keuangan-button keuangan-button-primary">Proses Pembayaran</a>
                                         @endif
                                     </div>
                                 </td>
