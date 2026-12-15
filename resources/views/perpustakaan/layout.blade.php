@@ -14,7 +14,9 @@
 
 <body class="siswa-page portal-shell perpustakaan-page">
     @include('perpustakaan.partials.topbar')
-    <div class="siswa-layout">@include('perpustakaan.partials.sidebar')
+    <div class="siswa-layout">
+        @include('perpustakaan.partials.sidebar')
+        <div class="perpustakaan-sidebar-backdrop" id="perpustakaanSidebarBackdrop" aria-hidden="true"></div>
         <main class="siswa-main perpustakaan-main">@yield('content')</main>
     </div>
     @if ($errors->any())
@@ -23,32 +25,7 @@
     @elseif (session('status'))
         <x-feedback-toast :message="session('status_title', session('status'))" :detail="session('status_detail')" :timeout="5000" />
     @endif
-    <script>
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        const perpustakaanSidebar = document.getElementById('perpustakaanSidebar');
-        const narrowScreen = window.matchMedia('(max-width: 768px)');
-
-        function updateSidebar(expanded) {
-            perpustakaanSidebar.classList.toggle('is-collapsed', !expanded);
-            sidebarToggle.setAttribute('aria-expanded', String(expanded));
-        }
-
-        updateSidebar(!narrowScreen.matches);
-
-        sidebarToggle.addEventListener('click', () => {
-            updateSidebar(sidebarToggle.getAttribute('aria-expanded') === 'false');
-        });
-
-        narrowScreen.addEventListener('change', () => updateSidebar(!narrowScreen.matches));
-
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && narrowScreen.matches && sidebarToggle.getAttribute('aria-expanded') ===
-                'true') {
-                updateSidebar(false);
-                sidebarToggle.focus();
-            }
-        });
-    </script>
+    @include('shared.portal-sidebar-script', ['menuName' => 'perpustakaan'])
 </body>
 
 </html>

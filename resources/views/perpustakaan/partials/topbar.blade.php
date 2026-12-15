@@ -1,1 +1,1 @@
-<x-portal-topbar role-label="Pustakawan" />
+<x-portal-topbar role-label="Pustakawan" sidebar-id="perpustakaanSidebar" />

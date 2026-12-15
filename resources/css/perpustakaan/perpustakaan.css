@@ -15,40 +15,13 @@ body.siswa-page.perpustakaan-page {
     height: calc(100dvh - var(--portal-topbar-height));
 }
 
-.perpustakaan-page .sidebar-toggle-btn {
-    width: 36px;
-    height: 36px;
-    flex: none;
-    align-self: flex-end;
-    margin: 8px;
-    background-color: transparent;
-    border: 0;
-    border-radius: 5px;
-}
-
 .perpustakaan-page .siswa-sidebar,
 .perpustakaan-page .sidebar-footer {
     border-color: #e8edf5;
 }
 
 .perpustakaan-page .sidebar-nav {
-    padding: 0 8px 24px;
-}
-
-.perpustakaan-sidebar-menu {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-}
-
-.perpustakaan-page .siswa-sidebar.is-collapsed {
-    width: 53px;
-    overflow: hidden;
-    box-shadow: none;
-}
-
-.perpustakaan-page .siswa-sidebar.is-collapsed .perpustakaan-sidebar-menu {
-    display: none;
+    padding: 12px 8px 24px;
 }
 
 .perpustakaan-page .sidebar-nav-item {
@@ -69,19 +42,55 @@ body.siswa-page.perpustakaan-page {
     color: var(--perpustakaan-nav-text);
 }
 
-.perpustakaan-page .sidebar-home-link {
-    margin: 0 8px 8px;
-    border-radius: 4px;
-}
-
 .perpustakaan-page .sidebar-nav-item:focus-visible {
     outline: 2px solid var(--action-primary-background);
     outline-offset: 2px;
 }
 
-@media (max-width: 768px) {
-    .perpustakaan-page .siswa-layout {
-        padding-inline-start: 53px;
+.perpustakaan-sidebar-backdrop {
+    display: none;
+}
+
+@media (width < 1024px) {
+    .perpustakaan-page:has(.siswa-sidebar.is-open) {
+        overflow: hidden;
+    }
+
+    .perpustakaan-page .siswa-sidebar {
+        position: fixed;
+        inset: var(--portal-topbar-height) auto 0 0;
+        z-index: 51;
+        width: min(288px, calc(100% - 48px));
+        height: auto;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        overscroll-behavior: contain;
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform .22s ease, visibility .22s;
+    }
+
+    .perpustakaan-page .siswa-sidebar.is-open {
+        visibility: visible;
+        transform: translateX(0);
+        box-shadow: 12px 0 28px rgba(15, 23, 42, .15);
+    }
+
+    .perpustakaan-sidebar-backdrop.is-open {
+        display: block;
+        position: fixed;
+        inset: var(--portal-topbar-height) 0 0;
+        z-index: 50;
+        background: rgba(15, 23, 42, .38);
+    }
+
+    .perpustakaan-page .sidebar-nav-item {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .perpustakaan-page .siswa-sidebar {
+        transition: none;
     }
 }
 
