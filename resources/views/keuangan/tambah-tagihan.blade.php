@@ -7,12 +7,27 @@
         $daftarRombel = $daftarRombel ?? collect();
         $daftarSiswa = $daftarSiswa ?? collect();
         $taAktifId = old('tahun_ajaran_id', $daftarTahunAjaran->firstWhere('aktif', true)?->id);
+        $filterPembayaran = \Illuminate\Support\Arr::only((array) request('daftar', []), [
+            'q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page',
+        ]);
         $periodeAwal = old('periode_bulan', now()->format('Y-m'));
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $periodeAwal)) {
             $periodeAwal = substr((string) $periodeAwal, 0, 7);
         }
     @endphp
     <section class="keuangan-content space-y-5">
+        @if (request('asal') === 'pembayaran')
+            @include('keuangan.partials.back-link', [
+                'href' => route('keuangan.pembayaran.index', $filterPembayaran).'#daftar-pembayaran',
+                'label' => 'Kembali ke Pembayaran Siswa',
+            ])
+        @elseif (request('asal') === 'dashboard')
+            @include('keuangan.partials.back-link', [
+                'href' => route('keuangan.dashboard', request()->only(['jenis', 'q'])),
+                'label' => 'Kembali ke Dashboard Keuangan',
+            ])
+        @endif
+
         <header class="flex flex-wrap items-start justify-between gap-4">
             <div class="space-y-1">
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Input Tagihan</h1>
@@ -67,9 +82,13 @@
                         @foreach ($daftarJenisTagihan as $jenis)
                             <option value="{{ $jenis->id }}" data-bulanan="{{ $jenis->bulanan ? '1' : '0' }}"
                                 @selected((string) old('jenis_tagihan_id') === (string) $jenis->id)>
-                                {{ $jenis->nama }} ({{ $jenis->bulanan ? 'Bulanan' : 'Sekali Bayar' }})
+                                {{ $jenis->namaTampil() }} ({{ $jenis->bulanan ? 'Bulanan' : 'Sekali Bayar' }})
                             </option>
                         @endforeach
+                        <option value="lainnya"
+                            data-url-kelola="{{ route('keuangan.jenis-tagihan.index', request()->only(['asal', 'jenis', 'q', 'daftar'])) }}">
+                            Lainnya
+                        </option>
                     </select>
                 </label>
 
@@ -152,6 +171,7 @@
                 const siswa = form.elements.namedItem('siswa_ids[]');
                 const jenis = form.elements.jenis_tagihan_id;
                 const periode = form.elements.periode_bulan;
+                let jenisTerakhir = jenis.value;
 
                 function perbaruiRombel() {
                     for (const option of rombel.options) {
@@ -174,7 +194,17 @@
                 }
 
                 tahun.addEventListener('change', perbaruiRombel);
-                jenis.addEventListener('change', perbaruiPeriode);
+                jenis.addEventListener('change', () => {
+                    const urlKelola = jenis.selectedOptions[0]?.dataset.urlKelola;
+                    if (urlKelola) {
+                        jenis.value = jenisTerakhir;
+                        window.location.assign(urlKelola);
+                        return;
+                    }
+
+                    jenisTerakhir = jenis.value;
+                    perbaruiPeriode();
+                });
                 rombel.addEventListener('change', () => {
                     if (rombel.value) siswa.value = '';
                 });

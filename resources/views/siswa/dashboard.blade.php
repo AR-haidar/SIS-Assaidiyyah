@@ -145,19 +145,18 @@
             width: 38px;
             height: 38px;
             flex-shrink: 0;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--action-secondary-border);
             border-radius: 10px;
             background: #ffffff;
-            color: #1e293b;
+            color: var(--action-secondary-text);
             text-decoration: none;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
             transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .siswa-dash .siswa-refresh-btn:hover {
-            background: #f1f5f9;
-            border-color: #94a3b8;
-            color: #0f172a;
+            background: var(--action-secondary-hover);
+            border-color: var(--action-primary-background);
         }
 
         .siswa-dash .siswa-mobile-nav {
@@ -285,10 +284,10 @@
             gap: 6px;
             flex-shrink: 0;
             padding: 8px 14px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--action-secondary-border);
             border-radius: 9px;
             background: #ffffff;
-            color: #1e293b;
+            color: var(--action-secondary-text);
             font-size: 13.5px;
             font-weight: 600;
             line-height: 1.25;
@@ -298,9 +297,8 @@
         }
 
         .siswa-dash .siswa-card-link:hover {
-            background: #eff6ff;
-            border-color: #93c5fd;
-            color: #1d4ed8;
+            background: var(--action-secondary-hover);
+            border-color: var(--action-primary-background);
         }
 
         .siswa-dash .siswa-card-body {
@@ -541,7 +539,7 @@
             gap: 7px;
             padding: 10px 16px;
             border-radius: 9px;
-            background: #2563eb;
+            background: var(--action-primary-background);
             color: #ffffff;
             font-size: 13.5px;
             font-weight: 600;
@@ -551,7 +549,7 @@
         }
 
         .siswa-dash .siswa-btn-primary:hover {
-            background: #1d4ed8;
+            background: var(--action-primary-hover);
         }
 
         .siswa-dash .siswa-btn-secondary {
@@ -560,10 +558,10 @@
             justify-content: center;
             gap: 7px;
             padding: 10px 16px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--action-secondary-border);
             border-radius: 9px;
             background: #ffffff;
-            color: #1e293b;
+            color: var(--action-secondary-text);
             font-size: 13.5px;
             font-weight: 600;
             line-height: 1.25;
@@ -572,7 +570,7 @@
         }
 
         .siswa-dash .siswa-btn-secondary:hover {
-            background: #f1f5f9;
+            background: var(--action-secondary-hover);
         }
 
         .siswa-dash .siswa-announcement-section .siswa-card-body {
@@ -625,10 +623,10 @@
             align-self: flex-start;
             margin-top: 4px;
             padding: 6px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--action-secondary-border);
             border-radius: 8px;
             background: #ffffff;
-            color: #1d4ed8;
+            color: var(--action-secondary-text);
             font-size: 13px;
             font-weight: 600;
             line-height: 1.25;
@@ -637,8 +635,8 @@
         }
 
         .siswa-dash .siswa-announcement-detail-btn:hover {
-            background: #eff6ff;
-            border-color: #93c5fd;
+            background: var(--action-secondary-hover);
+            border-color: var(--action-primary-background);
         }
 
         .siswa-modal-backdrop {
@@ -691,10 +689,10 @@
 
         .siswa-modal-close {
             padding: 6px 11px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--action-secondary-border);
             border-radius: 8px;
             background: #ffffff;
-            color: #334155;
+            color: var(--action-secondary-text);
             font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
@@ -702,7 +700,7 @@
         }
 
         .siswa-modal-close:hover {
-            background: #f1f5f9;
+            background: var(--action-secondary-hover);
         }
 
         .siswa-modal-body {
@@ -829,14 +827,14 @@
             }
 
             .siswa-dash .siswa-mobile-nav .siswa-mobile-nav-btn:hover {
-                background-color: #ffffff !important;
-                color: #0f172a !important;
+                background-color: var(--action-secondary-hover) !important;
+                color: var(--action-secondary-text) !important;
             }
 
             .siswa-dash .siswa-mobile-nav .siswa-mobile-nav-btn.is-active {
-                background-color: #ffffff !important;
-                border-color: #cbd5e1 !important;
-                color: #1d4ed8 !important;
+                background-color: var(--action-secondary-hover) !important;
+                border-color: var(--action-secondary-border) !important;
+                color: var(--action-secondary-text) !important;
                 font-weight: 700;
                 box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
             }
@@ -1237,6 +1235,8 @@
                                         'UTF-8',
                                     ),
                                 );
+                                $judulTeks = \App\Support\IstilahTagihan::gunakanInfaq($judulTeks);
+                                $isiBersih = \App\Support\IstilahTagihan::gunakanInfaq($isiBersih);
                                 $metaTeks = $kategoriLabel . ' • ' . $tanggalLabel;
                             @endphp
                             <article class="siswa-announcement-item">

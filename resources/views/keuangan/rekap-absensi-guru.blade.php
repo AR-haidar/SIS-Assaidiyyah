@@ -3,17 +3,20 @@
 @section('content')
     @php
         $tautanFilter = array_filter(['search' => $cari, 'bulan' => $bulan, 'tahun' => $tahun]);
+        $tautanDaftar = $rekap->currentPage() > 1
+            ? $tautanFilter + ['page' => $rekap->currentPage()]
+            : $tautanFilter;
     @endphp
     <section class="keuangan-payments keuangan-attendance-page">
         <header class="keuangan-payments-heading">
             <div>
                 <h1>Rekap Absensi Guru</h1>
-                <p>Ringkasan presensi guru yang sudah divalidasi.</p>
+                <p>Kolom Waktu menampilkan jam masuk dari presensi hadir terakhir yang sudah divalidasi pada periode terpilih.</p>
             </div>
         </header>
         <section class="attendance-summary" aria-label="Ringkasan absensi guru">
-            <article><span>Guru dengan Presensi</span><strong>{{ $totalGuru }}</strong><small>Sesuai filter</small></article>
-            <article><span>Catatan Presensi Valid</span><strong>{{ $totalCatatan }}</strong><small>Sesuai filter</small></article>
+            <article><span class="keuangan-card-title">Guru dengan Presensi</span><strong>{{ $totalGuru }}</strong><small>Sesuai filter</small></article>
+            <article><span class="keuangan-card-title">Catatan Presensi Valid</span><strong>{{ $totalCatatan }}</strong><small>Sesuai filter</small></article>
         </section>
         <form method="GET" action="{{ route('keuangan.rekap_absensi_guru.index') }}" class="keuangan-revision-filters attendance-filters">
             <input type="search" name="search" data-keuangan-live-search value="{{ $cari }}" placeholder="Cari nama guru" aria-label="Cari nama guru">
@@ -38,7 +41,7 @@
         </form>
         <div id="daftar-guru" class="keuangan-payment-table-card keuangan-payment-table-scroll scroll-mt-20"
             role="region" aria-label="Tabel rekap absensi guru" tabindex="0">
-            <table>
+            <table class="keuangan-attendance-table">
                 <thead>
                     <tr>
                         <th scope="col">Nama Guru</th>
@@ -46,6 +49,7 @@
                         <th scope="col">Izin / Tugas Luar</th>
                         <th scope="col">Sakit</th>
                         <th scope="col">Total Catatan</th>
+                        <th scope="col">Waktu</th>
                         <th scope="col">Aksi</th>
                     </tr>
                 </thead>
@@ -57,6 +61,7 @@
                             <td>{{ $baris->izin }}</td>
                             <td>{{ $baris->sakit }}</td>
                             <td>{{ $baris->total }}</td>
+                            <td class="whitespace-nowrap">{{ $baris->jam_masuk_terakhir ? substr($baris->jam_masuk_terakhir, 0, 5).' WIB' : '—' }}</td>
                             <td>
                                 <a class="action-button action-button--quiet"
                                     href="{{ route('keuangan.rekap_absensi_guru.show', ['guru' => $baris->pegawai_id] + $tautanFilter) }}">
@@ -65,7 +70,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="attendance-empty-cell">Belum ada presensi valid untuk filter ini.</td></tr>
+                        <tr><td colspan="7" class="attendance-empty-cell">Belum ada presensi valid untuk filter ini.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -74,5 +79,42 @@
             <div class="my-3">{{ $rekap->links() }}</div>
         @endif
 
+        @if ($guruTerpilih)
+            <section id="riwayat-guru" class="mt-6 scroll-mt-20" aria-labelledby="judul-riwayat-guru">
+                @include('keuangan.partials.back-link', [
+                    'href' => route('keuangan.rekap_absensi_guru.index', $tautanDaftar).'#daftar-guru',
+                    'label' => 'Kembali ke Rekap Absensi',
+                ])
+
+                <header class="keuangan-payments-heading">
+                    <h2 id="judul-riwayat-guru">Riwayat {{ $guruTerpilih->nama_lengkap }}</h2>
+                </header>
+                <div class="keuangan-payment-table-card keuangan-payment-table-scroll keuangan-attendance-history">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Tanggal</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Waktu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($riwayat as $catatan)
+                                <tr>
+                                    <td>{{ $catatan->tanggal->translatedFormat('d M Y') }}</td>
+                                    <td>{{ $catatan->status->label() }}</td>
+                                    <td class="whitespace-nowrap">{{ $catatan->jam_masuk ? substr($catatan->jam_masuk, 0, 5).' WIB' : '—' }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="3" class="attendance-empty-cell">Belum ada catatan pada periode ini.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                @if ($riwayat->hasPages())
+                    <div class="my-3">{{ $riwayat->fragment('riwayat-guru')->links() }}</div>
+                @endif
+            </section>
+        @endif
     </section>
 @endsection

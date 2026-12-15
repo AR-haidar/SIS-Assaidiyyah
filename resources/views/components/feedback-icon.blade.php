@@ -9,6 +9,9 @@
         @case('edit')
             <path d="M10 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5M9 15l1-4L18 3a2 2 0 1 1 3 3l-8 8Z" />
             @break
+        @case('pencil')
+            <path d="M3 21h4L21 7a2.8 2.8 0 0 0-4-4L3 17v4Zm12-16 4 4" />
+            @break
         @case('delete')
             <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />
             @break

@@ -11,6 +11,7 @@ use App\Models\ProfilGuruPublik;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
 
@@ -67,6 +68,7 @@ class ModulKontenDanPengumumanTest extends TestCase
 
     public function test_humas_dapat_mengelola_prestasi_dan_profil_guru_serta_diblokir_dari_portal_operator(): void
     {
+        Storage::fake('public');
         $humas = $this->buatPenggunaDenganPeran('humas', 'humas_test');
 
         $this->actingAs($humas)
@@ -74,42 +76,93 @@ class ModulKontenDanPengumumanTest extends TestCase
             ->get('/humas/prestasi')
             ->assertOk();
 
-        $this->actingAs($humas)
-            ->withSession(['peran_aktif' => 'humas'])
-            ->post('/humas/prestasi', [
-                'judul' => 'Juara 2 Olimpiade Sains',
-                'kategori' => 'Akademik',
-                'tingkat' => 'Provinsi',
-                'tahun' => '2026',
-                'aktif' => '1',
-            ])
-            ->assertRedirect();
-
-        $this->assertDatabaseHas('prestasi_sekolah', [
+        $dataPrestasi = [
             'judul' => 'Juara 2 Olimpiade Sains',
+            'kategori' => 'Akademik',
+            'tingkat' => 'Provinsi',
+            'tanggal' => '2025-08-15',
+        ];
+
+        $this->get(route('humas.prestasi.create'))
+            ->assertOk()
+            ->assertSee('Peraih Prestasi')
+            ->assertDontSee('Status Publikasi ke Landing Page');
+        $this->post(route('humas.prestasi.store'), $dataPrestasi + [
+            'peraih' => 'Tim Sains Madrasah',
+            'keterangan_peraih' => 'Kelas VI-A',
+            'foto' => UploadedFile::fake()->image('lomba-sains.jpg'),
+            'simpan_draf' => '1',
+        ])->assertRedirect(route('humas.prestasi.index'));
+        $prestasi = PrestasiSekolah::query()->where('judul', $dataPrestasi['judul'])->firstOrFail();
+        $this->assertDatabaseHas('prestasi_sekolah', [
+            'id' => $prestasi->id,
+            'peraih' => 'Tim Sains Madrasah',
+            'keterangan_peraih' => 'Kelas VI-A',
+            'tahun' => 2025,
+            'aktif' => false,
+        ]);
+        $this->get(route('humas.prestasi.edit', $prestasi))
+            ->assertOk()
+            ->assertSee('Status Publikasi ke Landing Page')
+            ->assertSee('Tim Sains Madrasah');
+        $urlFoto = route('humas.prestasi.foto', $prestasi);
+        $this->get(route('humas.prestasi.index', ['q' => 'Tim Sains', 'aktif' => '0']))
+            ->assertOk()
+            ->assertSee('Tim Sains Madrasah')
+            ->assertSee('Kelas VI-A')
+            ->assertSee($urlFoto);
+        $this->get($urlFoto)
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg');
+        $this->put(route('humas.prestasi.update', $prestasi), $dataPrestasi + [
+            'peraih' => 'Tim Olimpiade Sains',
+            'keterangan_peraih' => 'Kelas VI-B',
+            'aktif' => '1',
+        ])->assertRedirect(route('humas.prestasi.index'));
+        $this->assertDatabaseHas('prestasi_sekolah', [
+            'id' => $prestasi->id,
+            'peraih' => 'Tim Olimpiade Sains',
+            'keterangan_peraih' => 'Kelas VI-B',
+            'tahun' => 2025,
             'aktif' => true,
         ]);
 
         $this->actingAs($humas)
             ->withSession(['peran_aktif' => 'humas'])
             ->get('/humas/guru/tambah')
-            ->assertOk();
+            ->assertOk()
+            ->assertDontSee('Status Visibilitas');
 
-        $this->actingAs($humas)
-            ->withSession(['peran_aktif' => 'humas'])
-            ->post('/humas/guru', [
-                'nama_tampil' => 'Ustadzah Fatimah, S.Pd',
-                'jabatan_tampil' => 'Guru Bahasa Arab',
-                'bio_singkat' => 'Pengajar bahasa Arab komunikatif.',
-                'urutan' => 1,
-                'aktif' => '1',
-            ])
+        $dataGuru = [
+            'nama_tampil' => 'Ustadzah Fatimah, S.Pd',
+            'jabatan_tampil' => 'Guru Bahasa Arab',
+            'bio_singkat' => 'Pengajar bahasa Arab komunikatif.',
+            'urutan' => 1,
+        ];
+
+        $this->post('/humas/guru', $dataGuru)->assertSessionHasErrors('foto');
+        $this->post('/humas/guru', $dataGuru + ['saveMode' => 'Draft'])
             ->assertRedirect(route('humas.guru.index'));
 
-        $this->assertDatabaseHas('profil_guru_publik', [
-            'nama_tampil' => 'Ustadzah Fatimah, S.Pd',
-            'aktif' => true,
-        ]);
+        $profil = ProfilGuruPublik::query()->where('nama_tampil', $dataGuru['nama_tampil'])->firstOrFail();
+        $this->assertFalse($profil->aktif);
+        $this->get(route('humas.guru.edit', $profil))->assertOk()->assertSee('Status Visibilitas');
+
+        $urlEdit = route('humas.guru.update', $profil);
+        $dataTerbit = $dataGuru + ['aktif' => '1'];
+        $this->put($urlEdit, $dataTerbit)->assertSessionHasErrors('foto');
+        $this->patch(route('humas.guru.visibilitas', $profil), ['aktif' => '1'])->assertSessionHasErrors('foto');
+        $this->assertFalse($profil->refresh()->aktif);
+
+        $this->put($urlEdit, $dataTerbit + ['foto' => UploadedFile::fake()->image('profil.jpg')])
+            ->assertRedirect(route('humas.guru.index'))
+            ->assertSessionHasNoErrors();
+        $this->assertTrue($profil->refresh()->aktif);
+        Storage::disk('public')->assertExists($profil->foto->path);
+
+        $this->put($urlEdit, $dataTerbit)
+            ->assertRedirect(route('humas.guru.index'))
+            ->assertSessionHasNoErrors();
 
         $this->actingAs($humas)
             ->withSession(['peran_aktif' => 'humas'])

@@ -2,8 +2,6 @@
 
 @section('title', $bolehBayar ? 'Pembayaran Tagihan' : 'Detail Tagihan')
 @section('main-class', 'tagihan-main')
-@section('back-url', $daftarUrl)
-@section('back-label', 'Kembali ke Tagihan')
 
 @push('styles')
     @vite('resources/css/siswa/tagihan-spp.css')
@@ -11,7 +9,6 @@
 
 @section('content')
     @php
-        $pembayaran = $tagihan->pembayaranTerakhir;
         $status = $pembayaran?->status_verifikasi?->value ?? 'belum';
         $statusLabel = match ($status) {
             'disetujui' => 'Lunas',
@@ -19,17 +16,25 @@
             'ditolak' => 'Ditolak',
             default => 'Belum Dibayar',
         };
-        $metodeTerpilih = old('metode_pembayaran_id', $opsiMetodePembayaran->first()?->id);
+        $keterangan = match ($status) {
+            'disetujui' => 'Rincian tagihan dan pembayaran yang telah terverifikasi lunas.',
+            'menunggu' => 'Pengajuan pembayaran sedang menunggu verifikasi dari bagian keuangan.',
+            'ditolak' => 'Periksa alasan penolakan sebelum mengajukan kembali pembayaran.',
+            default => 'Periksa rincian tagihan dan pilih metode pembayaran yang tersedia.',
+        };
+        $metodeTerpilih = $opsiMetodePembayaran->firstWhere('kode', request()->query('metode'))?->kode
+            ?? $opsiMetodePembayaran->first()?->kode;
     @endphp
 
-    <section aria-labelledby="judul-tagihan">
+    <section class="tagihan-detail" aria-labelledby="judul-tagihan">
         <header class="tagihan-heading">
             <div>
                 <h1 id="judul-tagihan">{{ $bolehBayar ? 'Pembayaran Tagihan' : 'Detail Tagihan' }}</h1>
-                <p>{{ $bolehBayar
-                    ? 'Periksa rincian tagihan dan pilih metode pembayaran yang tersedia.'
-                    : 'Periksa rincian tagihan dan status pembayarannya.' }}</p>
+                <p>{{ $keterangan }}</p>
             </div>
+            <a href="{{ $daftarUrl }}" class="tagihan-button" aria-label="Kembali ke Daftar Tagihan">
+                <x-landing-icon name="arrow-left" :size="16" /> Kembali
+            </a>
         </header>
 
         @if (session('status'))
@@ -48,75 +53,106 @@
         @endif
 
         <section class="tagihan-card tagihan-panel" aria-labelledby="ringkasan-tagihan">
-            <header class="tagihan-panel-header">
-                <h2 id="ringkasan-tagihan"><x-tagihan-icon name="receipt" /> Ringkasan Tagihan</h2>
-                <span class="tagihan-badge" data-status="{{ $status }}">{{ $statusLabel }}</span>
+            <header class="tagihan-panel-header tagihan-detail-status">
+                <h2 id="ringkasan-tagihan" class="sr-only">Ringkasan Tagihan</h2>
+                <span class="tagihan-badge" data-status="{{ $status }}">
+                    @if ($status === 'disetujui')
+                        <x-tagihan-icon name="check" :size="14" />
+                    @endif
+                    {{ $statusLabel }}
+                </span>
             </header>
             <dl class="tagihan-detail-grid">
                 <div><dt>Nama Siswa</dt><dd>{{ $siswa->nama_lengkap }}</dd></div>
-                <div><dt>NISN</dt><dd>{{ $siswa->nisn ?? '–' }}</dd></div>
                 <div><dt>Kelas</dt><dd>{{ $kelas ?? '–' }}</dd></div>
-                <div><dt>Jenis Tagihan</dt><dd>{{ $tagihan->jenisTagihan?->nama ?? '–' }}</dd></div>
+                <div><dt>Jenis Tagihan</dt><dd>{{ $tagihan->jenisTagihan?->namaTampil() ?? '–' }}</dd></div>
                 <div>
-                    <dt>Periode</dt>
+                    <dt>Periode Tagihan</dt>
                     <dd>{{ $tagihan->periode_bulan?->locale('id')->translatedFormat('F Y') ?? $tagihan->tahunAjaran?->kode ?? '–' }}</dd>
                 </div>
                 <div>
-                    <dt>Tanggal Jatuh Tempo</dt>
+                    <dt>Jatuh Tempo</dt>
                     <dd>{{ $tagihan->jatuh_tempo?->locale('id')->translatedFormat('j F Y') ?? '–' }}</dd>
                 </div>
                 <div>
                     <dt>Nominal Tagihan</dt>
                     <dd class="tagihan-highlight">Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}</dd>
                 </div>
-                <div><dt>Status Pembayaran</dt><dd>{{ $statusLabel }}</dd></div>
-                @if ($pembayaran?->metodePembayaran)
-                    <div><dt>Metode Pembayaran</dt><dd>{{ $pembayaran->metodePembayaran->label }}</dd></div>
-                @endif
-                @if ($pembayaran?->tanggal_pembayaran)
-                    <div>
-                        <dt>Tanggal Pembayaran</dt>
-                        <dd>{{ $pembayaran->tanggal_pembayaran->locale('id')->translatedFormat('j F Y') }}</dd>
-                    </div>
-                @endif
-                @if ($status === 'ditolak' && $pembayaran->alasan_penolakan)
-                    <div class="tagihan-field-wide">
-                        <dt>Alasan Penolakan</dt><dd>{{ $pembayaran->alasan_penolakan }}</dd>
-                    </div>
-                @endif
             </dl>
         </section>
 
+        @if ($pembayaran)
+            <section class="tagihan-card tagihan-panel tagihan-detail-payment" aria-labelledby="rincian-pembayaran">
+                <header class="tagihan-panel-header">
+                    <h2 id="rincian-pembayaran">Rincian Pembayaran &amp; Verifikasi</h2>
+                </header>
+                <dl class="tagihan-detail-grid">
+                    <div><dt>Metode Pembayaran</dt><dd>{{ $pembayaran->metodePembayaran?->label ?? '–' }}</dd></div>
+                    <div>
+                        <dt>Tanggal Pembayaran</dt>
+                        <dd>{{ $pembayaran->tanggal_pembayaran?->locale('id')->translatedFormat('j F Y') ?? '–' }}</dd>
+                    </div>
+                    <div>
+                        <dt>Tanggal Verifikasi</dt>
+                        <dd>{{ $pembayaran->diverifikasi_pada?->locale('id')->translatedFormat('j F Y') ?? '–' }}</dd>
+                    </div>
+                    @if ($status === 'ditolak' && $pembayaran->alasan_penolakan)
+                        <div class="tagihan-field-wide">
+                            <dt>Alasan Penolakan</dt><dd>{{ $pembayaran->alasan_penolakan }}</dd>
+                        </div>
+                    @endif
+                </dl>
+
+                @if ($bukti)
+                    <div class="tagihan-detail-proof">
+                        <h3>File Bukti Pembayaran</h3>
+                        @if ($buktiTersedia)
+                            @php
+                                $ukuranBukti = $bukti->ukuran_byte >= 1024 ** 2
+                                    ? number_format($bukti->ukuran_byte / 1024 ** 2, 1, ',', '.').' MB'
+                                    : number_format($bukti->ukuran_byte / 1024, 1, ',', '.').' KB';
+                            @endphp
+                            <div class="tagihan-detail-file">
+                                <span class="tagihan-icon"><x-landing-icon name="document" :size="18" /></span>
+                                <div>
+                                    <strong>{{ $bukti->nama_asli }}</strong>
+                                    <small>{{ $ukuranBukti }}</small>
+                                </div>
+                                <a href="{{ route('siswa.tagihan.bukti', [$tagihan, $pembayaran]) }}" class="tagihan-button"
+                                    target="_blank" rel="noopener">Lihat Bukti</a>
+                            </div>
+                        @else
+                            <p class="tagihan-muted">File bukti pembayaran tidak tersedia.</p>
+                        @endif
+                    </div>
+                @endif
+            </section>
+        @endif
+
         @if ($bolehBayar && $opsiMetodePembayaran->isNotEmpty())
-            <form method="POST" action="{{ route('siswa.tagihan.ajukan-pembayaran', $tagihan) }}"
-                enctype="multipart/form-data" data-confirm-dialog="konfirmasi-bukti-siswa">
-                @csrf
-                <input type="hidden" name="nominal" value="{{ $tagihan->nominal }}">
+            <form method="GET" action="{{ route('siswa.tagihan.pembayaran', $tagihan) }}">
+                @foreach ($filterDaftar as $namaFilter => $nilaiFilter)
+                    <input type="hidden" name="{{ $namaFilter }}" value="{{ $nilaiFilter }}">
+                @endforeach
 
                 <fieldset class="tagihan-methods">
                     <legend>Pilih Metode Pembayaran</legend>
                     <div class="tagihan-method-grid">
                         @foreach ($opsiMetodePembayaran as $metode)
                             <label class="tagihan-method">
-                                <input type="radio" name="metode_pembayaran_id" value="{{ $metode->id }}"
-                                    @checked($metodeTerpilih == $metode->id) required>
+                                <input type="radio" name="metode" value="{{ $metode->kode }}"
+                                    @checked($metodeTerpilih === $metode->kode) required>
                                 <span class="tagihan-icon">
                                     @if ($metode->kode === 'transfer_bank')
                                         <x-landing-icon name="building" />
-                                    @elseif ($metode->kode === 'tunai')
-                                        <x-tagihan-icon name="cash" />
-                                    @elseif ($metode->kode === 'qris')
-                                        <x-tagihan-icon name="qris" />
                                     @else
-                                        <x-tagihan-icon name="receipt" />
+                                        <x-tagihan-icon name="qris" />
                                     @endif
                                 </span>
                                 <strong>{{ $metode->label }}</strong>
                                 @if ($metode->kode === 'transfer_bank')
                                     <span>Transfer ke rekening resmi yang diberikan sekolah.</span>
-                                @elseif ($metode->kode === 'tunai')
-                                    <span>Bayar langsung di Tata Usaha dan simpan kuitansinya.</span>
-                                @elseif ($metode->kode === 'qris')
+                                @else
                                     <span>Pindai kode QRIS resmi yang diberikan sekolah.</span>
                                 @endif
                             </label>
@@ -161,22 +197,11 @@
                 </section>
 
                 <footer class="tagihan-actions">
-                    <a href="{{ $daftarUrl }}" class="tagihan-button">
-                        <x-landing-icon name="arrow-left" :size="16" /> Kembali ke Tagihan
-                    </a>
-                    <button type="submit" class="tagihan-button tagihan-button-primary">Kirim Bukti Pembayaran</button>
+                    <button type="submit" class="tagihan-button tagihan-button-primary">
+                        Lanjutkan <x-landing-icon name="arrow" :size="16" />
+                    </button>
                 </footer>
             </form>
-
-            @push('dialogs')
-                <x-confirmation-dialog
-                    id="konfirmasi-bukti-siswa"
-                    class="confirmation-dialog--compact"
-                    title="Kirim bukti pembayaran?"
-                    message="Bukti pembayaran akan dikirim ke bagian keuangan untuk diverifikasi."
-                    confirm-label="Kirim Bukti"
-                />
-            @endpush
         @elseif ($bolehBayar)
             <p class="tagihan-confirmation">Metode pembayaran belum tersedia. Hubungi bagian keuangan sekolah.</p>
         @endif

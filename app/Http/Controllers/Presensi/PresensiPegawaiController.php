@@ -97,6 +97,7 @@ class PresensiPegawaiController extends Controller
             status: $status,
             sumber: $sumber,
             keterangan: $validated['keterangan'] ?? null,
+            jamMasuk: $validated['jam_masuk'] ?? null,
         );
 
         return back()->with('status', 'Presensi pegawai berhasil dicatat.');

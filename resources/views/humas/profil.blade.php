@@ -1,429 +1,392 @@
 @extends('humas.layout')
 @section('title', 'Kelola Profil & Visi Misi')
+@section('page-class', 'humas-profil-editor')
 @section('content')
     @php
-        $profil = $profil ?? null;
-        $daftarMisi = $daftarMisi ?? collect();
-        $urlDashboard = \Illuminate\Support\Facades\Route::has('humas.dashboard')
-            ? route('humas.dashboard')
-            : url('/humas/dashboard');
-        $formAction = \Illuminate\Support\Facades\Route::has('humas.profil-sekolah.update')
-            ? route('humas.profil-sekolah.update')
-            : url('/humas/profil');
-        $misiTersimpan = $daftarMisi
-            ->map(
-                fn($row) => is_array($row)
-                    ? $row['isi'] ?? ($row['deskripsi'] ?? '')
-                    : $row->isi ?? ($row->deskripsi ?? ''),
-            )
+        $visiMadrasah = (string) old('visi', $profil->visi ?? '');
+        $misiTersimpan = ($daftarMisi ?? collect())
+            ->map(fn ($misi) => data_get($misi, 'isi', data_get($misi, 'deskripsi', '')))
             ->all();
-        $misiLama = old('misi', $misiTersimpan);
+        $daftarButir = array_values((array) old('misi', $misiTersimpan));
+        $misiBelumDisimpan = session()->hasOldInput('misi');
     @endphp
 
     <style>
-        .hm-profil-page {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            width: 100%;
-            max-width: none;
+        .humas-profil-editor .siswa-main.humas-main {
+            background-color: #f5f7fc;
         }
 
-        .hm-profil-page .hm-heading {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+        .hm-profil-page {
+            --profil-inset: clamp(16px, 2vw, 24px);
+            display: grid;
+            gap: 24px;
+            width: 100%;
+            max-width: 1440px;
+            min-width: 0;
+            margin-inline: auto;
+            container-type: inline-size;
         }
 
         .hm-profil-page .hm-heading h1 {
             margin: 0;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
+            font-size: 24px;
+            line-height: 1.3;
         }
 
         .hm-profil-page .hm-heading p {
+            max-width: 62ch;
             margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
+            color: #5b6f89;
+            font-size: 14px;
+            line-height: 1.5;
         }
 
-        .hm-profil-page .hm-alert-success {
-            padding: 12px 16px;
-            border-radius: 12px;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #166534;
-            font-size: 13.5px;
-            font-weight: 500;
-        }
-
-        .hm-profil-page .hm-alert-error {
-            padding: 12px 16px;
-            border-radius: 12px;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #991b1b;
-            font-size: 13.5px;
-        }
-
-        .hm-profil-page .hm-alert-error ul {
-            margin: 0;
-            padding-left: 18px;
-        }
-
-        .hm-profil-page .hm-grid {
+        .hm-profil-page .hm-profil-form {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-            gap: 18px;
+            grid-template-columns: minmax(0, 1fr);
             align-items: start;
+            gap: 22px;
+        }
+
+        @container (min-width: 650px) {
+            .hm-profil-page .hm-profil-form {
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr);
+                gap: 24px;
+            }
         }
 
         .hm-profil-page .hm-card {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            padding: 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            display: grid;
             min-width: 0;
-        }
-
-        .hm-profil-page .hm-card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
             gap: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #f1f5f9;
+            padding: var(--profil-inset);
+            border: 1px solid #edf0f6;
+            border-radius: 10px;
+            background-color: #fff;
         }
 
+        .hm-profil-page .hm-card-header,
         .hm-profil-page .hm-card-title-wrap {
             display: flex;
             align-items: center;
+            gap: 8px;
+        }
+
+        .hm-profil-page .hm-card-header {
+            flex-wrap: wrap;
+            justify-content: space-between;
             gap: 10px;
-            min-width: 0;
         }
 
-        .hm-profil-page .hm-icon-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: #eff6ff;
-            color: #1d4ed8;
+        .hm-profil-page .hm-card-title-wrap h2 {
+            margin: 0;
             font-size: 16px;
-            font-weight: 700;
-            flex-shrink: 0;
-        }
-
-        .hm-profil-page .hm-card-title-wrap strong {
-            display: block;
-            font-size: 15px;
-            font-weight: 700;
-            color: #0f172a;
+            line-height: 1.35;
         }
 
         .hm-profil-page .hm-card-title-wrap small {
             display: block;
             margin-top: 2px;
-            font-size: 12px;
-            color: #64748b;
         }
 
-        .hm-profil-page .hm-help {
+        .hm-profil-page .hm-icon-badge {
+            display: grid;
+            flex: none;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 5px;
+            background-color: #e8f2ff;
+            color: #145eb8;
+        }
+
+        .hm-profil-page .hm-help,
+        .hm-profil-page .hm-count-row,
+        .hm-profil-page .hm-mission-status {
             margin: 0;
+            color: #5b6f89;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .hm-profil-page .hm-vision-field {
+            display: grid;
+            gap: 5px;
+            margin-top: 6px;
+        }
+
+        .hm-profil-page .hm-label {
+            color: #123c70;
             font-size: 13px;
-            line-height: 1.55;
-            color: #475569;
         }
 
-        .hm-profil-page label.hm-label {
-            display: block;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #1e293b;
-        }
-
-        .hm-profil-page textarea#profileVision {
+        .hm-profil-page textarea {
             width: 100%;
-            min-height: 120px;
-            box-sizing: border-box;
-            padding: 12px 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
-            font-family: inherit;
+            padding: 10px 12px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            background-color: #f4f7fa;
+            color: #1e293b;
+            font: inherit;
             font-size: 14px;
-            line-height: 1.6;
-            color: #0f172a;
+            line-height: 1.5;
             resize: vertical;
         }
 
-        .hm-profil-page textarea#profileVision:focus {
-            outline: none;
-            border-color: #2563eb;
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        .hm-profil-page textarea:focus {
+            border-color: #7baee6;
+        }
+
+        .hm-profil-page #profileVision {
+            min-height: 146px;
         }
 
         .hm-profil-page .hm-count-row {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            font-size: 12px;
-            color: #64748b;
+            gap: 4px 8px;
+            margin-top: 4px;
         }
 
-        .hm-profil-page .hm-count-row b {
-            color: #1d4ed8;
-        }
-
-        .hm-profil-page .hm-vision-preview {
-            margin: 0;
-            padding: 14px 16px;
-            border-left: 3px solid #2563eb;
-            border-radius: 10px;
-            background: #f8fafc;
-            font-size: 13.5px;
-            font-style: italic;
-            line-height: 1.6;
-            color: #1e293b;
-        }
-
-        .hm-profil-page .hm-vision-preview small {
-            display: block;
-            margin-bottom: 4px;
-            font-style: normal;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: #2563eb;
+        .hm-profil-page .hm-count-row span:last-child {
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }
 
         .hm-profil-page .hm-note-box {
             display: flex;
             align-items: flex-start;
-            gap: 10px;
-            padding: 12px 14px;
-            border-radius: 10px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            font-size: 12.5px;
+            gap: 8px;
+            margin-top: clamp(14px, 3vw, 44px);
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #f4f7fa;
+            color: #435269;
+            font-size: 12px;
             line-height: 1.5;
-            color: #92400e;
         }
 
-        .hm-profil-page .hm-note-box span:first-child {
-            font-weight: 700;
+        .hm-profil-page svg {
             flex-shrink: 0;
+            vertical-align: middle;
         }
 
-        .hm-profil-page button.hm-btn-add-misi {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            min-height: 34px;
-            padding: 0 12px;
-            border: 1px solid #93c5fd !important;
-            border-radius: 9px;
-            background: #eff6ff !important;
-            color: #1d4ed8 !important;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-            flex-shrink: 0;
+        .hm-profil-page :is(.hm-note-box svg, .hm-mission-status.is-saved) {
+            color: #145eb8;
         }
 
-        .hm-profil-page button.hm-btn-add-misi:hover {
-            background: #dbeafe !important;
-        }
-
-        .hm-profil-page ol.hm-mission-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .hm-profil-page .hm-mission-list {
+            display: grid;
+            gap: 7px;
             margin: 0;
             padding: 0;
             list-style: none;
         }
 
-        .hm-profil-page ol.hm-mission-list li.hm-mission-item {
-            display: flex;
-            align-items: center;
+        .hm-profil-page .hm-mission-item {
+            display: grid;
+            grid-template-columns: auto auto minmax(0, 1fr) auto;
+            align-items: start;
             gap: 8px;
-            padding: 8px 10px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            background: #f8fafc;
+            min-width: 0;
+            padding: 10px;
+            border-radius: 7px;
+            background-color: #f4f7fa;
+        }
+
+        .hm-profil-page .hm-mission-item.is-dragging {
+            opacity: .55;
+        }
+
+        .hm-profil-page .hm-mission-item[data-drop-position="before"] {
+            box-shadow: 0 -2px 0 #2168c6;
+        }
+
+        .hm-profil-page .hm-mission-item[data-drop-position="after"] {
+            box-shadow: 0 2px 0 #2168c6;
         }
 
         .hm-profil-page .hm-mission-num {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 26px;
+            display: grid;
+            place-items: center;
+            min-width: 26px;
             height: 26px;
-            border-radius: 8px;
-            background: #e2e8f0;
-            color: #334155;
-            font-size: 12px;
-            font-weight: 700;
-            flex-shrink: 0;
-        }
-
-        .hm-profil-page ol.hm-mission-list input[type="text"] {
-            flex: 1;
-            min-width: 0;
-            height: 36px;
-            padding: 0 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            background: #ffffff;
-            font-family: inherit;
+            padding-inline: 5px;
+            border-radius: 4px;
+            background-color: #deebfc;
+            color: #145eb8;
             font-size: 13px;
-            color: #0f172a;
-            box-sizing: border-box;
         }
 
-        .hm-profil-page ol.hm-mission-list input[type="text"]:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        .hm-profil-page .hm-mission-copy {
+            min-width: 0;
+        }
+
+        .hm-profil-page .hm-mission-text {
+            margin: 0 0 4px;
+            color: #243650;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .hm-profil-page .hm-mission-input {
+            display: block;
+            min-height: 66px;
+            margin-bottom: 5px;
+            border-color: #c1d4eb;
+            background-color: #fff;
+        }
+
+        .hm-profil-page [hidden] {
+            display: none;
+        }
+
+        .hm-profil-page .hm-mission-order {
+            position: relative;
+        }
+
+        .hm-profil-page .hm-mission-order summary {
+            display: grid;
+            place-items: center;
+            width: 24px;
+            height: 28px;
+            border-radius: 5px;
+            color: #536b89;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            list-style-type: none;
+        }
+
+        .hm-profil-page .hm-mission-order summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .hm-profil-page .hm-mission-order summary:hover,
+        .hm-profil-page .hm-mission-order summary:focus-visible {
+            background-color: #e6effb;
+        }
+
+        .hm-profil-page .hm-mission-order-menu {
+            position: absolute;
+            z-index: 2;
+            inset: 100% auto auto 0;
+            display: grid;
+            width: max-content;
+            padding: 4px;
+            border: 1px solid #dce6f3;
+            border-radius: 7px;
+            background: #fff;
+            box-shadow: 0 3px 9px rgb(23 63 117 / 12%);
+        }
+
+        .hm-profil-page .hm-mission-order-menu .action-button {
+            justify-content: flex-start;
         }
 
         .hm-profil-page .hm-mission-controls {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            flex-shrink: 0;
+            display: flex;
+            align-self: center;
+            gap: 2px;
         }
 
-        .hm-profil-page .hm-mission-controls button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 30px;
-            height: 30px;
+        .hm-profil-page .hm-mission-controls .action-button {
+            --action-text: #526b89;
+            --action-hover: #e5eef9;
+            width: 34px;
+            min-height: 34px;
             padding: 0;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 7px;
-            background: #ffffff !important;
-            color: #475569 !important;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
         }
 
-        .hm-profil-page .hm-mission-controls button:hover {
-            background: #f1f5f9 !important;
-            color: #0f172a !important;
+        .hm-profil-page .hm-mission-controls svg {
+            width: 16px;
+            height: 16px;
         }
 
-        .hm-profil-page .hm-mission-controls button.hm-btn-remove-misi:hover {
-            background: #fef2f2 !important;
-            border-color: #fecaca !important;
-            color: #dc2626 !important;
+        .hm-profil-page .hm-mission-controls [aria-pressed="true"] {
+            --action-text: #145eb8;
+            --action-background: #e8f2ff;
+        }
+
+        .hm-profil-page [data-mission-edit][aria-pressed="false"] [data-mission-done],
+        .hm-profil-page [data-mission-edit][aria-pressed="true"] [data-mission-pencil] {
+            display: none;
         }
 
         .hm-profil-page .hm-actions-bar {
+            grid-column: 1 / -1;
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
             justify-content: flex-end;
-            gap: 10px;
-            margin-top: 18px;
-            padding: 16px 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            gap: 8px;
+            margin-top: clamp(8px, 2vw, 32px);
+            padding-inline-end: var(--profil-inset);
         }
 
-        .hm-profil-page a.hm-btn-cancel {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 38px;
-            padding: 0 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #334155;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
+        .hm-profil-page .hm-btn-draft {
+            --action-text: #145eb8;
+            --action-background: #e8f2ff;
+            --action-border: transparent;
         }
 
-        .hm-profil-page a.hm-btn-cancel:hover {
-            background: #f8fafc;
+        .hm-profil-page .hm-form-message {
+            padding: 12px 16px;
+            border: 1px solid #bae5d4;
+            border-radius: 8px;
+            background-color: #effbf5;
+            color: #186349;
+            font-size: 14px;
         }
 
-        .hm-profil-page button.hm-btn-draft {
-            min-height: 38px;
-            padding: 0 15px;
-            border: 1px solid #93c5fd !important;
-            border-radius: 10px;
-            background: #eff6ff !important;
-            color: #1d4ed8 !important;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
+        .hm-profil-page .hm-form-message[role="alert"] {
+            border-color: #f4c3bd;
+            background-color: #fff3f2;
+            color: #8c2620;
         }
 
-        .hm-profil-page button.hm-btn-draft:hover {
-            background: #dbeafe !important;
-        }
+        @container (max-width: 460px) {
+            .hm-profil-page .hm-mission-item {
+                grid-template-columns: auto auto minmax(0, 1fr);
+                gap: 6px;
+            }
 
-        .hm-profil-page button.hm-btn-publish {
-            min-height: 38px;
-            padding: 0 16px;
-            border: 1px solid #1d4ed8 !important;
-            border-radius: 10px;
-            background: #2563eb !important;
-            color: #ffffff !important;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+            .hm-profil-page .hm-mission-controls {
+                grid-column: 3;
+                justify-self: end;
+            }
 
-        .hm-profil-page button.hm-btn-publish:hover {
-            background: #1d4ed8 !important;
-        }
+            .hm-profil-page .hm-mission-order summary {
+                width: 32px;
+                height: 36px;
+            }
 
-        @media (max-width: 960px) {
-            .hm-profil-page .hm-grid {
-                grid-template-columns: 1fr;
+            .hm-profil-page .hm-mission-controls .action-button {
+                width: 44px;
+                min-height: 44px;
+            }
+
+            .hm-profil-page .hm-actions-bar {
+                padding-inline-end: 0;
             }
         }
     </style>
 
     <section class="hm-profil-page" data-profile-editor>
         <header class="hm-heading">
-            <div>
-                <h1>Kelola Profil &amp; Visi Misi</h1>
-                <p>Atur narasi visi dan butir-butir misi madrasah yang disajikan pada portal publik kepada masyarakat.</p>
-            </div>
+            <h1>Kelola Profil &amp; Visi Misi</h1>
+            <p>Atur teks visi dan butir-butir misi madrasah yang ditampilkan kepada masyarakat.</p>
         </header>
 
         @if (session('status'))
-            <div role="status" class="hm-alert-success">{{ session('status') }}</div>
+            <div role="status" class="hm-form-message">{{ session('status') }}</div>
         @endif
 
         @if ($errors->any())
-            <div role="alert" class="hm-alert-error">
-                <ul>
+            <div role="alert" class="hm-form-message">
+                <ul class="list-disc ps-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -431,100 +394,81 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ $formAction }}" data-humas-form="profil" data-profile-form>
+        <form method="POST" action="{{ route('humas.profil-sekolah.update') }}" class="hm-profil-form"
+            data-humas-form="profil" data-profile-form>
             @csrf
             @method('PUT')
 
-            <div class="hm-grid">
-                <section class="hm-card humas-vision-card">
-                    <header class="hm-card-header">
-                        <div class="hm-card-title-wrap">
-                            <span class="hm-icon-badge" aria-hidden="true">&#9825;</span>
-                            <div>
-                                <strong>Visi Madrasah</strong>
-                                <small>Arah tujuan fundamental institusi</small>
-                            </div>
-                        </div>
-                    </header>
+            <section class="hm-card" aria-labelledby="humas-visi-title">
+                <header class="hm-card-title-wrap">
+                    <span class="hm-icon-badge">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 18h6m-5 3h4m-5-6c0-2-3-2.5-3-6a6 6 0 0 1 12 0c0 3.5-3 4-3 6z" />
+                        </svg>
+                    </span>
+                    <h2 id="humas-visi-title">Visi Madrasah</h2>
+                </header>
 
-                    <p class="hm-help">Teks visi akan disorot pada kartu utama bagian profil landing page publik dengan
-                        tipografi display.</p>
+                <p class="hm-help">Teks visi tampil pada kartu utama di bagian profil madrasah pada halaman publik.</p>
 
+                <div class="hm-vision-field">
                     <label for="profileVision" class="hm-label">Teks Utama Visi</label>
-                    <textarea id="profileVision" name="visi" maxlength="200" placeholder="Tuliskan visi madrasah...">{{ old('visi', $profil->visi ?? '') }}</textarea>
-
+                    <textarea id="profileVision" name="visi" maxlength="200" aria-describedby="humas-visi-help">{{ $visiMadrasah }}</textarea>
                     <div class="hm-count-row">
-                        <span>Format: Teks lugas, inspiratif, 1&ndash;2 kalimat</span>
-                        <span><b data-vision-count>{{ mb_strlen((string) old('visi', $profil->visi ?? '')) }}</b> / 200
-                            karakter</span>
+                        <span id="humas-visi-help">Format: teks lugas dan inspiratif, 1–2 kalimat.</span>
+                        <span><b data-vision-count>{{ mb_strlen($visiMadrasah) }}</b> / 200 karakter</span>
                     </div>
+                </div>
 
-                    @php $visiAwal = trim((string) old('visi', $profil->visi ?? '')); @endphp
-                    <blockquote class="hm-vision-preview" data-vision-preview
-                        @if ($visiAwal === '') hidden @endif>
-                        <small>Pratinjau Tampilan Visi</small>
-                        <span data-vision-preview-text>{{ $visiAwal }}</span>
-                    </blockquote>
+                <aside class="hm-note-box">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 11v5m0-8h.01" />
+                    </svg>
+                    <span>Perubahan visi perlu diselaraskan dengan kurikulum. Pastikan komite madrasah sudah menyetujui pembaruan.</span>
+                </aside>
+            </section>
 
-                    <div class="hm-note-box">
-                        <span aria-hidden="true">&#9432;</span>
-                        <span>Perubahan visi memerlukan sinkronisasi kurikulum madrasah. Pastikan komite madrasah telah
-                            menyetujui versi pembaruan.</span>
-                    </div>
-                </section>
-
-                <section class="hm-card humas-mission-card">
-                    <header class="hm-card-header">
-                        <div class="hm-card-title-wrap">
-                            <span class="hm-icon-badge" aria-hidden="true">&#9779;</span>
-                            <div>
-                                <strong>Daftar Misi Sekolah</strong>
-                                <small>Langkah aksi nyata pencapaian visi</small>
-                            </div>
+            <section class="hm-card" aria-labelledby="humas-misi-title">
+                <header class="hm-card-header">
+                    <div class="hm-card-title-wrap">
+                        <span class="hm-icon-badge"><x-landing-icon name="paragraph" :size="17" /></span>
+                        <div>
+                            <h2 id="humas-misi-title">Daftar Misi Sekolah</h2>
+                            <small class="hm-help">Langkah nyata untuk mencapai visi madrasah.</small>
                         </div>
-                        <button type="button" class="hm-btn-add-misi" data-mission-add>+ Tambah Butir Misi</button>
-                    </header>
+                    </div>
+                    <button type="button" class="action-button action-button--primary" data-mission-add>
+                        <x-landing-icon name="plus" :size="15" />
+                        Tambah Butir Misi
+                    </button>
+                </header>
 
-                    <p class="hm-help">Susun urutan butir misi madrasah menggunakan tombol panah naik/turun di sebelah kanan
-                        setiap butir.</p>
+                <p class="hm-help">Seret ikon di kiri untuk mengubah urutan, atau tekan ikon itu untuk menggeser butir ke atas atau ke bawah.</p>
 
-                    <ol class="hm-mission-list" data-mission-list>
-                        @forelse ($misiLama as $idx => $teksMisi)
-                            <li class="hm-mission-item">
-                                <span class="hm-mission-num">{{ $idx + 1 }}</span>
-                                <input type="text" name="misi[]" value="{{ $teksMisi }}"
-                                    placeholder="Butir misi ke-{{ $idx + 1 }}">
-                                <div class="hm-mission-controls">
-                                    <button type="button" data-mission-up title="Geser ke atas"
-                                        aria-label="Geser ke atas">&uarr;</button>
-                                    <button type="button" data-mission-down title="Geser ke bawah"
-                                        aria-label="Geser ke bawah">&darr;</button>
-                                    <button type="button" class="hm-btn-remove-misi" data-mission-remove
-                                        title="Hapus butir" aria-label="Hapus butir">&times;</button>
-                                </div>
-                            </li>
-                        @empty
-                            <li class="hm-mission-item">
-                                <span class="hm-mission-num">1</span>
-                                <input type="text" name="misi[]" value="" placeholder="Butir misi ke-1">
-                                <div class="hm-mission-controls">
-                                    <button type="button" data-mission-up title="Geser ke atas"
-                                        aria-label="Geser ke atas">&uarr;</button>
-                                    <button type="button" data-mission-down title="Geser ke bawah"
-                                        aria-label="Geser ke bawah">&darr;</button>
-                                    <button type="button" class="hm-btn-remove-misi" data-mission-remove
-                                        title="Hapus butir" aria-label="Hapus butir">&times;</button>
-                                </div>
-                            </li>
-                        @endforelse
-                    </ol>
-                </section>
-            </div>
+                <ol class="hm-mission-list" data-mission-list>
+                    @foreach ($daftarButir as $index => $butir)
+                        @include('humas.partials.mission-item', [
+                            'nomor' => $index + 1,
+                            'teks' => is_string($butir) ? $butir : '',
+                            'tersimpan' => !$misiBelumDisimpan,
+                        ])
+                    @endforeach
+                </ol>
+                <p class="hm-help" data-mission-empty @if (count($daftarButir)) hidden @endif>Belum ada butir misi.</p>
+                <template data-mission-template>
+                    @include('humas.partials.mission-item', ['nomor' => 1, 'teks' => '', 'tersimpan' => false])
+                </template>
+                <span class="sr-only" data-mission-announcement aria-live="polite"></span>
+            </section>
 
             <footer class="hm-actions-bar">
-                <button type="submit" name="status" value="draft" class="hm-btn-draft" data-profile-save="Draft" data-confirm-action="draft">Simpan
-                    Draft</button>
-                <button type="submit" name="status" value="terbit" class="hm-btn-publish"
+                <a href="{{ route('humas.dashboard') }}" class="action-button">Batal</a>
+                <button type="submit" name="status" value="draft" class="action-button hm-btn-draft"
+                    data-profile-save="Draft" data-confirm-action="draft">Simpan Draf</button>
+                <button type="submit" name="status" value="terbit" class="action-button action-button--primary hm-btn-publish"
                     data-profile-save="Published" data-confirm-action="publish">Publikasikan ke Landing Page</button>
             </footer>
         </form>

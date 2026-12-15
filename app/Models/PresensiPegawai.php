@@ -24,6 +24,7 @@ class PresensiPegawai extends Model
     protected $fillable = [
         'pegawai_id',
         'tanggal',
+        'jam_masuk',
         'status',
         'keterangan',
         'status_validasi',

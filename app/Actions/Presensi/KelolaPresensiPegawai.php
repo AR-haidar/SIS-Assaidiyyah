@@ -21,10 +21,13 @@ class KelolaPresensiPegawai
         StatusPresensiPegawai $status,
         SumberPresensi $sumber = SumberPresensi::Manual,
         ?string $keterangan = null,
+        ?string $jamMasuk = null,
     ): PresensiPegawai {
         $tanggalNormal = Carbon::parse($tanggal)->format('Y-m-d');
+        $hadir = $status === StatusPresensiPegawai::Hadir;
+        $jamMasuk = $hadir ? $jamMasuk : null;
 
-        return DB::transaction(function () use ($pegawai, $tanggalNormal, $status, $sumber, $keterangan): PresensiPegawai {
+        return DB::transaction(function () use ($pegawai, $tanggalNormal, $status, $sumber, $keterangan, $hadir, $jamMasuk): PresensiPegawai {
             $record = PresensiPegawai::withTrashed()
                 ->where('pegawai_id', $pegawai->getKey())
                 ->whereDate('tanggal', $tanggalNormal)
@@ -39,6 +42,7 @@ class KelolaPresensiPegawai
                     $record->restore();
                 }
                 $record->status = $status;
+                $record->jam_masuk = $hadir ? ($jamMasuk ?? $record->jam_masuk) : null;
                 $record->keterangan = $bersihKeterangan;
                 $record->sumber = $sumber;
                 $record->status_validasi = StatusValidasiPresensi::Menunggu;
@@ -49,6 +53,7 @@ class KelolaPresensiPegawai
                 $record = PresensiPegawai::query()->create([
                     'pegawai_id' => $pegawai->getKey(),
                     'tanggal' => $tanggalNormal,
+                    'jam_masuk' => $jamMasuk,
                     'status' => $status,
                     'keterangan' => $bersihKeterangan,
                     'sumber' => $sumber,

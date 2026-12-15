@@ -10,6 +10,7 @@ use App\Models\Peran;
 use App\Models\Referensi;
 use App\Models\Rombel;
 use App\Services\BerkasService;
+use App\Support\IstilahTagihan;
 use App\Support\LogAktivitas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ class PengumumanController extends Controller
         $cari = trim((string) $request->query('q', $request->query('search', '')));
         $statusFilter = trim((string) $request->query('status', ''));
         $kategoriFilter = trim((string) $request->query('kategori_id', $request->query('kategori', $request->query('category', ''))));
+        $variasiCari = $prefix === 'keuangan' ? IstilahTagihan::variasiPencarian($cari) : [$cari];
 
         $daftarPengumuman = Pengumuman::query()->with('kategori')
             ->when($prefix === 'keuangan', fn ($query) => $query->withCount('lampiran'))
@@ -43,11 +45,13 @@ class PengumumanController extends Controller
                     $q->whereHas('kategori', fn ($kategori) => $kategori->where('label', $kategoriFilter));
                 }
             })
-            ->when($cari !== '', function ($q) use ($cari): void {
-                $q->where(function ($sub) use ($cari): void {
-                    $sub->where('judul', 'like', '%'.$cari.'%')
-                        ->orWhere('nomor_surat', 'like', '%'.$cari.'%')
-                        ->orWhere('isi', 'like', '%'.$cari.'%');
+            ->when($cari !== '', function ($q) use ($cari, $variasiCari): void {
+                $q->where(function ($sub) use ($cari, $variasiCari): void {
+                    $sub->where('nomor_surat', 'like', '%'.$cari.'%');
+                    foreach ($variasiCari as $istilah) {
+                        $sub->orWhere('judul', 'like', '%'.$istilah.'%')
+                            ->orWhere('isi', 'like', '%'.$istilah.'%');
+                    }
                 });
             })
             ->orderByDesc('tanggal_terbit')

@@ -12,6 +12,7 @@ use App\Http\Requests\Keuangan\VerifikasiPembayaranRequest;
 use App\Models\Pembayaran;
 use App\Models\PengaturanKeuangan;
 use App\Models\Pengguna;
+use App\Models\Referensi;
 use App\Models\Tagihan;
 use App\Services\BerkasService;
 use Illuminate\Http\RedirectResponse;
@@ -54,22 +55,34 @@ class PembayaranController extends Controller
 
     public function show(Pembayaran $pembayaran): View
     {
-        $pembayaran->loadMissing([
-            'tagihan.siswa.rombel',
-            'tagihan.jenisTagihan',
-            'tagihan.tahunAjaran',
+        return $this->renderDetail($pembayaran->tagihan, $pembayaran);
+    }
+
+    public function showTagihan(Tagihan $tagihan): View
+    {
+        return $this->renderDetail($tagihan, $tagihan->pembayaranTerakhir, bolehCatat: true);
+    }
+
+    private function renderDetail(?Tagihan $tagihan, ?Pembayaran $pembayaran, bool $bolehCatat = false): View
+    {
+        $tagihan?->loadMissing(['siswa.rombel', 'jenisTagihan', 'tahunAjaran']);
+        $pembayaran?->loadMissing([
             'metodePembayaran',
             'buktiBerkas',
             'verifikator',
         ]);
 
-        $bukti = $pembayaran->buktiBerkas;
+        $bukti = $pembayaran?->buktiBerkas;
+        $perluDicatat = $pembayaran === null || $pembayaran->status_verifikasi === StatusVerifikasi::Ditolak;
 
         return view('keuangan.detail-pembayaran', [
+            'tagihan' => $tagihan,
             'pembayaran' => $pembayaran,
             'buktiTersedia' => $bukti !== null
                 && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->exists($bukti->path),
-            'opsiStatusVerifikasi' => StatusVerifikasi::opsi(),
+            'opsiMetodePembayaran' => $bolehCatat && $perluDicatat
+                ? Referensi::query()->kelompok('metode_pembayaran')->get()
+                : collect(),
         ]);
     }
 
