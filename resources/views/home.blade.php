@@ -11,6 +11,36 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/css/components/feedback.css', 'resources/js/app.js', 'resources/css/landing.css', 'resources/js/landing.js'])
+    <style>
+        .landing-contact-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .landing-contact-layout .landing-contact-info,
+        .landing-contact-layout .landing-map {
+            height: 100%;
+            margin: 0;
+        }
+
+        .landing-contact-layout .landing-map-inner {
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 28px 20px;
+        }
+
+        @media (max-width: 860px) {
+            .landing-contact-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 
 <body class="landing-page">
@@ -65,12 +95,6 @@
             ['Guru Pendidikan Agama', 'Membimbing pembelajaran agama dan pembiasaan ibadah.', 'building'],
             ['Guru Pengembangan Minat', 'Mendampingi kegiatan olahraga, seni, dan keterampilan.', 'book'],
             ['Tenaga Kependidikan', 'Mendukung kegiatan belajar dan layanan madrasah.', 'globe'],
-        ];
-        $kolomKontak = [
-            'nama_pengirim' => ['Nama Lengkap', 'name', 150],
-            'kontak' => ['Email / Kontak Aktif', null, 100],
-            'subjek' => ['Subjek', null, 150],
-            'pesan' => ['Pesan', null, 3000],
         ];
 
         $heroBadge = !empty($kontenBeranda?->badge)
@@ -331,71 +355,39 @@
                     <h2 id="landing-contact-title">Hubungi Kami</h2>
                     <p>Saluran komunikasi resmi untuk pertanyaan wali siswa, pendaftaran, dan informasi umum.</p>
                 </header>
-                <div class="landing-split landing-contact">
-                    <div class="landing-contact-sidebar">
-                        <dl class="landing-card landing-contact-info">
-                            <div>
-                                <dt>Alamat Madrasah</dt>
-                                <dd>{{ $alamat ?: 'Alamat madrasah belum dipublikasikan.' }}</dd>
-                            </div>
-                            <div>
-                                <dt>Telepon / WhatsApp</dt>
-                                <dd>{{ $teleponTampil ?: 'Nomor kontak belum dipublikasikan.' }}</dd>
-                            </div>
-                            <div>
-                                <dt>Pos-el Resmi</dt>
-                                <dd>{{ $emailTampil ?: 'Alamat email belum dipublikasikan.' }}</dd>
-                            </div>
-                            <div>
-                                <dt>Waktu Pelayanan Administrasi</dt>
-                                <dd>{{ $kontak->jam_layanan ?? 'Hubungi Tata Usaha untuk informasi jam pelayanan.' }}
-                                </dd>
-                            </div>
-                        </dl>
-                        <div class="landing-card landing-map">
-                            @if ($petaUrl)
-                                <a class="landing-map-inner" href="{{ $petaUrl }}" target="_blank"
-                                    rel="noopener">
-                                    <x-landing-icon name="pin" />
-                                    <span>Lihat Lokasi Madrasah di Peta</span>
-                                </a>
-                            @else
-                                <div class="landing-map-inner">
-                                    <x-landing-icon name="pin" />
-                                    <span>Peta Lokasi Madrasah</span>
-                                    <small>Lokasi belum dipublikasikan.</small>
-                                </div>
-                            @endif
+                <div class="landing-contact-layout">
+                    <dl class="landing-card landing-contact-info">
+                        <div>
+                            <dt>Alamat Madrasah</dt>
+                            <dd>{{ $alamat ?: 'Alamat madrasah belum dipublikasikan.' }}</dd>
                         </div>
-                    </div>
-                    <form class="landing-card landing-contact-form" method="POST"
-                        action="{{ route('publik.kontak.store') }}" novalidate>
-                        @csrf
-                        <h3>Kirim Pesan ke Tata Usaha</h3>
-                        @if (session('pesan_kontak_status'))
-                            <p class="landing-contact-status" role="status">{{ session('pesan_kontak_status') }}</p>
-                        @endif
-                        @foreach ($kolomKontak as $nama => [$label, $autocomplete, $batas])
-                            <div class="landing-field">
-                                <label for="landing-contact-{{ $nama }}">{{ $label }}</label>
-                                @if ($nama === 'pesan')
-                                    <textarea id="landing-contact-{{ $nama }}" name="{{ $nama }}" maxlength="{{ $batas }}"
-                                        rows="4" required
-                                        @error($nama, 'kontak') aria-invalid="true" aria-describedby="landing-error-{{ $nama }}" @enderror>{{ old($nama) }}</textarea>
-                                @else
-                                    <input id="landing-contact-{{ $nama }}" name="{{ $nama }}"
-                                        maxlength="{{ $batas }}" value="{{ old($nama) }}" required
-                                        @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif
-                                        @error($nama, 'kontak') aria-invalid="true" aria-describedby="landing-error-{{ $nama }}" @enderror>
-                                @endif
-                                @error($nama, 'kontak')
-                                    <p class="landing-field-error" id="landing-error-{{ $nama }}">
-                                        {{ $message }}</p>
-                                @enderror
+                        <div>
+                            <dt>Telepon / WhatsApp</dt>
+                            <dd>{{ $teleponTampil ?: 'Nomor kontak belum dipublikasikan.' }}</dd>
+                        </div>
+                        <div>
+                            <dt>Pos-el Resmi</dt>
+                            <dd>{{ $emailTampil ?: 'Alamat email belum dipublikasikan.' }}</dd>
+                        </div>
+                        <div>
+                            <dt>Waktu Pelayanan Administrasi</dt>
+                            <dd>{{ $kontak->jam_layanan ?? 'Hubungi Tata Usaha untuk informasi jam pelayanan.' }}</dd>
+                        </div>
+                    </dl>
+                    <div class="landing-card landing-map">
+                        @if ($petaUrl)
+                            <a class="landing-map-inner" href="{{ $petaUrl }}" target="_blank" rel="noopener">
+                                <x-landing-icon name="pin" />
+                                <span>Lihat Lokasi Madrasah di Peta</span>
+                            </a>
+                        @else
+                            <div class="landing-map-inner">
+                                <x-landing-icon name="pin" />
+                                <span>Peta Lokasi Madrasah</span>
+                                <small>Lokasi belum dipublikasikan.</small>
                             </div>
-                        @endforeach
-                        <button class="landing-button" type="submit">Kirim Pesan</button>
-                    </form>
+                        @endif
+                    </div>
                 </div>
             </div>
         </section>

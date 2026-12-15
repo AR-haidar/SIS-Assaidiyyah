@@ -22,8 +22,9 @@
             'ditolak' => 'Periksa alasan penolakan sebelum mengajukan kembali pembayaran.',
             default => 'Periksa rincian tagihan dan pilih metode pembayaran yang tersedia.',
         };
-        $metodeTerpilih = $opsiMetodePembayaran->firstWhere('kode', request()->query('metode'))?->kode
-            ?? $opsiMetodePembayaran->first()?->kode;
+        $metodeTerpilih =
+            $opsiMetodePembayaran->firstWhere('kode', request()->query('metode'))?->kode ??
+            $opsiMetodePembayaran->first()?->kode;
     @endphp
 
     <section class="tagihan-detail" aria-labelledby="judul-tagihan">
@@ -63,12 +64,22 @@
                 </span>
             </header>
             <dl class="tagihan-detail-grid">
-                <div><dt>Nama Siswa</dt><dd>{{ $siswa->nama_lengkap }}</dd></div>
-                <div><dt>Kelas</dt><dd>{{ $kelas ?? '–' }}</dd></div>
-                <div><dt>Jenis Tagihan</dt><dd>{{ $tagihan->jenisTagihan?->namaTampil() ?? '–' }}</dd></div>
+                <div>
+                    <dt>Nama Siswa</dt>
+                    <dd>{{ $siswa->nama_lengkap }}</dd>
+                </div>
+                <div>
+                    <dt>Kelas</dt>
+                    <dd>{{ $kelas ?? '–' }}</dd>
+                </div>
+                <div>
+                    <dt>Jenis Tagihan</dt>
+                    <dd>{{ $tagihan->jenisTagihan?->namaTampil() ?? '–' }}</dd>
+                </div>
                 <div>
                     <dt>Periode Tagihan</dt>
-                    <dd>{{ $tagihan->periode_bulan?->locale('id')->translatedFormat('F Y') ?? $tagihan->tahunAjaran?->kode ?? '–' }}</dd>
+                    <dd>{{ $tagihan->periode_bulan?->locale('id')->translatedFormat('F Y') ?? ($tagihan->tahunAjaran?->kode ?? '–') }}
+                    </dd>
                 </div>
                 <div>
                     <dt>Jatuh Tempo</dt>
@@ -87,7 +98,10 @@
                     <h2 id="rincian-pembayaran">Rincian Pembayaran &amp; Verifikasi</h2>
                 </header>
                 <dl class="tagihan-detail-grid">
-                    <div><dt>Metode Pembayaran</dt><dd>{{ $pembayaran->metodePembayaran?->label ?? '–' }}</dd></div>
+                    <div>
+                        <dt>Metode Pembayaran</dt>
+                        <dd>{{ $pembayaran->metodePembayaran?->label ?? '–' }}</dd>
+                    </div>
                     <div>
                         <dt>Tanggal Pembayaran</dt>
                         <dd>{{ $pembayaran->tanggal_pembayaran?->locale('id')->translatedFormat('j F Y') ?? '–' }}</dd>
@@ -98,7 +112,8 @@
                     </div>
                     @if ($status === 'ditolak' && $pembayaran->alasan_penolakan)
                         <div class="tagihan-field-wide">
-                            <dt>Alasan Penolakan</dt><dd>{{ $pembayaran->alasan_penolakan }}</dd>
+                            <dt>Alasan Penolakan</dt>
+                            <dd>{{ $pembayaran->alasan_penolakan }}</dd>
                         </div>
                     @endif
                 </dl>
@@ -108,9 +123,10 @@
                         <h3>File Bukti Pembayaran</h3>
                         @if ($buktiTersedia)
                             @php
-                                $ukuranBukti = $bukti->ukuran_byte >= 1024 ** 2
-                                    ? number_format($bukti->ukuran_byte / 1024 ** 2, 1, ',', '.').' MB'
-                                    : number_format($bukti->ukuran_byte / 1024, 1, ',', '.').' KB';
+                                $ukuranBukti =
+                                    $bukti->ukuran_byte >= 1024 ** 2
+                                        ? number_format($bukti->ukuran_byte / 1024 ** 2, 1, ',', '.') . ' MB'
+                                        : number_format($bukti->ukuran_byte / 1024, 1, ',', '.') . ' KB';
                             @endphp
                             <div class="tagihan-detail-file">
                                 <span class="tagihan-icon"><x-landing-icon name="document" :size="18" /></span>
@@ -118,8 +134,8 @@
                                     <strong>{{ $bukti->nama_asli }}</strong>
                                     <small>{{ $ukuranBukti }}</small>
                                 </div>
-                                <a href="{{ route('siswa.tagihan.bukti', [$tagihan, $pembayaran]) }}" class="tagihan-button"
-                                    target="_blank" rel="noopener">Lihat Bukti</a>
+                                <a href="{{ route('siswa.tagihan.bukti', [$tagihan, $pembayaran]) }}"
+                                    class="tagihan-button" target="_blank" rel="noopener">Lihat Bukti</a>
                             </div>
                         @else
                             <p class="tagihan-muted">File bukti pembayaran tidak tersedia.</p>
@@ -163,38 +179,33 @@
                 @if ($opsiMetodePembayaran->contains('kode', 'transfer_bank'))
                     <section class="tagihan-card tagihan-panel" aria-labelledby="rekening-transfer-sekolah">
                         <header class="tagihan-panel-header">
-                            <h2 id="rekening-transfer-sekolah"><x-landing-icon name="building" /> Rekening Transfer Sekolah</h2>
+                            <h2 id="rekening-transfer-sekolah"><x-landing-icon name="building" /> Rekening Transfer Sekolah
+                            </h2>
                         </header>
-                        @if ($pengaturanKeuangan?->bank_nama && $pengaturanKeuangan?->bank_nomor_rekening && $pengaturanKeuangan?->bank_pemilik_rekening)
+                        @if (
+                            $pengaturanKeuangan?->bank_nama &&
+                                $pengaturanKeuangan?->bank_nomor_rekening &&
+                                $pengaturanKeuangan?->bank_pemilik_rekening)
                             <dl class="tagihan-detail-grid">
-                                <div><dt>Nama Bank</dt><dd>{{ $pengaturanKeuangan->bank_nama }}</dd></div>
-                                <div><dt>Nomor Rekening</dt><dd>{{ $pengaturanKeuangan->bank_nomor_rekening }}</dd></div>
-                                <div><dt>Nama Pemilik Rekening</dt><dd>{{ $pengaturanKeuangan->bank_pemilik_rekening }}</dd></div>
+                                <div>
+                                    <dt>Nama Bank</dt>
+                                    <dd>{{ $pengaturanKeuangan->bank_nama }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Nomor Rekening</dt>
+                                    <dd>{{ $pengaturanKeuangan->bank_nomor_rekening }}</dd>
+                                </div>
+                                <div>
+                                    <dt>Nama Pemilik Rekening</dt>
+                                    <dd>{{ $pengaturanKeuangan->bank_pemilik_rekening }}</dd>
+                                </div>
                             </dl>
                         @else
-                            <p class="tagihan-muted">Informasi rekening resmi belum tersedia. Silakan hubungi bagian keuangan sekolah.</p>
+                            <p class="tagihan-muted">Informasi rekening resmi belum tersedia. Silakan hubungi bagian
+                                keuangan sekolah.</p>
                         @endif
                     </section>
                 @endif
-
-                <section class="tagihan-card tagihan-panel tagihan-confirmation" aria-labelledby="bukti-pembayaran">
-                    <h2 id="bukti-pembayaran">Unggah Bukti Pembayaran</h2>
-                    <div class="tagihan-upload-controls">
-                        <input id="bukti_berkas" class="sr-only" type="file" name="bukti_berkas"
-                            accept=".jpg,.jpeg,.png,.webp,.pdf" required
-                            aria-describedby="format-bukti pesan-bukti"
-                            data-file-max-bytes="{{ 50 * 1024 * 1024 }}"
-                            data-file-type-message="Pilih bukti pembayaran berformat JPG, PNG, WEBP, atau PDF."
-                            data-validation-error="pesan-bukti" data-file-selection="nama-bukti"
-                            data-required-message="Pilih bukti pembayaran terlebih dahulu.">
-                        <label for="bukti_berkas" class="tagihan-button">
-                            <x-perpustakaan.icon name="file-up" :size="18" /> Pilih Bukti Pembayaran
-                        </label>
-                        <span id="nama-bukti" class="tagihan-upload-selection" role="status" hidden></span>
-                    </div>
-                    <p id="format-bukti" class="tagihan-muted">Format JPG, PNG, WEBP, atau PDF.</p>
-                    <p id="pesan-bukti" class="tagihan-upload-error" role="alert" hidden></p>
-                </section>
 
                 <footer class="tagihan-actions">
                     <button type="submit" class="tagihan-button tagihan-button-primary">

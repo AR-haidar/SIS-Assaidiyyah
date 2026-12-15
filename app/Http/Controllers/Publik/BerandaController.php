@@ -59,6 +59,11 @@ class BerandaController extends Controller
                 ->first()
             : null;
 
+        // dd($profilGuruPublik);
+        // dd($prestasiSekolah);
+        // dd($programUnggulan);
+        // dd($kontenBeranda);
+
         return view('home', [
             'portal' => route(PortalPublik::rute($request)),
             'sekolah' => Schema::hasTable('sekolah') ? Sekolah::with('fotoGedung')->first() : null,
