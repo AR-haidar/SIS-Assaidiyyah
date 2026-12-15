@@ -33,7 +33,6 @@
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Input Tagihan</h1>
                 <p class="text-sm text-slate-600">Buat tagihan siswa per individu maupun massal per rombel</p>
             </div>
-            <a class="action-button" href="{{ route('keuangan.jenis-tagihan.index', request()->only(['asal', 'jenis', 'q', 'daftar'])) }}">Kelola Jenis Tagihan</a>
         </header>
 
 
@@ -77,6 +76,10 @@
                                 {{ $jenis->namaTampil() }} ({{ $jenis->bulanan ? 'Bulanan' : 'Sekali Bayar' }})
                             </option>
                         @endforeach
+                        <option value="lainnya"
+                            data-url-kelola="{{ route('keuangan.jenis-tagihan.index', request()->only(['asal', 'jenis', 'q', 'daftar'])) }}">
+                            Lainnya
+                        </option>
                     </select>
                 </label>
 
@@ -155,6 +158,7 @@
                 const siswa = form.elements.namedItem('siswa_ids[]');
                 const jenis = form.elements.jenis_tagihan_id;
                 const periode = form.elements.periode_bulan;
+                let jenisTerakhir = jenis.value;
 
                 function perbaruiRombel() {
                     for (const option of rombel.options) {
@@ -174,7 +178,17 @@
                 }
 
                 tahun.addEventListener('change', perbaruiRombel);
-                jenis.addEventListener('change', perbaruiPeriode);
+                jenis.addEventListener('change', () => {
+                    const urlKelola = jenis.selectedOptions[0]?.dataset.urlKelola;
+                    if (urlKelola) {
+                        jenis.value = jenisTerakhir;
+                        window.location.assign(urlKelola);
+                        return;
+                    }
+
+                    jenisTerakhir = jenis.value;
+                    perbaruiPeriode();
+                });
                 rombel.addEventListener('change', () => {
                     if (rombel.value) siswa.value = '';
                 });
