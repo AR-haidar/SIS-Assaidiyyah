@@ -1,6 +1,7 @@
 import { getFileValidationMessage } from './file-validation';
 
 const input = document.querySelector('[data-manuscript-input]');
+const existing = document.querySelector('[data-manuscript-existing]');
 
 if (input) {
     const preview = document.querySelector('[data-manuscript-preview]');
@@ -12,6 +13,11 @@ if (input) {
         const file = input.files[0];
         media.replaceChildren();
         preview.hidden = !file || Boolean(getFileValidationMessage(input));
+
+        if (existing) {
+            existing.hidden = !preview.hidden;
+        }
+
         if (preview.hidden) return;
 
         name.textContent = file.name;
@@ -71,6 +77,6 @@ async function previewEpub(file) {
         await image.decode();
         return image;
     } finally {
-        opening.then(() => book.opened).finally(() => book.destroy()).catch(() => {});
+        opening.then(() => book.opened).finally(() => book.destroy()).catch(() => { });
     }
 }

@@ -150,7 +150,8 @@
                         </span>
                         
                         @if ($naskahTersedia)
-                            <div class="perpustakaan-manuscript-preview">
+                            <div class="perpustakaan-manuscript-preview"
+                                data-manuscript-existing>
                                 <figcaption>
                                     <x-perpustakaan.icon name="file" size="20" />
 

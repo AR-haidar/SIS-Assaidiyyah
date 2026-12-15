@@ -92,8 +92,6 @@ class BukuTest extends TestCase
         $this->assertSame($sampulId, $buku->sampul_berkas_id);
         $this->assertSame($naskahId, $buku->naskah_berkas_id);
 
-        $buku->kategori()->attach($this->kategori()->id);
-
         $this->post(route('pustakawan.data-buku.update', $buku), [
             ...$this->isian($kategoriBaru),
             '_method' => 'PUT',
@@ -110,6 +108,9 @@ class BukuTest extends TestCase
         Storage::disk('local')->assertExists([
             $buku->sampul->path,
             $buku->naskah->path,
+        ]);
+
+        Storage::disk('local')->assertMissing([
             $pathSampulLama,
             $pathNaskahLama,
         ]);

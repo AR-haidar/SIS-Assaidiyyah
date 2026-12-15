@@ -63,7 +63,6 @@ class PerpustakaanDigitalController extends Controller
             'urlKembali' => route($dariDashboard ? 'pustakawan.dashboard' : 'publik.perpustakaan.index', [
                 'q' => $asal['q'],
                 'kategori' => $asal['kategori'],
-                'katalog_halaman' => $asal['katalog_halaman'],
             ]),
             'labelKembali' => $dariDashboard ? 'Kembali ke Dashboard' : 'Kembali ke Perpustakaan',
         ]);
@@ -112,10 +111,6 @@ class PerpustakaanDigitalController extends Controller
             'q' => is_string($kataKunci) && Str::length($kataKunci) <= Buku::MAKS_JUDUL_KARAKTER
                 ? $kataKunci : null,
             'kategori' => $dariDashboard ? null : ($kategori ?: null),
-            'katalog_halaman' => max(
-                1,
-                $request->integer('katalog_halaman', 1)
-            ),
         ];
     }
 

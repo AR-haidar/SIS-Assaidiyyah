@@ -7,6 +7,7 @@ import './book-list-search';
 import './manuscript-preview';
 import './category-search';
 import './guru-announcement-search';
+import './perpustakaan-announcement-search';
 import './notifications';
 import './portal-tables';
 import './announcement-filters';

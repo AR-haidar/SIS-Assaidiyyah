@@ -1241,4 +1241,318 @@ body.siswa-page.perpustakaan-page {
     border-radius: 3px;
 }
 
+.perpustakaan-manuscript-preview[hidden] {
+    display: none !important;
+}
+
+/* Penyelarasan sidebar dengan Operator dan Kepala Sekolah */
+
+.perpustakaan-page #perpustakaanSidebar
+:is(.sidebar-nav-item, .sidebar-home-link) {
+    min-height: 44px;
+    padding: 10px 12px;
+    gap: 11px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13.5px !important;
+    font-weight: 600;
+    line-height: 1.35;
+    color: #536b89;
+}
+
+.perpustakaan-page #perpustakaanSidebar
+:is(.sidebar-nav-item, .sidebar-home-link):hover {
+    background: #edf4fc;
+    color: #206bc7 !important;
+}
+
+.perpustakaan-page #perpustakaanSidebar
+.sidebar-nav-item:is(.active, [aria-current="page"]) {
+    background: #206bc7 !important;
+    border-color: #206bc7 !important;
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.perpustakaan-page #perpustakaanSidebar
+.sidebar-nav-item.active:hover {
+    background: #1956a3 !important;
+    border-color: #1956a3 !important;
+    color: #ffffff !important;
+}
+
+/* Tombol keluar mengikuti gaya Kepala Sekolah */
+
+.perpustakaan-page #perpustakaanSidebar .sidebar-footer {
+    padding: 0;
+    margin: 0 12px 16px;
+    border: 0;
+}
+
+.perpustakaan-page #perpustakaanSidebar
+.sidebar-footer .portal-logout-button {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 14px !important;
+    font-weight: 600;
+}
+
+.perpustakaan-page #perpustakaanSidebar
+.sidebar-footer .portal-logout-button:is(:hover, :focus-visible) {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+    box-shadow: none;
+    transform: none;
+}
+
+/* Penyelarasan visual navbar pustakawan */
+
+.perpustakaan-page .portal-topbar .portal-topbar-school {
+    color: #173b66;
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+.perpustakaan-page .portal-topbar .portal-topbar-name {
+    color: #173b66;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.perpustakaan-page .portal-topbar .portal-topbar-role {
+    color: #60758d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.perpustakaan-page .portal-topbar .portal-topbar-avatar {
+    flex-basis: 42px;
+    height: 42px;
+    border-radius: 8px;
+}
+
+.perpustakaan-page .portal-topbar .portal-topbar-year {
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+@media (max-width: 640px) {
+    .perpustakaan-page .portal-topbar .portal-topbar-avatar {
+        flex-basis: 34px;
+        height: 34px;
+    }
+}
+
+/* Pengumuman mengikuti desain dashboard Guru */
+
+.perpustakaan-page .perpustakaan-dashboard-announcements
+.perpustakaan-collection-heading h2 {
+    color: #173b66;
+    font-size: 18px !important;
+    font-weight: 600;
+}
+
+.perpustakaan-page .perpustakaan-dashboard-announcements
+.guru-table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.perpustakaan-page .perpustakaan-dashboard-announcements
+.guru-announcement-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.perpustakaan-page .perpustakaan-dashboard-announcements
+.guru-announcement-table thead {
+    background: #f4f7fa;
+}
+
+.perpustakaan-page .perpustakaan-dashboard-announcements
+.guru-announcement-table td {
+    padding: 14px 16px;
+    border-top: 1px solid #e7edf4;
+    font-size: 14px;
+}
+
+.perpustakaan-page .perpustakaan-dashboard-announcements
+.guru-announcement-table th:last-child,
+.perpustakaan-page .perpustakaan-dashboard-announcements
+.guru-announcement-table td:last-child {
+    text-align: right;
+}
+
+/* ==========================================
+   LAYOUT DASHBOARD KATALOG DAN PENGUMUMAN
+   ========================================== */
+
+.perpustakaan-dashboard {
+    container-type: inline-size;
+}
+
+.perpustakaan-dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.perpustakaan-dashboard-main,
+.perpustakaan-dashboard-side {
+    min-width: 0;
+}
+
+.perpustakaan-dashboard-side
+.perpustakaan-dashboard-announcements {
+    margin-top: 0;
+}
+
+/* Dua kolom jika ruang dashboard mencukupi */
+@container (min-width: 820px) {
+    .perpustakaan-dashboard-grid {
+        grid-template-columns:
+            minmax(0, 1fr)
+            minmax(280px, 340px);
+    }
+}
+
+/* Toolbar pengumuman */
+.perpustakaan-dashboard-side
+.perpustakaan-announcement-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+}
+
+.perpustakaan-dashboard-side
+.perpustakaan-announcement-toolbar
+:is(.perpustakaan-list-search, .perpustakaan-list-select) {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Penyesuaian toolbar katalog */
+.perpustakaan-dashboard-grid
+.perpustakaan-catalog-toolbar {
+    flex-wrap: wrap;
+    padding: 12px;
+}
+
+/* ==========================================
+   PENGUMUMAN DASHBOARD PUSTAKAWAN
+   ========================================== */
+
+.perpustakaan-announcement-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.perpustakaan-announcement-actions > * {
+    flex: 1;
+    min-height: 36px;
+    justify-content: center;
+    font-size: 12px;
+}
+
+/* Tabel ringkas khusus panel kanan */
+.perpustakaan-dashboard-side
+.perpustakaan-dashboard-announcements
+.guru-announcement-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+/* Header tabel */
+.perpustakaan-dashboard-side
+.guru-announcement-table th {
+    height: 42px;
+    padding: 10px 12px;
+    background: #f4f7fa;
+    color: #405875;
+    font-size: 12px !important;
+    font-weight: 600;
+}
+
+/* Isi tabel */
+.perpustakaan-dashboard-side
+.perpustakaan-dashboard-announcements
+.guru-announcement-table td {
+    padding: 12px;
+    vertical-align: middle;
+    border-top: 1px solid #e7edf4;
+    overflow-wrap: anywhere;
+}
+
+/* Kolom aksi */
+.perpustakaan-announcement-compact-table
+:is(th, td):last-child {
+    width: 94px;
+    text-align: right;
+}
+
+/* Judul pengumuman */
+.perpustakaan-announcement-title {
+    display: block;
+    color: #173b66;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Kategori dan tanggal */
+.perpustakaan-announcement-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 5px;
+    color: #60758d;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+/* Tombol detail */
+.perpustakaan-dashboard-side
+.guru-announcement-detail-button {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+}
+
+/* Pagination */
+.perpustakaan-announcement-pagination {
+    padding: 12px;
+    border-top: 1px solid #e7edf4;
+}
+
+/* Pesan kesalahan pencarian */
+.perpustakaan-announcement-feedback {
+    padding: 10px 12px;
+    color: #dc2626;
+    font-size: 12px;
+}
+
+.perpustakaan-announcement-feedback[hidden] {
+    display: none;
+}
+
+@container (min-width: 820px) {
+    .perpustakaan-announcement-results-scroll {
+        max-height: min(58dvh, 560px);
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-width: thin;
+    }
+}
+
 @media(max-width:560px){.perpustakaan-add-category-page>h1{font-size:19px}.perpustakaan-category-form-heading{padding:12px 15px}.perpustakaan-category-form-heading h2{font-size:15px}.perpustakaan-category-form-heading p{font-size:9px}.perpustakaan-category-fields{padding:6px 15px 16px;gap:14px}.perpustakaan-category-field{font-size:11px}.perpustakaan-category-field>span small{font-size:8px}.perpustakaan-category-status label{width:100%;margin-bottom:6px;min-height:62px}.perpustakaan-category-form-actions{justify-content:stretch}.perpustakaan-category-form-actions>*{flex:1}}
