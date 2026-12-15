@@ -134,6 +134,7 @@ class TagihanSiswaController extends Controller
             'buktiTersedia' => $buktiTersedia,
             'bolehBayar' => $bolehBayar,
             'opsiMetodePembayaran' => $opsiMetodePembayaran,
+            'pengaturanKeuangan' => $pengaturanKeuangan,
             'filterDaftar' => $this->filterDaftar($request),
             'daftarUrl' => route('siswa.tagihan.index', $this->filterDaftar($request)).'#daftar-tagihan',
         ]);

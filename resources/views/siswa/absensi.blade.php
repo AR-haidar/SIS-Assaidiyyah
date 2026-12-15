@@ -50,13 +50,13 @@
 
                 return (object) [
                     'tanggal_iso' => $carbonDate->format('Y-m-d'),
-                    'tanggal_label' => $carbonDate->translatedFormat('l, d M Y'),
+                    'tanggal_label' => $carbonDate->locale('id')->translatedFormat('l, d M Y'),
                     'kode_status' => $kodeStatus,
                     'label_status' => $labelStatus,
                     'keterangan' => $log->keterangan ?: '—',
                     'week_key' => $weekKey,
                     'week_label' =>
-                        'Minggu ' . $weekStart->translatedFormat('d M') . ' – ' . $weekEnd->translatedFormat('d M Y'),
+                        'Minggu ' . $weekStart->locale('id')->translatedFormat('d M') . ' – ' . $weekEnd->locale('id')->translatedFormat('d M Y'),
                 ];
             })
             ->sortByDesc('tanggal_iso')

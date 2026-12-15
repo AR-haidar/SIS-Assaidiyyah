@@ -10,13 +10,12 @@
         $alamat = $siswa->alamat ?? '-';
         $tempatLahir = $siswa->tempat_lahir ?? '-';
         $tanggalLahir = !empty($siswa?->tanggal_lahir)
-            ? \Illuminate\Support\Carbon::parse($siswa->tanggal_lahir)->translatedFormat('d M Y')
+            ? \Illuminate\Support\Carbon::parse($siswa->tanggal_lahir)->locale('id')->translatedFormat('d M Y')
             : '-';
         $ttl = $tempatLahir !== '-' || $tanggalLahir !== '-' ? "{$tempatLahir}, {$tanggalLahir}" : '—';
         $jenisKelamin = $siswa?->jenis_kelamin?->label() ?? '—';
-        $agama = $siswa->agama ?? '—';
-        $anakKe = $siswa->anak_ke ?? '—';
-        $dariBersaudara = $siswa->jumlah_saudara ?? '—';
+        $tahunMasuk = $siswa->tahun_masuk ?? '—';
+        $statusMasuk = $siswa?->statusMasuk?->label ?? '—';
 
         $keanggotaan = $siswa?->keanggotaanRombel;
         $rombelAktif = ($keanggotaan?->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
@@ -35,12 +34,14 @@
         $berkasList = $siswa?->berkas?->keyBy('pivot.jenis') ?? collect();
         $jenisBerkas = \App\Enums\JenisBerkasSiswa::cases();
 
-        $namaAyah = $siswa->nama_ayah ?? '—';
+        $namaAyah = $siswa->nama_ayah ?: '—';
+        $nikAyah = $siswa->nik_ayah ?: '—';
         $pekerjaanAyah = $siswa?->pekerjaanAyah?->label ?? '—';
-        $namaIbu = $siswa->nama_ibu ?? '—';
-        $pekerjaanIbu = $siswa->pekerjaan_ibu_nama ?? ($siswa->pekerjaanIbu?->nama ?? '—');
-        $noWaOrangTua = $siswa->no_whatsapp_orang_tua ?? ($siswa->no_telepon_orang_tua ?? '—');
-        $alamatOrangTua = $siswa->alamat_orang_tua ?? '—';
+        $namaIbu = $siswa->nama_ibu ?: '—';
+        $nikIbu = $siswa->nik_ibu ?: '—';
+        $namaWali = $siswa->nama_wali ?: null;
+        $noWaOrangTua = $siswa->no_whatsapp_orang_tua ?: '—';
+        $alamatOrangTua = $siswa->alamat ?: '—';
 
         $adaErrorOrangTua = $errors->orangTua->any();
         $bagianAwal = $adaErrorOrangTua ? 'orang-tua' : ($errors->permohonan->any() ? 'berkas' : 'identitas');
@@ -48,6 +49,9 @@
         $absensiUrl = \Illuminate\Support\Facades\Route::has('siswa.absensi.index')
             ? route('siswa.absensi.index')
             : url('/siswa/absensi');
+        $namaSekolah = \Illuminate\Support\Facades\Schema::hasTable('sekolah')
+            ? (\App\Models\Sekolah::query()->value('nama') ?: 'MI Assaidiyyah')
+            : 'MI Assaidiyyah';
     @endphp
 
     @push('styles')
@@ -725,12 +729,12 @@
                                 <span class="dd-field-val">{{ $ttl }}</span>
                             </div>
                             <div class="dd-field-item">
-                                <span class="dd-field-label">Agama</span>
-                                <span class="dd-field-val">{{ $agama }}</span>
+                                <span class="dd-field-label">Tahun Masuk / Angkatan</span>
+                                <span class="dd-field-val">{{ $tahunMasuk }}</span>
                             </div>
                             <div class="dd-field-item">
-                                <span class="dd-field-label">Anak Ke- / Dari</span>
-                                <span class="dd-field-val">{{ $anakKe }} / {{ $dariBersaudara }}</span>
+                                <span class="dd-field-label">Status Masuk</span>
+                                <span class="dd-field-val">{{ $statusMasuk }}</span>
                             </div>
                             <div class="dd-field-item">
                                 <span class="dd-field-label">Kelas Aktif</span>
@@ -755,18 +759,22 @@
                                 <span class="dd-field-val">{{ $namaAyah }}</span>
                             </div>
                             <div class="dd-field-item">
-                                <span class="dd-field-label">Pekerjaan Ayah</span>
-                                <span class="dd-field-val">{{ $pekerjaanAyah }}</span>
+                                <span class="dd-field-label">NIK Ayah</span>
+                                <span class="dd-field-val">{{ $nikAyah }}</span>
                             </div>
                             <div class="dd-field-item">
                                 <span class="dd-field-label">Nama Ibu Kandung</span>
                                 <span class="dd-field-val">{{ $namaIbu }}</span>
                             </div>
                             <div class="dd-field-item">
-                                <span class="dd-field-label">Pekerjaan Ibu</span>
-                                <span class="dd-field-val">{{ $pekerjaanIbu }}</span>
+                                <span class="dd-field-label">NIK Ibu</span>
+                                <span class="dd-field-val">{{ $nikIbu }}</span>
                             </div>
-                            <div class="dd-field-item is-full">
+                            <div class="dd-field-item">
+                                <span class="dd-field-label">Pekerjaan Ayah</span>
+                                <span class="dd-field-val">{{ $pekerjaanAyah }}</span>
+                            </div>
+                            <div class="dd-field-item">
                                 <span class="dd-field-label">Nomor WhatsApp / HP Aktif</span>
                                 <span class="dd-field-val">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
@@ -779,6 +787,12 @@
                                     <span>{{ $noWaOrangTua }}</span>
                                 </span>
                             </div>
+                            @if ($namaWali)
+                                <div class="dd-field-item is-full">
+                                    <span class="dd-field-label">Nama Wali</span>
+                                    <span class="dd-field-val">{{ $namaWali }}</span>
+                                </div>
+                            @endif
                             <div class="dd-field-item is-full">
                                 <span class="dd-field-label">Alamat Domisili Orang Tua / Wali</span>
                                 <span class="dd-field-val">{{ $alamatOrangTua }}</span>
@@ -872,7 +886,7 @@
                 </svg>
             </div>
             <p class="dd-note-text">
-                <strong>Catatan:</strong> Apabila terdapat ketidaksesuaian data kependudukan atau NISN, silakan langsung mendatangi tata usaha MI Assaidiyah
+                <strong>Catatan:</strong> Apabila terdapat ketidaksesuaian data kependudukan atau NISN, silakan langsung mendatangi tata usaha {{ $namaSekolah }}
             </p>
         </aside>
     </section>

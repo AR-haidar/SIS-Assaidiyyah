@@ -352,6 +352,43 @@ class PengumumanController extends Controller
         return $penyimpanan->respons($berkas, $request);
     }
 
+    public function lampiranSiswa(
+        Request $request,
+        Pengumuman $pengumuman,
+        Berkas $berkas,
+        BerkasService $penyimpanan,
+    ): Response {
+        abort_unless($pengumuman->status === StatusPengumuman::Terbit, 404);
+        abort_unless($pengumuman->lampiran()->whereKey($berkas->getKey())->exists(), 404);
+
+        $siswa = $request->user()?->siswa()->with('keanggotaanRombel')->first();
+        $rombelIds = $siswa?->keanggotaanRombel->pluck('rombel_id')->filter()->values()->all() ?? [];
+        $peranSiswaIds = Peran::query()->whereIn('kode', ['siswa', 'murid'])->pluck('id')->all();
+
+        $diizinkan = DB::table('pengumuman_sasaran')
+            ->where('pengumuman_id', $pengumuman->getKey())
+            ->where(function ($target) use ($rombelIds, $peranSiswaIds): void {
+                $target->where('jenis_sasaran', 'publik');
+                if ($peranSiswaIds !== []) {
+                    $target->orWhere(function ($q) use ($peranSiswaIds): void {
+                        $q->where('jenis_sasaran', 'peran')
+                            ->whereIn('peran_id', $peranSiswaIds);
+                    });
+                }
+                if ($rombelIds !== []) {
+                    $target->orWhere(function ($q) use ($rombelIds): void {
+                        $q->where('jenis_sasaran', 'rombel')
+                            ->whereIn('rombel_id', $rombelIds);
+                    });
+                }
+            })
+            ->exists();
+
+        abort_unless($diizinkan, 403);
+
+        return $penyimpanan->respons($berkas, $request);
+    }
+
     private function simpanNaskah(Pengumuman $pengumuman, array $atribut, array $sasaran, ?UploadedFile $file): void
     {
         $penyimpanan = app(BerkasService::class);

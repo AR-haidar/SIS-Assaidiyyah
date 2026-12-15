@@ -3,6 +3,9 @@
 @php
     $displayName = $name ?? auth()->user()?->nama_tampil ?? $roleLabel;
     $tahunAjaran = \App\Models\TahunAjaran::query()->aktif()->latest('tanggal_mulai')->value('kode');
+    $namaSekolah = \Illuminate\Support\Facades\Schema::hasTable('sekolah')
+        ? (\App\Models\Sekolah::query()->value('nama') ?: 'MI Assaidiyyah')
+        : 'MI Assaidiyyah';
     $menuLabel = 'Buka menu ' . mb_strtolower($roleLabel);
 @endphp
 
@@ -16,10 +19,10 @@
             </button>
         @endif
 
-        <a href="{{ url('/') }}" class="portal-topbar-brand" aria-label="Beranda MI Assaidiyyah">
+        <a href="{{ url('/') }}" class="portal-topbar-brand" aria-label="Beranda {{ $namaSekolah }}">
             <img src="{{ asset('images/logo-assaidiyyah.png') }}" class="portal-topbar-logo" width="38" height="38" alt="">
             <div class="portal-topbar-brand-text">
-                <div class="portal-topbar-school">MI Assaidiyyah</div>
+                <div class="portal-topbar-school">{{ $namaSekolah }}</div>
                 <div class="portal-topbar-system">Sistem Informasi Madrasah</div>
             </div>
         </a>

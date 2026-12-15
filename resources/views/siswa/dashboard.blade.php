@@ -713,6 +713,73 @@
             white-space: pre-line;
         }
 
+        .siswa-modal-extra {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 14px 20px 18px;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .siswa-modal-extra[hidden] {
+            display: none;
+        }
+
+        .siswa-modal-extra-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .siswa-modal-extra-field {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .siswa-modal-extra-field span {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .siswa-modal-extra-field strong {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .siswa-modal-attachments {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 2px;
+        }
+
+        .siswa-modal-attachment-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border: 1px solid var(--action-secondary-border);
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--action-secondary-text);
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .siswa-modal-attachment-link:hover {
+            background: var(--action-secondary-hover);
+            border-color: var(--action-primary-background);
+        }
+
         .siswa-dash .siswa-empty-box {
             display: flex;
             flex-direction: column;
@@ -1215,7 +1282,7 @@
                                     ),
                                 );
                                 $tanggalLabel = !empty($item->tanggal_terbit)
-                                    ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat(
+                                    ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->locale('id')->translatedFormat(
                                         'd M Y',
                                     )
                                     : '-';
@@ -1238,6 +1305,18 @@
                                 $judulTeks = \App\Support\IstilahTagihan::gunakanInfaq($judulTeks);
                                 $isiBersih = \App\Support\IstilahTagihan::gunakanInfaq($isiBersih);
                                 $metaTeks = $kategoriLabel . ' • ' . $tanggalLabel;
+                                $nomorSuratTeks = trim((string) ($item->nomor_surat ?? ''));
+                                $tayangSelesaiTeks = !empty($item->tayang_selesai)
+                                    ? \Illuminate\Support\Carbon::parse($item->tayang_selesai)->locale('id')->translatedFormat('d F Y')
+                                    : '';
+                                $lampiranData = ($item->relationLoaded('lampiran') ? $item->lampiran : collect())
+                                    ->filter(fn ($berkas) => $berkas->tersediaDiPenyimpanan())
+                                    ->map(fn ($berkas) => [
+                                        'nama' => $berkas->nama_asli ?? ($berkas->nama ?? 'Berkas lampiran'),
+                                        'url' => route('siswa.pengumuman.lampiran', ['pengumuman' => $item, 'berkas' => $berkas]),
+                                    ])
+                                    ->values()
+                                    ->all();
                             @endphp
                             <article class="siswa-announcement-item">
                                 <small>{{ $kategoriLabel }} &bull; {{ $tanggalLabel }}</small>
@@ -1245,7 +1324,10 @@
                                 <p>{{ \Illuminate\Support\Str::limit($isiBersih, 220) }}</p>
                                 <button type="button" class="siswa-announcement-detail-btn" data-detail-pengumuman
                                     data-judul="{{ $judulTeks }}" data-meta="{{ $metaTeks }}"
-                                    data-isi="{{ $isiBersih !== '' ? $isiBersih : 'Tidak ada rincian isi pengumuman.' }}">
+                                    data-isi="{{ $isiBersih !== '' ? $isiBersih : 'Tidak ada rincian isi pengumuman.' }}"
+                                    data-nomor-surat="{{ $nomorSuratTeks }}"
+                                    data-tayang-selesai="{{ $tayangSelesaiTeks }}"
+                                    data-lampiran='@json($lampiranData)'>
                                     Detail
                                 </button>
                             </article>
@@ -1266,7 +1348,7 @@
                             Pengumuman resmi terbit untuk siswa akan ditampilkan di sini. Silakan periksa kembali
                             secara berkala untuk pembaruan informasi.
                         </p>
-                        <small>Terakhir diperiksa: {{ now()->translatedFormat('d M Y') }}</small>
+                        <small>Terakhir diperiksa: {{ now('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') }}</small>
                     </div>
                 @endif
             </div>
@@ -1286,6 +1368,22 @@
                 </button>
             </div>
             <div id="siswaPengumumanIsi" class="siswa-modal-body"></div>
+            <div id="siswaPengumumanExtra" class="siswa-modal-extra" hidden>
+                <div id="siswaPengumumanMetaGrid" class="siswa-modal-extra-grid" hidden>
+                    <div id="siswaPengumumanNomorWrap" class="siswa-modal-extra-field" hidden>
+                        <span>Nomor Surat / Edaran</span>
+                        <strong id="siswaPengumumanNomor"></strong>
+                    </div>
+                    <div id="siswaPengumumanTayangWrap" class="siswa-modal-extra-field" hidden>
+                        <span>Tayang Hingga</span>
+                        <strong id="siswaPengumumanTayang"></strong>
+                    </div>
+                </div>
+                <div id="siswaPengumumanLampiranWrap" class="siswa-modal-extra-field" hidden>
+                    <span>Lampiran Berkas</span>
+                    <div id="siswaPengumumanLampiran" class="siswa-modal-attachments"></div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -1335,6 +1433,14 @@
                 const judulEl = document.getElementById('siswaPengumumanJudul');
                 const metaEl = document.getElementById('siswaPengumumanMeta');
                 const isiEl = document.getElementById('siswaPengumumanIsi');
+                const extraEl = document.getElementById('siswaPengumumanExtra');
+                const metaGridEl = document.getElementById('siswaPengumumanMetaGrid');
+                const nomorWrapEl = document.getElementById('siswaPengumumanNomorWrap');
+                const nomorEl = document.getElementById('siswaPengumumanNomor');
+                const tayangWrapEl = document.getElementById('siswaPengumumanTayangWrap');
+                const tayangEl = document.getElementById('siswaPengumumanTayang');
+                const lampiranWrapEl = document.getElementById('siswaPengumumanLampiranWrap');
+                const lampiranEl = document.getElementById('siswaPengumumanLampiran');
                 const tutupBtn = document.getElementById('siswaPengumumanTutup');
 
                 if (modal && judulEl && metaEl && isiEl && tutupBtn) {
@@ -1347,6 +1453,48 @@
                             judulEl.textContent = tombol.getAttribute('data-judul') || 'Pengumuman';
                             metaEl.textContent = tombol.getAttribute('data-meta') || '';
                             isiEl.textContent = tombol.getAttribute('data-isi') || '';
+
+                            const nomor = (tombol.getAttribute('data-nomor-surat') || '').trim();
+                            const tayang = (tombol.getAttribute('data-tayang-selesai') || '').trim();
+                            let lampiran = [];
+                            try {
+                                lampiran = JSON.parse(tombol.getAttribute('data-lampiran') || '[]');
+                            } catch (e) {
+                                lampiran = [];
+                            }
+
+                            if (nomorWrapEl && nomorEl) {
+                                nomorEl.textContent = nomor;
+                                nomorWrapEl.hidden = nomor === '';
+                            }
+                            if (tayangWrapEl && tayangEl) {
+                                tayangEl.textContent = tayang;
+                                tayangWrapEl.hidden = tayang === '';
+                            }
+                            if (metaGridEl) {
+                                metaGridEl.hidden = nomor === '' && tayang === '';
+                            }
+                            if (lampiranWrapEl && lampiranEl) {
+                                lampiranEl.innerHTML = '';
+                                if (Array.isArray(lampiran) && lampiran.length > 0) {
+                                    lampiran.forEach(function(berkas) {
+                                        const link = document.createElement('a');
+                                        link.className = 'siswa-modal-attachment-link';
+                                        link.href = berkas.url;
+                                        link.target = '_blank';
+                                        link.rel = 'noopener';
+                                        link.textContent = berkas.nama || 'Unduh lampiran';
+                                        lampiranEl.appendChild(link);
+                                    });
+                                    lampiranWrapEl.hidden = false;
+                                } else {
+                                    lampiranWrapEl.hidden = true;
+                                }
+                            }
+                            if (extraEl) {
+                                extraEl.hidden = nomor === '' && tayang === '' && (!Array.isArray(lampiran) || lampiran.length === 0);
+                            }
+
                             modal.classList.add('is-open');
                         });
                     });

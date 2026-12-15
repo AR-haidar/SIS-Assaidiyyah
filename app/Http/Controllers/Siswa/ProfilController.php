@@ -22,6 +22,8 @@ class ProfilController extends Controller
             'keanggotaanRombel.rombel.waliKelas',
             'berkas',
             'pekerjaanAyah',
+            'statusMasuk',
+            'statusKesiswaan',
         ])->withCount([
             'presensi',
             'presensi as hadir_count' => fn ($query) => $query->where('status', StatusPresensiSiswa::Hadir->value),
@@ -50,7 +52,7 @@ class ProfilController extends Controller
 
         abort_unless($this->pasfotoTersedia($pasfoto), 404);
 
-        return Storage::disk('local')->response($pasfoto->path, null, [
+        return Storage::disk($pasfoto->diskPenyimpanan())->response($pasfoto->path, null, [
             'Content-Type' => $pasfoto->mime,
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
