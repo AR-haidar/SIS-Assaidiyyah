@@ -30,14 +30,14 @@ class PengumumanController extends Controller
         $kategoriFilter = trim((string) $request->query('kategori_id', $request->query('kategori', $request->query('category', ''))));
         $variasiCari = $prefix === 'keuangan' ? IstilahTagihan::variasiPencarian($cari) : [$cari];
 
-        $daftarPengumuman = Pengumuman::query()->with('kategori')
-            ->when($prefix === 'keuangan', fn ($query) => $query->withCount('lampiran'))
-            ->when($statusFilter !== '' && $statusFilter !== 'all' && $statusFilter !== 'published', function ($q) use ($statusFilter): void {
-                $q->where('status', $statusFilter);
-            })
-            ->when($statusFilter === 'published', function ($q): void {
-                $q->where('status', StatusPengumuman::Terbit->value);
-            })
+        $query = Pengumuman::query()->with('kategori')
+            ->withCount('lampiran')
+            ->when(
+                $statusFilter !== '' && ! in_array($statusFilter, ['all', 'published', 'archive'], true),
+                fn ($q) => $q->where('status', $statusFilter)
+            )
+            ->when($statusFilter === 'published', fn ($q) => $q->where('status', StatusPengumuman::Terbit->value))
+            ->when($statusFilter === 'archive', fn ($q) => $q->where('status', StatusPengumuman::Arsip->value))
             ->when($kategoriFilter !== '' && $kategoriFilter !== 'Semua Kategori', function ($q) use ($kategoriFilter): void {
                 if (ctype_digit($kategoriFilter)) {
                     $q->where('kategori_id', (int) $kategoriFilter);
@@ -53,11 +53,18 @@ class PengumumanController extends Controller
                             ->orWhere('isi', 'like', '%'.$istilah.'%');
                     }
                 });
-            })
-            ->orderByDesc('tanggal_terbit')
-            ->orderByDesc('id')
-            ->paginate(15)
-            ->withQueryString();
+            });
+
+        $driver = DB::connection()->getDriverName();
+        $query->orderByDesc('disematkan');
+        if ($driver === 'pgsql') {
+            $query->orderByRaw('tanggal_terbit DESC NULLS LAST');
+        } else {
+            $query->orderByRaw('tanggal_terbit IS NULL ASC')->orderByDesc('tanggal_terbit');
+        }
+        $query->orderByDesc('id');
+
+        $daftarPengumuman = $query->paginate(15)->withQueryString();
 
         $pengumumanIds = $daftarPengumuman->pluck('id')->filter()->values();
 
@@ -163,7 +170,7 @@ class PengumumanController extends Controller
                 : ($data['tanggal_terbit'] ?? null),
             'tayang_selesai' => $data['tayang_selesai'] ?? null,
             'dibuat_oleh' => $request->user()?->getKey(),
-        ], $data['sasaran_daftar'], $this->prefixPeran($request) === 'keuangan' ? $request->file('lampiran') : null);
+        ], $data['sasaran_daftar'], $request->file('lampiran'));
 
         LogAktivitas::catat(
             modul: 'pengumuman',
@@ -180,9 +187,7 @@ class PengumumanController extends Controller
     public function edit(Request $request, Pengumuman $pengumuman): View
     {
         $prefix = $this->prefixPeran($request);
-        if ($prefix === 'keuangan') {
-            $pengumuman->load('lampiran');
-        }
+        $pengumuman->load('lampiran');
 
         $viewName = match ($prefix) {
             'keuangan' => 'keuangan.tambah-pengumuman',
@@ -212,6 +217,11 @@ class PengumumanController extends Controller
             $pengumuman->kategori_id !== null ? (int) $pengumuman->kategori_id : null,
         );
 
+        $tanggalTerbit = $data['tanggal_terbit'] ?? $pengumuman->tanggal_terbit;
+        if ($status === StatusPengumuman::Terbit->value && empty($tanggalTerbit)) {
+            $tanggalTerbit = now();
+        }
+
         $this->simpanNaskah($pengumuman, [
             'judul' => $data['judul'],
             'kategori_id' => $kategoriId,
@@ -221,9 +231,9 @@ class PengumumanController extends Controller
             'disematkan' => array_key_exists('disematkan', $data)
                 ? (bool) $data['disematkan']
                 : (bool) ($pengumuman->disematkan ?? false),
-            'tanggal_terbit' => $data['tanggal_terbit'] ?? $pengumuman->tanggal_terbit,
+            'tanggal_terbit' => $tanggalTerbit,
             'tayang_selesai' => $data['tayang_selesai'] ?? $pengumuman->tayang_selesai,
-        ], $data['sasaran_daftar'], $prefix === 'keuangan' ? $request->file('lampiran') : null);
+        ], $data['sasaran_daftar'], $request->file('lampiran'));
 
         LogAktivitas::catat(
             modul: 'pengumuman',

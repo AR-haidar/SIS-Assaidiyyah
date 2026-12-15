@@ -12,7 +12,6 @@ return new class extends Migration
             $table->id();
             $table->string('nama', 150);
             $table->string('npsn', 20)->nullable();
-            $table->string('nsm', 20)->nullable();
             $table->string('status_sekolah', 100)->nullable();
             $table->string('akreditasi', 50)->nullable();
             $table->string('yayasan', 200)->nullable();

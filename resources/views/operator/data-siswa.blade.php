@@ -11,6 +11,22 @@
     @endphp
 
     <style>
+        /* Dialog konfirmasi arsip */
+        dialog.operator-confirm-dialog {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+            width: min(440px, calc(100vw - 32px));
+            height: fit-content;
+            max-height: calc(100dvh - 32px);
+            padding: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+        }
+
         .operator-students {
             display: flex;
             flex-direction: column;
@@ -374,6 +390,104 @@
             padding-left: 18px;
         }
 
+        /* Dialog konfirmasi arsip */
+        dialog.operator-confirm-dialog {
+            width: min(440px, calc(100vw - 32px));
+            padding: 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+        }
+
+        dialog.operator-confirm-dialog::backdrop {
+            background: rgba(15, 23, 42, 0.48);
+            backdrop-filter: blur(2px);
+        }
+
+        dialog.operator-confirm-dialog .dialog-body {
+            padding: 22px 24px 18px;
+        }
+
+        dialog.operator-confirm-dialog .dialog-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #fef2f2;
+            color: #dc2626;
+            margin-bottom: 12px;
+        }
+
+        dialog.operator-confirm-dialog h3 {
+            margin: 0 0 8px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        dialog.operator-confirm-dialog p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.55;
+            color: #475569;
+        }
+
+        dialog.operator-confirm-dialog .dialog-target-name {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        dialog.operator-confirm-dialog .dialog-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 14px 24px 20px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        dialog.operator-confirm-dialog .btn-dialog-cancel {
+            min-height: 38px;
+            padding: 0 16px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        dialog.operator-confirm-dialog .btn-dialog-cancel:hover {
+            background: #f8fafc;
+        }
+
+        dialog.operator-confirm-dialog .btn-dialog-danger {
+            min-height: 38px;
+            padding: 0 16px;
+            border-radius: 10px;
+            border: 1px solid #dc2626;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        dialog.operator-confirm-dialog .btn-dialog-danger:hover {
+            background: #b91c1c;
+        }
+
         @media (max-width: 1180px) {
             .operator-students .operator-student-filters {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -492,7 +606,8 @@
 
             <a class="operator-primary-button" href="{{ route('operator.siswa.create') }}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
                     <path d="M12 5v14M5 12h14" />
                 </svg>
                 <span>Tambah Siswa Baru</span>
@@ -556,8 +671,7 @@
 
         <div id="bulk-toolbar-aktif" class="operator-bulk-toolbar" role="region" aria-label="Aksi massal siswa">
             <strong><span data-bulk-count>0</span> data siswa dipilih</strong>
-            <button type="submit" form="form-bulk-siswa" class="operator-btn-danger-outline"
-                onclick="return confirm('Arsipkan seluruh data siswa yang dipilih?')">
+            <button type="button" id="btn-arsip-massal" class="operator-btn-danger-outline">
                 Arsipkan Terpilih
             </button>
         </div>
@@ -593,8 +707,12 @@
                                     $rombelAktif = $anggotaAktif?->rombel;
                                     $statusValue = $siswa->status_data?->value;
                                     $namaIbu = $siswa->nama_ibu ?? ($siswa->nama_ibu_kandung ?? null);
-                                    $jkLabel = $siswa->jenis_kelamin === 'L' ? 'Laki-laki' : ($siswa->jenis_kelamin === 'P' ? 'Perempuan' : ($siswa->jenis_kelamin ?: '—'));
-
+                                    $jkLabel =
+                                        $siswa->jenis_kelamin?->value === 'L' || $siswa->jenis_kelamin === 'L'
+                                            ? 'Laki-laki'
+                                            : ($siswa->jenis_kelamin?->value === 'P' || $siswa->jenis_kelamin === 'P'
+                                                ? 'Perempuan'
+                                                : $siswa->jenis_kelamin?->label() ?? '—');
                                 @endphp
                                 <tr>
                                     <td>
@@ -646,7 +764,9 @@
                                                 Kelola / Edit
                                             </a>
                                             <button type="button" class="operator-btn-danger-outline"
-                                                onclick="if (confirm('Arsipkan data siswa ini?')) { const f = document.getElementById('form-arsip-tunggal-{{ $siswa->getKey() }}'); if (f) f.submit(); }">
+                                                data-open-arsip-dialog
+                                                data-form-id="form-arsip-tunggal-{{ $siswa->getKey() }}"
+                                                data-nama-siswa="{{ $siswa->nama_lengkap }}">
                                                 Arsipkan
                                             </button>
                                         </div>
@@ -721,6 +841,31 @@
                 @method('DELETE')
             </form>
         @endforeach
+
+        {{-- Dialog Konfirmasi Arsip Siswa --}}
+        <dialog id="dialog-arsip-siswa" class="operator-confirm-dialog" aria-labelledby="dialog-arsip-judul">
+            <div class="dialog-body">
+                <div class="dialog-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect width="20" height="5" x="2" y="3" rx="1" />
+                        <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+                        <path d="M10 12h4" />
+                    </svg>
+                </div>
+                <h3 id="dialog-arsip-judul">Arsipkan Data Siswa?</h3>
+                <p id="dialog-arsip-deskripsi">
+                    Data siswa yang diarsipkan akan disembunyikan dari daftar aktif, namun tetap dapat dipulihkan kembali
+                    melalui menu <strong>Data Arsip</strong>.
+                </p>
+                <div id="dialog-arsip-target" class="dialog-target-name"></div>
+            </div>
+            <div class="dialog-footer">
+                <button type="button" class="btn-dialog-cancel" id="btn-dialog-arsip-batal">Batal</button>
+                <button type="button" class="btn-dialog-danger" id="btn-dialog-arsip-konfirmasi">Ya, Arsipkan</button>
+            </div>
+        </dialog>
     </section>
 
     <script>
@@ -771,10 +916,14 @@
             const bulkToolbar = document.getElementById('bulk-toolbar-aktif');
             const bulkCountEl = bulkToolbar ? bulkToolbar.querySelector('[data-bulk-count]') : null;
 
-            function perbaruiBulkToolbar() {
-                const jumlahTerpilih = rowChecks.filter(function(cb) {
+            function hitungTerpilih() {
+                return rowChecks.filter(function(cb) {
                     return cb.checked;
                 }).length;
+            }
+
+            function perbaruiBulkToolbar() {
+                const jumlahTerpilih = hitungTerpilih();
 
                 if (bulkCountEl) {
                     bulkCountEl.textContent = String(jumlahTerpilih);
@@ -804,6 +953,80 @@
             });
 
             perbaruiBulkToolbar();
+
+            // Dialog konfirmasi arsip (menggantikan confirm() JS)
+            const dialogArsip = document.getElementById('dialog-arsip-siswa');
+            const dialogJudul = document.getElementById('dialog-arsip-judul');
+            const dialogTarget = document.getElementById('dialog-arsip-target');
+            const btnBatal = document.getElementById('btn-dialog-arsip-batal');
+            const btnKonfirmasi = document.getElementById('btn-dialog-arsip-konfirmasi');
+            let targetFormId = null;
+
+            function bukaDialogArsip(judul, labelTarget, formId) {
+                if (!dialogArsip) return;
+                targetFormId = formId;
+                if (dialogJudul) dialogJudul.textContent = judul;
+                if (dialogTarget) dialogTarget.textContent = labelTarget;
+                if (typeof dialogArsip.showModal === 'function') {
+                    dialogArsip.showModal();
+                } else {
+                    dialogArsip.setAttribute('open', '');
+                }
+            }
+
+            function tutupDialogArsip() {
+                if (!dialogArsip) return;
+                targetFormId = null;
+                if (typeof dialogArsip.close === 'function') {
+                    dialogArsip.close();
+                } else {
+                    dialogArsip.removeAttribute('open');
+                }
+            }
+
+            document.querySelectorAll('[data-open-arsip-dialog]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const formId = btn.getAttribute('data-form-id');
+                    const namaSiswa = btn.getAttribute('data-nama-siswa') || 'Siswa terpilih';
+                    bukaDialogArsip('Arsipkan Data Siswa?', namaSiswa, formId);
+                });
+            });
+
+            const btnArsipMassal = document.getElementById('btn-arsip-massal');
+            if (btnArsipMassal) {
+                btnArsipMassal.addEventListener('click', function() {
+                    const jumlah = hitungTerpilih();
+                    if (jumlah <= 0) return;
+                    bukaDialogArsip(
+                        'Arsipkan Data Siswa Terpilih?',
+                        jumlah + ' data siswa terpilih',
+                        'form-bulk-siswa'
+                    );
+                });
+            }
+
+            if (btnBatal) {
+                btnBatal.addEventListener('click', tutupDialogArsip);
+            }
+
+            if (btnKonfirmasi) {
+                btnKonfirmasi.addEventListener('click', function() {
+                    if (!targetFormId) return;
+                    const formTarget = document.getElementById(targetFormId);
+                    tutupDialogArsip();
+                    if (formTarget) {
+                        formTarget.submit();
+                    }
+                });
+            }
+
+            if (dialogArsip) {
+                dialogArsip.addEventListener('click', function(e) {
+                    if (e.target === dialogArsip) {
+                        tutupDialogArsip();
+                    }
+                });
+            }
         });
     </script>
 @endsection

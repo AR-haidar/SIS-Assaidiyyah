@@ -27,15 +27,15 @@ class VerifikasiSiswa
                 : $siswa;
 
             $kesalahan = [];
+            $suffixDraf = ' Jika belum lengkap, simpan data sebagai Draf terlebih dahulu.';
 
-            $nama = trim((string) ($target->nama_lengkap ?? ''));
-            if ($nama === '') {
-                $kesalahan['nama_lengkap'][] = 'Nama lengkap wajib diisi sebelum data siswa diverifikasi.';
+            if (trim((string) ($target->nama_lengkap ?? '')) === '') {
+                $kesalahan['nama_lengkap'][] = 'Nama lengkap wajib diisi sebelum data siswa diverifikasi.'.$suffixDraf;
             }
 
-            $nisn = (string) ($target->nisn ?? '');
+            $nisn = trim((string) ($target->nisn ?? ''));
             if (! preg_match('/^\d{10}$/', $nisn)) {
-                $kesalahan['nisn'][] = 'NISN wajib 10 digit angka sebelum data siswa diverifikasi.';
+                $kesalahan['nisn'][] = 'NISN wajib 10 digit angka sebelum data siswa diverifikasi.'.$suffixDraf;
             } else {
                 $duplikatNisn = Siswa::query()
                     ->where('nisn', $nisn)
@@ -46,9 +46,9 @@ class VerifikasiSiswa
                 }
             }
 
-            $nik = (string) ($target->nik ?? '');
+            $nik = trim((string) ($target->nik ?? ''));
             if (! preg_match('/^\d{16}$/', $nik)) {
-                $kesalahan['nik'][] = 'NIK wajib 16 digit angka sebelum data siswa diverifikasi.';
+                $kesalahan['nik'][] = 'NIK wajib 16 digit angka sebelum data siswa diverifikasi.'.$suffixDraf;
             } else {
                 $duplikatNik = Siswa::query()
                     ->where('nik', $nik)
@@ -60,7 +60,11 @@ class VerifikasiSiswa
             }
 
             if (! $target->jenis_kelamin) {
-                $kesalahan['jenis_kelamin'][] = 'Jenis kelamin wajib dipilih sebelum data siswa diverifikasi.';
+                $kesalahan['jenis_kelamin'][] = 'Jenis kelamin wajib dipilih sebelum data siswa diverifikasi.'.$suffixDraf;
+            }
+
+            if (! $target->status_masuk_id) {
+                $kesalahan['status_masuk_id'][] = 'Status masuk wajib dipilih sebelum data siswa diverifikasi.'.$suffixDraf;
             }
 
             if ($kesalahan !== []) {

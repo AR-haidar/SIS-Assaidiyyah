@@ -2,10 +2,17 @@
 @section('title', 'Pembayaran Siswa')
 @section('content')
     @php
-        $parameterDaftar = array_filter([
-            ...$filter,
-            'page' => $daftarTagihan->currentPage() > 1 ? $daftarTagihan->currentPage() : null,
-        ], fn ($nilai) => $nilai !== null && $nilai !== '');
+        $parameterDaftar = array_filter(
+            [...$filter, 'page' => $daftarTagihan->currentPage() > 1 ? $daftarTagihan->currentPage() : null],
+            fn($nilai) => $nilai !== null && $nilai !== '',
+        );
+        $parameterAsalPembayaran = array_filter(
+            [
+                'asal' => 'pembayaran',
+                'daftar' => $parameterDaftar,
+            ],
+            fn($nilai) => $nilai !== null && $nilai !== '' && $nilai !== [],
+        );
     @endphp
 
     <section class="keuangan-content keuangan-recap space-y-5">
@@ -17,7 +24,9 @@
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('keuangan.pembayaran.pengaturan') }}"
                     class="action-button action-button--quiet inline-flex items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
                         <rect x="3" y="3" width="7" height="7" rx="1" />
                         <rect x="14" y="3" width="7" height="7" rx="1" />
                         <rect x="3" y="14" width="7" height="7" rx="1" />
@@ -25,7 +34,7 @@
                     </svg>
                     <span>Atur Metode Pembayaran</span>
                 </a>
-                <a href="{{ route('keuangan.tagihan.create') }}"
+                <a href="{{ route('keuangan.tagihan.create', $parameterAsalPembayaran) }}"
                     class="action-button action-button--primary">+ Buat Tagihan</a>
             </div>
         </header>
@@ -102,8 +111,9 @@
                             <circle cx="11" cy="11" r="7" />
                             <path d="m20 20-4-4" />
                         </svg>
-                        <input type="search" name="q" data-keuangan-live-search maxlength="100" value="{{ $filter['q'] ?? '' }}"
-                            placeholder="Cari nama atau NISN siswa..." aria-label="Cari nama siswa"
+                        <input type="search" name="q" data-keuangan-live-search maxlength="100"
+                            value="{{ $filter['q'] ?? '' }}" placeholder="Cari nama atau NISN siswa..."
+                            aria-label="Cari nama siswa"
                             class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm font-normal text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
                     </div>
                 </label>
@@ -138,7 +148,7 @@
                         <option value="">Semua Kelas</option>
                         @foreach ($daftarRombel as $rombel)
                             <option value="{{ $rombel->id }}" @selected(($filter['rombel_id'] ?? null) === $rombel->id)>
-                                {{ $rombel->nama }}{{ $rombel->tahunAjaran ? ' · '.$rombel->tahunAjaran->kode : '' }}
+                                {{ $rombel->nama }}{{ $rombel->tahunAjaran ? ' · ' . $rombel->tahunAjaran->kode : '' }}
                             </option>
                         @endforeach
                     </select>
@@ -167,8 +177,7 @@
                     </svg>
                     <span>Reset Filter</span>
                 </a>
-                <button type="submit"
-                    class="action-button action-button--primary">
+                <button type="submit" class="action-button action-button--primary">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round" aria-hidden="true">
@@ -184,7 +193,8 @@
             @if ($daftarTagihan->isNotEmpty())
                 <p class="keuangan-scroll-hint">Geser tabel untuk melihat status dan aksi.</p>
             @endif
-            <div class="keuangan-payment-table-scroll" role="region" aria-label="Tabel pembayaran siswa" tabindex="0">
+            <div class="keuangan-payment-table-scroll" role="region" aria-label="Tabel pembayaran siswa"
+                tabindex="0">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
                         <tr>
@@ -203,7 +213,10 @@
                         @forelse ($daftarTagihan as $index => $tagihan)
                             @php
                                 $siswa = $tagihan->siswa;
-                                $rombelTagihan = $siswa?->rombel->firstWhere('tahun_ajaran_id', $tagihan->tahun_ajaran_id);
+                                $rombelTagihan = $siswa?->rombel->firstWhere(
+                                    'tahun_ajaran_id',
+                                    $tagihan->tahun_ajaran_id,
+                                );
                                 $pembayaranAktif = $tagihan->pembayaranTerakhir;
                                 $statusVerifikasi = $pembayaranAktif?->status_verifikasi?->value;
                             @endphp
@@ -245,25 +258,16 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
-<<<<<<< HEAD
-                                    <a href="{{ route('keuangan.tagihan.show', ['tagihan' => $tagihan] + $parameterDaftar) }}"
-                                        class="action-button">
-                                        Detail
-                                    </a>
-=======
                                     <div class="flex flex-row flex-wrap items-center gap-2">
-                                    @if ($pembayaranAktif)
-                                        <a href="{{ route('keuangan.pembayaran.show', ['pembayaran' => $pembayaranAktif] + $parameterDaftar) }}"
-                                            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                                        <a href="{{ route('keuangan.tagihan.show', ['tagihan' => $tagihan] + $parameterDaftar) }}"
+                                            class="action-button">
                                             Detail
                                         </a>
-                                    @endif
-                                    @if (in_array($statusVerifikasi, [null, 'ditolak'], true))
-                                        <a href="{{ route('keuangan.pembayaran.pilih-metode', ['tagihan' => $tagihan->id] + $parameterDaftar) }}"
-                                            class="keuangan-button keuangan-button-primary">Pilih Metode</a>
-                                    @endif
-                                </div>
->>>>>>> aa0aa2f83df4ad2d1f28d81c55f9456cfc5deda3
+                                        @if (in_array($statusVerifikasi, [null, 'ditolak'], true))
+                                            <a href="{{ route('keuangan.pembayaran.pilih-metode', ['tagihan' => $tagihan->id] + $parameterDaftar) }}"
+                                                class="keuangan-button keuangan-button-primary">Pilih Metode</a>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty

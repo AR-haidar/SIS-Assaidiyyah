@@ -7,8 +7,9 @@
         $pengumumanAktif = $pengumumanAktif ?? collect();
         $daftarModul = $daftarModul ?? [
             'siswa' => 'Kesiswaan',
-            'pegawai' => 'Kepegawaian',
-            'akademik' => 'Akademik',
+            'pegawai' => 'Kepegawaian (GTK)',
+            'wali_kelas' => 'Wali Kelas & Rombel',
+            'akun_staf' => 'Akun Staf',
             'pengumuman' => 'Pengumuman',
             'sekolah' => 'Data Sekolah',
         ];
@@ -25,20 +26,18 @@
             ? route('operator.siswa.create')
             : (\Illuminate\Support\Facades\Route::has('operator.siswa.index')
                 ? route('operator.siswa.index')
-                : url('/operator/data-siswa'));
-        $pegawaiCreateUrl = \Illuminate\Support\Facades\Route::has('operator.pegawai.create')
-            ? route('operator.pegawai.create')
-            : (\Illuminate\Support\Facades\Route::has('operator.pegawai.index')
-                ? route('operator.pegawai.index')
-                : url('/operator/data-guru'));
-        $pegawaiIndexUrl = \Illuminate\Support\Facades\Route::has('operator.pegawai.index')
-            ? route('operator.pegawai.index')
-            : url('/operator/data-guru');
-        $sekolahUrl = \Illuminate\Support\Facades\Route::has('operator.rombel.index')
-            ? route('operator.rombel.index')
-            : (\Illuminate\Support\Facades\Route::has('operator.sekolah.edit')
-                ? route('operator.sekolah.edit')
-                : url('/operator/data-sekolah'));
+                : url('/operator/data-siswa/tambah'));
+        $pegawaiCreateUrl = \Illuminate\Support\Facades\Route::has('operator.data-pegawai.create')
+            ? route('operator.data-pegawai.create')
+            : (\Illuminate\Support\Facades\Route::has('operator.pegawai.create')
+                ? route('operator.pegawai.create')
+                : url('/operator/data-pegawai/tambah'));
+        $waliKelasUrl = \Illuminate\Support\Facades\Route::has('operator.wali-kelas.index')
+            ? route('operator.wali-kelas.index')
+            : url('/operator/wali-kelas');
+        $sekolahUrl = \Illuminate\Support\Facades\Route::has('operator.sekolah.edit')
+            ? route('operator.sekolah.edit')
+            : url('/operator/data-sekolah');
         $pengumumanIndexUrl = \Illuminate\Support\Facades\Route::has('operator.pengumuman.index')
             ? route('operator.pengumuman.index')
             : url('/operator/pengumuman');
@@ -50,6 +49,7 @@
         $kataKunci = (string) request('search', '');
         $modulAktif = (string) request('modul', '');
         $periodeAktif = (string) request('periode', '');
+        $adaFilterAktif = $kataKunci !== '' || $modulAktif !== '' || $periodeAktif !== '';
     @endphp
 
     <style>
@@ -200,7 +200,11 @@
             display: grid;
             grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
             gap: 10px;
-            margin-bottom: 16px;
+            margin-bottom: 4px;
+        }
+
+        .operator-dash .operator-filters.has-reset {
+            grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) auto;
         }
 
         .operator-dash .operator-input-group {
@@ -239,6 +243,27 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
+        .operator-dash .operator-btn-reset {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+            padding: 0 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .operator-dash .operator-btn-reset:hover {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+
         /* Tabel Aktivitas */
         .operator-dash .operator-table-scroll {
             width: 100%;
@@ -274,6 +299,21 @@
 
         .operator-dash table.operator-table tbody tr:hover {
             background: #f8fafc;
+        }
+
+        .operator-dash .operator-badge-modul {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            margin-right: 6px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
         }
 
         .operator-dash .operator-badge-status {
@@ -343,6 +383,13 @@
             border: 1px solid #e2e8f0;
             border-radius: 10px;
             background: #f8fafc;
+            text-decoration: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .operator-dash .operator-announcement-item:hover {
+            border-color: #93c5fd;
+            background: #eff6ff;
         }
 
         .operator-dash .operator-announcement-item strong {
@@ -473,6 +520,7 @@
 
             .operator-dash .operator-dash-stats,
             .operator-dash .operator-filters,
+            .operator-dash .operator-filters.has-reset,
             .operator-dash .operator-quick-links {
                 grid-template-columns: 1fr;
             }
@@ -502,7 +550,7 @@
                 </span>
                 <div class="operator-stat-meta">
                     <span>Total Siswa Terdaftar</span>
-                    <strong>{{ isset($statistik['total_siswa']) ? $statistik['total_siswa'] . ' Siswa' : '- Siswa' }}</strong>
+                    <strong>{{ isset($statistik['total_siswa']) ? $statistik['total_siswa'] . ' Siswa' : '0 Siswa' }}</strong>
                 </div>
             </div>
 
@@ -518,7 +566,7 @@
                 </span>
                 <div class="operator-stat-meta">
                     <span>Pendidik &amp; Tenaga Kependidikan</span>
-                    <strong>{{ $statistik['total_gtk'] ?? '-' }}</strong>
+                    <strong>{{ $statistik['total_gtk'] ?? (isset($statistik['total_pegawai']) ? $statistik['total_pegawai'] . ' GTK' : '0 GTK') }}</strong>
                 </div>
             </div>
 
@@ -532,7 +580,7 @@
                 </span>
                 <div class="operator-stat-meta">
                     <span>Kelas / Rombel</span>
-                    <strong>{{ isset($statistik['total_kelas']) ? $statistik['total_kelas'] . ' Kelas' : '- Kelas' }}</strong>
+                    <strong>{{ isset($statistik['total_kelas']) ? $statistik['total_kelas'] . ' Kelas' : '0 Kelas' }}</strong>
                 </div>
             </div>
 
@@ -546,7 +594,7 @@
                 </span>
                 <div class="operator-stat-meta">
                     <span>Pengumuman Aktif</span>
-                    <strong>{{ isset($statistik['pengumuman_aktif']) ? $statistik['pengumuman_aktif'] . ' Pengumuman' : '- Pengumuman' }}</strong>
+                    <strong>{{ isset($statistik['pengumuman_aktif']) ? $statistik['pengumuman_aktif'] . ' Pengumuman' : '0 Pengumuman' }}</strong>
                 </div>
             </div>
         </section>
@@ -559,8 +607,8 @@
                 </header>
 
                 <div class="operator-card-body" style="padding-bottom:14px;">
-                    <form method="GET" action="{{ $dashboardUrl }}" class="operator-filters"
-                        id="operator-dash-filter-form">
+                    <form method="GET" action="{{ $dashboardUrl }}"
+                        class="operator-filters {{ $adaFilterAktif ? 'has-reset' : '' }}" id="operator-dash-filter-form">
                         <label class="operator-input-group">
                             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -569,7 +617,7 @@
                                 <path d="m20 20-4-4" />
                             </svg>
                             <input type="search" name="search" value="{{ $kataKunci }}"
-                                placeholder="Cari kata kunci aktivitas..." aria-label="Cari aktivitas">
+                                placeholder="Cari kata kunci aktivitas lalu tekan Enter..." aria-label="Cari aktivitas">
                         </label>
 
                         <label class="operator-input-group">
@@ -604,6 +652,10 @@
                                 @endforeach
                             </select>
                         </label>
+
+                        @if ($adaFilterAktif)
+                            <a href="{{ $dashboardUrl }}" class="operator-btn-reset">Reset</a>
+                        @endif
                     </form>
                 </div>
 
@@ -622,15 +674,25 @@
                                 @php
                                     $nomor = $isPaginator ? $aktivitasTerbaru->firstItem() + $index : $index + 1;
                                     $waktuLog = $log->waktu ?? ($log->created_at ?? ($log->dibuat_pada ?? null));
+                                    $kodeModulLog = (string) ($log->modul ?? '');
+                                    $labelModulLog =
+                                        $daftarModul[$kodeModulLog] ??
+                                        ($kodeModulLog !== '' ? ucfirst(str_replace('_', ' ', $kodeModulLog)) : '');
                                     $statusLog =
                                         $log->status ??
                                         ucfirst(str_replace('_', ' ', (string) ($log->aksi ?? 'Tercatat')));
                                 @endphp
                                 <tr>
                                     <td>{{ $nomor }}</td>
-                                    <td>{{ !empty($waktuLog) ? \Illuminate\Support\Carbon::parse($waktuLog)->translatedFormat('d M Y H:i') : '-' }}
+                                    <td style="white-space:nowrap;">
+                                        {{ !empty($waktuLog) ? \Illuminate\Support\Carbon::parse($waktuLog)->translatedFormat('d M Y H:i') : '-' }}
                                     </td>
-                                    <td>{{ $log->ringkasan ?? ($log->deskripsi ?? '-') }}</td>
+                                    <td>
+                                        @if ($labelModulLog !== '')
+                                            <span class="operator-badge-modul">{{ $labelModulLog }}</span>
+                                        @endif
+                                        <span>{{ $log->ringkasan ?? ($log->deskripsi ?? '-') }}</span>
+                                    </td>
                                     <td><span class="operator-badge-status">{{ $statusLog }}</span></td>
                                 </tr>
                             @empty
@@ -668,10 +730,23 @@
                         @if ($pengumumanAktif->isNotEmpty())
                             <div class="operator-announcement-list">
                                 @foreach ($pengumumanAktif as $item)
-                                    <article class="operator-announcement-item">
+                                    @php
+                                        $itemEditUrl = \Illuminate\Support\Facades\Route::has(
+                                            'operator.pengumuman.edit',
+                                        )
+                                            ? route('operator.pengumuman.edit', $item)
+                                            : $pengumumanIndexUrl;
+                                        $kategoriItem = $item->kategori?->label ?? ($item->kategori?->nama ?? null);
+                                        $tanggalItem = !empty($item->tanggal_terbit)
+                                            ? \Illuminate\Support\Carbon::parse(
+                                                $item->tanggal_terbit,
+                                            )->translatedFormat('d M Y')
+                                            : 'Terbit';
+                                    @endphp
+                                    <a href="{{ $itemEditUrl }}" class="operator-announcement-item">
                                         <strong>{{ $item->judul }}</strong>
-                                        <small>{{ !empty($item->tanggal_terbit) ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : '-' }}</small>
-                                    </article>
+                                        <small>{{ $kategoriItem ? $kategoriItem . ' • ' : '' }}{{ $tanggalItem }}</small>
+                                    </a>
                                 @endforeach
                             </div>
                             <a href="{{ $pengumumanIndexUrl }}" class="operator-link-more">Kelola Semua Pengumuman</a>
@@ -727,17 +802,7 @@
                                 <span>Input GTK</span>
                             </a>
 
-                            <a href="{{ $sekolahUrl }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
-                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" />
-                                    <path d="M9 9v.01M9 13v.01M9 17v.01" />
-                                </svg>
-                                <span>Atur Rombel</span>
-                            </a>
-
-                            <a href="{{ $pegawaiIndexUrl }}">
+                            <a href="{{ $waliKelasUrl }}">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -745,7 +810,17 @@
                                     <circle cx="12" cy="11" r="3" />
                                     <path d="M7 21v-1a5 5 0 0 1 10 0v1M8 2v4M16 2v4" />
                                 </svg>
-                                <span>Wali Kelas</span>
+                                <span>Wali Kelas &amp; Rombel</span>
+                            </a>
+
+                            <a href="{{ $sekolahUrl }}">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4" />
+                                    <path d="M9 9v.01M9 13v.01M9 17v.01" />
+                                </svg>
+                                <span>Profil Sekolah</span>
                             </a>
                         </div>
                     </div>
