@@ -93,12 +93,12 @@ class KontenLandingController extends Controller
         $daftarPrestasi = PrestasiSekolah::query()
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('judul', 'like', '%'.$cari.'%')
-                        ->orWhere('deskripsi', 'like', '%'.$cari.'%');
+                    $sub->where('judul', 'like', '%' . $cari . '%')
+                        ->orWhere('deskripsi', 'like', '%' . $cari . '%');
                 });
             })
-            ->when($kategori !== '', fn ($q) => $q->where('kategori', $kategori))
-            ->when($tingkat !== '', fn ($q) => $q->where('tingkat', $tingkat))
+            ->when($kategori !== '', fn($q) => $q->where('kategori', $kategori))
+            ->when($tingkat !== '', fn($q) => $q->where('tingkat', $tingkat))
             ->when($aktifParam !== '', function ($q) use ($aktifParam): void {
                 if (in_array($aktifParam, ['Published', '1', 'aktif', 'true'], true)) {
                     $q->where('aktif', true);
@@ -175,10 +175,10 @@ class KontenLandingController extends Controller
             ->with('pegawai')
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('nama_tampil', 'like', '%'.$cari.'%')
-                        ->orWhere('jabatan_tampil', 'like', '%'.$cari.'%')
-                        ->orWhere('bio_singkat', 'like', '%'.$cari.'%')
-                        ->orWhereHas('pegawai', fn ($p) => $p->where('nama_lengkap', 'like', '%'.$cari.'%'));
+                    $sub->where('nama_tampil', 'like', '%' . $cari . '%')
+                        ->orWhere('jabatan_tampil', 'like', '%' . $cari . '%')
+                        ->orWhere('bio_singkat', 'like', '%' . $cari . '%')
+                        ->orWhereHas('pegawai', fn($p) => $p->where('nama_lengkap', 'like', '%' . $cari . '%'));
                 });
             })
             ->when($aktifFilter !== '', function ($q) use ($aktifFilter): void {
@@ -224,13 +224,13 @@ class KontenLandingController extends Controller
 
         $bentrok = ProfilGuruPublik::query()
             ->where('urutan', '>=', $urutan)
-            ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
+            ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
             ->exists();
 
         if ($bentrok) {
             ProfilGuruPublik::query()
                 ->where('urutan', '>=', $urutan)
-                ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
+                ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
                 ->increment('urutan');
         }
 
@@ -447,12 +447,12 @@ class KontenLandingController extends Controller
         $query = ProgramUnggulan::query()
             ->when($cari !== '', function ($q) use ($cari): void {
                 $q->where(function ($sub) use ($cari): void {
-                    $sub->where('nama', 'like', '%'.$cari.'%')
-                        ->orWhere('deskripsi', 'like', '%'.$cari.'%');
+                    $sub->where('nama', 'like', '%' . $cari . '%')
+                        ->orWhere('deskripsi', 'like', '%' . $cari . '%');
                 });
             })
-            ->when($kelompok === 'unggulan', fn ($q) => $q->where('nama', 'like', '%Unggulan%'))
-            ->when($kelompok === 'ekstrakurikuler', fn ($q) => $q->where('nama', 'like', '%Ekstrakurikuler%'))
+            ->when($kelompok === 'unggulan', fn($q) => $q->where('nama', 'like', '%Unggulan%'))
+            ->when($kelompok === 'ekstrakurikuler', fn($q) => $q->where('nama', 'like', '%Ekstrakurikuler%'))
             ->when($status !== '', function ($q) use ($status): void {
                 if (in_array($status, ['terbit', '1', 'aktif', 'published'], true)) {
                     $q->where('aktif', true);
@@ -603,13 +603,13 @@ class KontenLandingController extends Controller
 
         $bentrok = ProgramUnggulan::query()
             ->where('urutan', '>=', $urutan)
-            ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
+            ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
             ->exists();
 
         if ($bentrok) {
             ProgramUnggulan::query()
                 ->where('urutan', '>=', $urutan)
-                ->when($kecualiId !== null, fn ($q) => $q->where('id', '!=', $kecualiId))
+                ->when($kecualiId !== null, fn($q) => $q->where('id', '!=', $kecualiId))
                 ->increment('urutan');
         }
 
@@ -647,8 +647,8 @@ class KontenLandingController extends Controller
 
         if (Schema::hasTable('misi_sekolah')) {
             $butirMisi = collect($validated['misi'] ?? [])
-                ->map(fn ($item) => trim((string) $item))
-                ->filter(fn ($item) => $item !== '')
+                ->map(fn($item) => trim((string) $item))
+                ->filter(fn($item) => $item !== '')
                 ->values();
 
             DB::transaction(function () use ($butirMisi): void {
@@ -680,21 +680,39 @@ class KontenLandingController extends Controller
 
     public function berandaUpdate(Request $request): RedirectResponse
     {
+        $saatIni = $this->ambilKontenBeranda();
+        $bannerBerkasId = is_object($saatIni) ? ($saatIni->banner_berkas_id ?? null) : null;
+        $akanHapusBanner = $request->boolean('hapus_banner');
+        $wajibAdaBannerBaru = empty($bannerBerkasId) || $akanHapusBanner;
+
+        $aturanBanner = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
+        $aturanBannerDrop = ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
+
+        if ($wajibAdaBannerBaru) {
+            $aturanBanner = ['required_without:banner_drop', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
+            $aturanBannerDrop = ['required_without:banner', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
+        }
+
         $validated = $request->validate([
-            'badge' => ['nullable', 'string', 'max:100'],
-            'headline' => ['nullable', 'string', 'max:100'],
-            'intro' => ['nullable', 'string', 'max:220'],
-            'banner' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'banner_drop' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'badge' => ['required', 'string', 'max:100'],
+            'headline' => ['required', 'string', 'max:100'],
+            'intro' => ['required', 'string', 'max:220'],
+            'banner' => $aturanBanner,
+            'banner_drop' => $aturanBannerDrop,
             'hapus_banner' => ['nullable', 'boolean'],
-            'status' => ['nullable', 'string', 'in:draft,terbit'],
+            'status' => ['required', 'string', 'in:draft,terbit'],
+        ], [
+            'badge.required' => 'Badge / label informasi atas wajib diisi.',
+            'headline.required' => 'Judul utama landing page wajib diisi.',
+            'intro.required' => 'Subjudul / teks pengantar singkat wajib diisi.',
+            'banner.required_without' => 'Gambar banner utama wajib diunggah.',
+            'banner_drop.required_without' => 'Gambar banner utama wajib diunggah.',
+            'status.required' => 'Status publikasi wajib dipilih.',
         ]);
 
         $fileBanner = $request->file('banner') ?? $request->file('banner_drop');
-        $saatIni = $this->ambilKontenBeranda();
-        $bannerBerkasId = is_object($saatIni) ? ($saatIni->banner_berkas_id ?? null) : null;
 
-        if ($request->boolean('hapus_banner')) {
+        if ($akanHapusBanner) {
             $bannerBerkasId = null;
         }
 
@@ -706,11 +724,11 @@ class KontenLandingController extends Controller
             );
         }
 
-        $status = $validated['status'] ?? 'terbit';
+        $status = $validated['status'];
         $dataSimpan = [
-            'badge' => $validated['badge'] ?? null,
-            'headline' => $validated['headline'] ?? null,
-            'intro' => $validated['intro'] ?? null,
+            'badge' => $validated['badge'],
+            'headline' => $validated['headline'],
+            'intro' => $validated['intro'],
             'banner_berkas_id' => $bannerBerkasId,
             'status' => $status,
         ];
@@ -841,7 +859,7 @@ class KontenLandingController extends Controller
                 'alamat' => $dataSimpan['alamat'] ?? $sekolah->alamat,
                 'telepon' => $dataSimpan['telepon'] ?? $sekolah->telepon,
                 'email' => $dataSimpan['email'] ?? $sekolah->email,
-            ], fn ($val) => $val !== null));
+            ], fn($val) => $val !== null));
         }
 
         $pesan = $status === 'draft'

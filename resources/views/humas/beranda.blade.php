@@ -22,6 +22,8 @@
                 }
             }
         }
+
+        $bannerWajibDiunggah = empty($bannerBerkasId) || old('hapus_banner') === '1';
     @endphp
 
     <style>
@@ -259,6 +261,10 @@
             font-size: 12.5px;
             font-weight: 700;
             color: #1e293b;
+        }
+
+        .hm-beranda-page .hm-required-star {
+            color: #dc2626;
         }
 
         .hm-beranda-page .hm-field input[type="text"],
@@ -599,7 +605,7 @@
             data-humas-form="beranda">
             @csrf
             @method('PUT')
-            <input type="hidden" name="hapus_banner" id="home-hapus-banner" value="0">
+            <input type="hidden" name="hapus_banner" id="home-hapus-banner" value="{{ old('hapus_banner', '0') }}">
 
             <section class="hm-card humas-home-copy">
                 <header class="hm-card-header">
@@ -615,17 +621,20 @@
 
                 <div class="hm-fields">
                     <label class="hm-field">
-                        <span class="hm-field-label">Badge / Label Informasi Atas</span>
+                        <span class="hm-field-label">Badge / Label Informasi Atas <span class="hm-required-star"
+                                aria-hidden="true">*</span></span>
                         <input type="text" name="badge" id="home-badge-input" maxlength="100"
-                            value="{{ $badgeVal }}" placeholder="Label informasi di atas judul">
+                            value="{{ $badgeVal }}" placeholder="Label informasi di atas judul" required>
                         <div class="hm-field-meta">
                             <span>Label kecil yang tampil di atas tajuk utama dengan sorotan visual lembut.</span>
                         </div>
                     </label>
 
                     <label class="hm-field">
-                        <span class="hm-field-label">Judul Utama Landing Page (H1 Headline)</span>
-                        <textarea name="headline" id="home-headline-input" rows="2" maxlength="100" placeholder="Masukkan judul utama">{{ $headlineVal }}</textarea>
+                        <span class="hm-field-label">Judul Utama Landing Page (H1 Headline) <span class="hm-required-star"
+                                aria-hidden="true">*</span></span>
+                        <textarea name="headline" id="home-headline-input" rows="2" maxlength="100" placeholder="Masukkan judul utama"
+                            required>{{ $headlineVal }}</textarea>
                         <div class="hm-field-meta">
                             <span>&nbsp;</span>
                             <span><b data-count-for="headline">{{ mb_strlen((string) $headlineVal) }}</b> / 100
@@ -634,9 +643,10 @@
                     </label>
 
                     <label class="hm-field">
-                        <span class="hm-field-label">Subjudul / Teks Pengantar Singkat</span>
+                        <span class="hm-field-label">Subjudul / Teks Pengantar Singkat <span class="hm-required-star"
+                                aria-hidden="true">*</span></span>
                         <textarea name="intro" id="home-intro-input" rows="4" maxlength="220"
-                            placeholder="Tuliskan pengantar singkat untuk pengunjung">{{ $introVal }}</textarea>
+                            placeholder="Tuliskan pengantar singkat untuk pengunjung" required>{{ $introVal }}</textarea>
                         <div class="hm-field-meta">
                             <span>Ringkasan profil madrasah yang tampil di bawah judul hero.</span>
                             <span><b data-count-for="intro">{{ mb_strlen((string) $introVal) }}</b> / 220
@@ -651,7 +661,8 @@
                     <div class="hm-card-title-wrap">
                         <span class="hm-icon-badge" aria-hidden="true">&#9784;</span>
                         <div>
-                            <strong>Banner Utama (Hero Media)</strong>
+                            <strong>Banner Utama (Hero Media) <span class="hm-required-star"
+                                    aria-hidden="true">*</span></strong>
                             <small>Gambar latar sambutan halaman utama</small>
                         </div>
                     </div>
@@ -677,7 +688,7 @@
                     <label class="hm-btn-change-img">
                         <span>&#9678; Ganti Gambar</span>
                         <input type="file" name="banner" id="home-banner-input" accept="image/jpeg,image/png,image/webp"
-                            data-home-image hidden>
+                            data-home-image @if ($bannerWajibDiunggah) required @endif hidden>
                     </label>
                     <button type="button" class="hm-btn-remove-img" id="home-banner-remove" data-home-remove>
                         &#9820; Hapus
@@ -692,17 +703,152 @@
                         <span>Choose File</span>
                         <span id="home-banner-file-name" data-home-file-name>No file chosen</span>
                     </span>
-                    <input type="file" name="banner_drop" id="home-banner-drop" accept="image/jpeg,image/png,image/webp"
-                        data-home-image-drop hidden aria-label="Pilih file banner">
+                    <input type="file" name="banner_drop" id="home-banner-drop"
+                        accept="image/jpeg,image/png,image/webp" data-home-image-drop hidden
+                        aria-label="Pilih file banner">
                 </label>
             </section>
 
             <footer class="hm-form-footer">
-                <button type="submit" name="status" value="draft" class="hm-btn-draft"
-                    data-home-save="Draft" data-confirm-action="draft">&#9647; Simpan Draft</button>
-                <button type="submit" name="status" value="terbit" class="hm-btn-publish"
-                    data-home-save="Published" data-confirm-action="publish">Publikasikan Konten</button>
+                <button type="submit" name="status" value="draft" class="hm-btn-draft" data-home-save="Draft"
+                    data-confirm-action="draft">&#9647; Simpan Draft</button>
+                <button type="submit" name="status" value="terbit" class="hm-btn-publish" data-home-save="Published"
+                    data-confirm-action="publish">Publikasikan Konten</button>
             </footer>
         </form>
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('.humas-home-form');
+            const bannerInput = document.getElementById('home-banner-input');
+            const bannerDrop = document.getElementById('home-banner-drop');
+            const hapusBannerInput = document.getElementById('home-hapus-banner');
+            const removeBtn = document.getElementById('home-banner-remove');
+            const previewImg = document.getElementById('home-banner-preview');
+            const emptyBox = document.getElementById('home-banner-empty');
+            const captionBox = document.getElementById('home-banner-caption');
+            const fileNameEl = document.getElementById('home-banner-file-name');
+            const dropzone = document.getElementById('home-banner-dropzone');
+            const hasExistingBanner = @json(!empty($bannerBerkasId));
+
+            function syncBannerRequired() {
+                if (!bannerInput) return;
+                const isRemoved = hapusBannerInput && hapusBannerInput.value === '1';
+                const hasSelectedFile = (bannerInput.files && bannerInput.files.length > 0) ||
+                    (bannerDrop && bannerDrop.files && bannerDrop.files.length > 0);
+                const needsBanner = (!hasExistingBanner || isRemoved) && !hasSelectedFile;
+                bannerInput.required = needsBanner;
+            }
+
+            function handleSelectedFile(file) {
+                if (!file) {
+                    syncBannerRequired();
+                    return;
+                }
+                if (hapusBannerInput) hapusBannerInput.value = '0';
+                if (fileNameEl) fileNameEl.textContent = file.name;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    if (previewImg && e.target && typeof e.target.result === 'string') {
+                        previewImg.src = e.target.result;
+                        previewImg.hidden = false;
+                    }
+                    if (emptyBox) emptyBox.hidden = true;
+                    if (captionBox) {
+                        captionBox.textContent = 'Pratinjau banner baru: ' + file.name;
+                        captionBox.hidden = false;
+                    }
+                };
+                reader.readAsDataURL(file);
+                syncBannerRequired();
+            }
+
+            bannerInput?.addEventListener('change', function() {
+                const file = this.files && this.files[0] ? this.files[0] : null;
+                if (file && bannerDrop) bannerDrop.value = '';
+                handleSelectedFile(file);
+            });
+
+            bannerDrop?.addEventListener('change', function() {
+                const file = this.files && this.files[0] ? this.files[0] : null;
+                if (file && bannerInput) {
+                    try {
+                        const dt = new DataTransfer();
+                        dt.items.add(file);
+                        bannerInput.files = dt.files;
+                    } catch (_) {}
+                }
+                handleSelectedFile(file);
+            });
+
+            removeBtn?.addEventListener('click', function() {
+                if (hapusBannerInput) hapusBannerInput.value = '1';
+                if (bannerInput) bannerInput.value = '';
+                if (bannerDrop) bannerDrop.value = '';
+                if (fileNameEl) fileNameEl.textContent = 'No file chosen';
+                if (previewImg) {
+                    previewImg.src = '';
+                    previewImg.hidden = true;
+                }
+                if (captionBox) {
+                    captionBox.textContent = '';
+                    captionBox.hidden = true;
+                }
+                if (emptyBox) {
+                    const span = emptyBox.querySelector('span');
+                    if (span) span.textContent =
+                        'Banner akan dihapus saat disimpan (wajib unggah banner baru)';
+                    emptyBox.hidden = false;
+                }
+                syncBannerRequired();
+            });
+
+            if (dropzone) {
+                ['dragenter', 'dragover'].forEach(function(eventName) {
+                    dropzone.addEventListener(eventName, function(e) {
+                        e.preventDefault();
+                        dropzone.classList.add('is-dragover');
+                    });
+                });
+                ['dragleave', 'drop'].forEach(function(eventName) {
+                    dropzone.addEventListener(eventName, function(e) {
+                        e.preventDefault();
+                        dropzone.classList.remove('is-dragover');
+                    });
+                });
+                dropzone.addEventListener('drop', function(e) {
+                    const files = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : null;
+                    if (!files || !files.length) return;
+                    const file = files[0];
+                    if (bannerInput) {
+                        try {
+                            const dt = new DataTransfer();
+                            dt.items.add(file);
+                            bannerInput.files = dt.files;
+                        } catch (_) {}
+                    }
+                    if (bannerDrop) {
+                        try {
+                            const dt = new DataTransfer();
+                            dt.items.add(file);
+                            bannerDrop.files = dt.files;
+                        } catch (_) {}
+                    }
+                    handleSelectedFile(file);
+                });
+            }
+
+            form?.addEventListener('submit', function(e) {
+                syncBannerRequired();
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    form.reportValidity();
+                }
+            });
+
+            syncBannerRequired();
+        });
+    </script>
 @endsection
