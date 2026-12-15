@@ -50,13 +50,26 @@ class KontenLandingController extends Controller
     {
         $foto = $prestasi->foto;
         $disk = $this->diskFotoPrestasi($foto);
-        abort_if($disk === null, 404);
+        abort_if($disk === null || $foto === null || blank($foto->path), 404);
 
-        return Storage::disk($disk)->response($foto->path, null, [
-            'Content-Type' => $foto->mime,
+        $stream = Storage::disk($disk)->readStream($foto->path);
+        abort_if(! is_resource($stream), 404);
+
+        $headers = [
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-cache',
-        ]);
+        ];
+
+        if (! empty($foto->mime)) {
+            $headers['Content-Type'] = $foto->mime;
+        }
+
+        return response()->stream(function () use ($stream): void {
+            if (is_resource($stream)) {
+                fpassthru($stream);
+                fclose($stream);
+            }
+        }, 200, $headers);
     }
 
     private function diskFotoPrestasi(?Berkas $foto): ?string
@@ -65,8 +78,10 @@ class KontenLandingController extends Controller
             return null;
         }
 
+        $path = ltrim((string) $foto->path, '/');
+
         foreach (['public', 'local'] as $disk) {
-            if (Storage::disk($disk)->fileExists($foto->path)) {
+            if (Storage::disk($disk)->exists($path)) {
                 return $disk;
             }
         }
@@ -482,7 +497,11 @@ class KontenLandingController extends Controller
     {
         $path = $profil->foto?->path;
 
-        return filled($path) && Storage::disk('public')->fileExists($path);
+        if (blank($path)) {
+            return false;
+        }
+
+        return Storage::disk('public')->exists(ltrim((string) $path, '/'));
     }
 
     public function guruBulk(Request $request): RedirectResponse

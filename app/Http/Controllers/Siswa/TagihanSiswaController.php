@@ -44,7 +44,7 @@ class TagihanSiswaController extends Controller
             ->orderBy('nama')
             ->get(['id', 'nama']);
         $tagihanLunas = $semuaTagihanSiswa->filter(
-            fn (Tagihan $tagihan) => $tagihan->pembayaranTerakhir?->status_verifikasi === StatusVerifikasi::Disetujui
+            fn(Tagihan $tagihan) => $tagihan->pembayaranTerakhir?->status_verifikasi === StatusVerifikasi::Disetujui
         );
         $totalKewajiban = (float) $semuaTagihanSiswa->sum('nominal');
         $totalTerbayar = (float) $tagihanLunas->sum('pembayaranTerakhir.nominal');
@@ -53,13 +53,13 @@ class TagihanSiswaController extends Controller
 
         $daftarTagihan = $tagihanSiswa
             ->with(['jenisTagihan', 'tahunAjaran', 'pembayaranTerakhir.metodePembayaran'])
-            ->when(is_numeric($tahunAjaranId) && (int) $tahunAjaranId > 0, fn ($q) => $q->where('tahun_ajaran_id', (int) $tahunAjaranId))
-            ->when(is_numeric($jenisTagihanId) && (int) $jenisTagihanId > 0, fn ($q) => $q->where('jenis_tagihan_id', (int) $jenisTagihanId))
+            ->when(is_numeric($tahunAjaranId) && (int) $tahunAjaranId > 0, fn($q) => $q->where('tahun_ajaran_id', (int) $tahunAjaranId))
+            ->when(is_numeric($jenisTagihanId) && (int) $jenisTagihanId > 0, fn($q) => $q->where('jenis_tagihan_id', (int) $jenisTagihanId))
             ->when($statusFilter !== '', function ($q) use ($statusFilter): void {
                 if ($statusFilter === 'belum') {
                     $q->whereDoesntHave('pembayaranTerakhir');
                 } else {
-                    $q->whereHas('pembayaranTerakhir', fn ($sub) => $sub->where('status_verifikasi', $statusFilter));
+                    $q->whereHas('pembayaranTerakhir', fn($sub) => $sub->where('status_verifikasi', $statusFilter));
                 }
             })
             ->orderByDesc('jatuh_tempo')
@@ -98,8 +98,12 @@ class TagihanSiswaController extends Controller
         $status = $pembayaran?->status_verifikasi;
         $bolehBayar = $status === null || $status === StatusVerifikasi::Ditolak;
         $keanggotaan = $siswa->keanggotaanRombel->sortByDesc('id');
-        $rombel = ($keanggotaan->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
+        $rombel = ($keanggotaan->first(fn($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
             ?? $keanggotaan->first())?->rombel;
+
+        $buktiTersedia = $bukti !== null
+            && filled($bukti->path)
+            && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->exists(ltrim((string) $bukti->path, '/'));
 
         return view('siswa.tagihan.detail', [
             'siswa' => $siswa,
@@ -107,18 +111,17 @@ class TagihanSiswaController extends Controller
             'tagihan' => $tagihan,
             'pembayaran' => $pembayaran,
             'bukti' => $bukti,
-            'buktiTersedia' => $bukti !== null
-                && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->fileExists($bukti->path),
+            'buktiTersedia' => $buktiTersedia,
             'pengaturanKeuangan' => PengaturanKeuangan::query()->first(),
             'bolehBayar' => $bolehBayar,
             'opsiMetodePembayaran' => $bolehBayar
                 ? Referensi::query()
-                    ->kelompok('metode_pembayaran')
-                    ->whereIn('kode', Referensi::METODE_PEMBAYARAN_SISWA)
-                    ->get()
+                ->kelompok('metode_pembayaran')
+                ->whereIn('kode', Referensi::METODE_PEMBAYARAN_SISWA)
+                ->get()
                 : collect(),
             'filterDaftar' => $this->filterDaftar($request),
-            'daftarUrl' => route('siswa.tagihan.index', $this->filterDaftar($request)).'#daftar-tagihan',
+            'daftarUrl' => route('siswa.tagihan.index', $this->filterDaftar($request)) . '#daftar-tagihan',
         ]);
     }
 
