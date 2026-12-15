@@ -26,9 +26,11 @@ class DashboardController extends Controller
         PencarianPustakawan::terapkan($katalog, $kataKunci, 'judul', 'penulis');
 
         $data = [
-            'katalog' => $katalog->latest(Buku::CREATED_AT)->orderByDesc('id')
+            'katalog' => $katalog->latest(Buku::CREATED_AT)
+                ->orderByDesc('id')
                 ->get(['id', 'judul', 'penulis', 'sampul_berkas_id', 'naskah_berkas_id'])
                 ->filter(fn (Buku $buku) => $buku->naskah?->tersediaDiPenyimpanan()),
+
             'kataKunci' => $kataKunci,
         ];
 

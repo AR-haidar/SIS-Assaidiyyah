@@ -63,6 +63,7 @@ class PerpustakaanDigitalController extends Controller
             'urlKembali' => route($dariDashboard ? 'pustakawan.dashboard' : 'publik.perpustakaan.index', [
                 'q' => $asal['q'],
                 'kategori' => $asal['kategori'],
+                'katalog_halaman' => $asal['katalog_halaman'],
             ]),
             'labelKembali' => $dariDashboard ? 'Kembali ke Dashboard' : 'Kembali ke Perpustakaan',
         ]);
@@ -74,26 +75,47 @@ class PerpustakaanDigitalController extends Controller
 
         $buku = $this->katalog()->findOrFail($bookId);
         $epub = $buku->naskah?->mime === 'application/epub+zip';
-        abort_unless($epub || $buku->naskah?->tersediaDiPenyimpanan(), 404, 'Naskah buku tidak tersedia.');
 
-        return response()->view($epub ? 'halaman-baca-epub' : 'halaman-baca-buku', [
-            'buku' => $buku,
-            'urlDetail' => route('publik.perpustakaan.buku.detail', ['buku' => $bookId] + $this->asalKatalog($request)),
-        ])
-            ->header('Referrer-Policy', 'same-origin');
+        abort_unless(
+            $epub || $buku->naskah?->tersediaDiPenyimpanan(),
+            404,
+            'Naskah buku tidak tersedia.'
+        );
+
+        return response()->view(
+            $epub ? 'halaman-baca-epub' : 'halaman-baca-buku',
+            [
+                'buku' => $buku,
+                'urlDetail' => route(
+                    'publik.perpustakaan.buku.detail',
+                    ['buku' => $bookId] + $this->asalKatalog($request)
+                ),
+            ]
+        )->header('Referrer-Policy', 'same-origin');
     }
 
     private function asalKatalog(Request $request): array
     {
         $dariDashboard = $request->query('dari') === 'dashboard'
             && $request->session()->get('peran_aktif') === 'pustakawan';
+
         $kataKunci = $request->query('q');
-        $kategori = filter_var($request->query('kategori'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        $kategori = filter_var(
+            $request->query('kategori'),
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
 
         return [
             'dari' => $dariDashboard ? 'dashboard' : null,
-            'q' => is_string($kataKunci) && Str::length($kataKunci) <= Buku::MAKS_JUDUL_KARAKTER ? $kataKunci : null,
+            'q' => is_string($kataKunci) && Str::length($kataKunci) <= Buku::MAKS_JUDUL_KARAKTER
+                ? $kataKunci : null,
             'kategori' => $dariDashboard ? null : ($kategori ?: null),
+            'katalog_halaman' => max(
+                1,
+                $request->integer('katalog_halaman', 1)
+            ),
         ];
     }
 
@@ -135,6 +157,7 @@ class PerpustakaanDigitalController extends Controller
     private function pastikanPermintaanPembaca(Request $request, int $bookId): void
     {
         $asal = Str::before($request->header('Referer', ''), '?');
+
         abort_unless(
             rtrim($asal, '/') === route('publik.perpustakaan.buku.baca', $bookId)
                 && $request->header('Sec-Fetch-Dest', 'empty') === 'empty'
