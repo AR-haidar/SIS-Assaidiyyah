@@ -9,6 +9,7 @@
 @import './components/portal-theme.css';
 @import './components/portal-shell.css';
 @import './components/profil-pegawai.css';
+@import './components/data-sekolah-editor.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -20,8 +21,23 @@
     --font-sans: 'Inter', sans-serif;
 }
 
-/* Minimum readable type size on roles called out in the UI revision. */
-body:is(.operator-page,.kepala-sekolah-page) :is(p,span,small,label,button,a,th,td,input,select,textarea){font-size:12px!important}
+/* Tipografi & tabel Guru, Kepala Sekolah, & Operator — identik 100% dengan revamp/juan */
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) .siswa-sidebar > form[data-confirm-dialog] {
+    margin: 0 12px 16px;
+}
+
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) .siswa-sidebar > form[data-confirm-dialog] .action-button {
+    width: 100%;
+}
+
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) :is(.announcement-table-scroll,.operator-table-scroll,.operator-activity,.operator-student-table-card,.operator-teacher-table-card,.operator-announcement-table-card,.ks-table-scroll,.guru-table-scroll,.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll) table{border-collapse:separate;border-spacing:0}
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) :is(.announcement-table-scroll,.operator-table-scroll,.operator-activity,.operator-student-table-card,.operator-teacher-table-card,.operator-announcement-table-card,.ks-table-scroll,.guru-table-scroll,.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll) thead th{border-bottom:1px solid #dce5f0}
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) :is(.announcement-table-scroll,.operator-table-scroll,.operator-activity,.operator-student-table-card,.operator-teacher-table-card,.operator-announcement-table-card,.ks-table-scroll,.guru-table-scroll,.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll) thead th+th{border-left:1px solid #e7edf4}
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) :is(.announcement-table-scroll,.operator-table-scroll,.operator-activity,.operator-student-table-card,.operator-teacher-table-card,.operator-announcement-table-card,.ks-table-scroll,.guru-table-scroll,.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll) tbody td{border-bottom:1px solid #e7edf4}
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) :is(.announcement-table-scroll,.operator-table-scroll,.operator-activity,.operator-student-table-card,.operator-teacher-table-card,.operator-announcement-table-card,.ks-table-scroll,.guru-table-scroll,.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll) tbody td+td{border-left:1px solid #edf1f6}
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) :is(.announcement-table-scroll,.operator-table-scroll,.operator-activity,.operator-student-table-card,.operator-teacher-table-card,.operator-announcement-table-card,.ks-table-scroll,.guru-table-scroll,.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll) tbody tr:nth-child(even) td{background:#fbfcfe}
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) :is(.announcement-table-scroll,.operator-table-scroll,.operator-activity,.operator-student-table-card,.operator-teacher-table-card,.operator-announcement-table-card,.ks-table-scroll,.guru-table-scroll,.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll) tbody tr:hover td{background:#f2f7ff}
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) :is(.announcement-table-scroll,.operator-table-scroll,.operator-activity,.operator-student-table-card,.operator-teacher-table-card,.operator-announcement-table-card,.ks-table-scroll,.guru-table-scroll,.operator-teacher-table-scroll,.operator-student-table-scroll,.operator-announcement-table-scroll) tbody tr:last-child td{border-bottom:0}
 
 .shared-announcement-empty{min-height:190px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#fff;text-align:center}
 .shared-announcement-icon{width:44px;height:44px;margin-bottom:3px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #dce8f6;border-radius:12px;background:#edf4fc;color:#206BC7}
@@ -66,7 +82,7 @@ body:is(.operator-page,.kepala-sekolah-page) :is(p,span,small,label,button,a,th,
 @media(max-width:760px){.shared-announcement-filters{grid-template-columns:1fr 1fr}.shared-announcement-search{grid-column:1/-1}.shared-announcement-filter-button{grid-column:1/-1}.shared-announcement-stats{gap:7px}}
 @media(max-width:520px){.shared-announcement-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.shared-announcement-stats article{min-height:60px;padding:10px 36px 9px 10px}.shared-announcement-stats article>span{font-size:8px}.shared-announcement-stats article>strong{font-size:17px}.shared-announcement-filters{grid-template-columns:1fr;padding:9px}.shared-announcement-search,.shared-announcement-filter-button{grid-column:auto}.shared-announcement-tabs{padding-left:7px;padding-right:7px}.shared-announcement-tabs button{padding:0 9px;font-size:9px}}
 .topbar-user-info .topbar-user-nip{display:none!important}
-:where(body:not(.perpustakaan-page)) :where(
+:where(body:not(.perpustakaan-page, .login-page, .guru-page, .kepala-sekolah-page, .operator-page)) :where(
     button:not(.action-button, .portal-table-sort, [data-table-previous], [data-table-next], [data-announcement-previous], [data-announcement-next]),
     [role="button"],
     input[type="button"], input[type="submit"], input[type="reset"],
@@ -79,7 +95,7 @@ body:is(.operator-page,.kepala-sekolah-page) :is(p,span,small,label,button,a,th,
     cursor: pointer;
 }
 
-:where(body:not(.perpustakaan-page)) :where(
+:where(body:not(.perpustakaan-page, .login-page, .guru-page, .kepala-sekolah-page, .operator-page)) :where(
     button:not(.action-button, .portal-table-sort, [data-table-previous], [data-table-next], [data-announcement-previous], [data-announcement-next]),
     [role="button"],
     input[type="button"], input[type="submit"], input[type="reset"],
@@ -88,6 +104,11 @@ body:is(.operator-page,.kepala-sekolah-page) :is(p,span,small,label,button,a,th,
     background-color: #1956a3;
     border-color: #1956a3;
 }
+
+/* Primary button behavior for Guru, Kepala Sekolah, & Operator — 100% seragam tanpa glitch shadow/transform */
+:where(body:is(.guru-page, .kepala-sekolah-page, .operator-page)) :is(.primary,.operator-primary-button,.shared-announcement-action,.shared-announcement-filter-button):not(.action-button){background-color:#206BC7!important;border-color:#206BC7!important;color:#fff!important;border-radius:8px!important;font-family:'Inter',sans-serif;font-weight:600;cursor:pointer;box-shadow:none!important;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+:where(body:is(.guru-page, .kepala-sekolah-page, .operator-page)) :is(.primary,.operator-primary-button,.shared-announcement-action,.shared-announcement-filter-button):not(.action-button):hover:not(:disabled){background-color:#1956a3!important;border-color:#1956a3!important;color:#fff!important;filter:none;box-shadow:none!important;transform:none!important}
+:where(body:is(.guru-page, .kepala-sekolah-page, .operator-page)) :is(button, a, [role="button"], input[type="button"], input[type="submit"]):active:not(:disabled){transform:none!important}
 
 :where(button, a, [role="button"], input[type="button"], input[type="submit"]):focus-visible {
     outline: 2px solid #206bc7;
@@ -109,6 +130,12 @@ html, body {
     line-height: 1.2;
 }
 
+:where(body:is(.guru-page, .kepala-sekolah-page, .operator-page)) h1 {
+    font-size: 36px !important;
+    font-weight: 700 !important;
+    line-height: 1.2;
+}
+
 /* Keep the topbar sidebar toggle in its original neutral style. */
 :where(body:not(.perpustakaan-page)) button.sidebar-toggle-btn{ background-color: #f5f8fc !important; border-color: #dfe7f1 !important; color: #536b89 !important; }
 :where(body:not(.perpustakaan-page)) button.sidebar-toggle-btn:hover:not(:disabled){ background-color: #edf3fa !important; border-color: #dfe7f1 !important; color: #206BC7 !important; filter: none !important; box-shadow: none !important; }
@@ -124,25 +151,38 @@ html, body {
 body.guru-page :is(.guru-filter-button,.shared-announcement-filter-button,.shared-announcement-action),
 body.kepala-sekolah-page :is(.ks-primary-button,.ks-filter-button,.shared-announcement-filter-button,.shared-announcement-action) { background-color: #206BC7 !important; border-color: #206BC7 !important; color: #fff !important; }
 body.guru-page :is(.guru-filter-button,.shared-announcement-filter-button,.shared-announcement-action):hover,
-body.kepala-sekolah-page :is(.ks-primary-button,.ks-filter-button,.shared-announcement-filter-button,.shared-announcement-action):hover { background-color: #1956a3 !important; border-color: #1956a3 !important; color: #fff !important; filter: none !important; box-shadow: 0 2px 5px rgba(25,86,163,.2) !important; }
+body.kepala-sekolah-page :is(.ks-primary-button,.ks-filter-button,.shared-announcement-filter-button,.shared-announcement-action):hover { background-color: #1956a3 !important; border-color: #1956a3 !important; color: #fff !important; filter: none !important; box-shadow: none !important; }
 /* Preserve tabs, outline controls, pagination, uploads, and sidebar toggles as secondary actions. */
-body.guru-page .shared-announcement-tabs button,
 body.kepala-sekolah-page .ks-filter-tabs button { background-color: #f5f8fc !important; border-color: #dfe7f1 !important; color: #7185a1 !important; box-shadow: none !important; filter: none !important; }
-body.guru-page .shared-announcement-tabs button.active,
-body.kepala-sekolah-page .ks-filter-tabs button.selected { background-color: #eaf2ff !important; border-color: #dfe7f1 !important; color: #206BC7 !important; }
-body.kepala-sekolah-page .ks-outline-button { background-color: #fff !important; border-color: #dfe7f1 !important; color: #206BC7 !important; box-shadow: none !important; filter: none !important; }
+body.kepala-sekolah-page .ks-filter-tabs button.selected { background-color: #eaf2ff !important; border-color: #c8dcf7 !important; color: #206BC7 !important; }
+body.kepala-sekolah-page .ks-outline-button { background-color: #fff !important; border-color: #cbd8e7 !important; color: #405875 !important; box-shadow: none !important; filter: none !important; }
+body.kepala-sekolah-page .ks-outline-button:hover { background-color: #edf4fc !important; border-color: #9eb8d5 !important; color: #206BC7 !important; }
 body.kepala-sekolah-page .ks-pagination button { background-color: #fff !important; border-color: #dfe7f1 !important; color: #7185a1 !important; box-shadow: none !important; filter: none !important; }
+body.kepala-sekolah-page .ks-pagination button:not(:disabled):hover { background-color: #edf4fc !important; border-color: #9eb8d5 !important; color: #206BC7 !important; }
 body.kepala-sekolah-page .ks-pagination button:disabled { background-color: #f8fafc !important; color: #a0aec0 !important; }
 body.kepala-sekolah-page .ks-school-fields .ks-document-field button { background: transparent !important; background-color: transparent !important; border-color: transparent !important; color: #206BC7 !important; box-shadow: none !important; filter: none !important; }
 body.kepala-sekolah-page .ks-school-fields .ks-document-field button:hover { color: #1956a3 !important; text-decoration: underline; }
 
-/* One brand blue for headings, active navigation, filters, and topbar accents. */
-:where(body:not(.perpustakaan-page)) :is(h1,h2,h3,h4,h5,h6) { color: #206BC7 !important; }
+/* One brand blue for headings (excluding Guru/Kepala/Operator which use navy #173b66), active navigation, filters, and topbar accents. */
+:where(body:not(.perpustakaan-page, .guru-page, .kepala-sekolah-page, .operator-page)) :is(h1,h2,h3,h4,h5,h6) { color: #206BC7 !important; }
+:where(body:is(.guru-page, .kepala-sekolah-page, .operator-page)) :is(h1,h2,h3,h4,h5,h6) { color: #173b66; }
 :where(body:not(.perpustakaan-page)) :is(.sidebar-nav-item.active,[aria-current='page'].sidebar-nav-item) { background-color: #206BC7 !important; border-color: #206BC7 !important; color: #fff !important; }
 :where(body:not(.perpustakaan-page)) .sidebar-nav-item:not(.active):hover { color: #206BC7 !important; }
-:where(body:not(.perpustakaan-page)) :is(button.active,button.selected,[role='tab'][aria-selected='true']) { background-color: #206BC7 !important; border-color: #206BC7 !important; color: #fff !important; }
-:where(body:not(.perpustakaan-page)) :is(button.active,button.selected,[role='tab'][aria-selected='true']):hover:not(:disabled) { background-color: #1956a3 !important; border-color: #1956a3 !important; color: #fff !important; }
+:where(body:not(.perpustakaan-page, .guru-page, .kepala-sekolah-page, .operator-page)) :is(button.active,button.selected,[role='tab'][aria-selected='true']) { background-color: #206BC7 !important; border-color: #206BC7 !important; color: #fff !important; }
+:where(body:not(.perpustakaan-page, .guru-page, .kepala-sekolah-page, .operator-page)) :is(button.active,button.selected,[role='tab'][aria-selected='true']):hover:not(:disabled) { background-color: #1956a3 !important; border-color: #1956a3 !important; color: #fff !important; }
 :where(body:not(.perpustakaan-page)) :is(.badge-primary,.badge-blue,.badge.active,.status-badge.active,.semester-badge) { background-color: #206BC7 !important; border-color: #206BC7 !important; color: #fff !important; }
 :where(body:not(.perpustakaan-page)) :is(.topbar-school-name,.topbar-brand,.topbar-user-role,.topbar-logo-slot,.topbar-avatar-box) { color: #206BC7 !important; }
 :where(body:not(.perpustakaan-page)) .topbar-semester-box .semester-badge { background-color: #206BC7 !important; border-color: #206BC7 !important; color: #fff !important; }
 :where(body:not(.perpustakaan-page)) .nav-link.active { color: #206BC7 !important; }
+
+/* Pengumuman & status presensi — identik dengan revamp/juan */
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) .shared-announcement-controls :is(button,input,select,a):focus-visible{outline:3px solid rgba(32,107,199,.32);outline-offset:2px}
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) .shared-announcement-filters :is(input,select){font-size:14px}
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) .shared-announcement-filter-button{font-size:14px;font-weight:600!important}
+.attendance-status,.status-presensi{display:inline-flex;align-items:center;gap:6px;font-weight:700!important}
+.attendance-status::before,.status-presensi::before{width:8px;height:8px;border-radius:50%;background:currentColor;content:""}
+:is(.attendance-status,.status-presensi).hadir{color:#047857}
+:is(.attendance-status,.status-presensi):is(.izin,.izin_tugas_luar){color:#1d4ed8}
+:is(.attendance-status,.status-presensi).sakit{color:#b45309}
+:is(.attendance-status,.status-presensi).alpa{color:#b91c1c}
+@media(max-width:600px){body:is(.guru-page, .kepala-sekolah-page, .operator-page) .shared-announcement-filters{grid-template-columns:1fr}body:is(.guru-page, .kepala-sekolah-page, .operator-page) .shared-announcement-search,body:is(.guru-page, .kepala-sekolah-page, .operator-page) .shared-announcement-filter-button{grid-column:auto}body:is(.guru-page, .kepala-sekolah-page, .operator-page) .shared-announcement-filters>label,body:is(.guru-page, .kepala-sekolah-page, .operator-page) .shared-announcement-filter-button{width:100%}body:is(.guru-page, .kepala-sekolah-page, .operator-page) .shared-announcement-tabs{scroll-padding-inline:7px}}

@@ -47,10 +47,12 @@ class PengumumanController extends Controller
             })
             ->when($cari !== '', function ($q) use ($cari, $variasiCari): void {
                 $q->where(function ($sub) use ($cari, $variasiCari): void {
-                    $sub->where('nomor_surat', 'like', '%'.$cari.'%');
+                    $polaNomor = '%'.mb_strtolower($cari).'%';
+                    $sub->whereRaw("LOWER(COALESCE(nomor_surat, '')) LIKE ?", [$polaNomor]);
                     foreach ($variasiCari as $istilah) {
-                        $sub->orWhere('judul', 'like', '%'.$istilah.'%')
-                            ->orWhere('isi', 'like', '%'.$istilah.'%');
+                        $pola = '%'.mb_strtolower((string) $istilah).'%';
+                        $sub->orWhereRaw("LOWER(COALESCE(judul, '')) LIKE ?", [$pola])
+                            ->orWhereRaw("LOWER(COALESCE(isi, '')) LIKE ?", [$pola]);
                     }
                 });
             });
@@ -323,6 +325,17 @@ class PengumumanController extends Controller
         abort_unless($pengumuman->lampiran()->whereKey($berkas->getKey())->exists(), 404);
 
         return $penyimpanan->respons($berkas, $request, unduh: true);
+    }
+
+    public function lampiran(
+        Request $request,
+        Pengumuman $pengumuman,
+        Berkas $berkas,
+        BerkasService $penyimpanan,
+    ): Response {
+        abort_unless($pengumuman->lampiran()->whereKey($berkas->getKey())->exists(), 404);
+
+        return $penyimpanan->respons($berkas, $request);
     }
 
     private function simpanNaskah(Pengumuman $pengumuman, array $atribut, array $sasaran, ?UploadedFile $file): void

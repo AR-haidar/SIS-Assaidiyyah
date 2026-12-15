@@ -10,9 +10,8 @@
         h2 { font-size: 11px; margin: 14px 0 4px; }
         .muted { color: #64748b; }
         table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-        th, td { border: 1px solid #cbd5e1; padding: 5px 6px; }
-        th { background: #f1f5f9; text-align: left; }
-        .angka { text-align: right; }
+        th, td { border: 1px solid #cbd5e1; padding: 5px 6px; text-align: center; vertical-align: middle; font-variant-numeric: tabular-nums; }
+        th { background: #f1f5f9; }
         .total td { font-weight: bold; background: #f8fafc; }
     </style>
 </head>
@@ -43,10 +42,10 @@
             @endforeach
         </tr>
         <tr>
-            <td class="angka">{{ isset($ringkasan['target']) ? $rupiah($ringkasan['target']) : '-' }}</td>
-            <td class="angka">{{ isset($ringkasan['tunggakan']) ? $rupiah($ringkasan['tunggakan']) : '-' }}</td>
+            <td>{{ isset($ringkasan['target']) ? $rupiah($ringkasan['target']) : '-' }}</td>
+            <td>{{ isset($ringkasan['tunggakan']) ? $rupiah($ringkasan['tunggakan']) : '-' }}</td>
             @foreach ($ringkasan['per_kategori'] as $nominal)
-                <td class="angka">{{ $rupiah($nominal) }}</td>
+                <td>{{ $rupiah($nominal) }}</td>
             @endforeach
         </tr>
     </table>
@@ -57,11 +56,11 @@
             <tr>
                 <th>No</th>
                 <th>Kelas</th>
-                <th class="angka">Jumlah Siswa</th>
-                <th class="angka">Target</th>
-                <th class="angka">Realisasi</th>
-                <th class="angka">Sisa Tunggakan</th>
-                <th class="angka">Rasio</th>
+                <th>Jumlah Siswa</th>
+                <th>Target</th>
+                <th>Realisasi</th>
+                <th>Sisa Tunggakan</th>
+                <th>Rasio</th>
                 <th>Status</th>
             </tr>
         </thead>
@@ -70,12 +69,12 @@
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $baris['kelas'] }}</td>
-                    <td class="angka">{{ $baris['jumlah_siswa'] }}</td>
-                    <td class="angka">{{ $rupiah($baris['target']) }}</td>
-                    <td class="angka">{{ $rupiah($baris['realisasi']) }}</td>
-                    <td class="angka">{{ $rupiah($baris['tunggakan']) }}</td>
-                    <td class="angka">{{ number_format($baris['rasio'], 1) }}%</td>
-                    <td>{{ $baris['status'] }}</td>
+                    <td>{{ $baris['jumlah_siswa'] }}</td>
+                    <td>{{ $rupiah($baris['target']) }}</td>
+                    <td>{{ $rupiah($baris['realisasi']) }}</td>
+                    <td>{{ $rupiah($baris['tunggakan']) }}</td>
+                    <td>{{ number_format($baris['rasio'], 1) }}%</td>
+                    <td>{{ $baris['status'] === 'Tercapai' ? 'Lunas' : 'Belum Lunas' }}</td>
                 </tr>
             @empty
                 <tr>
@@ -87,11 +86,11 @@
             <tfoot>
                 <tr class="total">
                     <td colspan="2">Total</td>
-                    <td class="angka">{{ $totalSiswa }}</td>
-                    <td class="angka">{{ $rupiah($totalTarget) }}</td>
-                    <td class="angka">{{ $rupiah($totalRealisasi) }}</td>
-                    <td class="angka">{{ $rupiah($totalTunggakan) }}</td>
-                    <td class="angka">{{ $totalTarget > 0 ? number_format($totalRealisasi / $totalTarget * 100, 1) : '0.0' }}%</td>
+                    <td>{{ $totalSiswa }}</td>
+                    <td>{{ $rupiah($totalTarget) }}</td>
+                    <td>{{ $rupiah($totalRealisasi) }}</td>
+                    <td>{{ $rupiah($totalTunggakan) }}</td>
+                    <td>{{ $totalTarget > 0 ? number_format($totalRealisasi / $totalTarget * 100, 1) : '0.0' }}%</td>
                     <td></td>
                 </tr>
             </tfoot>

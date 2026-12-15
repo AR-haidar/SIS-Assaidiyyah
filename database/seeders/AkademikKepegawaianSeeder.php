@@ -96,28 +96,37 @@ class AkademikKepegawaianSeeder extends Seeder
             ['walikelas4', '198611252013011006', '7841764665110052', '3203012511860007', 'Ustadz Zainal Arifin, S.Pd.I', 'Cianjur', '1986-11-25', 's1', 'PAI', '081220110007', 'zainal.arifin@miassaidiyyah.sch.id', 'pns', 'guru_kelas', 'Tematik Kelas 6A & Fiqih', 'SK/YAY/012/VII/2019', 'Wali Kelas 6A', 'Wali kelas 6A dan pembimbing persiapan ujian akhir madrasah.'],
         ];
 
+        $hasPasfotoPegawai = Schema::hasTable('pegawai') && Schema::hasColumn('pegawai', 'pasfoto_berkas_id');
+        $hasFotoProfilPublik = Schema::hasTable('profil_guru_publik') && Schema::hasColumn('profil_guru_publik', 'foto_berkas_id');
+
         $pegawaiMap = [];
         foreach ($pegawaiList as $idx => [$uname, $nip, $nuptk, $nik, $nama, $tmpt, $tgl, $pend, $prodi, $hp, $email, $statKep, $jGtk, $mapel, $sk, $jabPub, $bio]) {
+            $dataPegawai = [
+                'nip' => $nip,
+                'nuptk' => $nuptk,
+                'nik' => $nik,
+                'nama_lengkap' => $nama,
+                'tempat_lahir' => $tmpt,
+                'tanggal_lahir' => $tgl,
+                'pendidikan_terakhir_id' => $refId('pendidikan_terakhir', $pend),
+                'program_studi' => $prodi,
+                'no_hp_wa' => $hp,
+                'email' => $email,
+                'alamat_domisili' => 'Kec. Cipanas, Kab. Cianjur, Jawa Barat',
+                'status_kepegawaian_id' => $refId('status_kepegawaian', $statKep),
+                'jenis_gtk_id' => $refId('jenis_gtk', $jGtk),
+                'mata_pelajaran_diampu' => $mapel,
+                'nomor_sk_pengangkatan' => $sk,
+                'dihapus_pada' => null,
+            ];
+
+            if ($hasPasfotoPegawai) {
+                $dataPegawai['pasfoto_berkas_id'] = null;
+            }
+
             $pegawai = Pegawai::withTrashed()->updateOrCreate(
                 ['pengguna_id' => $penggunaMap[$uname]->id],
-                [
-                    'nip' => $nip,
-                    'nuptk' => $nuptk,
-                    'nik' => $nik,
-                    'nama_lengkap' => $nama,
-                    'tempat_lahir' => $tmpt,
-                    'tanggal_lahir' => $tgl,
-                    'pendidikan_terakhir_id' => $refId('pendidikan_terakhir', $pend),
-                    'program_studi' => $prodi,
-                    'no_hp_wa' => $hp,
-                    'email' => $email,
-                    'alamat_domisili' => 'Kec. Cipanas, Kab. Cianjur, Jawa Barat',
-                    'status_kepegawaian_id' => $refId('status_kepegawaian', $statKep),
-                    'jenis_gtk_id' => $refId('jenis_gtk', $jGtk),
-                    'mata_pelajaran_diampu' => $mapel,
-                    'nomor_sk_pengangkatan' => $sk,
-                    'dihapus_pada' => null,
-                ]
+                $dataPegawai
             );
             $pegawaiMap[$uname] = $pegawai;
 
@@ -128,6 +137,9 @@ class AkademikKepegawaianSeeder extends Seeder
                     'bio_singkat' => $bio,
                     'urutan' => $idx + 1,
                 ];
+                if ($hasFotoProfilPublik) {
+                    $profil['foto_berkas_id'] = null;
+                }
                 if (Schema::hasColumn('profil_guru_publik', 'nama_tampil')) {
                     $profil['nama_tampil'] = $nama;
                 }

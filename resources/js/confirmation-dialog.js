@@ -121,6 +121,7 @@ document.addEventListener('submit', async (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || event.defaultPrevented || acceptedForms.has(form)) return;
 
+    const isRevampRole = document.body?.matches('.guru-page, .kepala-sekolah-page, .operator-page') ?? false;
     const submitter = event.submitter;
     const isDraft = form.elements.namedItem('status_publikasi')?.value === 'draft';
     const dialogId = (isDraft ? form.dataset.confirmDraftDialog : undefined) ?? form.dataset.confirmDialog;
@@ -134,9 +135,14 @@ document.addEventListener('submit', async (event) => {
     const method = (form.elements.namedItem('_method')?.value || form.method).toUpperCase();
     const isMutation = handledMethods.includes(method);
     const skipConfirmation = form.id === 'loginForm' || form.hasAttribute('data-skip-confirmation');
-    const requiresConfirmation = Boolean(customDialog || action || (isMutation && !skipConfirmation));
+    const requiresConfirmation = isRevampRole
+        ? Boolean(customDialog)
+        : Boolean(customDialog || action || (isMutation && !skipConfirmation));
     if (requiresConfirmation && !customDialog && !document.getElementById('site-confirmation')) return;
-    if ((requiresConfirmation || isMutation || form.hasAttribute('data-inline-validation')) && !validateInlineForm(form)) {
+    const shouldInlineValidate = isRevampRole
+        ? form.hasAttribute('data-inline-validation')
+        : (requiresConfirmation || isMutation || form.hasAttribute('data-inline-validation'));
+    if (shouldInlineValidate && !validateInlineForm(form)) {
         event.preventDefault();
         event.stopImmediatePropagation();
         return;

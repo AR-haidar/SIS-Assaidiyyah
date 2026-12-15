@@ -378,12 +378,6 @@
             ['Guru Pengembangan Minat', 'Mendampingi kegiatan olahraga, seni, dan keterampilan.', 'book'],
             ['Tenaga Kependidikan', 'Mendukung kegiatan belajar dan layanan madrasah.', 'globe'],
         ];
-        $kolomKontak = [
-            'nama_pengirim' => ['Nama Lengkap', 'name', 150],
-            'kontak' => ['Email / Kontak Aktif', null, 100],
-            'subjek' => ['Subjek', null, 150],
-            'pesan' => ['Pesan', null, 3000],
-        ];
 
         $heroBadge = !empty($kontenBeranda?->badge)
             ? $kontenBeranda->badge
@@ -580,7 +574,8 @@
                 </header>
                 <div class="landing-grid">
                     @forelse ($programUnggulan as $program)
-                        <article id="program-{{ $program->id }}" class="landing-card landing-tile hlp-activity-target">
+                        <article id="program-{{ $program->id }}"
+                            class="landing-card landing-tile hlp-activity-target">
                             <x-landing-photo :src="$program->foto ? route('publik.foto', ['program', $program->id]) : null" :label="'Foto ' . $program->nama" />
                             <div class="landing-tile-body">
                                 <span class="landing-chip">{{ $program->kategori ?: 'Program Madrasah' }}</span>
@@ -670,7 +665,8 @@
                 </header>
                 <div class="landing-grid">
                     @forelse ($prestasiSekolah as $prestasi)
-                        <article id="prestasi-{{ $prestasi->id }}" class="landing-card landing-tile hlp-activity-target">
+                        <article id="prestasi-{{ $prestasi->id }}"
+                            class="landing-card landing-tile hlp-activity-target">
                             <x-landing-photo :src="$prestasi->foto ? route('publik.foto', ['prestasi', $prestasi->id]) : null" :label="'Foto ' . $prestasi->judul" icon="" />
                             <div class="landing-tile-body">
                                 <div class="landing-item-meta">
@@ -782,35 +778,6 @@
                             @endif
                         </div>
                     </div>
-                    <form class="landing-card landing-contact-form" method="POST"
-                        action="{{ route('publik.kontak.store') }}" data-confirm-action="contact" novalidate>
-                        @csrf
-                        <h3>Kirim Pesan ke Tata Usaha</h3>
-                        @if (session('pesan_kontak_status'))
-                            <p class="landing-contact-status" role="status">{{ session('pesan_kontak_status') }}
-                            </p>
-                        @endif
-                        @foreach ($kolomKontak as $nama => [$label, $autocomplete, $batas])
-                            <div class="landing-field">
-                                <label for="landing-contact-{{ $nama }}">{{ $label }}</label>
-                                @if ($nama === 'pesan')
-                                    <textarea id="landing-contact-{{ $nama }}" name="{{ $nama }}" maxlength="{{ $batas }}"
-                                        rows="4" required
-                                        @error($nama, 'kontak') aria-invalid="true" aria-describedby="landing-error-{{ $nama }}" @enderror>{{ old($nama) }}</textarea>
-                                @else
-                                    <input id="landing-contact-{{ $nama }}" name="{{ $nama }}"
-                                        maxlength="{{ $batas }}" value="{{ old($nama) }}" required
-                                        @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif
-                                        @error($nama, 'kontak') aria-invalid="true" aria-describedby="landing-error-{{ $nama }}" @enderror>
-                                @endif
-                                @error($nama, 'kontak')
-                                    <p class="landing-field-error" id="landing-error-{{ $nama }}">
-                                        {{ $message }}</p>
-                                @enderror
-                            </div>
-                        @endforeach
-                        <button class="landing-button" type="submit">Kirim Pesan</button>
-                    </form>
                 </div>
             </div>
             <button type="button" class="hlp-edit-trigger" data-open-humas-modal="kontak"
@@ -900,7 +867,8 @@
 
             <footer class="hlp-modal-foot">
                 <button type="button" class="hlp-btn-cancel" id="hlp-modal-cancel">Batal</button>
-                <button type="submit" class="hlp-btn-save" data-confirm-action="publish">Simpan &amp; Publikasikan</button>
+                <button type="submit" class="hlp-btn-save" data-confirm-action="publish">Simpan &amp;
+                    Publikasikan</button>
             </footer>
         </form>
     </dialog>

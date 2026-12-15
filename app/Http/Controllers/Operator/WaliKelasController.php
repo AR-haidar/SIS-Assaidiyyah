@@ -16,6 +16,7 @@ class WaliKelasController extends Controller
     public function index(Request $request): View
     {
         $tahunAjaranId = $request->query('tahun_ajaran_id');
+        $cari = trim((string) $request->query('q', ''));
 
         $rombelList = Rombel::query()
             ->with(['tahunAjaran', 'waliKelas.pengguna'])
@@ -23,6 +24,13 @@ class WaliKelasController extends Controller
                 filled($tahunAjaranId),
                 fn ($query) => $query->where('tahun_ajaran_id', (int) $tahunAjaranId)
             )
+            ->when($cari !== '', function ($query) use ($cari): void {
+                $pola = '%'.mb_strtolower($cari).'%';
+                $query->where(function ($sub) use ($pola): void {
+                    $sub->whereRaw('LOWER(COALESCE(nama, \'\')) LIKE ?', [$pola])
+                        ->orWhereHas('waliKelas', fn ($w) => $w->whereRaw('LOWER(COALESCE(nama_lengkap, \'\')) LIKE ?', [$pola]));
+                });
+            })
             ->orderBy('tingkat')
             ->orderBy('nama')
             ->paginate(15)
@@ -36,6 +44,7 @@ class WaliKelasController extends Controller
         return view('operator.wali-kelas.index', [
             'rombelList' => $rombelList,
             'daftarPegawai' => $daftarPegawai,
+            'cari' => $cari,
         ]);
     }
 

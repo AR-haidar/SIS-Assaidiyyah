@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Berkas;
 use App\Models\MisiSekolah;
 use App\Models\PrestasiSekolah;
 use App\Models\ProfilGuruPublik;
@@ -14,14 +15,29 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class SekolahController extends Controller
 {
     public function showKepala(): View
     {
+        $misi = MisiSekolah::query()->orderBy('urutan')->orderBy('id')->get();
+
         return view('kepala-sekolah.data-sekolah', [
-            'sekolah' => Sekolah::query()->first(),
+            'sekolah' => Sekolah::query()->with('skBerkas')->first(),
+            'misiSekolah' => $misi,
+            'daftarMisi' => $misi,
         ]);
+    }
+
+    public function skBerkasKepala(Request $request, BerkasService $berkasService): Response
+    {
+        $sekolah = Sekolah::query()->with('skBerkas')->first();
+        $berkas = $sekolah?->skBerkas;
+
+        abort_unless($berkas instanceof Berkas, 404);
+
+        return $berkasService->respons($berkas, $request);
     }
 
     public function showHumas(): View
@@ -64,7 +80,8 @@ class SekolahController extends Controller
         $validated = $request->validate([
             'nama' => ['sometimes', 'required', 'string', 'max:150'],
             'deskripsi_singkat' => ['nullable', 'string', 'max:1000'],
-            'npsn' => ['sometimes', 'required', 'digits:8'],
+            'npsn' => ['sometimes', 'nullable', 'string', 'max:20'],
+            'nsm' => ['sometimes', 'nullable', 'string', 'max:20'],
             'status_sekolah' => ['sometimes', 'required', 'string', 'max:100'],
             'akreditasi' => ['sometimes', 'required', 'string', 'max:50'],
             'yayasan' => ['sometimes', 'required', 'string', 'max:200'],

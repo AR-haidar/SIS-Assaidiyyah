@@ -12,8 +12,9 @@
         $parameterDaftar = request()->only(['status', 'jenis_tagihan_id', 'tahun_ajaran_id', 'page']);
         $isPaginator = $daftarTagihan instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator;
         $keanggotaan = $siswa?->keanggotaanRombel?->sortByDesc('id');
-        $rombelAktif = ($keanggotaan?->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
-            ?? $keanggotaan?->first())?->rombel;
+        $rombelAktif = (
+            $keanggotaan?->first(fn($anggota) => $anggota->rombel?->tahunAjaran?->aktif) ?? $keanggotaan?->first()
+        )?->rombel;
         $kelasNama = $rombelAktif?->nama ?? '—';
         $namaSiswa = $siswa?->nama_lengkap ?? (auth()->user()?->nama_lengkap ?? (auth()->user()?->nama ?? 'Siswa'));
         $nisnSiswa = $siswa?->nisn ?? '—';
@@ -240,7 +241,8 @@
                 color: #64748b;
             }
 
-            @media (width < 900px), (1024px <= width < 1200px) {
+            @media (width < 900px),
+            (1024px <=width < 1200px) {
                 .siswa-spp .spp-student-fields {
                     grid-template-columns: 1fr;
                 }
@@ -367,7 +369,8 @@
             <header>
                 <div>
                     <h2 id="sppTableTitle">Daftar Tagihan</h2>
-                    <p>Menampilkan tagihan terbaru</p>
+                    <p>Menampilkan tagihan terbaru &middot; Periode:
+                        {{ $rombelAktif?->tahunAjaran?->kode ?? 'Semua Periode' }}</p>
                 </div>
 
                 <form method="GET" action="{{ $tagihanActionUrl }}#daftar-tagihan" class="spp-table-filters"
@@ -414,7 +417,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th scope="col">Periode<br>Tagihan</th>
+                            <th scope="col">Periode Tagihan</th>
                             <th scope="col">Jenis Tagihan</th>
                             <th scope="col">Nominal</th>
                             <th scope="col">Jatuh Tempo</th>
@@ -430,14 +433,16 @@
                             @endphp
                             <tr>
                                 <th scope="row">
-                                    {{ $tagihan->periode_bulan?->locale('id')->translatedFormat('F Y') ?? $tagihan->tahunAjaran?->kode ?? '–' }}
+                                    {{ $tagihan->periode_bulan?->locale('id')->translatedFormat('F Y') ?? ($tagihan->tahunAjaran?->kode ?? '–') }}
                                 </th>
                                 <td data-label="Jenis Tagihan">{{ $tagihan->jenisTagihan?->namaTampil() ?? '–' }}</td>
                                 <td class="tagihan-table-amount" data-label="Nominal">
                                     Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}
                                 </td>
-                                <td data-label="Jatuh Tempo">{{ $tagihan->jatuh_tempo?->locale('id')->translatedFormat('j F Y') ?? '–' }}</td>
-                                <td data-label="Status"><span class="tagihan-badge" data-status="{{ $statusBayar }}">{{ $statusOptions[$statusBayar] }}</span></td>
+                                <td data-label="Jatuh Tempo">
+                                    {{ $tagihan->jatuh_tempo?->locale('id')->translatedFormat('j F Y') ?? '–' }}</td>
+                                <td data-label="Status"><span class="tagihan-badge"
+                                        data-status="{{ $statusBayar }}">{{ $statusOptions[$statusBayar] }}</span></td>
                                 <td>
                                     <a href="{{ route('siswa.tagihan.show', ['tagihan' => $tagihan] + $parameterDaftar) }}"
                                         @class(['tagihan-button', 'tagihan-button-primary' => $bolehBayar])>
@@ -464,7 +469,8 @@
                         @if ($daftarTagihan->onFirstPage())
                             <button type="button" disabled>Sebelumnya</button>
                         @else
-                            <a rel="prev" href="{{ $daftarTagihan->previousPageUrl() }}#daftar-tagihan">Sebelumnya</a>
+                            <a rel="prev"
+                                href="{{ $daftarTagihan->previousPageUrl() }}#daftar-tagihan">Sebelumnya</a>
                         @endif
 
                         <span aria-current="page">{{ $daftarTagihan->currentPage() }}</span>
