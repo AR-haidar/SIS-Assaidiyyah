@@ -673,9 +673,9 @@ body.keuangan-page .keuangan-main .keuangan-dashboard form.keuangan-filter-pills
 }
 .keuangan-page .keuangan-main .keuangan-dashboard-actions .keuangan-button-light:hover,
 .keuangan-page .keuangan-main .keuangan-dashboard-actions .keuangan-button-light:focus-visible {
-    background: #206bc7;
-    border-color: #206bc7;
-    color: #fff;
+    background: #206bc7 !important;
+    border-color: #206bc7 !important;
+    color: #fff !important;
 }
 .keuangan-page .keuangan-main .keuangan-settings-button:hover,
 .keuangan-page .keuangan-main .keuangan-settings-button:focus-visible {

@@ -104,6 +104,26 @@ class TagihanSiswaController extends Controller
         $buktiTersedia = $bukti !== null
             && filled($bukti->path)
             && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->exists(ltrim((string) $bukti->path, '/'));
+        $pengaturanKeuangan = PengaturanKeuangan::query()->with('qris')->first();
+        $berkasQris = $pengaturanKeuangan?->qris;
+        $rekeningTersedia = filled($pengaturanKeuangan?->bank_nama)
+            && filled($pengaturanKeuangan?->bank_nomor_rekening)
+            && filled($pengaturanKeuangan?->bank_pemilik_rekening);
+        $qrisTersedia = $berkasQris !== null
+            && in_array($berkasQris->mime, ['image/jpeg', 'image/png', 'image/webp'], true)
+            && $berkasQris->tersediaDiPenyimpanan();
+        $opsiMetodePembayaran = $bolehBayar
+            ? Referensi::query()
+                ->kelompok('metode_pembayaran')
+                ->whereIn('kode', Referensi::METODE_PEMBAYARAN_SISWA)
+                ->get()
+                ->filter(fn (Referensi $metode): bool => match ($metode->kode) {
+                    'transfer_bank' => $rekeningTersedia,
+                    'qris' => $qrisTersedia,
+                    default => false,
+                })
+                ->values()
+            : collect();
 
         return view('siswa.tagihan.detail', [
             'siswa' => $siswa,
@@ -112,14 +132,8 @@ class TagihanSiswaController extends Controller
             'pembayaran' => $pembayaran,
             'bukti' => $bukti,
             'buktiTersedia' => $buktiTersedia,
-            'pengaturanKeuangan' => PengaturanKeuangan::query()->first(),
             'bolehBayar' => $bolehBayar,
-            'opsiMetodePembayaran' => $bolehBayar
-                ? Referensi::query()
-                    ->kelompok('metode_pembayaran')
-                    ->whereIn('kode', Referensi::METODE_PEMBAYARAN_SISWA)
-                    ->get()
-                : collect(),
+            'opsiMetodePembayaran' => $opsiMetodePembayaran,
             'filterDaftar' => $this->filterDaftar($request),
             'daftarUrl' => route('siswa.tagihan.index', $this->filterDaftar($request)).'#daftar-tagihan',
         ]);
@@ -139,17 +153,60 @@ class TagihanSiswaController extends Controller
         $kode = $request->query('metode');
         abort_unless(in_array($kode, Referensi::METODE_PEMBAYARAN_SISWA, true), 404);
         $metode = Referensi::query()->kelompok('metode_pembayaran')->where('kode', $kode)->firstOrFail();
+        $pengaturanKeuangan = PengaturanKeuangan::query()->with('qris')->first();
+        $berkasQris = $pengaturanKeuangan?->qris;
+        $rekeningTersedia = filled($pengaturanKeuangan?->bank_nama)
+            && filled($pengaturanKeuangan?->bank_nomor_rekening)
+            && filled($pengaturanKeuangan?->bank_pemilik_rekening);
+        $qrisTersedia = $berkasQris !== null
+            && in_array($berkasQris->mime, ['image/jpeg', 'image/png', 'image/webp'], true)
+            && $berkasQris->tersediaDiPenyimpanan();
+
+        if (($kode === 'transfer_bank' && ! $rekeningTersedia) || ($kode === 'qris' && ! $qrisTersedia)) {
+            return redirect()
+                ->route('siswa.tagihan.show', ['tagihan' => $tagihan] + $filterDaftar)
+                ->with('status', $kode === 'qris'
+                    ? 'QRIS resmi belum tersedia. Silakan pilih metode lain atau hubungi bagian keuangan.'
+                    : 'Rekening transfer resmi belum tersedia. Silakan pilih metode lain atau hubungi bagian keuangan.');
+        }
+
         $tagihan->loadMissing(['jenisTagihan', 'tahunAjaran']);
 
         return view('siswa.tagihan.metode', [
             'siswa' => $siswa,
             'tagihan' => $tagihan,
             'metode' => $metode,
-            'rekening' => config('pembayaran_siswa.transfer'),
-            'qris' => config('pembayaran_siswa.qris'),
+            'rekening' => [
+                'bank' => $pengaturanKeuangan?->bank_nama,
+                'nomor' => $pengaturanKeuangan?->bank_nomor_rekening,
+                'pemilik' => $pengaturanKeuangan?->bank_pemilik_rekening,
+            ],
+            'qris' => [
+                'penerima' => $pengaturanKeuangan?->bank_pemilik_rekening ?: "MI Assa'idiyyah Cipanas",
+                'gambar' => $qrisTersedia ? route('siswa.tagihan.qris') : null,
+            ],
             'kembaliUrl' => route('siswa.tagihan.show', ['tagihan' => $tagihan, 'metode' => $kode] + $filterDaftar),
             'konfirmasiUrl' => route('siswa.tagihan.konfirmasi-pembayaran', ['tagihan' => $tagihan, 'metode' => $kode] + $filterDaftar),
         ]);
+    }
+
+    public function qris(Request $request, BerkasService $berkasService): Response
+    {
+        $request->user()->siswa()->firstOrFail();
+
+        $berkas = PengaturanKeuangan::query()->with('qris')->first()?->qris;
+        abort_unless(
+            $berkas !== null
+                && in_array($berkas->mime, ['image/jpeg', 'image/png', 'image/webp'], true)
+                && $berkas->tersediaDiPenyimpanan(),
+            404,
+        );
+
+        $response = $berkasService->respons($berkas, $request);
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+        return $response;
     }
 
     public function bukti(Request $request, Tagihan $tagihan, int $pembayaran, BerkasService $berkasService): Response
