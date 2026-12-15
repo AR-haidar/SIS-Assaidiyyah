@@ -358,6 +358,13 @@
     border-color: var(--action-primary-hover);
 }
 
+.keuangan-page .keuangan-main .keuangan-button:not(.keuangan-button-primary):hover,
+.keuangan-page .keuangan-main .keuangan-button:not(.keuangan-button-primary):focus-visible {
+    background: #edf4fc;
+    border-color: #b7d0ee;
+    color: #206bc7 !important;
+}
+
 .keuangan-page .keuangan-main .shared-announcement-tabs :is(button, a) {
     min-height: 2.125rem;
     border: 1px solid var(--portal-line);
