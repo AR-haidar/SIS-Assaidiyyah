@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    'whatsapp' => [
+        'enabled' => filter_var(env('WHATSAPP_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'driver' => env('WHATSAPP_DRIVER', 'log'),
+        'fonnte_token' => env('FONNTE_TOKEN'),
+        'fonnte_url' => env('FONNTE_API_URL', 'https://api.fonnte.com/send'),
+        'country_code' => env('WHATSAPP_COUNTRY_CODE', '62'),
+        'delay' => env('WHATSAPP_DELAY', '2'),
+        'timeout' => (int) env('WHATSAPP_TIMEOUT', 10),
+        'verify_ssl' => filter_var(env('WHATSAPP_VERIFY_SSL', true), FILTER_VALIDATE_BOOLEAN),
+        'ca_bundle' => env('WHATSAPP_CA_BUNDLE'),
+    ],
+
 ];

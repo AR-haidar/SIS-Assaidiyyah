@@ -14,6 +14,7 @@ use App\Models\PengaturanKeuangan;
 use App\Models\Pengguna;
 use App\Models\Tagihan;
 use App\Services\BerkasService;
+use App\Services\NotifikasiWhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -179,7 +180,7 @@ class PembayaranController extends Controller
         $pengguna = $request->user();
         $bukti = $request->file('bukti_berkas');
 
-        $catatPembayaran->handle(
+        $pembayaran = $catatPembayaran->handle(
             tagihan: $tagihan,
             data: $request->validated(),
             sumber: SumberPembayaran::InputPetugas,
@@ -188,9 +189,22 @@ class PembayaranController extends Controller
             langsungSetujui: $request->boolean('langsung_setujui', true),
         );
 
+        $catatanWa = '';
+        if ($pembayaran->status_verifikasi === StatusVerifikasi::Disetujui) {
+            try {
+                $wa = app(NotifikasiWhatsAppService::class)->kirimStatusPembayaran($pembayaran);
+                if ($wa['ok']) {
+                    $mode = $wa['driver'] === 'log' ? ' (simulasi log)' : '';
+                    $catatanWa = " Notifikasi WA{$mode} diteruskan ke orang tua siswa.";
+                }
+            } catch (\Throwable) {
+                // Pencatatan pembayaran tetap aman meski gateway WA gagal.
+            }
+        }
+
         return redirect()
             ->route('keuangan.pembayaran.index', $request->query())
-            ->with('status', 'Pembayaran petugas berhasil dicatat.');
+            ->with('status', 'Pembayaran petugas berhasil dicatat.'.$catatanWa);
     }
 
     public function verifikasi(
@@ -223,10 +237,21 @@ class PembayaranController extends Controller
 
         $disetujui = $validated['status_verifikasi'] === StatusVerifikasi::Disetujui->value;
 
+        $catatanWa = '';
+        try {
+            $wa = app(NotifikasiWhatsAppService::class)->kirimStatusPembayaran($pembayaran->fresh() ?? $pembayaran);
+            if ($wa['ok']) {
+                $mode = $wa['driver'] === 'log' ? ' (simulasi log)' : '';
+                $catatanWa = " Notifikasi WA{$mode} diteruskan ke orang tua siswa.";
+            }
+        } catch (\Throwable) {
+            // Verifikasi pembayaran tetap aman meski gateway WA gagal.
+        }
+
         return back()->with([
             'status' => 'Status verifikasi pembayaran berhasil diperbarui.',
             'status_title' => $disetujui ? 'Pembayaran berhasil diverifikasi dan dicatat.' : 'Permintaan perbaikan berhasil dicatat.',
-            'status_detail' => $disetujui ? 'Status tagihan siswa telah diperbarui.' : 'Alasan perbaikan tersedia pada tagihan siswa.',
+            'status_detail' => ($disetujui ? 'Status tagihan siswa telah diperbarui.' : 'Alasan perbaikan tersedia pada tagihan siswa.').$catatanWa,
         ]);
     }
 

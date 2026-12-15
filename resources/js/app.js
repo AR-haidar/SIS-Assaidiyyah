@@ -151,3 +151,65 @@ if (guruAttendanceSearch) {
     window.addEventListener('scroll', hideTip, true);
     window.addEventListener('resize', hideTip);
 })();
+
+// Auto-dismiss banner notifikasi sukses (hilang halus setelah 5,5 detik, jeda saat di-hover)
+(() => {
+    const isScopedRole = document.body.matches('.operator-page, .kepala-sekolah-page, .guru-page, .wali-page');
+    if (!isScopedRole) return;
+
+    const selector = [
+        '.op-alert.is-success[role="status"]',
+        '.ks-status-alert.is-success[role="status"]',
+        '.ds-alert--success[role="status"]',
+        '.wali-alert--ok[role="status"]',
+        '.operator-alert-box.status[role="status"]',
+        '.lp-preview-toast[role="status"]',
+        '[role="status"].bg-emerald-50',
+    ].join(', ');
+
+    const DELAY_MS = 5500;
+
+    document.querySelectorAll(selector).forEach((banner) => {
+        if (!(banner instanceof HTMLElement) || banner.dataset.noAutoDismiss !== undefined) return;
+
+        let timerId = null;
+        let dismissed = false;
+
+        const dismiss = () => {
+            if (dismissed) return;
+            dismissed = true;
+
+            const currentHeight = banner.offsetHeight;
+            banner.style.boxSizing = 'border-box';
+            banner.style.overflow = 'hidden';
+            banner.style.maxHeight = `${currentHeight}px`;
+            banner.style.transition = 'opacity 0.35s ease, transform 0.35s ease, max-height 0.35s ease, margin 0.35s ease, padding 0.35s ease, border-width 0.35s ease';
+
+            requestAnimationFrame(() => {
+                banner.style.opacity = '0';
+                banner.style.transform = 'translateY(-6px)';
+                banner.style.maxHeight = '0px';
+                banner.style.marginTop = '0px';
+                banner.style.marginBottom = '0px';
+                banner.style.paddingTop = '0px';
+                banner.style.paddingBottom = '0px';
+                banner.style.borderWidth = '0px';
+            });
+
+            window.setTimeout(() => {
+                banner.remove();
+            }, 380);
+        };
+
+        const startTimer = () => {
+            if (dismissed) return;
+            window.clearTimeout(timerId);
+            timerId = window.setTimeout(dismiss, DELAY_MS);
+        };
+
+        banner.addEventListener('mouseenter', () => window.clearTimeout(timerId));
+        banner.addEventListener('mouseleave', startTimer);
+
+        startTimer();
+    });
+})();

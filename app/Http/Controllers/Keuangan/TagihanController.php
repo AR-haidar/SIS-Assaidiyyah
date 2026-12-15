@@ -14,6 +14,7 @@ use App\Models\Rombel;
 use App\Models\Siswa;
 use App\Models\Tagihan;
 use App\Models\TahunAjaran;
+use App\Services\NotifikasiWhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -176,12 +177,25 @@ class TagihanController extends Controller
             periodeBulan: $validated['periode_bulan'] ?? null,
         );
 
+        $catatanWa = '';
+        if ($hasil['dibuat'] > 0 && ! empty($hasil['tagihan'])) {
+            try {
+                $wa = app(NotifikasiWhatsAppService::class)->kirimTagihanBaru($hasil['tagihan']);
+                if ($wa['terkirim'] > 0) {
+                    $mode = $wa['driver'] === 'log' ? ' (simulasi log)' : '';
+                    $catatanWa = " Notifikasi WA{$mode} diteruskan ke {$wa['terkirim']} orang tua.";
+                }
+            } catch (\Throwable) {
+                // Pastikan pembuatan tagihan tetap berhasil meski gateway WA bermasalah.
+            }
+        }
+
         return redirect()
             ->route('keuangan.tagihan.index')
             ->with([
                 'status' => "Tagihan berhasil dibuat untuk {$hasil['dibuat']} siswa ({$hasil['dilewati']} dilewati).",
                 'status_title' => $hasil['dibuat'] > 0 ? 'Tagihan berhasil dibuat.' : 'Pembuatan tagihan selesai.',
-                'status_detail' => "{$hasil['dibuat']} tagihan baru dan {$hasil['dilewati']} dilewati.",
+                'status_detail' => "{$hasil['dibuat']} tagihan baru dan {$hasil['dilewati']} dilewati.{$catatanWa}",
             ]);
     }
 }
