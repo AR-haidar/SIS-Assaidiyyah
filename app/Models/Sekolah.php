@@ -20,17 +20,17 @@ class Sekolah extends Model
 
     protected $fillable = [
         'nama',
-        'npsn',
-        'nsm',
-        'status_sekolah',
-        'akreditasi',
-        'status_akreditasi',
-        'yayasan',
-        'nomor_sk_operasional',
-        'sk_berkas_id',
         'deskripsi_singkat',
         'visi',
         'jenjang',
+        'status_sekolah',
+        'akreditasi',
+        'status_akreditasi',
+        'npsn',
+        'yayasan',
+        'nomor_sk_operasional',
+        'sk_berkas_id',
+        'foto_gedung_berkas_id',
         'alamat',
         'kelurahan',
         'kecamatan',
@@ -40,7 +40,6 @@ class Sekolah extends Model
         'telepon',
         'email',
         'website',
-        'foto_gedung_berkas_id',
         'target_kehadiran_pegawai',
     ];
 
