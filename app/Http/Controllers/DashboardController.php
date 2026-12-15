@@ -44,13 +44,27 @@ class DashboardController extends Controller
         $periode = trim((string) $request->query('periode', ''));
 
         $queryLog = LogAktivitas::query()
-            ->when($modul !== '', fn ($q) => $q->where('modul', $modul))
+            ->with('pengguna')
+            ->when($modul !== '', function ($q) use ($modul): void {
+                if ($modul === 'akademik') {
+                    $q->whereIn('modul', ['akademik', 'wali_kelas', 'presensi', 'presensi_siswa', 'presensi_pegawai']);
+                } elseif ($modul === 'akun' || $modul === 'akun_staf') {
+                    $q->whereIn('modul', ['akun', 'akun_staf', 'auth']);
+                } else {
+                    $q->where('modul', $modul);
+                }
+            })
             ->when($kataKunci !== '', function ($q) use ($kataKunci): void {
                 $pola = '%'.mb_strtolower($kataKunci).'%';
                 $q->where(function ($sub) use ($pola): void {
                     $sub->whereRaw("LOWER(COALESCE(ringkasan, '')) LIKE ?", [$pola])
                         ->orWhereRaw("LOWER(COALESCE(aksi, '')) LIKE ?", [$pola])
-                        ->orWhereRaw("LOWER(COALESCE(modul, '')) LIKE ?", [$pola]);
+                        ->orWhereRaw("REPLACE(LOWER(COALESCE(aksi, '')), '_', ' ') LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(COALESCE(modul, '')) LIKE ?", [$pola])
+                        ->orWhereRaw("REPLACE(LOWER(COALESCE(modul, '')), '_', ' ') LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(COALESCE(objek, '')) LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(CAST(waktu AS TEXT)) LIKE ?", [$pola])
+                        ->orWhereHas('pengguna', fn ($p) => $p->whereRaw("LOWER(COALESCE(nama_lengkap, '')) LIKE ?", [$pola]));
                 });
             });
 
@@ -72,7 +86,7 @@ class DashboardController extends Controller
             ->withQueryString();
 
         $pengumumanAktif = $this->queryPengumumanTayang()
-            ->with('kategori')
+            ->with(['kategori', 'sasaran.peran', 'sasaran.rombel', 'lampiran'])
             ->limit(5)
             ->get();
 
@@ -80,7 +94,7 @@ class DashboardController extends Controller
             'statistik' => [
                 'total_siswa' => $totalSiswa,
                 'total_pegawai' => $totalPegawai,
-                'total_gtk' => $totalPegawai.' GTK',
+                'total_gtk' => $totalPegawai,
                 'total_rombel' => $totalRombel,
                 'total_kelas' => $totalRombel,
                 'total_pengguna' => $totalPengguna,
@@ -694,8 +708,65 @@ class DashboardController extends Controller
             ];
         })->values();
 
+        $rekapPerKelas = $rombelList->sortBy(['tingkat', 'nama'])->map(function (Rombel $rombel) use ($tagihanList): array {
+            $siswaIds = $rombel->keanggotaan->pluck('siswa_id')->filter()->unique()->values();
+            $tagihanKelas = $tagihanList->whereIn('siswa_id', $siswaIds->all());
+            $targetKelas = (float) $tagihanKelas->sum(fn ($t) => (float) ($t->nominal ?? 0));
+            $tercapaiKelas = (float) $tagihanKelas->sum(function ($t) {
+                return (float) $t->pembayaran
+                    ->filter(fn ($p) => $this->nilaiEnum($p->status_verifikasi) === StatusVerifikasi::Disetujui->value)
+                    ->sum(fn ($p) => (float) ($p->nominal ?? 0));
+            });
+
+            return [
+                'kelas' => $rombel->nama,
+                'tingkat' => $rombel->tingkat,
+                'total_santri' => $siswaIds->count(),
+                'target' => $targetKelas,
+                'tercapai' => $tercapaiKelas,
+                'persentase' => $targetKelas > 0 ? round(($tercapaiKelas / $targetKelas) * 100, 1) : 0.0,
+            ];
+        })->values();
+
+        $tanggalTren = PresensiSiswa::query()
+            ->when($bulanFilter !== null, fn ($q) => $q->whereMonth('tanggal', $bulanFilter))
+            ->when($bulanFilter === null, fn ($q) => $q->whereDate('tanggal', '>=', now()->subDays(30)->toDateString()))
+            ->distinct()
+            ->orderByDesc('tanggal')
+            ->limit(10)
+            ->pluck('tanggal')
+            ->reverse()
+            ->values();
+
+        $siswaTrenPerTanggal = PresensiSiswa::query()
+            ->whereIn('tanggal', $tanggalTren->all())
+            ->get(['tanggal', 'status'])
+            ->groupBy(fn ($p) => $p->tanggal instanceof \DateTimeInterface ? $p->tanggal->format('Y-m-d') : substr((string) $p->tanggal, 0, 10));
+
+        $pegawaiTrenPerTanggal = PresensiPegawai::query()
+            ->where('status_validasi', $statusValidPegawai)
+            ->whereIn('tanggal', $tanggalTren->all())
+            ->get(['tanggal', 'status'])
+            ->groupBy(fn ($p) => $p->tanggal instanceof \DateTimeInterface ? $p->tanggal->format('Y-m-d') : substr((string) $p->tanggal, 0, 10));
+
+        $trenPresensi = $tanggalTren->map(function ($tanggal) use ($siswaTrenPerTanggal, $pegawaiTrenPerTanggal): array {
+            $kunci = $tanggal instanceof \DateTimeInterface ? $tanggal->format('Y-m-d') : substr((string) $tanggal, 0, 10);
+            $logsSiswa = $siswaTrenPerTanggal->get($kunci, collect());
+            $logsPegawai = $pegawaiTrenPerTanggal->get($kunci, collect());
+            $hadirS = $logsSiswa->filter(fn ($p) => $this->nilaiEnum($p->status) === StatusPresensiSiswa::Hadir->value)->count();
+            $hadirP = $logsPegawai->filter(fn ($p) => $this->nilaiEnum($p->status) === StatusPresensiPegawai::Hadir->value)->count();
+
+            return [
+                'tanggal' => $kunci,
+                'label' => \Illuminate\Support\Carbon::parse($kunci)->translatedFormat('d M'),
+                'siswa' => $logsSiswa->count() > 0 ? round(($hadirS / $logsSiswa->count()) * 100, 1) : null,
+                'pendidik' => $logsPegawai->count() > 0 ? round(($hadirP / $logsPegawai->count()) * 100, 1) : null,
+            ];
+        })->values();
+
         // 5. Pengumuman terbit
         $daftarPengumuman = $this->queryPengumumanTayang()
+            ->with(['kategori', 'sasaran.peran', 'sasaran.rombel', 'lampiran'])
             ->limit(5)
             ->get();
 
@@ -724,6 +795,8 @@ class DashboardController extends Controller
                 'defisit' => $tunggakanKeuangan,
             ],
             'rekapPerTingkat' => $rekapPerTingkat,
+            'rekapPerKelas' => $rekapPerKelas,
+            'trenPresensi' => $trenPresensi,
             'daftarPengumuman' => $daftarPengumuman,
         ]);
     }

@@ -19,727 +19,313 @@
             : url('/operator/pegawai/bulk/arsipkan');
     @endphp
 
-    <style>
-        .operator-teachers {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        .operator-teachers .operator-teacher-import-card {
-            padding: 20px 24px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .operator-teachers .operator-teacher-import-header {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            margin-bottom: 16px;
-        }
-
-        .operator-teachers .operator-teacher-import-header h2 {
-            margin: 0;
-            font-size: 17px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .operator-teachers .operator-teacher-import-header p {
-            margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
-        }
-
-        .operator-teachers .operator-teacher-import-form {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .operator-teachers .operator-teacher-import-form input[type="file"] {
-            flex: 1 1 280px;
-            min-height: 42px;
-            padding: 7px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
-            font-size: 13.5px;
-            color: #334155;
-        }
-
-        .operator-teachers .operator-teacher-import-form input[type="file"]::file-selector-button {
-            margin-right: 12px;
-            padding: 6px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            background: #ffffff;
-            color: #0f172a;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .operator-teachers .operator-teacher-import-warnings {
-            margin-top: 14px;
-            padding: 12px 16px;
-            border-radius: 10px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            color: #92400e;
-            font-size: 13.5px;
-        }
-
-        .operator-teachers .operator-teacher-import-warnings ul {
-            margin: 6px 0 0 18px;
-            padding: 0;
-        }
-
-        .operator-teachers .operator-teachers-actions {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .operator-teachers .operator-btn-outline {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 40px;
-            padding: 0 15px;
-            border-radius: 10px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
-            font-size: 13.5px;
-            font-weight: 600;
-            line-height: 1;
-            text-decoration: none;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-        }
-
-        .operator-teachers .operator-btn-outline:hover {
-            background: #f8fafc;
-            border-color: #94a3b8;
-            color: #0f172a;
-        }
-
-        .operator-teachers .operator-btn-danger-outline {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 34px;
-            padding: 0 11px;
-            border-radius: 8px;
-            border: 1px solid #fecaca;
-            background: #fff5f5;
-            color: #b91c1c;
-            font-size: 12.5px;
-            font-weight: 600;
-            line-height: 1;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .operator-teachers .operator-btn-danger-outline:hover {
-            background: #fee2e2;
-            border-color: #f87171;
-        }
-
-        .operator-teachers .operator-btn-edit-outline {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 34px;
-            padding: 0 11px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
-            font-size: 12.5px;
-            font-weight: 600;
-            line-height: 1;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .operator-teachers .operator-btn-edit-outline:hover {
-            background: #f1f5f9;
-            border-color: #94a3b8;
-        }
-
-        .operator-teachers .operator-teacher-filters {
-            display: grid;
-            grid-template-columns: minmax(280px, 2.2fr) repeat(2, minmax(170px, 1fr)) auto;
-            align-items: center;
-            gap: 10px;
-            padding: 14px 16px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .operator-teachers .operator-teacher-search {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            min-height: 40px;
-            padding: 0 12px;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            color: #64748b;
-            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .operator-teachers .operator-teacher-search:focus-within {
-            background: #ffffff;
-            border-color: #1d4ed8;
-            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-        }
-
-        .operator-teachers .operator-teacher-search svg {
-            flex-shrink: 0;
-            color: #64748b;
-        }
-
-        .operator-teachers .operator-teacher-search input {
-            width: 100%;
-            min-width: 0;
-            border: 0;
-            outline: 0;
-            background: transparent;
-            font-size: 13.5px;
-            color: #0f172a;
-        }
-
-        .operator-teachers .operator-teacher-search input::placeholder {
-            color: #94a3b8;
-        }
-
-        .operator-teachers .operator-teacher-filters select {
-            width: 100%;
-            min-height: 40px;
-            padding: 0 32px 0 12px;
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-weight: 500;
-            color: #1e293b;
-            cursor: pointer;
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 10px center;
-            background-size: 15px;
-            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .operator-teachers .operator-teacher-filters select:focus {
-            outline: 0;
-            background-color: #ffffff;
-            border-color: #1d4ed8;
-            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-        }
-
-        .operator-teachers .operator-teacher-filter-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 8px;
-            white-space: nowrap;
-        }
-
-        .operator-teachers .operator-primary-button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            min-height: 40px;
-            padding: 0 16px;
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-weight: 600;
-            line-height: 1;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-        .operator-teachers .operator-row-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-        }
-
-        .operator-teachers .operator-teacher-table-footer {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px 20px;
-            padding: 14px 20px;
-            border-top: 1px solid #e2e8f0;
-            background: #f8fafc;
-            font-size: 13.5px;
-            color: #475569;
-        }
-
-        .operator-teachers .operator-pagination {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .operator-teachers .operator-pagination a,
-        .operator-teachers .operator-pagination span {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 34px;
-            height: 34px;
-            padding: 0 10px;
-            border-radius: 8px;
-            font-size: 13.5px;
-            font-weight: 600;
-            text-decoration: none;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
-        }
-
-        .operator-teachers .operator-pagination a:hover {
-            background: #f1f5f9;
-            border-color: #94a3b8;
-        }
-
-        .operator-teachers .operator-pagination .is-active {
-            background: #0f172a;
-            border-color: #0f172a;
-            color: #ffffff;
-        }
-
-        .operator-teachers .operator-pagination .is-disabled span {
-            opacity: 0.45;
-            background: #f8fafc;
-            color: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        .operator-teachers .operator-alert-status,
-        .operator-teachers .operator-alert-error {
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 13.5px;
-        }
-
-        .operator-teachers .operator-alert-status {
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-        }
-
-        .operator-teachers .operator-alert-error {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #991b1b;
-        }
-
-        .operator-teachers .operator-alert-error ul {
-            margin: 0;
-            padding-left: 18px;
-        }
-
-        .operator-teachers .operator-bulk-toolbar {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-            padding: 12px 16px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            border-radius: 12px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: #92400e;
-        }
-
-        .operator-teachers .operator-row-checkbox {
-            width: 16px;
-            height: 16px;
-            accent-color: #0f172a;
-            cursor: pointer;
-        }
-
-        @media (max-width: 1180px) {
-            .operator-teachers .operator-teacher-filters {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .operator-teachers .operator-teacher-filters .operator-teacher-search,
-            .operator-teachers .operator-teacher-filters .operator-teacher-filter-actions {
-                grid-column: 1 / -1;
-            }
-        }
-
-        @media (max-width: 640px) {
-            .operator-teachers .operator-teacher-filters {
-                grid-template-columns: 1fr;
-            }
-
-            .operator-teachers .operator-teacher-filters .operator-teacher-filter-actions {
-                justify-content: stretch;
-            }
-
-            .operator-teachers .operator-teacher-filters .operator-btn-outline,
-            .operator-teachers .operator-teacher-filters .operator-primary-button {
-                flex: 1;
-            }
-        }
-    </style>
-
-    <section class="operator-teachers">
-        <header class="operator-teachers-heading">
+    <section class="operator-dash">
+        <header class="op-page-heading">
             <div>
                 <h1>Direktori &amp; Manajemen Data Pegawai</h1>
-                <p>Pengelolaan data pendidik dan tenaga kependidikan</p>
+                <p>Pengelolaan data pendidik dan tenaga kependidikan MI Assaidiyyah.</p>
+            </div>
+            <div class="op-heading-actions">
+                @if (\Illuminate\Support\Facades\Route::has('operator.pegawai.arsip'))
+                    <a class="operator-secondary-button" href="{{ route('operator.pegawai.arsip') }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="4" width="20" height="5" rx="1" />
+                            <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
+                            <path d="M10 13h4" />
+                        </svg>
+                        <span>Data Arsip</span>
+                    </a>
+                @endif
+                @if (\Illuminate\Support\Facades\Route::has('operator.pegawai.export'))
+                    <a class="operator-secondary-button" href="{{ route('operator.pegawai.export', request()->query()) }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        <span>Ekspor XLSX</span>
+                    </a>
+                @endif
+                <a class="operator-primary-button" href="{{ route('operator.pegawai.create') }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    <span>Tambah Pegawai Baru</span>
+                </a>
             </div>
         </header>
 
-        <section class="operator-teacher-stats" aria-label="Ringkasan data pegawai">
-            <article>
-                <span>Total Pegawai Terdaftar</span>
-                <strong>{{ $totalPegawai }}</strong>
-            </article>
-            <article>
-                <span>Tugas Tambahan / Wali Kelas</span>
-                <strong>{{ $totalWaliKelas }}</strong>
-            </article>
-        </section>
-
         @if (session('status'))
-            <div class="operator-alert-status" role="status">{{ session('status') }}</div>
-        @endif
-
-        @if ($errors->any())
-            <div class="operator-alert-error" role="alert">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+            <div role="status" class="op-alert is-success">
+                <strong>{{ session('status') }}</strong>
             </div>
         @endif
 
-        <section class="operator-teacher-import-card" aria-label="Impor data pegawai">
-            <div class="operator-teacher-import-header">
+        @if (!empty($importWarnings))
+            <div role="status" class="op-alert is-info">
                 <div>
-                    <h2>Impor Data Pegawai &amp; GTK (XLSX / CSV)</h2>
-                    <p>Unggah berkas <code>.xlsx</code>, <code>.xls</code>, atau <code>.csv</code> untuk memproses data
-                        pegawai secara massal.</p>
-                </div>
-                @if (\Illuminate\Support\Facades\Route::has('operator.pegawai.import.template'))
-                    <a class="operator-btn-outline" href="{{ route('operator.pegawai.import.template') }}">
-                        Unduh Template XLSX
-                    </a>
-                @elseif (\Illuminate\Support\Facades\Route::has('operator.gtk.import.template'))
-                    <a class="operator-btn-outline" href="{{ route('operator.gtk.import.template') }}">
-                        Unduh Template XLSX
-                    </a>
-                @endif
-            </div>
-
-            <form method="POST"
-                action="{{ \Illuminate\Support\Facades\Route::has('operator.pegawai.import')
-                    ? route('operator.pegawai.import')
-                    : (\Illuminate\Support\Facades\Route::has('operator.gtk.import')
-                        ? route('operator.gtk.import')
-                        : url('/operator/pegawai/import')) }}"
-                enctype="multipart/form-data" class="operator-teacher-import-form">
-                @csrf
-                <input type="file" name="file" accept=".xlsx,.xls,.csv" required
-                    aria-label="Pilih berkas impor data pegawai">
-                <button type="submit" class="operator-primary-button">
-                    Impor Data Pegawai
-                </button>
-            </form>
-
-            @if (!empty($importWarnings))
-                <div class="operator-teacher-import-warnings" role="status">
-                    <strong>Catatan selama proses impor:</strong>
-                    <ul>
-                        @foreach ($importWarnings as $peringatan)
-                            <li>{{ $peringatan }}</li>
+                    <strong>Catatan Impor:</strong>
+                    <ul style="margin: 4px 0 0 18px; padding: 0;">
+                        @foreach ($importWarnings as $warning)
+                            <li>{{ $warning }}</li>
                         @endforeach
                     </ul>
                 </div>
-            @endif
-        </section>
+            </div>
+        @endif
 
-        <div class="operator-teachers-actions">
-            <a class="operator-btn-outline" href="{{ route('operator.pegawai.arsip') }}">
-                <span>Lihat Data Arsip</span>
-            </a>
-
-            @if (\Illuminate\Support\Facades\Route::has('operator.pegawai.export'))
-                <a class="operator-btn-outline" href="{{ route('operator.pegawai.export', request()->query()) }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                        aria-hidden="true">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                        <polyline points="7 10 12 15 17 10" />
-                        <line x1="12" y1="15" x2="12" y2="3" />
+        <section class="op-stats-grid op-stats-grid--2" aria-label="Ringkasan data pegawai">
+            <article class="op-stat-card">
+                <div class="op-stat-meta">
+                    <span>Total Guru &amp; Staf Terdaftar</span>
+                    <strong>{{ $totalPegawai }} <small>GTK</small></strong>
+                </div>
+                <span class="op-stat-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                     </svg>
-                    <span>Export Excel</span>
-                </a>
-            @endif
-
-            <a class="operator-primary-button" href="{{ route('operator.pegawai.create') }}">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" />
-                </svg>
-                <span>Tambah Pegawai Baru</span>
-            </a>
-        </div>
-
-        <form method="GET" action="{{ route('operator.pegawai.index') }}" class="operator-teacher-filters"
-            aria-label="Filter data pegawai">
-            <label class="operator-teacher-search">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="m20 20-4-4" />
-                </svg>
-                <input type="search" name="search" value="{{ $searchValue }}"
-                    placeholder="Cari nama pegawai, NIP, NUPTK, atau NIK"
-                    aria-label="Cari nama pegawai, NIP, NUPTK, atau NIK">
-            </label>
-
-            <select name="status_kepegawaian_id" aria-label="Pilih status kepegawaian">
-                <option value="">Semua Status Kepegawaian</option>
-                @foreach ($opsiStatus as $statusItem)
-                    <option value="{{ $statusItem->id }}" @selected((string) $statusSelected === (string) $statusItem->id)>
-                        {{ $statusItem->label }}
-                    </option>
-                @endforeach
-            </select>
-
-            <select name="jenis_gtk_id" aria-label="Pilih jenis GTK">
-                <option value="">Semua Tugas / GTK</option>
-                @foreach ($opsiGtk as $gtkItem)
-                    <option value="{{ $gtkItem->id }}" @selected((string) $gtkSelected === (string) $gtkItem->id)>
-                        {{ $gtkItem->label }}
-                    </option>
-                @endforeach
-            </select>
-
-            <div class="operator-teacher-filter-actions">
-                <a class="operator-btn-outline" href="{{ route('operator.pegawai.index') }}">Reset</a>
-                <button class="operator-primary-button" type="submit">Terapkan Filter</button>
-            </div>
-        </form>
-
-        <div id="bulk-toolbar-pegawai" class="operator-bulk-toolbar" role="region" aria-label="Aksi massal pegawai">
-            <span>
-                <strong data-bulk-count>0</strong> data pegawai dipilih
-            </span>
-            <button type="submit" form="form-bulk-pegawai" class="operator-btn-danger-outline"
-                onclick="return confirm('Arsipkan seluruh data pegawai yang dipilih?')">
-                Arsipkan Terpilih
-            </button>
-        </div>
-
-        <form id="form-bulk-pegawai" method="POST" action="{{ $bulkDestroyUrl }}">
-            @csrf
-            @method('DELETE')
-        </form>
-
-        <section class="operator-teacher-table-card" aria-label="Daftar data pegawai">
-            <div class="operator-teacher-table-scroll">
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width: 36px;">
-                                <input type="checkbox" class="operator-row-checkbox" data-select-all
-                                    aria-label="Pilih semua data pegawai di halaman ini">
-                            </th>
-                            <th>No</th>
-                            <th>Nama Lengkap</th>
-                            <th>NIP / NUPTK / NIK</th>
-                            <th>Status &amp; Tugas</th>
-                            <th>L/P &amp; No. HP</th>
-                            <th>Akun Madrasah</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($daftarPegawai as $index => $pegawai)
-                            @php
-                                $nomor = $isPaginator ? $daftarPegawai->firstItem() + $index : $index + 1;
-                                $jkKode = $pegawai->jenis_kelamin?->value ?? (string) ($pegawai->jenis_kelamin ?? '');
-                                $jkLabel =
-                                    $jkKode === 'L' ? 'Laki-laki' : ($jkKode === 'P' ? 'Perempuan' : ($jkKode ?: '—'));
-                                $noHp = $pegawai->no_hp_wa ?? ($pegawai->no_hp ?? '—');
-                            @endphp
-                            <tr>
-                                <td>
-                                    <input type="checkbox" name="ids[]" value="{{ $pegawai->getKey() }}"
-                                        form="form-bulk-pegawai" class="operator-row-checkbox" data-row-check
-                                        aria-label="Pilih {{ $pegawai->nama_lengkap ?? 'pegawai' }}">
-                                </td>
-                                <td>{{ $nomor }}</td>
-                                <td>
-                                    <strong>{{ $pegawai->nama_lengkap ?? '—' }}</strong>
-                                    @if ($pegawai->rombelWali && $pegawai->rombelWali->isNotEmpty())
-                                        <small style="display:block; color:#047857; font-weight:600;">
-                                            Wali Kelas: {{ $pegawai->rombelWali->pluck('nama')->join(', ') }}
-                                        </small>
-                                    @endif
-                                </td>
-                                <td>
-                                    <span style="display:block;">NIP: {{ $pegawai->nip ?? '—' }}</span>
-                                    <small style="display:block; color:#64748b;">NUPTK:
-                                        {{ $pegawai->nuptk ?? '—' }}</small>
-                                    <small style="display:block; color:#64748b;">NIK: {{ $pegawai->nik ?? '—' }}</small>
-                                </td>
-                                <td>
-                                    <span
-                                        style="display:block; font-weight:600;">{{ $pegawai->jenisGtk?->label ?? '—' }}</span>
-                                    <span
-                                        style="display:block; font-weight:600;">{{ $pegawai->mata_pelajaran_diampu ?? '—' }}</span>
-                                    <small
-                                        style="display:block; color:#64748b;">{{ $pegawai->statusKepegawaian?->label ?? '—' }}</small>
-                                </td>
-                                <td>
-                                    <span style="display:block;">{{ $jkLabel }}</span>
-                                    <small style="display:block; color:#64748b;">{{ $noHp }}</small>
-                                </td>
-                                <td>
-                                    @if ($pegawai->pengguna)
-                                        <span style="color:#047857;">{{ $pegawai->pengguna->username }}</span>
-                                    @else
-                                        <span style="color:#94a3b8;">Belum terhubung</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <div class="operator-row-actions">
-                                        <a class="operator-btn-edit-outline"
-                                            href="{{ route('operator.pegawai.edit', $pegawai) }}">
-                                            Kelola / Edit
-                                        </a>
-                                        <form method="POST" action="{{ route('operator.pegawai.destroy', $pegawai) }}"
-                                            onsubmit="return confirm('Arsipkan data pegawai ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="operator-btn-danger-outline">
-                                                Arsipkan
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="operator-teacher-empty">
-                                    <strong>Belum Ada Data Pegawai Dimuat</strong>
-                                    <p>Gunakan tombol di atas untuk menambah pegawai baru secara manual<br>
-                                        atau impor data dari berkas XLSX/CSV.</p>
-                                    <a class="operator-primary-button" href="{{ route('operator.pegawai.create') }}">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
-                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M12 5v14M5 12h14" />
-                                        </svg>
-                                        Tambah Pegawai Baru
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            <footer class="operator-teacher-table-footer">
-                <span>
-                    Menampilkan
-                    <strong>{{ $isPaginator ? $daftarPegawai->firstItem() ?? 0 : ($daftarPegawai->count() > 0 ? 1 : 0) }}–{{ $isPaginator ? $daftarPegawai->lastItem() ?? 0 : $daftarPegawai->count() }}</strong>
-                    dari
-                    <strong>{{ $isPaginator ? $daftarPegawai->total() : $totalPegawai }}</strong> pegawai
                 </span>
-
-                @if ($isPaginator && $daftarPegawai->hasPages())
-                    <nav class="operator-pagination" aria-label="Navigasi halaman pegawai">
-                        @if ($daftarPegawai->onFirstPage())
-                            <span class="is-disabled" aria-disabled="true">&lsaquo;</span>
-                        @else
-                            <a href="{{ $daftarPegawai->previousPageUrl() }}" rel="prev"
-                                aria-label="Halaman sebelumnya">&lsaquo;</a>
-                        @endif
-
-                        @foreach ($daftarPegawai->getUrlRange(1, $daftarPegawai->lastPage()) as $halaman => $url)
-                            @if ($halaman === $daftarPegawai->currentPage())
-                                <span class="is-active" aria-current="page">{{ $halaman }}</span>
-                            @else
-                                <a href="{{ $url }}">{{ $halaman }}</a>
-                            @endif
-                        @endforeach
-
-                        @if ($daftarPegawai->hasMorePages())
-                            <a href="{{ $daftarPegawai->nextPageUrl() }}" rel="next"
-                                aria-label="Halaman berikutnya">&rsaquo;</a>
-                        @else
-                            <span class="is-disabled" aria-disabled="true">&rsaquo;</span>
-                        @endif
-                    </nav>
-                @endif
-            </footer>
+            </article>
+            <article class="op-stat-card">
+                <div class="op-stat-meta">
+                    <span>Tugas Tambahan / Wali Kelas</span>
+                    <strong>{{ $totalWaliKelas }} <small>Rombel</small></strong>
+                </div>
+                <span class="op-stat-icon is-green" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="17" rx="2" />
+                        <circle cx="12" cy="11" r="3" />
+                        <path d="M7 21v-1a5 5 0 0 1 10 0v1" />
+                    </svg>
+                </span>
+            </article>
         </section>
+
+        {{-- Impor GTK Excel / CSV --}}
+        @if (\Illuminate\Support\Facades\Route::has('operator.pegawai.import'))
+            <section class="operator-panel op-import-banner" aria-label="Impor pegawai dari Excel atau CSV">
+                <div class="op-import-banner__info">
+                    <h2>Impor Data Pegawai dari Excel / CSV</h2>
+                    <p>Unggah berkas <code>.xlsx</code> atau <code>.csv</code> sesuai templat; data NIP/NUPTK duplikat dilewati otomatis.</p>
+                </div>
+                <form method="POST" action="{{ route('operator.pegawai.import') }}" enctype="multipart/form-data"
+                    class="op-import-banner__actions">
+                    @csrf
+                    @if (\Illuminate\Support\Facades\Route::has('operator.pegawai.import.template'))
+                        <a href="{{ route('operator.pegawai.import.template') }}" class="operator-secondary-button">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                                <path d="M12 18v-6M9 15l3 3 3-3" />
+                            </svg>
+                            <span>Unduh Templat</span>
+                        </a>
+                    @endif
+                    <label class="operator-secondary-button" style="cursor: pointer;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <span>Pilih File XLSX / CSV</span>
+                        <input type="file" name="file" accept=".xlsx,.csv" hidden onchange="this.form.submit()">
+                    </label>
+                </form>
+            </section>
+        @endif
+
+        {{-- Live Search & Instant Filter (Tanpa tombol Reset) --}}
+        <form method="GET" action="{{ route('operator.pegawai.index') }}" class="operator-panel op-live-filter-card"
+            data-live-search-form data-live-target="#operator-pegawai-results">
+            <div class="op-presensi-filter-grid" style="margin-bottom: 0;">
+                <label class="op-field">
+                    <span>Pencarian Pegawai</span>
+                    <div class="operator-input-group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+                        <input type="search" name="search" value="{{ $searchValue }}"
+                            placeholder="Cari nama pegawai, NIP, NUPTK, atau NIK..." aria-label="Cari pegawai">
+                    </div>
+                </label>
+
+                <label class="op-field">
+                    <span>Status Kepegawaian</span>
+                    <select name="status_kepegawaian_id" aria-label="Pilih status kepegawaian" class="op-select">
+                        <option value="">Semua Status</option>
+                        @foreach ($opsiStatus as $statusItem)
+                            <option value="{{ $statusItem->id }}" @selected((string) $statusSelected === (string) $statusItem->id)>
+                                {{ $statusItem->label }}
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
+
+                <label class="op-field">
+                    <span>Tugas / Jenis GTK</span>
+                    <select name="jenis_gtk_id" aria-label="Pilih jenis GTK" class="op-select">
+                        <option value="">Semua Tugas / GTK</option>
+                        @foreach ($opsiGtk as $gtkItem)
+                            <option value="{{ $gtkItem->id }}" @selected((string) $gtkSelected === (string) $gtkItem->id)>
+                                {{ $gtkItem->label }}
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
+            </div>
+        </form>
+
+        <div id="operator-pegawai-results">
+            <form id="form-bulk-pegawai" method="POST" action="{{ $bulkDestroyUrl }}"
+                data-confirm-dialog="bulk-arsip-pegawai">
+                @csrf
+                @method('DELETE')
+            </form>
+            <div class="op-bulk-bar" data-bulk-toolbar="pegawai" hidden role="region"
+                aria-label="Aksi massal data pegawai">
+                <span><strong data-bulk-count>0</strong> pegawai dipilih</span>
+                <div class="op-bulk-bar__actions">
+                    <button type="button" class="operator-secondary-button" style="min-height: 34px; padding: 0 12px;"
+                        data-bulk-clear="pegawai">Batal Pilih</button>
+                    <button type="submit" form="form-bulk-pegawai" class="operator-table-btn operator-table-btn--danger">
+                        Arsipkan Terpilih
+                    </button>
+                </div>
+            </div>
+
+            <section class="operator-panel" style="padding: 0; overflow: hidden;" aria-label="Daftar data pegawai">
+                <div class="operator-table-scroll" style="border: 0; border-radius: 0;">
+                    <table class="operator-data-table">
+                        <thead>
+                            <tr>
+                                <th class="op-check-col">
+                                    <input type="checkbox" class="op-checkbox" data-bulk-select-all="pegawai"
+                                        aria-label="Pilih semua pegawai">
+                                </th>
+                                <th class="is-center" style="width: 52px;">No</th>
+                                <th>Nama Lengkap</th>
+                                <th>NIP / NUPTK</th>
+                                <th>Status Kepegawaian</th>
+                                <th class="is-center">Jenis Kelamin</th>
+                                <th>Nomor HP / WA</th>
+                                <th>Tugas / GTK</th>
+                                <th>Mata Pelajaran</th>
+                                <th>Akun Madrasah</th>
+                                <th class="is-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($daftarPegawai as $index => $pegawai)
+                                @php
+                                    $nomor = $isPaginator ? $daftarPegawai->firstItem() + $index : $index + 1;
+                                    $jkKode = $pegawai->jenis_kelamin?->value ?? (string) ($pegawai->jenis_kelamin ?? '');
+                                    $jkLabel = $jkKode === 'L' ? 'Laki-laki' : ($jkKode === 'P' ? 'Perempuan' : ($jkKode ?: '—'));
+                                @endphp
+                                <tr>
+                                    <td class="op-check-col">
+                                        <input type="checkbox" name="ids[]" value="{{ $pegawai->id }}"
+                                            form="form-bulk-pegawai" class="op-checkbox" data-bulk-item="pegawai"
+                                            aria-label="Pilih {{ $pegawai->nama_lengkap }}">
+                                    </td>
+                                    <td class="is-center">{{ $nomor }}</td>
+                                    <td class="is-nowrap">
+                                        <strong style="color: #173b66; font-weight: 600;">{{ $pegawai->nama_lengkap }}</strong>
+                                        @if ($pegawai->rombelWali && $pegawai->rombelWali->isNotEmpty())
+                                            <span style="display: block; font-size: 12px; color: #206bc7;">
+                                                Wali Kelas {{ $pegawai->rombelWali->pluck('nama')->implode(', ') }}
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="is-nowrap">
+                                        <span style="display: block; font-size: 13px; color: #263b53;">NIP: {{ $pegawai->nip ?: '—' }}</span>
+                                        <span style="display: block; font-size: 12px; color: #60758d;">NUPTK: {{ $pegawai->nuptk ?: '—' }}</span>
+                                    </td>
+                                    <td class="is-nowrap">
+                                        @if ($pegawai->statusKepegawaian?->label)
+                                            <span class="op-badge is-blue">{{ $pegawai->statusKepegawaian->label }}</span>
+                                        @else
+                                            —
+                                        @endif
+                                    </td>
+                                    <td class="is-center is-nowrap">{{ $jkLabel }}</td>
+                                    <td class="is-nowrap">{{ $pegawai->no_hp_wa ?? $pegawai->no_hp ?? '—' }}</td>
+                                    <td class="is-nowrap">{{ $pegawai->jenisGtk?->label ?? '—' }}</td>
+                                    <td class="is-nowrap">{{ $pegawai->mata_pelajaran_diampu ?? $pegawai->mata_pelajaran ?? '—' }}</td>
+                                    <td class="is-nowrap">{{ $pegawai->pengguna?->username ?? '—' }}</td>
+                                    <td class="is-center">
+                                        <div class="operator-table-actions">
+                                            <a href="{{ route('operator.pegawai.edit', $pegawai) }}"
+                                                class="operator-table-btn operator-table-btn--primary">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
+                                                    viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                    aria-hidden="true">
+                                                    <path d="M12 20h9" />
+                                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                                </svg>
+                                                <span>Edit</span>
+                                            </a>
+                                            <form method="POST" action="{{ route('operator.pegawai.destroy', $pegawai) }}"
+                                                data-confirm-dialog="arsip-pegawai">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="operator-table-btn operator-table-btn--danger">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
+                                                        viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                        aria-hidden="true">
+                                                        <rect x="2" y="4" width="20" height="5" rx="1" />
+                                                        <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
+                                                        <path d="M10 13h4" />
+                                                    </svg>
+                                                    <span>Arsipkan</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="11" class="operator-empty-cell">
+                                        <strong>Pegawai Tidak Ditemukan</strong>
+                                        <p>Ubah kata kunci pencarian atau tambahkan pendidik &amp; tenaga kependidikan baru.</p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                <footer class="op-table-footer">
+                    <span>
+                        Menampilkan <strong>{{ $daftarPegawai->count() }}</strong> dari
+                        <strong>{{ $isPaginator ? $daftarPegawai->total() : $totalPegawai }}</strong> pegawai
+                    </span>
+                    @if ($isPaginator && $daftarPegawai->hasPages())
+                        <div>{{ $daftarPegawai->links() }}</div>
+                    @endif
+                </footer>
+            </section>
+        </div>
     </section>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const selectAll = document.querySelector('[data-select-all]');
-            const rowChecks = Array.from(document.querySelectorAll('[data-row-check]'));
-            const toolbar = document.getElementById('bulk-toolbar-pegawai');
-            const countEl = toolbar?.querySelector('[data-bulk-count]');
-
-            const syncBulkState = () => {
-                const checked = rowChecks.filter(cb => cb.checked);
-                if (countEl) countEl.textContent = String(checked.length);
-                if (toolbar) toolbar.style.display = checked.length > 0 ? 'flex' : 'none';
-                if (selectAll) {
-                    selectAll.checked = rowChecks.length > 0 && checked.length === rowChecks.length;
-                    selectAll.indeterminate = checked.length > 0 && checked.length < rowChecks.length;
-                }
-            };
-
-            selectAll?.addEventListener('change', () => {
-                rowChecks.forEach(cb => {
-                    cb.checked = selectAll.checked;
-                });
-                syncBulkState();
-            });
-
-            rowChecks.forEach(cb => cb.addEventListener('change', syncBulkState));
-        });
-    </script>
+    <x-confirmation-dialog id="arsip-pegawai" title="Arsipkan data pegawai?"
+        message="Data pegawai akan diarsipkan dan dapat dipulihkan lewat menu Data Arsip." confirm-label="Arsipkan"
+        cancel-label="Batal" tone="danger" />
+    <x-confirmation-dialog id="bulk-arsip-pegawai" title="Arsipkan seluruh pegawai terpilih?"
+        message="Seluruh data pegawai yang dipilih akan dipindahkan ke Data Arsip dan dapat dipulihkan kapan saja."
+        confirm-label="Arsipkan Terpilih" cancel-label="Batal" tone="danger" />
 @endsection

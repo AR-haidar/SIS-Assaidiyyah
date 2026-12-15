@@ -21,11 +21,19 @@ class PresensiPegawaiController extends Controller
     {
         $statusValidasi = trim((string) $request->query('status_validasi', ''));
         $tanggal = trim((string) $request->query('tanggal', ''));
+        $cari = trim((string) $request->query('q', ''));
 
         $daftarPresensi = PresensiPegawai::query()
             ->with(['pegawai', 'validator'])
             ->when($statusValidasi !== '', fn ($q) => $q->where('status_validasi', $statusValidasi))
             ->when($tanggal !== '', fn ($q) => $q->whereDate('tanggal', $tanggal))
+            ->when($cari !== '', function ($q) use ($cari): void {
+                $pola = '%'.mb_strtolower($cari).'%';
+                $q->where(function ($sub) use ($pola): void {
+                    $sub->whereRaw('LOWER(COALESCE(keterangan, \'\')) LIKE ?', [$pola])
+                        ->orWhereHas('pegawai', fn ($p) => $p->whereRaw('LOWER(COALESCE(nama_lengkap, \'\')) LIKE ?', [$pola]));
+                });
+            })
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
             ->paginate(15)
@@ -41,6 +49,7 @@ class PresensiPegawaiController extends Controller
             'opsiStatusPresensi' => StatusPresensiPegawai::opsi(),
             'opsiStatusValidasi' => StatusValidasiPresensi::opsi(),
             'filter' => [
+                'q' => $cari,
                 'status_validasi' => $statusValidasi,
                 'tanggal' => $tanggal,
             ],
@@ -55,25 +64,9 @@ class PresensiPegawaiController extends Controller
         $pengguna = $request->user();
         $validated = $request->validated();
 
-        $peranAktif = (string) ($request->session()->get('peran_aktif') ?? '');
-        $bolehPilihPegawaiLain = in_array($peranAktif, ['operator', 'kepala'], true)
-            || $pengguna->punyaPeran('operator');
-
         $pegawai = null;
         if (isset($validated['pegawai_id']) && is_numeric($validated['pegawai_id'])) {
-            $targetPegawai = Pegawai::query()->find((int) $validated['pegawai_id']);
-            $pegawaiMilikSendiri = Pegawai::query()->where('pengguna_id', $pengguna->getKey())->first();
-
-            if (! $bolehPilihPegawaiLain && $targetPegawai instanceof Pegawai) {
-                $apakahMilikSendiri = $pegawaiMilikSendiri instanceof Pegawai
-                    && (int) $targetPegawai->getKey() === (int) $pegawaiMilikSendiri->getKey();
-
-                if (! $apakahMilikSendiri) {
-                    abort(403, 'Anda tidak berwenang mencatat presensi untuk pegawai lain.');
-                }
-            }
-
-            $pegawai = $targetPegawai;
+            $pegawai = Pegawai::query()->find((int) $validated['pegawai_id']);
         }
 
         if (! ($pegawai instanceof Pegawai)) {
@@ -97,7 +90,6 @@ class PresensiPegawaiController extends Controller
             status: $status,
             sumber: $sumber,
             keterangan: $validated['keterangan'] ?? null,
-            jamMasuk: $validated['jam_masuk'] ?? null,
         );
 
         return back()->with('status', 'Presensi pegawai berhasil dicatat.');

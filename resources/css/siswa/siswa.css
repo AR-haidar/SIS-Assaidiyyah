@@ -993,3 +993,46 @@ body.siswa-page {
 .sidebar-home-link svg {
     flex-shrink: 0;
 }
+
+/* Base parity dari revamp/juan khusus Guru, Kepala Sekolah, & Operator */
+.siswa-page:where(.guru-page, .kepala-sekolah-page, .operator-page) .siswa-sidebar.collapsed {
+    visibility: hidden;
+}
+
+.siswa-page:where(.guru-page, .kepala-sekolah-page, .operator-page) .sidebar-toggle-btn:focus-visible {
+    outline: 2px solid #206bc7;
+    outline-offset: 3px;
+}
+
+.siswa-page:where(.guru-page, .kepala-sekolah-page, .operator-page) .siswa-main {
+    min-width: 0;
+}
+
+.siswa-page:where(.guru-page, .kepala-sekolah-page, .operator-page) :is(.siswa-main, .siswa-sidebar, .siswa-topbar) :is(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid #206bc7;
+    outline-offset: 2px;
+}
+
+.siswa-page:where(.guru-page, .kepala-sekolah-page, .operator-page) .siswa-main :is(.announcement-table-scroll, .operator-table-scroll:not(.op-wali-table-scroll), .operator-teacher-table-scroll, .operator-student-table-scroll, .operator-announcement-table-scroll, .ks-table-scroll, .guru-table-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+}
+
+.siswa-page:where(.guru-page, .kepala-sekolah-page, .operator-page) .siswa-main tbody td {
+    vertical-align: middle;
+    font-variant-numeric: tabular-nums;
+}
+
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) .siswa-sidebar .sidebar-nav-item:is(.active, [aria-current="page"]) {
+    background-color: #206bc7 !important;
+    border-color: #206bc7 !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+}
+
+body:is(.guru-page, .kepala-sekolah-page, .operator-page) .siswa-sidebar .sidebar-nav-item:is(.active, [aria-current="page"]):hover {
+    background-color: #1956a3 !important;
+    border-color: #1956a3 !important;
+    color: #fff !important;
+}

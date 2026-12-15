@@ -1,0 +1,542 @@
+/* Shared Editable Data Sekolah (Identik untuk Kepala Sekolah & Operator) */
+.ds-editor-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+}
+
+.ds-page-heading h1 {
+    margin: 0;
+    color: #173b66 !important;
+    font-size: clamp(24px, 2.4vw, 28px) !important;
+    line-height: 1.25;
+    font-weight: 700 !important;
+    letter-spacing: -.4px;
+}
+
+.ds-page-heading p {
+    margin: 6px 0 0;
+    color: #60758d;
+    font-size: 14px !important;
+    line-height: 1.55;
+}
+
+.ds-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid #dce5ef;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ds-alert--success {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.ds-alert--error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.ds-alert ul {
+    margin: 6px 0 0 18px;
+    padding: 0;
+}
+
+.ds-tabs {
+    --school-tab-index: 0;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 4px;
+    margin: 0 0 18px;
+    border: 1px solid #dbe4ef;
+    border-radius: 10px;
+    background: #f4f7fa;
+}
+
+.ds-tabs::before {
+    content: none;
+    position: absolute;
+    z-index: -1;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .12);
+    transform: translateX(calc(var(--school-tab-index) * 100%));
+    transition: transform 200ms ease;
+}
+
+.ds-tabs[data-enhanced]::before {
+    content: '';
+}
+
+.ds-tabs a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: #526a84;
+    font-size: 14px !important;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ds-tabs a svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+}
+
+.ds-tabs a[aria-selected="true"],
+.ds-tabs a:hover {
+    color: #173b66;
+}
+
+[data-school-panel][hidden] {
+    display: none !important;
+}
+
+.ds-card {
+    padding: 22px;
+    border: 1px solid #dce5ef;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.ds-section-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.ds-section-icon,
+.ds-address-icon {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eaf2ff;
+    color: #206bc7;
+}
+
+.ds-section-icon svg,
+.ds-address-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.ds-section-head h2 {
+    margin: 0;
+    color: #173b66 !important;
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    line-height: 1.35;
+}
+
+.ds-section-head p {
+    margin: 4px 0 0;
+    color: #60758d;
+    font-size: 14px !important;
+    line-height: 1.5;
+}
+
+.ds-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.ds-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px solid #e5ebf2;
+    border-radius: 10px;
+    background: #f8fafc;
+    min-width: 0;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.ds-field:focus-within {
+    border-color: #9eb8d5;
+    background: #fff;
+}
+
+.ds-field--wide {
+    grid-column: 1 / -1;
+}
+
+.ds-label {
+    color: #173b66;
+    font-size: 13px !important;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.ds-req {
+    color: #dc2626;
+}
+
+.ds-hint {
+    color: #60758d;
+    font-size: 12px !important;
+    line-height: 1.4;
+}
+
+.ds-input,
+.ds-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cfdbe8;
+    border-radius: 8px;
+    background: #fff;
+    color: #173b66;
+    font-family: inherit;
+    font-size: 14px !important;
+    font-weight: 500;
+    line-height: 1.5;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.ds-input {
+    height: 40px;
+    padding: 0 12px;
+}
+
+.ds-textarea {
+    resize: vertical;
+}
+
+.ds-input:focus,
+.ds-textarea:focus {
+    outline: 0;
+    border-color: #206bc7;
+    box-shadow: 0 0 0 3px rgba(32, 107, 199, .12);
+}
+
+.ds-file-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid #cfdbe8;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.ds-file-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid #206bc7;
+    border-radius: 7px;
+    background: #eaf2ff;
+    color: #1b579b;
+    font-size: 13px !important;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.ds-file-trigger:hover {
+    background: #206bc7;
+    border-color: #206bc7;
+    color: #fff;
+}
+
+.ds-file-name {
+    color: #526a84;
+    font-size: 13px !important;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.ds-file-link {
+    color: #206bc7;
+    font-size: 13px !important;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.ds-address-highlight {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #cfe0f5;
+    border-radius: 10px;
+    background: #f8fbff;
+}
+
+.ds-address-icon {
+    background: #206bc7;
+    color: #fff;
+}
+
+/* Visi & Misi Efektif */
+.ds-vision-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.ds-vision-box {
+    padding: 18px 20px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ds-vision-box__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.ds-vision-box__head label {
+    color: #173b66;
+    font-size: 16px !important;
+    font-weight: 700;
+}
+
+.ds-vision-box__head span {
+    color: #60758d;
+    font-size: 13px !important;
+}
+
+.ds-textarea--visi {
+    font-size: 15px !important;
+    line-height: 1.65;
+}
+
+.ds-mission-box {
+    padding: 18px 20px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ds-mission-box__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.ds-mission-box__head h3 {
+    margin: 0;
+    color: #173b66 !important;
+    font-size: 16px !important;
+    font-weight: 700;
+}
+
+.ds-mission-box__head p {
+    margin: 3px 0 0;
+    color: #60758d;
+    font-size: 13px !important;
+}
+
+.ds-count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #eaf2ff;
+    color: #206bc7;
+    font-size: 12.5px !important;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ds-misi-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ds-misi-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #e5ebf2;
+    border-radius: 10px;
+    background: #f8fafc;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.ds-misi-item:focus-within {
+    border-color: #9eb8d5;
+    background: #fff;
+}
+
+.ds-misi-num {
+    width: 28px;
+    height: 28px;
+    margin-top: 6px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #206bc7;
+    color: #fff;
+    font-size: 12.5px !important;
+    font-weight: 700;
+}
+
+.ds-misi-textarea {
+    flex: 1;
+    min-height: 64px;
+}
+
+.ds-misi-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: none;
+}
+
+.ds-icon-btn {
+    width: 32px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #cbd8e7;
+    border-radius: 7px;
+    background: #fff;
+    color: #405875;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.ds-icon-btn:hover:not(:disabled) {
+    background: #edf4fc;
+    border-color: #9eb8d5;
+    color: #206bc7;
+}
+
+.ds-icon-btn:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.ds-icon-btn--danger {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.ds-icon-btn--danger:hover:not(:disabled) {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+}
+
+.ds-add-misi-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1.5px dashed #bfd6f4;
+    border-radius: 10px;
+    background: #f8fbff;
+    color: #206bc7;
+    font-size: 14px !important;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.ds-add-misi-btn:hover {
+    border-color: #206bc7;
+    background: #eaf2ff;
+}
+
+.ds-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #e5ebf2;
+}
+
+.ds-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 20px;
+    border: 1px solid #206bc7;
+    border-radius: 8px;
+    background: #206bc7;
+    color: #fff !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.ds-btn:hover {
+    background: #1956a3;
+    border-color: #1956a3;
+}
+
+@media (max-width: 700px) {
+    .ds-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .ds-address-highlight {
+        flex-direction: column;
+    }
+
+    .ds-misi-item {
+        flex-wrap: wrap;
+    }
+
+    .ds-misi-controls {
+        flex-direction: row;
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
