@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\IstilahTagihan;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -28,6 +29,11 @@ class JenisTagihan extends Model
         'bulanan' => 'boolean',
         'aktif' => 'boolean',
     ];
+
+    public function namaTampil(): string
+    {
+        return IstilahTagihan::gunakanInfaq($this->nama);
+    }
 
     public function tagihan(): HasMany
     {

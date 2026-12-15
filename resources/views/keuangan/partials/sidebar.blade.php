@@ -18,8 +18,8 @@
                 <rect x="14" y="14" width="7" height="7" rx="1" />
             </svg>Dashboard</a>
         <a href="{{ route('keuangan.pembayaran.index') }}"
-            class="sidebar-nav-item {{ request()->routeIs('keuangan.pembayaran.*') ? 'active' : '' }}"
-            @if (request()->routeIs('keuangan.pembayaran.*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
+            class="sidebar-nav-item {{ request()->routeIs('keuangan.pembayaran.*', 'keuangan.tagihan.show') ? 'active' : '' }}"
+            @if (request()->routeIs('keuangan.pembayaran.*', 'keuangan.tagihan.show')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
                 width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="2" y="5" width="20" height="14" rx="2" />

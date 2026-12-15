@@ -12,15 +12,18 @@ use App\Models\Pengguna;
 use App\Models\Referensi;
 use App\Models\Siswa;
 use App\Models\Tagihan;
-use App\Models\TahunAjaran;
+use App\Services\BerkasService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class TagihanSiswaController extends Controller
 {
+    private const FILTER_DAFTAR = ['status', 'jenis_tagihan_id', 'tahun_ajaran_id', 'page'];
+
     public function index(Request $request): View
     {
         /** @var Pengguna $pengguna */
@@ -35,6 +38,10 @@ class TagihanSiswaController extends Controller
 
         $tagihanSiswa = Tagihan::query()->where('siswa_id', $siswa?->getKey());
         $semuaTagihanSiswa = (clone $tagihanSiswa)->with('pembayaranTerakhir')->get();
+        $daftarJenisTagihan = JenisTagihan::query()
+            ->whereKey($semuaTagihanSiswa->pluck('jenis_tagihan_id')->unique()->all())
+            ->orderBy('nama')
+            ->get(['id', 'nama']);
         $tagihanLunas = $semuaTagihanSiswa->filter(
             fn (Tagihan $tagihan) => $tagihan->pembayaranTerakhir?->status_verifikasi === StatusVerifikasi::Disetujui
         );
@@ -62,8 +69,7 @@ class TagihanSiswaController extends Controller
         return view('siswa.tagihan-spp', [
             'siswa' => $siswa,
             'daftarTagihan' => $daftarTagihan,
-            'daftarTahunAjaran' => TahunAjaran::query()->orderByDesc('aktif')->orderByDesc('kode')->get(),
-            'daftarJenisTagihan' => JenisTagihan::query()->where('aktif', true)->orderBy('nama')->get(),
+            'daftarJenisTagihan' => $daftarJenisTagihan,
             'ringkasan' => [
                 'total_kewajiban' => $totalKewajiban,
                 'terbayar' => $totalTerbayar,
@@ -85,8 +91,10 @@ class TagihanSiswaController extends Controller
         $siswa = $pengguna->siswa()->with('keanggotaanRombel.rombel.tahunAjaran')->firstOrFail();
         abort_unless((int) $tagihan->siswa_id === (int) $siswa->getKey(), 403);
 
-        $tagihan->load(['jenisTagihan', 'tahunAjaran', 'pembayaranTerakhir.metodePembayaran']);
-        $status = $tagihan->pembayaranTerakhir?->status_verifikasi;
+        $tagihan->load(['jenisTagihan', 'tahunAjaran', 'pembayaranTerakhir.metodePembayaran', 'pembayaranTerakhir.buktiBerkas']);
+        $pembayaran = $tagihan->pembayaranTerakhir;
+        $bukti = $pembayaran?->buktiBerkas;
+        $status = $pembayaran?->status_verifikasi;
         $bolehBayar = $status === null || $status === StatusVerifikasi::Ditolak;
         $keanggotaan = $siswa->keanggotaanRombel->sortByDesc('id');
         $rombel = ($keanggotaan->first(fn ($anggota) => $anggota->rombel?->tahunAjaran?->aktif)
@@ -96,17 +104,62 @@ class TagihanSiswaController extends Controller
             'siswa' => $siswa,
             'kelas' => $rombel?->nama,
             'tagihan' => $tagihan,
+            'pembayaran' => $pembayaran,
+            'bukti' => $bukti,
+            'buktiTersedia' => $bukti !== null
+                && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->fileExists($bukti->path),
             'bolehBayar' => $bolehBayar,
             'opsiMetodePembayaran' => $bolehBayar
                 ? Referensi::query()
                     ->kelompok('metode_pembayaran')
-                    ->where('kode', '!=', 'e_wallet')
+                    ->whereIn('kode', Referensi::METODE_PEMBAYARAN_SISWA)
                     ->get()
                 : collect(),
-            'daftarUrl' => route('siswa.tagihan.index', $request->only([
-                'status', 'jenis_tagihan_id', 'tahun_ajaran_id', 'page',
-            ])).'#daftar-tagihan',
+            'filterDaftar' => $this->filterDaftar($request),
+            'daftarUrl' => route('siswa.tagihan.index', $this->filterDaftar($request)).'#daftar-tagihan',
         ]);
+    }
+
+    public function metodePembayaran(Request $request, Tagihan $tagihan): View|RedirectResponse
+    {
+        $siswa = $request->user()->siswa()->firstOrFail();
+        abort_unless((int) $tagihan->siswa_id === (int) $siswa->getKey(), 403);
+
+        $filterDaftar = $this->filterDaftar($request);
+        $status = $tagihan->pembayaranTerakhir?->status_verifikasi;
+        if ($status !== null && $status !== StatusVerifikasi::Ditolak) {
+            return redirect()->route('siswa.tagihan.show', ['tagihan' => $tagihan] + $filterDaftar);
+        }
+
+        $kode = $request->query('metode');
+        abort_unless(in_array($kode, Referensi::METODE_PEMBAYARAN_SISWA, true), 404);
+        $metode = Referensi::query()->kelompok('metode_pembayaran')->where('kode', $kode)->firstOrFail();
+        $tagihan->loadMissing(['jenisTagihan', 'tahunAjaran']);
+
+        return view('siswa.tagihan.metode', [
+            'siswa' => $siswa,
+            'tagihan' => $tagihan,
+            'metode' => $metode,
+            'rekening' => config('pembayaran_siswa.transfer'),
+            'qris' => config('pembayaran_siswa.qris'),
+            'kembaliUrl' => route('siswa.tagihan.show', ['tagihan' => $tagihan, 'metode' => $kode] + $filterDaftar),
+            'konfirmasiUrl' => route('siswa.tagihan.konfirmasi-pembayaran', ['tagihan' => $tagihan, 'metode' => $kode] + $filterDaftar),
+        ]);
+    }
+
+    public function bukti(Request $request, Tagihan $tagihan, int $pembayaran, BerkasService $berkasService): Response
+    {
+        abort_unless($request->user()->siswa()->whereKey($tagihan->siswa_id)->exists(), 403);
+
+        $bukti = $tagihan->pembayaran()->with('buktiBerkas')->findOrFail($pembayaran)->buktiBerkas;
+        abort_if($bukti === null, 404);
+
+        $bisaDilihat = in_array($bukti->mime, ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], true);
+        $response = $berkasService->respons($bukti, $request, unduh: ! $bisaDilihat);
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+
+        return $response;
     }
 
     public function ajukanPembayaran(
@@ -123,15 +176,6 @@ class TagihanSiswaController extends Controller
 
         abort_unless((int) $tagihan->siswa_id === (int) $siswa->getKey(), 403);
 
-        $bukti = $request->file('bukti_berkas');
-
-        // Pengajuan siswa wajib melampirkan bukti.
-        if (! $bukti instanceof UploadedFile) {
-            throw ValidationException::withMessages([
-                'bukti_berkas' => ['Bukti pembayaran wajib diunggah.'],
-            ]);
-        }
-
         // Tidak ada cicilan: nominal harus sama dengan nominal tagihan.
         if (round((float) $request->validated('nominal'), 2) !== round((float) $tagihan->nominal, 2)) {
             throw ValidationException::withMessages([
@@ -144,10 +188,19 @@ class TagihanSiswaController extends Controller
             data: $request->validated(),
             sumber: SumberPembayaran::PengajuanWali,
             pelaku: $pengguna,
-            buktiBerkas: $bukti,
+            buktiBerkas: $request->validated('bukti_berkas'),
             langsungSetujui: false,
         );
 
-        return back()->with('status', 'Pengajuan pembayaran berhasil dikirim dan menunggu verifikasi.');
+        $tujuan = $request->routeIs('siswa.tagihan.konfirmasi-pembayaran')
+            ? redirect()->route('siswa.tagihan.show', ['tagihan' => $tagihan] + $this->filterDaftar($request))
+            : back();
+
+        return $tujuan->with('status', 'Pengajuan pembayaran berhasil dikirim dan menunggu verifikasi.');
+    }
+
+    private function filterDaftar(Request $request): array
+    {
+        return array_filter($request->only(self::FILTER_DAFTAR), 'is_scalar');
     }
 }

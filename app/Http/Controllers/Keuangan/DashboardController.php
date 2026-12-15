@@ -15,6 +15,7 @@ class DashboardController extends Controller
     {
         $daftarJenisTagihan = JenisTagihan::query()->where('aktif', true)->orderBy('nama')->get();
         $jenisId = $daftarJenisTagihan->firstWhere('id', $request->integer('jenis'))?->id;
+        $cari = $request->string('q')->trim()->limit(100, '')->value();
 
         // Satu query GROUP BY untuk tiga kartu status.
         $hitung = Pembayaran::query()
@@ -28,9 +29,7 @@ class DashboardController extends Controller
             'ditolak' => (int) ($hitung[StatusVerifikasi::Ditolak->value] ?? 0),
         ];
 
-        // 10 pengajuan tertua yang menunggu; daftar lengkap ada di halaman Pembayaran Siswa.
-        $pembayaranMenunggu = Pembayaran::query()
-            ->menunggu()
+        $pembayaranTerbaru = Pembayaran::query()
             ->with([
                 'tagihan.jenisTagihan',
                 'tagihan.siswa.rombel',
@@ -39,30 +38,20 @@ class DashboardController extends Controller
                 'tagihan',
                 fn ($t) => $t->where('jenis_tagihan_id', $jenisId),
             ))
-            ->orderBy('tanggal_pengajuan')
-            ->orderBy('id')
-            ->limit(10)
+            ->when($cari !== '', fn ($q) => $q->whereHas('tagihan.siswa', fn ($siswa) => $siswa
+                ->whereLike('nama_lengkap', '%'.$cari.'%')
+                ->orWhereLike('nisn', '%'.$cari.'%')))
+            ->latest('tanggal_pengajuan')
+            ->orderByDesc('id')
+            ->limit(15)
             ->get();
-
-        // Blade membaca atribut kelas_nama dan tanggal_bayar. Isi di sini supaya
-        // Blade tidak jatuh ke lazy-load (N+1) dan tanggalnya tidak kosong.
-        $pembayaranMenunggu->each(function (Pembayaran $pembayaran): void {
-            $tagihan = $pembayaran->tagihan;
-
-            $pembayaran->setAttribute(
-                'kelas_nama',
-                $tagihan?->siswa?->rombel
-                    ->firstWhere('tahun_ajaran_id', $tagihan->tahun_ajaran_id)?->nama ?? '-',
-            );
-
-            $pembayaran->setAttribute('tanggal_bayar', $pembayaran->tanggal_pengajuan);
-        });
 
         return view('keuangan.dashboard', [
             'statistik' => $statistik,
-            'pembayaranMenunggu' => $pembayaranMenunggu,
+            'pembayaranTerbaru' => $pembayaranTerbaru,
             'daftarJenisTagihan' => $daftarJenisTagihan,
             'jenisTerpilih' => $jenisId === null ? '' : (string) $jenisId,
+            'cari' => $cari,
         ]);
     }
 }

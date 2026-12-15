@@ -13,6 +13,14 @@ class SimpanJenisTagihanRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $jenisTagihan = $this->route('jenisTagihan');
+        if ($jenisTagihan instanceof JenisTagihan && $this->input('nama') === $jenisTagihan->namaTampil()) {
+            $this->merge(['nama' => $jenisTagihan->nama]);
+        }
+    }
+
     /**
      * @return array<string, array<int, mixed>>
      */

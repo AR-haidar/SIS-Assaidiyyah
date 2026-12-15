@@ -122,43 +122,24 @@
         }
 
         .hm-reset-dashboard .hm-notice-card {
-            display: flex !important;
-            align-items: flex-start !important;
-            gap: 14px !important;
-            padding: 16px 20px !important;
-            background: #f8fafc !important;
-            border: 1px solid #cbd5e1 !important;
-            border-left: 4px solid #2563eb !important;
-            border-radius: 12px !important;
+            padding: 14px;
+            border-radius: 8px;
+            background: #dceafa;
         }
 
-        .hm-reset-dashboard .hm-notice-badge {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            width: 32px !important;
-            height: 32px !important;
-            border-radius: 9px !important;
-            background: #dbeafe !important;
-            color: #1d4ed8 !important;
-            font-size: 14px !important;
-            font-weight: 700 !important;
-            flex-shrink: 0 !important;
-        }
-
-        .hm-reset-dashboard .hm-notice-card strong {
-            display: block !important;
-            margin-bottom: 4px !important;
-            font-size: 14px !important;
-            font-weight: 700 !important;
-            color: #0f172a !important;
+        .hm-reset-dashboard .hm-notice-card h2 {
+            margin: 0 0 2px;
+            color: #173f75;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 20px;
         }
 
         .hm-reset-dashboard .hm-notice-card p {
-            margin: 0 !important;
-            font-size: 13px !important;
-            line-height: 1.6 !important;
-            color: #475569 !important;
+            margin: 0;
+            color: #566a84;
+            font-size: 14px;
+            line-height: 1.6;
         }
 
         .hm-reset-dashboard .hm-stats-grid {
@@ -316,17 +297,6 @@
             background: #f8fafc !important;
         }
 
-        .hm-reset-dashboard .hm-badge-pub {
-            display: inline-flex !important;
-            align-items: center !important;
-            padding: 3px 10px !important;
-            border-radius: 999px !important;
-            background: #dcfce7 !important;
-            color: #166534 !important;
-            font-size: 11.5px !important;
-            font-weight: 700 !important;
-        }
-
         .hm-reset-dashboard .hm-badge-draft {
             display: inline-flex !important;
             align-items: center !important;
@@ -336,25 +306,6 @@
             color: #92400e !important;
             font-size: 11.5px !important;
             font-weight: 700 !important;
-        }
-
-        .hm-reset-dashboard a.hm-open-link {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            padding: 5px 11px !important;
-            border-radius: 8px !important;
-            background: #eff6ff !important;
-            border: 1px solid #bfdbfe !important;
-            color: #1d4ed8 !important;
-            font-size: 12px !important;
-            font-weight: 600 !important;
-            text-decoration: none !important;
-            white-space: nowrap !important;
-        }
-
-        .hm-reset-dashboard a.hm-open-link:hover {
-            background: #dbeafe !important;
         }
 
         .hm-reset-dashboard .hm-panel-foot {
@@ -484,25 +435,9 @@
             text-decoration: underline !important;
         }
 
-        .hm-reset-dashboard button.hm-action-btn {
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            min-height: 32px !important;
-            padding: 0 12px !important;
-            border-radius: 8px !important;
-            background: #2563eb !important;
-            border: 1px solid #1d4ed8 !important;
-            color: #ffffff !important;
-            font-size: 12px !important;
-            font-weight: 600 !important;
-            line-height: 1 !important;
-            cursor: pointer !important;
-            white-space: nowrap !important;
-        }
-
-        .hm-reset-dashboard button.hm-action-btn:hover {
-            background: #1d4ed8 !important;
+        .humas-page .humas-main .hm-reset-dashboard .hm-activity-action {
+            --action-text: #586a83;
+            --action-hover: #eaf1f9;
         }
 
         @media (max-width: 960px) {
@@ -525,7 +460,7 @@
                 <h1>Dashboard Humas &amp; CMS Landing Page</h1>
                 <p>Pusat tata kelola konten, publikasi informasi, dan media publik MI Assa'iyyah Cipanas.</p>
             </div>
-            <a href="{{ \Illuminate\Support\Facades\Route::has('humas.landing-preview') ? route('humas.landing-preview') : url('/humas/landing-preview') }}"
+            <a href="{{ route('humas.landing-preview') }}"
                 target="_blank" rel="noopener" class="hm-live-btn" aria-label="Lihat Landing Page Live">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M14 3h7v7m-1-6-9 9M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6" />
@@ -534,14 +469,11 @@
             </a>
         </header>
 
-        <aside class="hm-notice-card">
-            <span class="hm-notice-badge" aria-hidden="true">i</span>
-            <div>
-                <strong>Catatan Batasan &amp; Kewenangan Humas</strong>
-                <p>Peran Humas difokuskan pada pembaruan teks deskripsi, kurasi foto/galeri, publikasi pengumuman, dan
-                    transparansi prestasi landing page. Struktur tata letak grid dan desain visual antarmuka publik bersifat
-                    permanen. Modul Perpustakaan Digital dikelola secara mandiri oleh staf Admin Perpustakaan.</p>
-            </div>
+        <aside class="hm-notice-card" aria-labelledby="humas-notice-title">
+            <h2 id="humas-notice-title">Catatan Batasan &amp; Kewenangan Humas</h2>
+            <p>Peran Humas difokuskan pada pembaruan teks deskripsi, kurasi foto/galeri, publikasi pengumuman, dan
+                transparansi prestasi landing page. Struktur tata letak grid dan desain visual antarmuka publik bersifat
+                permanen. Modul Perpustakaan Digital dikelola secara mandiri oleh staf Admin Perpustakaan.</p>
         </aside>
 
         <section class="hm-stats-grid" aria-label="Ringkasan aktivitas konten">
@@ -616,10 +548,24 @@
                                 </td>
                                 <td>
                                     @if (!empty($log->tautan))
-                                        <button type="button" class="hm-action-btn"
-                                            onclick="window.location.href='{{ $log->tautan }}'">
-                                            Buka
-                                        </button>
+                                        <div class="hm-row-actions">
+                                            <a href="{{ $log->tautan }}" class="action-button action-button--quiet hm-row-action hm-activity-action"
+                                                title="Edit" aria-label="Edit {{ $log->judul ?? $log->bagian }}">
+                                                <x-feedback-icon name="pencil" />
+                                            </a>
+                                            @if (!empty($log->tautan_pratinjau))
+                                                <a href="{{ $log->tautan_pratinjau }}" class="action-button action-button--quiet hm-row-action hm-activity-action"
+                                                    target="_blank" rel="noopener" title="Lihat pratinjau"
+                                                    aria-label="Lihat pratinjau {{ $log->judul ?? $log->bagian }} di tab baru">
+                                                    <x-landing-icon name="eye" />
+                                                </a>
+                                            @else
+                                                <button type="button" class="action-button action-button--quiet hm-row-action hm-activity-action"
+                                                    title="Draf belum tersedia di pratinjau" aria-label="Draf belum tersedia di pratinjau" disabled>
+                                                    <x-landing-icon name="eye" />
+                                                </button>
+                                            @endif
+                                        </div>
                                     @else
                                         —
                                     @endif
@@ -665,7 +611,7 @@
                     @foreach ($daftarPengumuman as $pengumuman)
                         <li class="hm-ann-item">
                             <div>
-                                <strong>{{ $pengumuman->judul }}</strong>
+                                <strong>{{ \App\Support\IstilahTagihan::gunakanInfaq($pengumuman->judul) }}</strong>
                                 <small>
                                     {{ !empty($pengumuman->nomor_surat) ? 'No. ' . $pengumuman->nomor_surat . ' • ' : '' }}
                                     {{ !empty($pengumuman->tanggal_terbit) ? \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->format('d/m/Y') : 'Terbit' }}

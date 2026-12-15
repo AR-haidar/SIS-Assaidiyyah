@@ -65,7 +65,7 @@ class LaporanPembayaran
                     'nama' => $t->siswa?->nama_lengkap ?? '-',
                     'nisn' => $t->siswa?->nisn ?? '-',
                     'kelas' => $t->siswa?->rombel->first()?->nama ?? '-',
-                    'jenis' => $t->jenisTagihan?->nama ?? '-',
+                    'jenis' => $t->jenisTagihan?->namaTampil() ?? '-',
                     'periode' => $t->periode_bulan?->translatedFormat('F Y') ?? '-',
                     'nominal' => (float) $t->nominal,
                     'jatuh_tempo' => $t->jatuh_tempo?->format('d/m/Y') ?? '-',

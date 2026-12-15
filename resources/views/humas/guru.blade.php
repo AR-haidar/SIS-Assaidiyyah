@@ -120,7 +120,7 @@
 
         .hm-guru-page .hm-filter-bar {
             display: grid;
-            grid-template-columns: minmax(220px, 2fr) minmax(170px, 1fr) auto;
+            grid-template-columns: minmax(220px, 2fr) minmax(160px, 1fr) minmax(160px, 1fr) auto;
             gap: 10px;
             align-items: center;
             padding: 14px 16px;
@@ -296,49 +296,9 @@
             white-space: nowrap;
         }
 
-        .hm-guru-page .hm-badge-ok {
-            background: #dcfce7;
-            color: #166534;
-        }
-
         .hm-guru-page .hm-badge-muted {
             background: #f1f5f9;
             color: #475569;
-        }
-
-        .hm-guru-page .hm-row-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            white-space: nowrap;
-        }
-
-        .hm-guru-page .hm-row-actions form {
-            display: inline-flex;
-            margin: 0;
-        }
-
-        .hm-guru-page a.hm-btn-edit {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            height: 34px;
-            padding: 0 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            background: #ffffff !important;
-            color: #1e293b !important;
-            font-size: 12px;
-            font-weight: 600;
-            text-decoration: none;
-            box-sizing: border-box;
-        }
-
-        .hm-guru-page a.hm-btn-edit:hover {
-            background: #eff6ff !important;
-            border-color: #93c5fd;
-            color: #1d4ed8 !important;
         }
 
         .hm-guru-page button.hm-btn-delete {
@@ -440,6 +400,165 @@
             line-height: 1.45;
         }
 
+        .hm-guru-page .hm-notice {
+            border: 0;
+            border-radius: 8px;
+            background: #e7f1fd;
+        }
+
+        .hm-guru-page .hm-stat-card,
+        .hm-guru-page .hm-filter-bar,
+        .hm-guru-page .hm-table-card,
+        .hm-guru-page .hm-preview-section {
+            border-radius: 8px;
+            box-shadow: none;
+        }
+
+        .hm-guru-page .hm-filter-bar :is(input, select) {
+            border-color: transparent;
+            border-radius: 5px;
+            background: #f5f7fb;
+        }
+
+        .hm-guru-page .hm-table-scroll table {
+            min-width: 1100px;
+        }
+
+        .hm-guru-page .hm-teacher-photo {
+            display: grid;
+            place-items: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+
+        .hm-guru-page .hm-teacher-photo--empty {
+            background: #e8f1fb;
+            color: #6b85a5;
+        }
+
+        .hm-guru-page .hm-order-value {
+            display: inline-grid;
+            place-items: center;
+            min-width: 34px;
+            min-height: 30px;
+            border-radius: 4px;
+            background: #f4f7fb;
+            color: #123c70;
+        }
+
+        .hm-guru-page .hm-teacher-nip {
+            display: block;
+            margin-top: 4px;
+            color: #687d9a;
+            font-size: 11px;
+        }
+
+        .hm-guru-page .hm-teacher-role {
+            color: #1c5fb4;
+        }
+
+        .hm-guru-page .hm-teacher-bio {
+            max-width: 270px;
+            color: #475569;
+            font-style: italic;
+            line-height: 1.5;
+        }
+
+        .hm-guru-page .hm-visibility-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .hm-guru-page .hm-visibility-switch.is-active {
+            color: #1c5fb4;
+        }
+
+        .hm-guru-page .hm-switch-track {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            border-radius: 20px;
+            background: #c9ced8;
+        }
+
+        .hm-guru-page .hm-switch-track::after {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            content: '';
+        }
+
+        .hm-guru-page .is-active .hm-switch-track {
+            background: #1c5fb4;
+        }
+
+        .hm-guru-page .is-active .hm-switch-track::after {
+            transform: translateX(16px);
+        }
+
+        .hm-guru-page .hm-preview-card {
+            position: relative;
+            align-items: center;
+            min-height: 220px;
+            padding: 28px 16px 16px;
+            border: 0;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .hm-guru-page .hm-preview-position {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 3px 7px;
+            border-radius: 4px;
+            background: #deedff;
+            color: #123c70;
+        }
+
+        .hm-guru-page .hm-preview-photo {
+            display: grid;
+            place-items: center;
+            width: 96px;
+            height: 96px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .hm-guru-page .hm-pagination {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .hm-guru-page .hm-pagination :is(a, span) {
+            display: grid;
+            place-items: center;
+            min-width: 32px;
+            min-height: 32px;
+            border-radius: 4px;
+            color: #536b89;
+            text-decoration: none;
+        }
+
+        .hm-guru-page .hm-pagination [aria-current="page"] {
+            background: #1c5fb4;
+            color: #fff;
+        }
+
         @media (max-width: 1024px) {
             .hm-guru-page .hm-preview-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -458,7 +577,7 @@
     <section class="hm-guru-page" data-humas-teachers>
         <header class="hm-heading">
             <div>
-                <h1>Kelola Profil Dewan Guru di Landing Page</h1>
+                <h1>Kelola Profil Dewan Guru</h1>
                 <p>Kurasi tampilan profil tenaga pendidik dan kependidikan yang ditampilkan kepada pengunjung website sekolah.</p>
             </div>
             <a class="hm-btn-add" href="{{ $urlCreate }}">
@@ -494,7 +613,7 @@
 
         <div class="hm-stats-grid">
             <article class="hm-stat-card">
-                <h2>Profil Aktif</h2>
+                <h2>Status Visibilitas Aktif</h2>
                 <strong data-teacher-published>{{ $statistik['aktif'] ?? 0 }} Guru</strong>
                 <small>Live di Website</small>
             </article>
@@ -515,6 +634,12 @@
                 <input type="search" name="q" value="{{ request('q', request('search')) }}"
                     placeholder="Cari nama dewan guru atau bidang studi..." aria-label="Cari profil guru">
             </div>
+            <select name="jabatan" aria-label="Filter jabatan atau bidang mengajar">
+                <option value="">Semua Jabatan / Tingkat</option>
+                @foreach ($jabatanOptions as $jabatan)
+                    <option value="{{ $jabatan }}" @selected(request('jabatan') === $jabatan)>{{ $jabatan }}</option>
+                @endforeach
+            </select>
             <select name="aktif" aria-label="Filter visibilitas">
                 <option value="">Semua Visibilitas</option>
                 <option value="1" @selected(request('aktif') === '1')>Published / Aktif</option>
@@ -586,33 +711,43 @@
                                         class="hm-guru-checkbox" aria-label="Pilih {{ $namaGuru }}">
                                 </td>
                                 <td>{{ $nomor }}</td>
-                                <td>{{ $profil->urutan ?? 0 }}</td>
+                                <td><span class="hm-order-value">{{ $profil->urutan ?? 0 }}</span></td>
                                 <td>
-                                    @if ($profil->foto_berkas_id)
-                                        <span class="hm-badge hm-badge-ok">Ada Foto</span>
+                                    @if ($profil->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists($profil->foto->path))
+                                        <img class="hm-teacher-photo" src="{{ asset('storage/' . $profil->foto->path) }}" alt="Foto {{ $namaGuru }}" loading="lazy">
                                     @else
-                                        <span class="hm-badge hm-badge-muted">&mdash;</span>
+                                        <span class="hm-teacher-photo hm-teacher-photo--empty" aria-label="Foto belum tersedia"><x-landing-icon name="image" /></span>
                                     @endif
                                 </td>
-                                <td><strong>{{ $namaGuru }}</strong></td>
-                                <td>{{ $profil->jabatan_tampil ?? '—' }}</td>
-                                <td>{{ $profil->bio_singkat ?? '—' }}</td>
+                                <td><strong>{{ $namaGuru }}</strong>@if ($profil->pegawai?->nip)<small class="hm-teacher-nip">NIP. {{ $profil->pegawai->nip }}</small>@endif</td>
+                                <td class="hm-teacher-role">{{ $profil->jabatan_tampil ?? '—' }}</td>
+                                <td class="hm-teacher-bio">{{ $profil->bio_singkat ?? '—' }}</td>
                                 <td>
-                                    @if ($isAktif)
-                                        <span class="hm-badge hm-badge-ok">Published</span>
-                                    @else
-                                        <span class="hm-badge hm-badge-muted">Draft</span>
-                                    @endif
+                                    <form method="POST" action="{{ route('humas.guru.visibilitas', $profil) }}" data-confirm-action="update" data-confirm-message="{{ $isAktif ? 'Sembunyikan' : 'Tampilkan' }} profil {{ $namaGuru }} di landing page?">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="aktif" value="{{ $isAktif ? '0' : '1' }}">
+                                        <button type="submit" class="hm-visibility-switch {{ $isAktif ? 'is-active' : '' }}" aria-label="{{ $isAktif ? 'Sembunyikan' : 'Tampilkan' }} profil {{ $namaGuru }}">
+                                            <span class="hm-switch-track" aria-hidden="true"></span>
+                                            <span>{{ $isAktif ? 'Tampil Aktif' : 'Disembunyikan' }}</span>
+                                        </button>
+                                    </form>
                                 </td>
                                 <td>
                                     <div class="hm-row-actions">
-                                        <a href="{{ $urlEdit }}" class="hm-btn-edit">Edit</a>
+                                        <a href="{{ $urlEdit }}" class="action-button action-button--quiet hm-row-action" title="Edit"
+                                            aria-label="Edit profil guru">
+                                            <x-feedback-icon name="pencil" />
+                                        </a>
                                         <form method="POST" action="{{ $urlDestroy }}"
                                             data-confirm-action="content-delete"
                                             data-confirm-message="Hapus profil guru {{ $namaGuru }} dari daftar?">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="hm-btn-delete">Hapus</button>
+                                            <button type="submit" class="action-button action-button--quiet hm-row-action hm-row-action--delete" title="Hapus"
+                                                aria-label="Hapus profil guru">
+                                                <x-feedback-icon name="delete" />
+                                            </button>
                                         </form>
                                     </div>
                                 </td>
@@ -628,11 +763,25 @@
                 </table>
             </div>
             <footer class="hm-table-footer">
-                <span data-teacher-summary>Menampilkan {{ $daftarProfil->count() }} dari
+                <span data-teacher-summary>Menampilkan {{ $isPaginator ? ($daftarProfil->firstItem() ?? 0) . '–' . ($daftarProfil->lastItem() ?? 0) : $daftarProfil->count() }} dari
                     {{ $isPaginator ? $daftarProfil->total() : $daftarProfil->count() }} profil guru</span>
                 <nav data-teacher-pagination aria-label="Halaman profil guru">
                     @if ($isPaginator && $daftarProfil->hasPages())
-                        {{ $daftarProfil->links() }}
+                        <div class="hm-pagination">
+                            @if ($daftarProfil->onFirstPage())
+                                <span aria-disabled="true">&lsaquo;</span>
+                            @else
+                                <a href="{{ $daftarProfil->previousPageUrl() }}" aria-label="Halaman sebelumnya">&lsaquo;</a>
+                            @endif
+                            @foreach ($daftarProfil->getUrlRange(max(1, $daftarProfil->currentPage() - 2), min($daftarProfil->lastPage(), $daftarProfil->currentPage() + 2)) as $halaman => $tautan)
+                                <a href="{{ $tautan }}" @if ($halaman === $daftarProfil->currentPage()) aria-current="page" @endif>{{ $halaman }}</a>
+                            @endforeach
+                            @if ($daftarProfil->hasMorePages())
+                                <a href="{{ $daftarProfil->nextPageUrl() }}" aria-label="Halaman berikutnya">&rsaquo;</a>
+                            @else
+                                <span aria-disabled="true">&rsaquo;</span>
+                            @endif
+                        </div>
                     @endif
                 </nav>
             </footer>
@@ -642,15 +791,21 @@
             <h2>Pratinjau Langsung Komponen Landing Page</h2>
             <p>Representasi visual kartu profil guru yang akan dilihat oleh calon wali murid di website publik.</p>
             <div class="hm-preview-grid" data-teacher-preview-cards>
-                @foreach ($daftarProfil as $profil)
-                    @if ($profil->aktif ?? ($profil->tampil ?? false))
+                @forelse ($profilPratinjau as $profil)
                         <article class="hm-preview-card">
+                            <small class="hm-preview-position">#{{ $loop->iteration }} Tampil</small>
+                            @if ($profil->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists($profil->foto->path))
+                                <img class="hm-preview-photo" src="{{ asset('storage/' . $profil->foto->path) }}" alt="Foto {{ $profil->nama_tampil }}" loading="lazy">
+                            @else
+                                <span class="hm-preview-photo hm-teacher-photo--empty" aria-hidden="true"><x-landing-icon name="image" /></span>
+                            @endif
                             <strong>{{ $profil->nama_tampil ?? ($profil->pegawai?->nama_lengkap ?? '—') }}</strong>
                             <span>{{ $profil->jabatan_tampil ?? '—' }}</span>
                             <p>{{ $profil->bio_singkat ?? '' }}</p>
                         </article>
-                    @endif
-                @endforeach
+                @empty
+                    <p>Belum ada profil guru yang tampil di landing page.</p>
+                @endforelse
             </div>
         </section>
     </section>

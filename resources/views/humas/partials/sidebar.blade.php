@@ -36,8 +36,8 @@
             Profil &amp; Visi Misi
         </a>
         <a href="{{ url('/humas/program') }}"
-            class="sidebar-nav-item {{ request()->is('humas/program') ? 'active' : '' }}"
-            @if (request()->is('humas/program')) aria-current="page" @endif>
+            class="sidebar-nav-item {{ request()->is('humas/program', 'humas/program/*') ? 'active' : '' }}"
+            @if (request()->is('humas/program', 'humas/program/*')) aria-current="page" @endif>
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="m12 3 10 6-10 6L2 9zM6 12v5c3 3 9 3 12 0v-5M22 9v6" />
@@ -57,7 +57,7 @@
             @if (request()->is('humas/prestasi')) aria-current="page" @endif>
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="m8 21 4-4 4 4V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2zM8 7h8" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-7v7M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H4v1a4 4 0 0 0 3.4 4M17 6h3v1a4 4 0 0 1-3.4 4" />
             </svg>
             Prestasi Siswa
         </a>

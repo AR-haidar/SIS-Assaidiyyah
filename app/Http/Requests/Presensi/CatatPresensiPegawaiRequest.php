@@ -22,6 +22,7 @@ class CatatPresensiPegawaiRequest extends FormRequest
         return [
             'pegawai_id' => ['nullable', 'integer', Rule::exists('pegawai', 'id')->whereNull('dihapus_pada')],
             'tanggal' => ['required', 'date'],
+            'jam_masuk' => ['nullable', 'date_format:H:i'],
             'status' => ['required', Rule::enum(StatusPresensiPegawai::class)],
             'sumber' => ['nullable', Rule::enum(SumberPresensi::class)],
             'keterangan' => ['nullable', 'string', 'max:500'],
@@ -36,6 +37,7 @@ class CatatPresensiPegawaiRequest extends FormRequest
         return [
             'pegawai_id' => 'pegawai',
             'tanggal' => 'tanggal presensi',
+            'jam_masuk' => 'jam masuk',
             'status' => 'status presensi pegawai',
             'sumber' => 'sumber presensi',
             'keterangan' => 'keterangan',
