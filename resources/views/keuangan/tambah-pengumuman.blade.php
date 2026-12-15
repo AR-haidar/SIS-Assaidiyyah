@@ -3,6 +3,8 @@
 @section('content')
     @php
         $isEdit = $pengumuman->exists ?? false;
+        $judul = \App\Support\IstilahTagihan::gunakanInfaq((string) old('judul', $pengumuman->judul ?? ''));
+        $isi = \App\Support\IstilahTagihan::gunakanInfaq((string) old('isi', $pengumuman->isi ?? ''));
         $daftarKategori = $daftarKategori ?? collect();
         $sasaranTerpilih = (array) old('sasaran', $isEdit ? $sasaranTersimpan : ['murid']);
         $sasaranPeran = [
@@ -59,7 +61,7 @@
             @endif
             <label>
                 Judul
-                <input type="text" name="judul" value="{{ old('judul', $pengumuman->judul ?? '') }}" required maxlength="200">
+                <input type="text" name="judul" value="{{ $judul }}" required maxlength="200">
             </label>
             <label>
                 Tanggal Publikasi
@@ -114,7 +116,7 @@
             </fieldset>
             <label class="form-wide">
                 Isi Pengumuman
-                <textarea name="isi" rows="5" required>{{ old('isi', $pengumuman->isi ?? '') }}</textarea>
+                <textarea name="isi" rows="5" required>{{ $isi }}</textarea>
             </label>
             <label class="form-wide">
                 Lampiran (opsional)

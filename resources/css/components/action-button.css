@@ -1,7 +1,11 @@
 :root {
+    --portal-button-primary: #1c5fb4;
+    --portal-button-primary-hover: #164d95;
+    --portal-button-light: #e8f2ff;
     --action-primary-background: #2168c6;
     --action-primary-hover: #1959ad;
     --action-secondary-background: #e8f1fc;
+    --action-secondary-border: #cbd9eb;
     --action-secondary-hover: #d5e5fa;
     --action-secondary-text: #173f75;
     --action-danger-hover: #8b2924;
@@ -14,7 +18,7 @@
     gap: .45rem;
     min-height: 2.25rem;
     padding: .4rem .75rem;
-    border: 1px solid var(--action-border, #cbd9eb);
+    border: 1px solid var(--action-border, var(--action-secondary-border));
     border-radius: .4375rem;
     background-color: var(--action-background, #fff);
     color: var(--action-text, var(--action-secondary-text));

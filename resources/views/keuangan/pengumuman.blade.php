@@ -72,7 +72,7 @@
                             @endphp
                             <tr>
                                 <td>{{ $nomor }}</td>
-                                <td><strong>{{ $item->judul }}</strong></td>
+                                <td><strong>{{ \App\Support\IstilahTagihan::gunakanInfaq($item->judul) }}</strong></td>
                                 <td>{{ $item->tanggal_terbit ? \Carbon\Carbon::parse($item->tanggal_terbit)->format('d/m/Y') : '—' }}
                                 </td>
                                 <td>{{ $item->lampiran_count ? $item->lampiran_count.' Lampiran' : ($item->gambar_berkas_id ? 'Ada Lampiran' : '—') }}</td>

@@ -1,728 +1,522 @@
 @extends('humas.layout')
 @section('title', 'Kontak & Media Resmi')
+@section('page-class', 'humas-kontak-editor')
 @section('content')
     @php
-        $kontak = $kontak ?? null;
-        $formAction = \Illuminate\Support\Facades\Route::has('humas.kontak.update')
-            ? route('humas.kontak.update')
-            : url('/humas/kontak');
         $statusSaatIni = $kontak->status ?? 'draft';
+        $tautanPeta = preg_replace('#^https?://#i', '', trim((string) old('peta_url', $kontak->peta_url ?? '')));
+        $saluran = [
+            ['nama' => 'telepon', 'label' => 'Nomor Telepon Kantor TU', 'tipe' => 'tel', 'maks' => 50, 'contoh' => '(0263) 123456'],
+            ['nama' => 'whatsapp', 'label' => 'WhatsApp Humas', 'tipe' => 'tel', 'maks' => 50, 'contoh' => '+62 812-3456-7890'],
+            ['nama' => 'email', 'label' => 'Alamat Email Resmi Madrasah', 'tipe' => 'email', 'maks' => 120, 'contoh' => 'info@madrasah.sch.id'],
+            ['nama' => 'email_spmb', 'label' => 'Email Khusus SPMB / Pendaftaran', 'tipe' => 'email', 'maks' => 120, 'contoh' => 'spmb@madrasah.sch.id'],
+        ];
+        $mediaSosial = [
+            ['nama' => 'facebook', 'label' => 'Halaman Facebook Madrasah', 'singkatan' => 'FB', 'maks' => 255, 'contoh' => 'https://facebook.com/...'],
+            ['nama' => 'instagram', 'label' => 'Instagram Resmi', 'singkatan' => 'IG', 'maks' => 120, 'contoh' => '@akun_madrasah'],
+            ['nama' => 'youtube', 'label' => 'Saluran YouTube Madrasah', 'singkatan' => 'YT', 'maks' => 255, 'contoh' => 'https://youtube.com/...'],
+            ['nama' => 'tiktok', 'label' => 'Saluran TikTok Madrasah', 'singkatan' => 'TT', 'maks' => 120, 'contoh' => '@akun_madrasah'],
+        ];
     @endphp
 
     <style>
-        .hm-kontak-page {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-            width: 100%;
-            max-width: none;
+        .humas-kontak-editor .siswa-main.humas-main {
+            background-color: #f5f7fc;
         }
 
-        .hm-kontak-page .hm-heading {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+        .hm-kontak-editor {
+            --kontak-biru: #123c70;
+            --kontak-redup: #536983;
+            --kontak-input: #f4f7fa;
+            display: grid;
+            gap: 22px;
+            min-width: 0;
+            container-type: inline-size;
         }
 
-        .hm-kontak-page .hm-heading h1 {
+        .hm-kontak-editor .hm-kontak-heading h1 {
             margin: 0;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
+            font-size: clamp(22px, 2.4vw, 28px);
+            line-height: 1.25;
         }
 
-        .hm-kontak-page .hm-heading p {
-            margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
-        }
-
-        .hm-kontak-page .hm-heading-actions {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .hm-kontak-page .hm-status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-        }
-
-        .hm-kontak-page .hm-status-pill.is-published {
-            background: #dcfce7;
-            color: #166534;
-            border: 1px solid #bbf7d0;
-        }
-
-        .hm-kontak-page .hm-status-pill.is-draft {
-            background: #fef3c7;
-            color: #92400e;
-            border: 1px solid #fde68a;
-        }
-
-        .hm-kontak-page a.hm-btn-preview {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            min-height: 36px;
-            padding: 0 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #1e293b;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .hm-kontak-page a.hm-btn-preview:hover {
-            background: #f8fafc;
-        }
-
-        .hm-kontak-page .hm-alert {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 13px 16px;
-            border-radius: 12px;
-            font-size: 13.5px;
+        .hm-kontak-editor .hm-kontak-heading p {
+            max-width: 64ch;
+            margin: 6px 0 0;
+            color: var(--kontak-redup);
+            font-size: 14px;
             line-height: 1.5;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }
 
-        .hm-kontak-page .hm-alert-body {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
+        .hm-kontak-editor :is(.hm-kontak-form, .hm-kontak-row, .hm-kontak-fields, .hm-kontak-field) {
+            display: grid;
             min-width: 0;
         }
 
-        .hm-kontak-page .hm-alert-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 22px;
-            height: 22px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            flex-shrink: 0;
-            margin-top: 1px;
+        .hm-kontak-editor .hm-kontak-form {
+            gap: clamp(20px, 3vw, 42px);
         }
 
-        .hm-kontak-page .hm-alert-success {
-            background: #f0fdf4;
-            border: 1px solid #86efac;
-            color: #14532d;
-            font-weight: 500;
-        }
-
-        .hm-kontak-page .hm-alert-success .hm-alert-icon {
-            background: #16a34a;
-            color: #ffffff;
-        }
-
-        .hm-kontak-page .hm-alert-error {
-            background: #fef2f2;
-            border: 1px solid #fca5a5;
-            color: #7f1d1d;
-        }
-
-        .hm-kontak-page .hm-alert-error .hm-alert-icon {
-            background: #dc2626;
-            color: #ffffff;
-        }
-
-        .hm-kontak-page .hm-alert-error strong {
-            display: block;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .hm-kontak-page .hm-alert-error ul {
-            margin: 0;
-            padding-left: 18px;
-        }
-
-        .hm-kontak-page .hm-alert-close {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 26px;
-            height: 26px;
-            border: 0 !important;
-            border-radius: 6px;
-            background: transparent !important;
-            color: inherit !important;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            opacity: 0.7;
-            flex-shrink: 0;
-        }
-
-        .hm-kontak-page .hm-alert-close:hover {
-            opacity: 1;
-            background: rgba(15, 23, 42, 0.06) !important;
-        }
-
-        .hm-kontak-page .hm-grid {
-            display: grid;
+        .hm-kontak-editor .hm-kontak-row {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
-            width: 100%;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .hm-kontak-editor .hm-kontak-row--atas {
+            grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
             align-items: stretch;
         }
 
-        .hm-kontak-page .hm-card {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            width: 100%;
+        .hm-kontak-editor .hm-kontak-card {
+            display: grid;
+            align-content: start;
+            gap: 20px;
             min-width: 0;
-            box-sizing: border-box;
-            padding: 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            padding: clamp(16px, 2.3vw, 25px);
+            border: 1px solid #edf0f6;
+            border-radius: 8px;
+            background: #fff;
         }
 
-        .hm-kontak-page .hm-card-header {
+        .hm-kontak-editor .hm-kontak-card-header {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .hm-kontak-page .hm-card-title-wrap {
-            display: flex;
-            align-items: center;
+            align-items: flex-start;
             gap: 10px;
-            min-width: 0;
         }
 
-        .hm-kontak-page .hm-icon-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: #eff6ff;
-            color: #1d4ed8;
-            font-size: 16px;
-            font-weight: 700;
-            flex-shrink: 0;
+        .hm-kontak-editor .hm-kontak-card-header h2 {
+            margin: 0;
+            font-size: 17px;
+            line-height: 1.35;
         }
 
-        .hm-kontak-page .hm-card-title-wrap strong {
-            display: block;
-            font-size: 15px;
-            font-weight: 700;
-            color: #0f172a;
+        .hm-kontak-editor .hm-kontak-card-icon {
+            display: grid;
+            flex: none;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 5px;
+            background: #e8f2ff;
+            color: var(--humas-button-blue, #1c5fb4);
         }
 
-        .hm-kontak-page .hm-card-title-wrap small {
-            display: block;
-            margin-top: 2px;
+        .hm-kontak-editor .hm-kontak-card-icon svg {
+            width: 17px;
+            height: 17px;
+        }
+
+        .hm-kontak-editor .hm-kontak-card-header p,
+        .hm-kontak-editor .hm-kontak-hint {
+            margin: 3px 0 0;
+            color: var(--kontak-redup);
             font-size: 12px;
-            color: #64748b;
+            line-height: 1.45;
         }
 
-        .hm-kontak-page .hm-chip {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: #f1f5f9;
-            color: #475569;
-            font-size: 11.5px;
-            font-weight: 600;
-            white-space: nowrap;
+        .hm-kontak-editor .hm-kontak-fields {
+            gap: 14px;
         }
 
-        .hm-kontak-page .hm-fields {
-            display: flex;
-            flex-direction: column;
-            gap: 13px;
+        .hm-kontak-editor .hm-kontak-field {
+            align-content: start;
+            gap: 5px;
         }
 
-        .hm-kontak-page .hm-two-cols {
+        .hm-kontak-editor .hm-kontak-pair {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
         }
 
-        .hm-kontak-page .hm-field {
+        .hm-kontak-editor .hm-kontak-label {
             display: flex;
-            flex-direction: column;
-            gap: 6px;
-            min-width: 0;
-        }
-
-        .hm-kontak-page .hm-field-label {
-            display: flex;
-            align-items: center;
+            flex-wrap: wrap;
+            align-items: baseline;
             justify-content: space-between;
-            gap: 6px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #1e293b;
+            gap: 3px 8px;
+            color: var(--kontak-biru);
+            font-size: 13px;
         }
 
-        .hm-kontak-page .hm-field-label small {
+        .hm-kontak-editor .hm-kontak-label small {
+            color: var(--kontak-redup);
             font-size: 11px;
-            font-weight: 600;
-            color: #2563eb;
         }
 
-        .hm-kontak-page .hm-field input,
-        .hm-kontak-page .hm-field textarea {
-            width: 100%;
+        .hm-kontak-editor .hm-kontak-label .hm-kontak-quick {
+            color: var(--humas-button-blue, #1c5fb4);
+        }
+
+        .hm-kontak-editor :is(input, textarea) {
             box-sizing: border-box;
-            padding: 10px 13px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
-            font-family: inherit;
-            font-size: 13.5px;
+            width: 100%;
+            min-width: 0;
+            min-height: 38px;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+            background: var(--kontak-input);
+            color: #20334b;
+            font: inherit;
+            font-size: 13px;
             line-height: 1.5;
-            color: #0f172a;
-            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
         }
 
-        .hm-kontak-page .hm-field textarea {
+        .hm-kontak-editor textarea {
+            min-height: 74px;
             resize: vertical;
         }
 
-        .hm-kontak-page .hm-field input:focus,
-        .hm-kontak-page .hm-field textarea:focus {
+        .hm-kontak-editor :is(input, textarea):focus-visible {
+            outline: 2px solid var(--humas-button-blue, #1c5fb4);
+            outline-offset: 1px;
+        }
+
+        .hm-kontak-editor .hm-kontak-input-group {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+            border-radius: 5px;
+            background: var(--kontak-input);
+        }
+
+        .hm-kontak-editor .hm-kontak-input-group:focus-within {
+            outline: 2px solid var(--humas-button-blue, #1c5fb4);
+            outline-offset: 1px;
+        }
+
+        .hm-kontak-editor .hm-kontak-input-group input {
+            flex: 1;
+            padding-inline-start: 8px;
             outline: none;
-            border-color: #2563eb;
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            background: transparent;
         }
 
-        .hm-kontak-page .hm-field-hint {
-            font-size: 12px;
-            color: #64748b;
+        .hm-kontak-editor .hm-kontak-addon {
+            display: grid;
+            flex: none;
+            place-items: center;
+            min-width: 32px;
+            padding-inline: 6px;
+            color: var(--kontak-biru);
+            font-size: 11px;
         }
 
-        .hm-kontak-page .hm-input-group {
+        .hm-kontak-editor .hm-kontak-addon svg {
+            width: 15px;
+            height: 15px;
+            color: #536983;
+        }
+
+        .hm-kontak-editor .hm-kontak-addon--map {
+            align-self: stretch;
+            padding-inline: 9px;
+            border-radius: 5px 0 0 5px;
+            background: #dceaff;
+        }
+
+        .hm-kontak-editor .hm-kontak-map {
             display: flex;
             align-items: stretch;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
-            overflow: hidden;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            gap: 6px;
         }
 
-        .hm-kontak-page .hm-input-group:focus-within {
-            border-color: #2563eb;
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-
-        .hm-kontak-page .hm-input-addon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 12px;
-            background: #f1f5f9;
-            border-right: 1px solid #cbd5e1;
-            color: #475569;
-            font-size: 12px;
-            font-weight: 700;
-            white-space: nowrap;
-            flex-shrink: 0;
-        }
-
-        .hm-kontak-page .hm-input-group input {
+        .hm-kontak-editor .hm-kontak-map .hm-kontak-input-group {
             flex: 1;
-            min-width: 0;
-            border: 0 !important;
-            border-radius: 0 !important;
-            background: transparent !important;
-            box-shadow: none !important;
-            padding: 10px 12px;
         }
 
-        .hm-kontak-page .hm-input-action {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+        .hm-kontak-editor .hm-kontak-map .action-button {
+            flex: none;
             width: 38px;
-            border: 0 !important;
-            border-left: 1px solid #cbd5e1 !important;
-            background: #ffffff !important;
-            color: #1d4ed8 !important;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            flex-shrink: 0;
+            min-height: 38px;
+            padding: 0;
+            font-size: 16px;
         }
 
-        .hm-kontak-page .hm-input-action:hover {
-            background: #eff6ff !important;
+        .hm-kontak-editor .hm-kontak-closed {
+            margin: 0;
+            color: var(--kontak-redup);
+            font-size: 12px;
         }
 
-        .hm-kontak-page .hm-closed-note {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: auto;
-            padding: 10px 12px;
-            border-radius: 10px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            font-size: 12.5px;
-            color: #475569;
+        .hm-kontak-editor .hm-kontak-closed strong {
+            color: var(--kontak-biru);
         }
 
-        .hm-kontak-page .hm-closed-note b {
-            color: #dc2626;
+        .hm-kontak-editor .hm-kontak-status,
+        .hm-kontak-editor .hm-kontak-error {
+            padding: 12px 16px;
+            border-radius: 8px;
+            background: #e8f2ff;
+            color: var(--kontak-biru);
+            font-size: 13px;
         }
 
-        .hm-kontak-page .hm-form-footer {
-            grid-column: 1 / -1;
+        .hm-kontak-editor .hm-kontak-error {
+            border: 1px solid #fecaca;
+            background: #fff1f1;
+            color: #991b1b;
+        }
+
+        .hm-kontak-editor .hm-kontak-error ul {
+            margin: 4px 0 0;
+            padding-inline-start: 19px;
+        }
+
+        .hm-kontak-editor .hm-kontak-footer {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 16px 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            gap: 12px 18px;
+            margin-top: clamp(8px, 2vw, 20px);
         }
 
-        .hm-kontak-page .hm-footer-note {
-            margin: 0;
-            font-size: 12.5px;
-            color: #64748b;
-        }
-
-        .hm-kontak-page .hm-footer-buttons {
+        .hm-kontak-editor .hm-kontak-footer-note {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
-            margin-left: auto;
+            gap: 6px 9px;
+            color: var(--kontak-redup);
+            font-size: 12px;
         }
 
-        .hm-kontak-page button.hm-btn-reset {
-            min-height: 38px;
-            padding: 0 15px;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 10px;
-            background: #ffffff !important;
-            color: #334155 !important;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
+        .hm-kontak-editor .hm-kontak-footer-note a {
+            color: var(--humas-button-blue, #1c5fb4);
+            text-underline-offset: 2px;
+            text-decoration: underline;
         }
 
-        .hm-kontak-page button.hm-btn-reset:hover {
-            background: #f8fafc !important;
+        .hm-kontak-editor .hm-kontak-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-inline-start: auto;
         }
 
-        .hm-kontak-page button.hm-btn-draft {
-            min-height: 38px;
-            padding: 0 16px;
-            border: 1px solid #93c5fd !important;
-            border-radius: 10px;
-            background: #eff6ff !important;
-            color: #1d4ed8 !important;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .hm-kontak-page button.hm-btn-draft:hover {
-            background: #dbeafe !important;
-        }
-
-        .hm-kontak-page button.hm-btn-publish {
-            min-height: 38px;
-            padding: 0 18px;
-            border: 1px solid #1d4ed8 !important;
-            border-radius: 10px;
-            background: #2563eb !important;
-            color: #ffffff !important;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .hm-kontak-page button.hm-btn-publish:hover {
-            background: #1d4ed8 !important;
-        }
-
-        @media (max-width: 960px) {
-            .hm-kontak-page .hm-grid {
-                grid-template-columns: 1fr;
+        @container (max-width: 740px) {
+            .hm-kontak-editor .hm-kontak-row {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 16px;
             }
         }
 
-        @media (max-width: 560px) {
-            .hm-kontak-page .hm-two-cols {
-                grid-template-columns: 1fr;
+        @container (max-width: 400px) {
+            .hm-kontak-editor .hm-kontak-pair {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .hm-kontak-editor .hm-kontak-actions {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+            }
+
+            .hm-kontak-editor .hm-kontak-actions .action-button--primary {
+                grid-column: 1 / -1;
             }
         }
     </style>
 
-    <section class="hm-kontak-page humas-contact-page" data-humas-contact>
-        <header class="hm-heading">
-            <div>
-                <h1>Kelola Informasi Kontak &amp; Media Resmi</h1>
-                <p>Atur alamat operasional, saluran narahubung madrasah, jam layanan, dan tautan media sosial untuk
-                    Landing Page.</p>
-            </div>
-            <div class="hm-heading-actions">
-                <span class="hm-status-pill {{ $statusSaatIni === 'terbit' ? 'is-published' : 'is-draft' }}">
-                    {{ $statusSaatIni === 'terbit' ? '● Status: Published' : '● Status: Draft' }}
-                </span>
-                <a href="{{ url('/#kontak') }}" target="_blank" rel="noopener" class="hm-btn-preview"
-                    data-contact-preview>&#9678; Pratinjau Footer &amp; Kontak</a>
-            </div>
+    <section class="hm-kontak-editor">
+        <header class="hm-kontak-heading">
+            <h1>Kelola Informasi Kontak &amp; Media Resmi</h1>
+            <p>Atur alamat operasional, saluran narahubung madrasah, jam layanan, dan tautan media sosial untuk Landing Page.</p>
         </header>
 
         @if (session('status'))
-            <div role="status" class="hm-alert hm-alert-success">
-                <div class="hm-alert-body">
-                    <span class="hm-alert-icon" aria-hidden="true">&#10003;</span>
-                    <div>{{ session('status') }}</div>
-                </div>
-                <button type="button" class="hm-alert-close" onclick="this.parentElement.remove()"
-                    aria-label="Tutup notifikasi">&times;</button>
-            </div>
+            <div class="hm-kontak-status" role="status">{{ session('status') }}</div>
         @endif
 
         @if ($errors->any())
-            <div role="alert" class="hm-alert hm-alert-error">
-                <div class="hm-alert-body">
-                    <span class="hm-alert-icon" aria-hidden="true">!</span>
-                    <div>
-                        <strong>Periksa kembali isian formulir:</strong>
-                        <ul>
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-                <button type="button" class="hm-alert-close" onclick="this.parentElement.remove()"
-                    aria-label="Tutup peringatan">&times;</button>
+            <div class="hm-kontak-error" role="alert">
+                <strong>Periksa kembali isian formulir</strong>
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
-        <form id="formKontakHumas" method="POST" action="{{ $formAction }}" class="hm-grid" data-contact-form>
+        <form method="POST" action="{{ route('humas.kontak.update') }}" class="hm-kontak-form" data-contact-form>
             @csrf
             @method('PUT')
 
-            <section class="hm-card contact-address">
-                <header class="hm-card-header">
-                    <div class="hm-card-title-wrap">
-                        <span class="hm-icon-badge" aria-hidden="true">&#9873;</span>
+            <div class="hm-kontak-row hm-kontak-row--atas">
+                <section class="hm-kontak-card" aria-labelledby="kontak-alamat-title">
+                    <header class="hm-kontak-card-header">
+                        <span class="hm-kontak-card-icon"><x-landing-icon name="pin" /></span>
                         <div>
-                            <strong>Alamat Operasional &amp; Lokasi</strong>
-                            <small>Titik fisik kampus untuk navigasi wali murid dan publik</small>
+                            <h2 id="kontak-alamat-title">Alamat Operasional &amp; Lokasi</h2>
+                            <p>Lokasi madrasah untuk navigasi wali murid dan pengunjung.</p>
+                        </div>
+                    </header>
+
+                    <div class="hm-kontak-fields">
+                        <div class="hm-kontak-field">
+                            <label for="kontak-alamat" class="hm-kontak-label">Alamat Lengkap Madrasah</label>
+                            <textarea id="kontak-alamat" name="alamat" rows="2" maxlength="500" aria-describedby="kontak-alamat-hint"
+                                placeholder="Masukkan alamat lengkap madrasah">{{ old('alamat', $kontak->alamat ?? '') }}</textarea>
+                            <small class="hm-kontak-hint" id="kontak-alamat-hint">Sertakan nomor jalan, RT/RW, dan kode pos.</small>
+                        </div>
+
+                        <div class="hm-kontak-pair">
+                            <div class="hm-kontak-field">
+                                <label for="kontak-wilayah" class="hm-kontak-label">Kecamatan &amp; Kabupaten</label>
+                                <input id="kontak-wilayah" type="text" name="wilayah" maxlength="120"
+                                    value="{{ old('wilayah', $kontak->wilayah ?? '') }}" placeholder="Contoh: Cipanas, Cianjur">
+                            </div>
+                            <div class="hm-kontak-field">
+                                <label for="kontak-kode-pos" class="hm-kontak-label">Kode Pos Wilayah</label>
+                                <input id="kontak-kode-pos" type="text" name="kode_pos" inputmode="numeric" maxlength="15"
+                                    value="{{ old('kode_pos', $kontak->kode_pos ?? '') }}" placeholder="Contoh: 43253">
+                            </div>
+                        </div>
+
+                        <div class="hm-kontak-field">
+                            <label for="kontak-peta-url" class="hm-kontak-label">Tautan Google Maps Embed / Shared URL</label>
+                            <div class="hm-kontak-map">
+                                <div class="hm-kontak-input-group">
+                                    <span class="hm-kontak-addon hm-kontak-addon--map" aria-hidden="true">https://</span>
+                                    <input id="kontak-peta-url" type="text" name="peta_url" inputmode="url" maxlength="255"
+                                        data-validation-error="kontak-peta-error" aria-describedby="kontak-peta-error"
+                                        value="{{ $tautanPeta }}" placeholder="maps.app.goo.gl/...">
+                                </div>
+                                <button type="button" id="kontak-open-map" class="action-button" data-contact-open-map
+                                    title="Buka tautan Google Maps" aria-label="Buka tautan Google Maps">&#8599;</button>
+                            </div>
+                            <x-form-field-message id="kontak-peta-error" :message="$errors->first('peta_url')" />
                         </div>
                     </div>
-                    <span class="hm-chip">Bagian Utama</span>
-                </header>
+                </section>
 
-                <div class="hm-fields">
-                    <label class="hm-field">
-                        <span class="hm-field-label">Alamat Lengkap Madrasah</span>
-                        <textarea name="alamat" rows="2" placeholder="Masukkan alamat lengkap madrasah">{{ old('alamat', $kontak->alamat ?? '') }}</textarea>
-                        <span class="hm-field-hint">Sertakan nomor jalan, kampung/desa, dan RT/RW secara lengkap.</span>
-                    </label>
+                <section class="hm-kontak-card" aria-labelledby="kontak-saluran-title">
+                    <header class="hm-kontak-card-header">
+                        <span class="hm-kontak-card-icon"><x-landing-icon name="person" /></span>
+                        <h2 id="kontak-saluran-title">Saluran Narahubung Utama</h2>
+                    </header>
 
-                    <div class="hm-two-cols">
-                        <label class="hm-field">
-                            <span class="hm-field-label">Kecamatan &amp; Kabupaten</span>
-                            <input type="text" name="wilayah" value="{{ old('wilayah', $kontak->wilayah ?? '') }}"
-                                placeholder="Contoh: Cipanas, Cianjur">
-                        </label>
-                        <label class="hm-field">
-                            <span class="hm-field-label">Kode Pos Wilayah</span>
-                            <input type="text" name="kode_pos" value="{{ old('kode_pos', $kontak->kode_pos ?? '') }}"
-                                placeholder="Contoh: 43253">
-                        </label>
+                    <div class="hm-kontak-fields">
+                        @foreach ($saluran as $kanal)
+                            <div class="hm-kontak-field">
+                                <label for="kontak-{{ $kanal['nama'] }}" class="hm-kontak-label">
+                                    <span>{{ $kanal['label'] }}</span>
+                                    @if ($kanal['nama'] === 'whatsapp')
+                                        <small class="hm-kontak-quick">Layanan Cepat Tanggap</small>
+                                    @endif
+                                </label>
+                                <div class="hm-kontak-input-group">
+                                    <span class="hm-kontak-addon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                                            stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                                            @if ($kanal['tipe'] === 'email')
+                                                <rect x="3" y="5" width="18" height="14" rx="2" />
+                                                <path d="m4 7 8 6 8-6" />
+                                            @elseif ($kanal['nama'] === 'whatsapp')
+                                                <path d="M20 16a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2ZM8 9h8m-8 4h5" />
+                                            @else
+                                                <path d="M8 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-4l-5-2-2 2a13 13 0 0 1-6-6l2-2Z" />
+                                            @endif
+                                        </svg>
+                                    </span>
+                                    <input id="kontak-{{ $kanal['nama'] }}" type="{{ $kanal['tipe'] }}" name="{{ $kanal['nama'] }}"
+                                        maxlength="{{ $kanal['maks'] }}" value="{{ old($kanal['nama'], $kontak->{$kanal['nama']} ?? '') }}"
+                                        placeholder="{{ $kanal['contoh'] }}">
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
+                </section>
+            </div>
 
-                    <label class="hm-field">
-                        <span class="hm-field-label">Tautan Google Maps Embed / Shared URL</span>
-                        <div class="hm-input-group">
-                            <span class="hm-input-addon">https://</span>
-                            <input type="text" name="peta_url" id="kontak-peta-url" data-validation-error="kontak-peta-error"
-                                aria-describedby="kontak-peta-error"
-                                value="{{ old('peta_url', $kontak->peta_url ?? '') }}" placeholder="maps.app.goo.gl/...">
-                            <button type="button" class="hm-input-action" id="kontak-open-map" data-contact-open-map
-                                title="Buka tautan Google Maps" aria-label="Buka tautan peta">&#8599;</button>
-                        </div>
-                        <x-form-field-message id="kontak-peta-error" :message="$errors->first('peta_url')" />
-                    </label>
-                </div>
-            </section>
-
-            <section class="hm-card contact-channels">
-                <header class="hm-card-header">
-                    <div class="hm-card-title-wrap">
-                        <span class="hm-icon-badge" aria-hidden="true">&#9742;</span>
-                        <div>
-                            <strong>Saluran Narahubung Utama</strong>
-                            <small>Nomor telepon, WhatsApp, dan alamat surel resmi</small>
-                        </div>
-                    </div>
-                    <span class="hm-chip">4 Saluran</span>
-                </header>
-
-                <div class="hm-fields">
-                    <label class="hm-field">
-                        <span class="hm-field-label">Nomor Telepon Kantor TU</span>
-                        <input type="text" name="telepon" value="{{ old('telepon', $kontak->telepon ?? '') }}"
-                            placeholder="(0263) 123456">
-                    </label>
-
-                    <label class="hm-field">
-                        <span class="hm-field-label">
-                            <span>WhatsApp Humas</span>
-                            <small>Layanan Cepat Tanggap</small>
+            <div class="hm-kontak-row">
+                <section class="hm-kontak-card" aria-labelledby="kontak-jam-title">
+                    <header class="hm-kontak-card-header">
+                        <span class="hm-kontak-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 7v5l3 2" />
+                            </svg>
                         </span>
-                        <input type="text" name="whatsapp" value="{{ old('whatsapp', $kontak->whatsapp ?? '') }}"
-                            placeholder="+62 812-3456-7890">
-                    </label>
-
-                    <div class="hm-two-cols">
-                        <label class="hm-field">
-                            <span class="hm-field-label">Alamat Email Resmi Madrasah</span>
-                            <input type="email" name="email" value="{{ old('email', $kontak->email ?? '') }}"
-                                placeholder="info@madrasah.sch.id">
-                        </label>
-                        <label class="hm-field">
-                            <span class="hm-field-label">Email Khusus SPMB / Pendaftaran</span>
-                            <input type="email" name="email_spmb"
-                                value="{{ old('email_spmb', $kontak->email_spmb ?? '') }}"
-                                placeholder="spmb@madrasah.sch.id">
-                        </label>
-                    </div>
-                </div>
-            </section>
-
-            <section class="hm-card contact-hours">
-                <header class="hm-card-header">
-                    <div class="hm-card-title-wrap">
-                        <span class="hm-icon-badge" aria-hidden="true">&#9719;</span>
                         <div>
-                            <strong>Jam Layanan &amp; Operasional Tata Usaha</strong>
-                            <small>Jadwal loket pelayanan wali santri dan tamu kedinasan</small>
+                            <h2 id="kontak-jam-title">Jam Layanan &amp; Operasional Tata Usaha</h2>
+                            <p>Jadwal loket pelayanan wali santri dan tamu kedinasan.</p>
+                        </div>
+                    </header>
+
+                    <div class="hm-kontak-fields">
+                        <div class="hm-kontak-field">
+                            <label for="kontak-jam" class="hm-kontak-label">Ringkasan Hari &amp; Jam Layanan</label>
+                            <input id="kontak-jam" type="text" name="jam_layanan" maxlength="255" aria-describedby="kontak-jam-hint"
+                                value="{{ old('jam_layanan', $kontak->jam_layanan ?? '') }}"
+                                placeholder="Senin–Kamis: 07.30–14.00 WIB | Jumat: 07.30–11.00 WIB">
+                            <small class="hm-kontak-hint" id="kontak-jam-hint">Pisahkan jadwal dengan tanda pipa (|) agar mudah dibaca.</small>
+                        </div>
+                        <div class="hm-kontak-field">
+                            <label for="kontak-catatan" class="hm-kontak-label">Keterangan Tambahan / Kebijakan Loket Layanan</label>
+                            <textarea id="kontak-catatan" name="catatan_layanan" rows="2" maxlength="500"
+                                placeholder="Masukkan informasi layanan tambahan">{{ old('catatan_layanan', $kontak->catatan_layanan ?? '') }}</textarea>
                         </div>
                     </div>
-                </header>
 
-                <div class="hm-fields">
-                    <label class="hm-field">
-                        <span class="hm-field-label">Ringkasan Hari &amp; Jam Layanan</span>
-                        <input type="text" name="jam_layanan"
-                            value="{{ old('jam_layanan', $kontak->jam_layanan ?? '') }}"
-                            placeholder="Senin – Kamis: 07.30 – 14.00 WIB | Jumat: 07.30 – 11.00 WIB">
-                        <span class="hm-field-hint">Gunakan tanda pemisah pipa (|) agar rapi saat tampil di footer.</span>
-                    </label>
+                    <p class="hm-kontak-closed">Hari Ahad / Libur Nasional: <strong>Tutup</strong></p>
+                </section>
 
-                    <label class="hm-field">
-                        <span class="hm-field-label">Keterangan Tambahan / Kebijakan Loket Layanan</span>
-                        <textarea name="catatan_layanan" rows="3" placeholder="Masukkan informasi layanan tambahan">{{ old('catatan_layanan', $kontak->catatan_layanan ?? '') }}</textarea>
-                    </label>
-                </div>
-
-                <div class="hm-closed-note">
-                    <span>Hari Ahad / Libur Nasional: <b>Tutup</b></span>
-                </div>
-            </section>
-
-            <section class="hm-card contact-social">
-                <header class="hm-card-header">
-                    <div class="hm-card-title-wrap">
-                        <span class="hm-icon-badge" aria-hidden="true">&#9733;</span>
-                        <div>
-                            <strong>Tautan Media Sosial Resmi</strong>
-                            <small>Akun publikasi &amp; galeri kegiatan madrasah</small>
-                        </div>
-                    </div>
-                    <span class="hm-chip">4 Kanal</span>
-                </header>
-
-                <div class="hm-fields">
-                    <label class="hm-field">
-                        <span class="hm-field-label">Halaman Facebook Madrasah</span>
-                        <div class="hm-input-group">
-                            <span class="hm-input-addon">FB</span>
-                            <input type="text" name="facebook" value="{{ old('facebook', $kontak->facebook ?? '') }}"
-                                placeholder="https://facebook.com/...">
-                        </div>
-                    </label>
-
-                    <label class="hm-field">
-                        <span class="hm-field-label">Instagram Resmi</span>
-                        <div class="hm-input-group">
-                            <span class="hm-input-addon">IG</span>
-                            <input type="text" name="instagram"
-                                value="{{ old('instagram', $kontak->instagram ?? '') }}" placeholder="@akun_madrasah">
-                        </div>
-                    </label>
-
-                    <label class="hm-field">
-                        <span class="hm-field-label">Saluran YouTube Madrasah</span>
-                        <div class="hm-input-group">
-                            <span class="hm-input-addon">YT</span>
-                            <input type="text" name="youtube" value="{{ old('youtube', $kontak->youtube ?? '') }}"
-                                placeholder="https://youtube.com/...">
-                        </div>
-                    </label>
-
-                    <label class="hm-field">
-                        <span class="hm-field-label">
-                            <span>Saluran TikTok Madrasah</span>
-                            <small>Opsional</small>
+                <section class="hm-kontak-card" aria-labelledby="kontak-media-title">
+                    <header class="hm-kontak-card-header">
+                        <span class="hm-kontak-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                                <circle cx="18" cy="5" r="3" />
+                                <circle cx="6" cy="12" r="3" />
+                                <circle cx="18" cy="19" r="3" />
+                                <path d="m9 10.5 6.3-4m-6.3 7 6.3 4" />
+                            </svg>
                         </span>
-                        <div class="hm-input-group">
-                            <span class="hm-input-addon">TT</span>
-                            <input type="text" name="tiktok" value="{{ old('tiktok', $kontak->tiktok ?? '') }}"
-                                placeholder="@akun_madrasah">
+                        <div>
+                            <h2 id="kontak-media-title">Tautan Media Sosial Resmi</h2>
+                            <p>Akun publikasi dan galeri kegiatan madrasah.</p>
                         </div>
-                    </label>
-                </div>
-            </section>
+                    </header>
 
-            <footer class="hm-form-footer">
-                <p class="hm-footer-note">&#9432; Perubahan dapat disimpan sebagai draf terlebih dahulu atau langsung
-                    diterbitkan ke halaman depan publik.</p>
-                <div class="hm-footer-buttons">
-                    <button type="reset" class="hm-btn-reset">Reset</button>
-                    <button type="submit" name="status" value="draft" class="hm-btn-draft"
-                        data-contact-save="Draft" data-confirm-action="draft">Simpan Draf Perubahan</button>
-                    <button type="submit" name="status" value="terbit" class="hm-btn-publish"
-                        data-contact-save="Published" data-confirm-action="publish">Publikasikan Informasi Kontak</button>
+                    <div class="hm-kontak-fields">
+                        @foreach ($mediaSosial as $kanal)
+                            <div class="hm-kontak-field">
+                                <label for="kontak-{{ $kanal['nama'] }}" class="hm-kontak-label">
+                                    <span>{{ $kanal['label'] }}</span>
+                                    @if ($kanal['nama'] === 'tiktok')
+                                        <small>Opsional</small>
+                                    @endif
+                                </label>
+                                <div class="hm-kontak-input-group">
+                                    <span class="hm-kontak-addon" aria-hidden="true">{{ $kanal['singkatan'] }}</span>
+                                    <input id="kontak-{{ $kanal['nama'] }}" type="text" name="{{ $kanal['nama'] }}"
+                                        maxlength="{{ $kanal['maks'] }}" value="{{ old($kanal['nama'], $kontak->{$kanal['nama']} ?? '') }}"
+                                        placeholder="{{ $kanal['contoh'] }}">
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </section>
+            </div>
+
+            <footer class="hm-kontak-footer">
+                <div class="hm-kontak-footer-note">
+                    <x-tagihan-icon name="info" aria-hidden="true" />
+                    <span>Status tersimpan: {{ $statusSaatIni === 'terbit' ? 'Published' : 'Draf' }}.</span>
+                    <a href="{{ url('/#kontak') }}" target="_blank" rel="noopener">Lihat kontak di Landing Page</a>
+                </div>
+                <div class="hm-kontak-actions">
+                    <button type="reset" class="action-button">Batal</button>
+                    <button type="submit" name="status" value="draft" class="action-button" data-confirm-action="draft">
+                        Simpan Draf Perubahan
+                    </button>
+                    <button type="submit" name="status" value="terbit" class="action-button action-button--primary" data-confirm-action="publish">
+                        Publikasikan Informasi Kontak
+                    </button>
                 </div>
             </footer>
         </form>

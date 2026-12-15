@@ -3,7 +3,7 @@
 @section('content')
     <section class="keuangan-content keuangan-jenis-page space-y-4">
         @include('keuangan.partials.back-link', [
-            'href' => route('keuangan.tagihan.create'),
+            'href' => route('keuangan.tagihan.create', request()->only(['asal', 'jenis', 'q', 'daftar'])),
             'label' => 'Kembali ke Input Tagihan',
         ])
 
@@ -27,7 +27,7 @@
                     <tbody>
                         @forelse ($daftarJenis as $jenis)
                             <tr data-table-row>
-                                <td><strong>{{ $jenis->nama }}</strong></td>
+                                <td><strong>{{ $jenis->namaTampil() }}</strong></td>
                                 <td data-label="Periode">{{ $jenis->bulanan ? 'Bulanan' : 'Sekali bayar' }}</td>
                                 <td data-label="Status">{{ $jenis->aktif ? 'Aktif' : 'Nonaktif' }}</td>
                                 <td data-table-exclude>

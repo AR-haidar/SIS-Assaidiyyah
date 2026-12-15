@@ -54,7 +54,7 @@
                     </svg>
                 </span>
                 <div class="min-w-0">
-                    <p class="text-xs font-medium text-slate-500">Semua Pengajuan</p>
+                    <p class="keuangan-card-title text-xs font-semibold">Semua Pengajuan</p>
                     <p class="text-lg font-bold text-slate-900">{{ $statistik['semua_pengajuan'] ?? 0 }}</p>
                 </div>
             </article>
@@ -68,7 +68,7 @@
                     </svg>
                 </span>
                 <div class="min-w-0">
-                    <p class="text-xs font-medium text-slate-500">Menunggu Verifikasi</p>
+                    <p class="keuangan-card-title text-xs font-semibold">Menunggu Verifikasi</p>
                     <p class="text-lg font-bold text-amber-700">{{ $statistik['menunggu'] ?? 0 }}</p>
                 </div>
             </article>
@@ -84,7 +84,7 @@
                     </svg>
                 </span>
                 <div class="min-w-0">
-                    <p class="text-xs font-medium text-slate-500">Disetujui / Lunas</p>
+                    <p class="keuangan-card-title text-xs font-semibold">Disetujui / Lunas</p>
                     <p class="text-lg font-bold text-emerald-700">{{ $statistik['disetujui'] ?? 0 }}</p>
                 </div>
             </article>
@@ -114,7 +114,7 @@
                         <option value="">Semua Jenis Tagihan</option>
                         @foreach ($daftarJenisTagihan as $jenis)
                             <option value="{{ $jenis->id }}" @selected(($filter['jenis_tagihan_id'] ?? null) === $jenis->id)>
-                                {{ $jenis->nama }}
+                                {{ $jenis->namaTampil() }}
                             </option>
                         @endforeach
                     </select>
@@ -216,7 +216,7 @@
                                 <td class="px-4 py-3 whitespace-nowrap text-slate-600">{{ $rombelTagihan?->nama ?? '—' }}
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-slate-700">
-                                    <span class="font-medium">{{ $tagihan->jenisTagihan?->nama ?? '—' }}</span>
+                                    <span class="font-medium">{{ $tagihan->jenisTagihan?->namaTampil() ?? '—' }}</span>
                                     @if ($tagihan->periode_bulan)
                                         <span
                                             class="block text-xs text-slate-500">{{ $tagihan->periode_bulan->translatedFormat('F Y') }}</span>
@@ -245,6 +245,12 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
+<<<<<<< HEAD
+                                    <a href="{{ route('keuangan.tagihan.show', ['tagihan' => $tagihan] + $parameterDaftar) }}"
+                                        class="action-button">
+                                        Detail
+                                    </a>
+=======
                                     <div class="flex flex-row flex-wrap items-center gap-2">
                                     @if ($pembayaranAktif)
                                         <a href="{{ route('keuangan.pembayaran.show', ['pembayaran' => $pembayaranAktif] + $parameterDaftar) }}"
@@ -257,6 +263,7 @@
                                             class="keuangan-button keuangan-button-primary">Pilih Metode</a>
                                     @endif
                                 </div>
+>>>>>>> aa0aa2f83df4ad2d1f28d81c55f9456cfc5deda3
                                 </td>
                             </tr>
                         @empty

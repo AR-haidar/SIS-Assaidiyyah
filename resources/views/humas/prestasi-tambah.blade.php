@@ -19,6 +19,11 @@
         $tingkatVal = old('tingkat', $prestasiEdit->tingkat ?? 'Kecamatan');
         $defaultStatus = $isEdit ? ($prestasiEdit->aktif ? '1' : '0') : '1';
         $aktifVal = (string) old('aktif', $defaultStatus);
+        $aksiStatus = match ($aktifVal) {
+            '0' => 'draft',
+            '-1' => 'content-archive',
+            default => 'publish',
+        };
     @endphp
 
     <style>
@@ -183,6 +188,11 @@
             color: #64748b;
         }
 
+        .hm-prestasi-form-page .hm-hint-right {
+            margin-inline-start: auto;
+            text-align: end;
+        }
+
         .hm-prestasi-form-page input[type="text"],
         .hm-prestasi-form-page input[type="number"],
         .hm-prestasi-form-page input[type="date"],
@@ -313,32 +323,6 @@
             cursor: pointer;
         }
 
-        .hm-prestasi-form-page .hm-btn-publish {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            min-height: 40px;
-            padding: 0 18px;
-            border: 1px solid #1d4ed8;
-            border-radius: 10px;
-            background: #2563eb;
-            color: #ffffff;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .hm-prestasi-form-page .hm-btn-publish svg {
-            width: 15px;
-            height: 15px;
-            flex-shrink: 0;
-        }
-
-        .hm-prestasi-form-page .hm-btn-publish:hover {
-            background: #1d4ed8;
-        }
-
         @media (max-width: 960px) {
             .hm-prestasi-form-page .hm-split-grid {
                 grid-template-columns: 1fr;
@@ -382,14 +366,13 @@
                 @if ($isEdit)
                     @method('PUT')
                 @endif
-                <input type="hidden" name="aktif" id="prestasi-aktif-input" value="{{ $aktifVal }}">
-
                 <div class="hm-field">
-                    <label for="prestasi-judul" class="hm-label">
-                        <span>Nama Prestasi / Kejuaraan <span class="hm-req">*</span></span>
-                        <span class="hm-hint">Maks. 200 karakter</span>
-                    </label>
+                    <div class="hm-label">
+                        <label for="prestasi-judul">Nama Prestasi / Kejuaraan <span class="hm-req">*</span></label>
+                        <span id="prestasi-judul-batas" class="hm-hint hm-hint-right">Maks. 200 karakter</span>
+                    </div>
                     <input id="prestasi-judul" name="judul" type="text" required maxlength="200"
+                        aria-describedby="prestasi-judul-batas"
                         value="{{ old('judul', $prestasiEdit->judul ?? '') }}"
                         placeholder="Contoh: Juara 1 Kaligrafi Kontemporer Putra">
                 </div>
@@ -421,11 +404,11 @@
 
                 <div class="hm-row-2">
                     <div class="hm-field">
-                        <label for="prestasi-tahun" class="hm-label">
-                            <span>Tahun <span class="hm-req">*</span></span>
+                        <label for="prestasi-peraih" class="hm-label">
+                            <span>Peraih Prestasi</span>
                         </label>
-                        <input id="prestasi-tahun" type="number" name="tahun" min="1990" max="2100" required
-                            value="{{ old('tahun', $prestasiEdit->tahun ?? date('Y')) }}" placeholder="Contoh: 2026">
+                        <input id="prestasi-peraih" type="text" name="peraih" maxlength="200"
+                            value="{{ old('peraih', $prestasiEdit->peraih ?? '') }}" placeholder="Nama siswa atau tim">
                     </div>
 
                     <div class="hm-field">
@@ -438,11 +421,18 @@
                 </div>
 
                 <div class="hm-field">
+                    <label for="prestasi-keterangan-peraih" class="hm-label">Kelas / Keterangan Peraih</label>
+                    <input id="prestasi-keterangan-peraih" type="text" name="keterangan_peraih" maxlength="120"
+                        value="{{ old('keterangan_peraih', $prestasiEdit->keterangan_peraih ?? '') }}"
+                        placeholder="Contoh: Kelas VI-A atau Regu Santri Putra">
+                </div>
+
+                <div class="hm-field">
                     <label for="prestasi-deskripsi" class="hm-label">
                         <span>Informasi Singkat / Deskripsi</span>
                     </label>
                     <textarea id="prestasi-deskripsi" name="deskripsi" rows="3"
-                        placeholder="Tuliskan keterangan penyelenggara, peraih, cabang lomba, atau catatan capaian...">{{ old('deskripsi', $prestasiEdit->deskripsi ?? '') }}</textarea>
+                        placeholder="Tuliskan keterangan penyelenggara, cabang lomba, atau catatan capaian...">{{ old('deskripsi', $prestasiEdit->deskripsi ?? '') }}</textarea>
                 </div>
 
                 <div class="hm-field">
@@ -470,45 +460,42 @@
                     </label>
                 </div>
 
-                <fieldset class="hm-field">
-                    <legend class="hm-label" style="margin-bottom:4px;">Status Publikasi ke Landing Page</legend>
-                    <div class="hm-status-group">
-                        <label class="hm-radio-tile">
-                            <input type="radio" name="status_pilihan" value="1" @checked($aktifVal === '1')>
-                            <span>
-                                <strong>Published / Aktif</strong>
-                                <small>Tampil di portal publik</small>
-                            </span>
-                        </label>
-                        <label class="hm-radio-tile">
-                            <input type="radio" name="status_pilihan" value="0" @checked($aktifVal === '0')>
-                            <span>
-                                <strong>Draf</strong>
-                                <small>Disembunyikan dari publik</small>
-                            </span>
-                        </label>
-                        @if ($isEdit)
+                @if ($isEdit)
+                    <fieldset class="hm-field">
+                        <legend class="hm-label" style="margin-bottom:4px;">Status Publikasi ke Landing Page</legend>
+                        <div class="hm-status-group">
                             <label class="hm-radio-tile">
-                                <input type="radio" name="status_pilihan" value="-1" @checked($aktifVal === '-1')>
+                                <input type="radio" name="aktif" value="1" @checked($aktifVal === '1')>
+                                <span>
+                                    <strong>Published / Aktif</strong>
+                                    <small>Tampil di portal publik</small>
+                                </span>
+                            </label>
+                            <label class="hm-radio-tile">
+                                <input type="radio" name="aktif" value="0" @checked($aktifVal === '0')>
+                                <span>
+                                    <strong>Draf</strong>
+                                    <small>Disembunyikan dari publik</small>
+                                </span>
+                            </label>
+                            <label class="hm-radio-tile">
+                                <input type="radio" name="aktif" value="-1" @checked($aktifVal === '-1')>
                                 <span>
                                     <strong>Arsipkan</strong>
                                     <small>Simpan ke arsip nonaktif</small>
                                 </span>
                             </label>
-                        @endif
-                    </div>
-                </fieldset>
+                        </div>
+                    </fieldset>
+                @endif
 
                 <div class="hm-actions">
                     <a href="{{ $urlIndex }}" class="hm-btn-cancel">{{ $isEdit ? 'Batal Edit' : 'Batal' }}</a>
-                    <button type="submit" class="hm-btn-draft" id="btn-prestasi-draft" data-confirm-action="draft">Simpan Draf</button>
-                    <button type="submit" class="hm-btn-publish" id="btn-prestasi-publish" data-confirm-action="publish">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 19V5" />
-                            <path d="m5 12 7-7 7 7" />
-                        </svg>
-                        <span>{{ $isEdit ? 'Simpan Perubahan' : 'Publikasikan Prestasi' }}</span>
+                    <button type="submit" class="hm-btn-draft" name="simpan_draf" value="1"
+                        data-confirm-action="draft">Simpan Draf</button>
+                    <button type="submit" class="action-button action-button--primary" id="btn-prestasi-publish"
+                        data-confirm-action="{{ $isEdit ? $aksiStatus : 'publish' }}">
+                        {{ $isEdit ? 'Simpan Perubahan' : 'Publikasikan Prestasi' }}
                     </button>
                 </div>
             </form>
@@ -528,11 +515,14 @@
                     </div>
                 </div>
                 <ul class="hm-side-list">
-                    <li>Gunakan nama kejuaraan yang jelas beserta gelar juara dan nama peserta/tim pada kolom deskripsi.
-                    </li>
+                    <li>Tulis nama kejuaraan beserta gelar juaranya, lalu masukkan nama siswa atau tim di kolom Peraih Prestasi.</li>
                     <li>Pilih kategori yang sesuai agar angka statistik per bidang terhitung akurat.</li>
-                    <li>Status <strong>Published / Aktif</strong> menampilkan data ke halaman depan, <strong>Draf</strong>
-                        menyimpan sementara, dan <strong>Arsipkan</strong> menyembunyikan data lama tanpa menghapusnya.</li>
+                    @if ($isEdit)
+                        <li>Status <strong>Published / Aktif</strong> menampilkan data di halaman depan. Pilih
+                            <strong>Draf</strong> atau <strong>Arsipkan</strong> untuk menyembunyikannya.</li>
+                    @else
+                        <li>Pilih <strong>Simpan Draf</strong> jika prestasi belum siap tampil di halaman depan.</li>
+                    @endif
                 </ul>
                 <div class="hm-side-note">
                     Kolom bertanda <strong class="hm-req">*</strong> wajib diisi sebelum menyimpan data prestasi.
@@ -544,49 +534,16 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const form = document.getElementById('form-prestasi-simpan');
-            const aktifHidden = document.getElementById('prestasi-aktif-input');
-            const btnDraft = document.getElementById('btn-prestasi-draft');
             const btnPublish = document.getElementById('btn-prestasi-publish');
-            const radios = document.querySelectorAll('input[name="status_pilihan"]');
             const fotoInput = document.getElementById('prestasi-foto-input');
             const fotoLabel = document.getElementById('prestasi-foto-label');
 
-            if (radios.length && aktifHidden) {
-                radios.forEach(function(radio) {
-                    radio.addEventListener('change', function() {
-                        if (this.checked) {
-                            aktifHidden.value = this.value;
-                        }
-                    });
-                });
-            }
+            form.addEventListener('change', function(event) {
+                if (event.target.name !== 'aktif') return;
 
-            if (form && btnDraft && aktifHidden) {
-                btnDraft.addEventListener('click', function() {
-                    aktifHidden.value = '0';
-                    const draftRadio = form.querySelector('input[name="status_pilihan"][value="0"]');
-                    if (draftRadio) {
-                        draftRadio.checked = true;
-                    }
-                });
-            }
-
-            if (form && btnPublish && aktifHidden) {
-                btnPublish.addEventListener('click', function() {
-                    const selectedRadio = form.querySelector('input[name="status_pilihan"]:checked');
-                    const arsipkan = selectedRadio?.value === '-1';
-                    btnPublish.dataset.confirmAction = arsipkan ? 'content-archive' : 'publish';
-                    if (arsipkan) {
-                        aktifHidden.value = '-1';
-                    } else {
-                        aktifHidden.value = '1';
-                        const pubRadio = form.querySelector('input[name="status_pilihan"][value="1"]');
-                        if (pubRadio) {
-                            pubRadio.checked = true;
-                        }
-                    }
-                });
-            }
+                const aksiStatus = { '1': 'publish', '0': 'draft', '-1': 'content-archive' };
+                btnPublish.dataset.confirmAction = aksiStatus[event.target.value];
+            });
 
             if (fotoInput && fotoLabel) {
                 fotoInput.addEventListener('change', function() {

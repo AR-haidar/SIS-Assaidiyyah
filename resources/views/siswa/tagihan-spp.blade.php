@@ -4,9 +4,8 @@
 @section('content')
     @php
         $siswa = $siswa ?? null;
-        $daftarTahunAjaran = $daftarTahunAjaran ?? collect();
-        $daftarJenisTagihan = $daftarJenisTagihan ?? collect();
         $daftarTagihan = $daftarTagihan ?? collect();
+        $daftarJenisTagihan = $daftarJenisTagihan ?? collect();
         $ringkasan = $ringkasan ?? [];
         $filter = $filter ?? [];
 
@@ -28,7 +27,7 @@
         $selectedJenis = (string) ($filter['jenis_tagihan_id'] ?? request('jenis_tagihan_id', ''));
 
         $statusOptions = [
-            '' => 'Semua',
+            '' => 'Semua Status',
             'belum' => 'Belum Dibayar',
             'menunggu' => 'Menunggu Verifikasi',
             'disetujui' => 'Lunas',
@@ -100,8 +99,7 @@
                 padding-left: 18px;
             }
 
-            .siswa-spp .spp-student-banner,
-            .siswa-spp .spp-filter-card {
+            .siswa-spp .spp-student-banner {
                 border: 1px solid #e2e8f0;
                 border-radius: 14px;
                 background: #ffffff;
@@ -200,57 +198,17 @@
                 color: #b45309;
             }
 
-            .siswa-spp .spp-filter-card {
-                display: flex;
-                flex-direction: column;
-                gap: 14px;
-                padding: 16px 20px;
-            }
-
-            .siswa-spp .spp-filter-top {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 10px;
-            }
-
-            .siswa-spp .spp-filter-heading {
-                font-size: 13px;
-                font-weight: 700;
-                color: #334155;
-            }
-
-            .siswa-spp .spp-filter-reset {
-                font-size: 12.5px;
-                font-weight: 600;
-                color: #059669;
-                text-decoration: none;
-                white-space: nowrap;
-            }
-
-            .siswa-spp .spp-filter-reset:hover {
-                text-decoration: underline;
-            }
-
-            .siswa-spp .spp-filter-row {
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-                min-width: 0;
-            }
-
-            .siswa-spp .spp-filter-caption {
-                font-size: 12px;
-                font-weight: 700;
-                color: #64748b;
+            .siswa-spp .spp-table-filters {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+                width: min(100%, 372px);
             }
 
             .siswa-spp .spp-select-wrapper {
                 position: relative;
                 display: flex;
                 align-items: center;
-                width: 100%;
-                max-width: 320px;
             }
 
             .siswa-spp .spp-select-input {
@@ -270,14 +228,8 @@
             }
 
             .siswa-spp .spp-select-input:focus {
-                outline: 2px solid rgba(5, 150, 105, 0.25);
-                border-color: #059669 !important;
-            }
-
-            .siswa-spp .spp-select-input.is-active {
-                background-color: #ecfdf5 !important;
-                border-color: #059669 !important;
-                color: #047857 !important;
+                outline: 2px solid var(--action-secondary-hover);
+                border-color: var(--action-primary-background) !important;
             }
 
             .siswa-spp .spp-select-icon {
@@ -288,90 +240,6 @@
                 color: #64748b;
             }
 
-            .siswa-spp .spp-select-input.is-active+.spp-select-icon {
-                color: #047857;
-            }
-
-            .siswa-spp .spp-chip-strip {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                scrollbar-width: none;
-                padding-bottom: 2px;
-            }
-
-            .siswa-spp .spp-chip-strip::-webkit-scrollbar {
-                display: none;
-            }
-
-            .siswa-spp .spp-chip-strip .spp-filter-chip {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                min-height: 38px;
-                padding: 7px 14px;
-                border: 1px solid #cbd5e1 !important;
-                border-radius: 999px !important;
-                background-color: #ffffff !important;
-                color: #334155 !important;
-                font-size: 13px;
-                font-weight: 600;
-                line-height: 1.25;
-                white-space: nowrap;
-                flex-shrink: 0;
-                cursor: pointer;
-                box-shadow: none !important;
-                transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-            }
-
-            .siswa-spp .spp-chip-strip .spp-filter-chip:hover {
-                background-color: #f8fafc !important;
-                border-color: #94a3b8 !important;
-                color: #0f172a !important;
-            }
-
-            .siswa-spp .spp-chip-strip .spp-filter-chip.is-active {
-                --spp-active-bg: #2168c6;
-                --spp-active-hover-bg: #1959ad;
-                --spp-active-shadow: rgba(33, 104, 198, 0.25);
-                background-color: var(--spp-active-bg) !important;
-                border-color: var(--spp-active-bg) !important;
-                color: #ffffff !important;
-                box-shadow: 0 1px 2px var(--spp-active-shadow) !important;
-            }
-
-            .siswa-spp .spp-chip-strip .spp-filter-chip.is-active:hover {
-                background-color: var(--spp-active-hover-bg) !important;
-                border-color: var(--spp-active-hover-bg) !important;
-                color: #ffffff !important;
-            }
-
-            .siswa-spp .spp-chip-strip .spp-filter-chip.is-active[data-chip-group="status"][data-chip-value="belum"] {
-                --spp-active-bg: #64748b;
-                --spp-active-hover-bg: #475569;
-                --spp-active-shadow: rgba(71, 85, 105, 0.25);
-            }
-
-            .siswa-spp .spp-chip-strip .spp-filter-chip.is-active[data-chip-group="status"][data-chip-value="menunggu"] {
-                --spp-active-bg: #d97706;
-                --spp-active-hover-bg: #b45309;
-                --spp-active-shadow: rgba(217, 119, 6, 0.25);
-            }
-
-            .siswa-spp .spp-chip-strip .spp-filter-chip.is-active[data-chip-group="status"][data-chip-value="disetujui"] {
-                --spp-active-bg: #059669;
-                --spp-active-hover-bg: #047857;
-                --spp-active-shadow: rgba(5, 150, 105, 0.25);
-            }
-
-            .siswa-spp .spp-chip-strip .spp-filter-chip.is-active[data-chip-group="status"][data-chip-value="ditolak"] {
-                --spp-active-bg: #dc2626;
-                --spp-active-hover-bg: #b91c1c;
-                --spp-active-shadow: rgba(220, 38, 38, 0.25);
-            }
-
             @media (width < 900px), (1024px <= width < 1200px) {
                 .siswa-spp .spp-student-fields {
                     grid-template-columns: 1fr;
@@ -380,10 +248,6 @@
                 .siswa-spp .spp-student-banner {
                     flex-direction: column;
                     align-items: flex-start;
-                }
-
-                .siswa-spp .spp-select-wrapper {
-                    max-width: none;
                 }
             }
 
@@ -405,23 +269,18 @@
                     gap: 10px;
                 }
 
-                .siswa-spp .spp-chip-strip {
-                    flex-wrap: wrap;
-                    overflow: visible;
+                .siswa-spp .spp-table-filters {
+                    grid-template-columns: 1fr;
+                    width: 100%;
                 }
 
-                .siswa-spp .spp-chip-strip .spp-filter-chip,
                 .siswa-spp .spp-select-input {
                     min-height: 44px;
-                }
-
-                .siswa-spp .spp-select-input {
                     font-size: 16px;
                 }
 
                 .siswa-spp .spp-student-banner,
-                .siswa-spp .spp-summary-box,
-                .siswa-spp .spp-filter-card {
+                .siswa-spp .spp-summary-box {
                     padding: 16px;
                 }
             }
@@ -433,10 +292,6 @@
 
                 .siswa-spp .spp-sum-amount {
                     font-size: 18px;
-                }
-
-                .siswa-spp .tagihan-list header form {
-                    width: 100%;
                 }
             }
         </style>
@@ -508,82 +363,6 @@
             </div>
         </section>
 
-        <form method="GET" action="{{ $tagihanActionUrl }}" class="spp-filter-card" data-spp-filter-form
-            aria-label="Filter daftar tagihan">
-            <input type="hidden" name="status" value="{{ $selectedStatus }}" data-filter-input="status">
-            <input type="hidden" name="jenis_tagihan_id" value="{{ $selectedJenis }}"
-                data-filter-input="jenis_tagihan_id">
-
-            <div class="spp-filter-top">
-                <span class="spp-filter-heading">Filter Tagihan</span>
-                @if ($selectedStatus !== '' || $selectedTa !== '' || $selectedJenis !== '')
-                    <a href="{{ $tagihanActionUrl }}" class="spp-filter-reset">Reset</a>
-                @endif
-            </div>
-
-            <div class="spp-filter-row">
-                <span class="spp-filter-caption">Status Pembayaran</span>
-                <div class="spp-chip-strip" role="group" aria-label="Filter status pembayaran">
-                    @foreach ($statusOptions as $val => $label)
-                        @php $isActive = $selectedStatus === $val; @endphp
-                        <button type="button" class="spp-filter-chip @if ($isActive) is-active @endif"
-                            aria-pressed="{{ $isActive ? 'true' : 'false' }}" data-chip-group="status"
-                            data-chip-value="{{ $val }}">
-                            {{ $label }}
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-
-            @if ($daftarJenisTagihan->isNotEmpty())
-                <div class="spp-filter-row">
-                    <span class="spp-filter-caption">Jenis Tagihan</span>
-                    <div class="spp-chip-strip" role="group" aria-label="Filter jenis tagihan">
-                        @php $isAllJenis = $selectedJenis === ''; @endphp
-                        <button type="button" class="spp-filter-chip @if ($isAllJenis) is-active @endif"
-                            aria-pressed="{{ $isAllJenis ? 'true' : 'false' }}" data-chip-group="jenis_tagihan_id"
-                            data-chip-value="">
-                            Semua Jenis
-                        </button>
-                        @foreach ($daftarJenisTagihan as $jenis)
-                            @php $isJenisActive = $selectedJenis === (string) $jenis->id; @endphp
-                            <button type="button"
-                                class="spp-filter-chip @if ($isJenisActive) is-active @endif"
-                                aria-pressed="{{ $isJenisActive ? 'true' : 'false' }}" data-chip-group="jenis_tagihan_id"
-                                data-chip-value="{{ $jenis->id }}">
-                                {{ $jenis->nama }}
-                            </button>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-
-            @if ($daftarTahunAjaran->isNotEmpty())
-                <div class="spp-filter-row">
-                    <label class="spp-filter-caption" for="filterTahunAjaran">Periode Akademik</label>
-                    <div class="spp-select-wrapper">
-                        <select id="filterTahunAjaran" name="tahun_ajaran_id"
-                            class="spp-select-input @if ($selectedTa !== '') is-active @endif"
-                            data-select-filter="tahun_ajaran_id">
-                            <option value="">Semua Tahun Ajaran</option>
-                            @foreach ($daftarTahunAjaran as $ta)
-                                <option value="{{ $ta->id }}" @selected($selectedTa === (string) $ta->id)>
-                                    {{ $ta->kode }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <span class="spp-select-icon" aria-hidden="true">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <polyline points="6 9 12 15 18 9" />
-                            </svg>
-                        </span>
-                    </div>
-                </div>
-            @endif
-        </form>
-
         <section id="daftar-tagihan" class="tagihan-card tagihan-list" aria-labelledby="sppTableTitle">
             <header>
                 <div>
@@ -591,15 +370,32 @@
                     <p>Menampilkan tagihan terbaru</p>
                 </div>
 
-                <form method="GET" action="{{ $tagihanActionUrl }}#daftar-tagihan">
-                    <input type="hidden" name="jenis_tagihan_id" value="{{ $selectedJenis }}">
+                <form method="GET" action="{{ $tagihanActionUrl }}#daftar-tagihan" class="spp-table-filters"
+                    aria-label="Filter daftar tagihan">
                     <input type="hidden" name="tahun_ajaran_id" value="{{ $selectedTa }}">
+                    <div class="spp-select-wrapper">
+                        <select name="jenis_tagihan_id" class="spp-select-input" aria-label="Jenis tagihan"
+                            data-select-filter="jenis_tagihan_id">
+                            <option value="">Semua Jenis</option>
+                            @foreach ($daftarJenisTagihan as $jenis)
+                                <option value="{{ $jenis->id }}" @selected($selectedJenis === (string) $jenis->id)>
+                                    {{ $jenis->namaTampil() }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <span class="spp-select-icon" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </span>
+                    </div>
                     <div class="spp-select-wrapper">
                         <select name="status" class="spp-select-input" aria-label="Status pembayaran"
                             data-select-filter="status">
                             @foreach ($statusOptions as $value => $label)
                                 <option value="{{ $value }}" @selected($selectedStatus === $value)>
-                                    {{ $value === '' ? 'Semua Status' : $label }}
+                                    {{ $label }}
                                 </option>
                             @endforeach
                         </select>
@@ -636,7 +432,7 @@
                                 <th scope="row">
                                     {{ $tagihan->periode_bulan?->locale('id')->translatedFormat('F Y') ?? $tagihan->tahunAjaran?->kode ?? '–' }}
                                 </th>
-                                <td data-label="Jenis Tagihan">{{ $tagihan->jenisTagihan?->nama ?? '–' }}</td>
+                                <td data-label="Jenis Tagihan">{{ $tagihan->jenisTagihan?->namaTampil() ?? '–' }}</td>
                                 <td class="tagihan-table-amount" data-label="Nominal">
                                     Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}
                                 </td>
@@ -686,46 +482,9 @@
 
     @push('scripts')
         <script>
-            (function() {
-                const form = document.querySelector('[data-spp-filter-form]');
-                if (!form) {
-                    return;
-                }
-
-                function submitFilterForm(form) {
-                    if (typeof form.requestSubmit === 'function') {
-                        form.requestSubmit();
-                    } else {
-                        form.submit();
-                    }
-                }
-
-                form.querySelectorAll('[data-chip-group]').forEach(function(btn) {
-                    btn.addEventListener('click', function() {
-                        const group = btn.getAttribute('data-chip-group');
-                        const value = btn.getAttribute('data-chip-value') ?? '';
-                        const hiddenInput = form.querySelector('[data-filter-input="' + group + '"]');
-
-                        if (hiddenInput) {
-                            hiddenInput.value = value;
-                        }
-
-                        form.querySelectorAll('[data-chip-group="' + group + '"]').forEach(function(peer) {
-                            const active = peer === btn;
-                            peer.classList.toggle('is-active', active);
-                            peer.setAttribute('aria-pressed', active ? 'true' : 'false');
-                        });
-
-                        submitFilterForm(form);
-                    });
-                });
-
-                document.querySelectorAll('[data-select-filter]').forEach(function(selectEl) {
-                    selectEl.addEventListener('change', function() {
-                        submitFilterForm(selectEl.form);
-                    });
-                });
-            })();
+            document.querySelectorAll('#daftar-tagihan [data-select-filter]').forEach((select) => {
+                select.addEventListener('change', () => select.form.requestSubmit());
+            });
         </script>
     @endpush
 @endsection

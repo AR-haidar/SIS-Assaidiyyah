@@ -21,6 +21,8 @@ class PrestasiSekolah extends Model
 
     protected $fillable = [
         'judul',
+        'peraih',
+        'keterangan_peraih',
         'deskripsi',
         'tingkat',
         'kategori',

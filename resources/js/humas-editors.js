@@ -19,26 +19,62 @@ if (document.querySelector('[data-humas-form="beranda"] input[name="_method"]'))
     const emptyBox = document.getElementById('home-banner-empty');
     const caption = document.getElementById('home-banner-caption');
     const fileNameEl = document.getElementById('home-banner-file-name');
+    const bannerSize = caption.querySelector('[data-banner-size]');
+    const bannerStatus = caption.querySelector('[data-banner-status]');
+    const emptyTitle = emptyBox.querySelector('[data-banner-empty-title]');
+    const emptyHint = emptyBox.querySelector('[data-banner-empty-hint]');
+    const sizeNumber = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
     const removeBtn = document.getElementById('home-banner-remove');
     const hapusFlag = document.getElementById('home-hapus-banner');
 
     let activeObjectUrl = null;
 
+    function updateBannerSize() {
+        const bytes = Number(bannerSize.dataset.bytes);
+        const metadata = [];
+        if (preview.naturalWidth && preview.naturalHeight) {
+            metadata.push(`${preview.naturalWidth} × ${preview.naturalHeight} px`);
+        }
+        if (bytes >= 1024 * 1024) {
+            metadata.push(`${sizeNumber.format(bytes / (1024 * 1024))} MB`);
+        } else if (bytes > 0) {
+            metadata.push(`${sizeNumber.format(bytes / 1024)} KB`);
+        }
+        bannerSize.textContent = metadata.join(' · ');
+    }
+
+    function showEmptyBanner(title, hint) {
+        preview.hidden = true;
+        caption.hidden = true;
+        emptyTitle.textContent = title;
+        emptyHint.textContent = hint;
+        emptyBox.hidden = false;
+    }
+
+    preview.addEventListener('load', updateBannerSize);
+    preview.addEventListener('error', () => {
+        showEmptyBanner('Pratinjau gambar tidak tersedia', 'Pilih ulang gambar untuk melihat pratinjau.');
+    });
+    if (!preview.hidden && preview.complete && !preview.naturalWidth) {
+        showEmptyBanner('Pratinjau gambar tidak tersedia', 'Pilih ulang gambar untuk melihat pratinjau.');
+    }
+    updateBannerSize();
+
     function handleFile(file) {
-        if (!file || !preview) return;
+        if (!file) return;
         if (activeObjectUrl) {
             URL.revokeObjectURL(activeObjectUrl);
         }
         activeObjectUrl = URL.createObjectURL(file);
+        fileNameEl.textContent = file.name;
+        bannerSize.dataset.bytes = String(file.size);
+        bannerStatus.textContent = 'Belum Disimpan';
         preview.src = activeObjectUrl;
         preview.hidden = false;
-        if (emptyBox) emptyBox.hidden = true;
-        if (caption) {
-            caption.textContent = 'Pratinjau banner baru: ' + file.name;
-            caption.hidden = false;
-        }
-        if (fileNameEl) fileNameEl.textContent = file.name;
-        if (hapusFlag) hapusFlag.value = '0';
+        emptyBox.hidden = true;
+        caption.hidden = false;
+        removeBtn.disabled = false;
+        hapusFlag.value = '0';
     }
 
     if (inputMain) {
@@ -96,117 +132,200 @@ if (document.querySelector('[data-humas-form="beranda"] input[name="_method"]'))
             }
             if (inputMain) inputMain.value = '';
             if (inputDrop) inputDrop.value = '';
-            if (fileNameEl) fileNameEl.textContent = 'No file chosen';
-            if (preview) {
-                preview.removeAttribute('src');
-                preview.hidden = true;
-            }
-            if (caption) {
-                caption.textContent = '';
-                caption.hidden = true;
-            }
-            if (emptyBox) {
-                emptyBox.innerHTML =
-                    '<span>Banner akan dihapus saat disimpan</span><small>Klik Simpan Draft atau Publikasikan untuk menerapkan</small>';
-                emptyBox.hidden = false;
-            }
-            if (hapusFlag) hapusFlag.value = '1';
+            preview.removeAttribute('src');
+            showEmptyBanner('Banner akan dihapus saat disimpan', 'Simpan draf atau publikasikan untuk menerapkan perubahan.');
+            removeBtn.disabled = true;
+            hapusFlag.value = '1';
         });
     }
 }
 
-if (document.querySelector('[data-profile-form] input[name="_method"]')) {
-    const visionInput = document.getElementById('profileVision');
-    const visionCount = document.querySelector('[data-vision-count]');
-    const visionPreview = document.querySelector('[data-vision-preview]');
-    const visionPreviewText = document.querySelector('[data-vision-preview-text]');
-    const missionList = document.querySelector('[data-mission-list]');
-    const addMissionBtn = document.querySelector('[data-mission-add]');
+const profileForm = document.querySelector('[data-profile-form]');
+if (profileForm?.elements.namedItem('_method')) {
+    const visionInput = profileForm.elements.namedItem('visi');
+    const visionCount = profileForm.querySelector('[data-vision-count]');
+    const missionList = profileForm.querySelector('[data-mission-list]');
+    const addMission = profileForm.querySelector('[data-mission-add]');
+    const missionTemplate = profileForm.querySelector('[data-mission-template]');
+    const missionEmpty = profileForm.querySelector('[data-mission-empty]');
+    const announcement = profileForm.querySelector('[data-mission-announcement]');
 
-    if (visionInput) {
-        visionInput.addEventListener('input', function() {
-            const val = this.value;
-            if (visionCount) {
-                visionCount.textContent = String(val.length);
-            }
-            if (visionPreview && visionPreviewText) {
-                const trimmed = val.trim();
-                visionPreviewText.textContent = trimmed;
-                visionPreview.hidden = trimmed === '';
-            }
+    let drag = null;
+    let dropTarget = null;
+    let ignoreGripClick = false;
+
+    visionInput.addEventListener('input', () => {
+        visionCount.textContent = String(Array.from(visionInput.value).length);
+    });
+
+    function updateMissionNumbers() {
+        missionEmpty.hidden = missionList.children.length > 0;
+        Array.from(missionList.children).forEach((item, index) => {
+            const number = index + 1;
+            const editButton = item.querySelector('[data-mission-edit]');
+            const editLabel = editButton.getAttribute('aria-pressed') === 'true' ? 'Selesai mengedit' : 'Edit';
+            item.querySelector('[data-mission-number]').textContent = String(number);
+            item.querySelector('[data-mission-input]').setAttribute('aria-label', 'Butir misi ke-' + number);
+            item.querySelector('[data-mission-grip]').setAttribute('aria-label', 'Ubah urutan butir misi ke-' + number);
+            editButton.setAttribute('aria-label', editLabel + ' butir misi ke-' + number);
+            item.querySelector('[data-mission-remove]').setAttribute('aria-label', 'Hapus butir misi ke-' + number);
+            item.querySelector('[data-mission-up]').disabled = !item.previousElementSibling;
+            item.querySelector('[data-mission-down]').disabled = !item.nextElementSibling;
         });
     }
 
-    function refreshMissionNumbers() {
-        if (!missionList) return;
-        const items = Array.from(missionList.querySelectorAll('.hm-mission-item'));
-        items.forEach(function(li, index) {
-            const numBadge = li.querySelector('.hm-mission-num');
-            const input = li.querySelector('input[name="misi[]"]');
-            if (numBadge) numBadge.textContent = String(index + 1);
-            if (input) input.placeholder = 'Butir misi ke-' + (index + 1);
-        });
+    function setMissionEditing(item, editing) {
+        const input = item.querySelector('[data-mission-input]');
+        const text = item.querySelector('[data-mission-text]');
+        const button = item.querySelector('[data-mission-edit]');
+        const label = editing ? 'Selesai mengedit' : 'Edit';
+        const number = item.querySelector('[data-mission-number]').textContent;
+
+        text.textContent = input.value.trim() || 'Butir misi belum diisi.';
+        text.hidden = editing;
+        input.hidden = !editing;
+        button.setAttribute('aria-pressed', String(editing));
+        button.setAttribute('aria-label', label + ' butir misi ke-' + number);
+        button.title = label + ' butir misi';
     }
 
-    function createMissionItem(value) {
-        const li = document.createElement('li');
-        li.className = 'hm-mission-item';
-        li.innerHTML =
-            '<span class="hm-mission-num">1</span>' +
-            '<input type="text" name="misi[]" value="" placeholder="Butir misi">' +
-            '<div class="hm-mission-controls">' +
-            '<button type="button" data-mission-up title="Geser ke atas" aria-label="Geser ke atas">&uarr;</button>' +
-            '<button type="button" data-mission-down title="Geser ke bawah" aria-label="Geser ke bawah">&darr;</button>' +
-            '<button type="button" class="hm-btn-remove-misi" data-mission-remove title="Hapus butir" aria-label="Hapus butir">&times;</button>' +
-            '</div>';
-        const input = li.querySelector('input');
-        if (input) input.value = value || '';
-        return li;
+    function markMissionChanged(item, label) {
+        const status = item.querySelector('[data-mission-status]');
+        status.textContent = label;
+        status.classList.remove('is-saved');
     }
 
-    if (addMissionBtn && missionList) {
-        addMissionBtn.addEventListener('click', function() {
-            const item = createMissionItem('');
-            missionList.appendChild(item);
-            refreshMissionNumbers();
-            const input = item.querySelector('input');
-            if (input) input.focus();
-        });
+    function moveMission(item, sibling, position) {
+        if (position === 'before') sibling.before(item);
+        else sibling.after(item);
+
+        markMissionChanged(item, 'Urutan belum disimpan');
+        updateMissionNumbers();
+        announcement.textContent = 'Butir misi dipindahkan ke urutan ' + item.querySelector('[data-mission-number]').textContent + '.';
     }
 
-    if (missionList) {
-        missionList.addEventListener('click', async function(e) {
-            const target = e.target;
-            if (!(target instanceof HTMLElement)) return;
-            const item = target.closest('.hm-mission-item');
-            if (!item) return;
-
-            if (target.matches('[data-mission-up]') && item.previousElementSibling) {
-                missionList.insertBefore(item, item.previousElementSibling);
-                refreshMissionNumbers();
-            } else if (target.matches('[data-mission-down]') && item.nextElementSibling) {
-                missionList.insertBefore(item.nextElementSibling, item);
-                refreshMissionNumbers();
-            } else if (target.matches('[data-mission-remove]')) {
-                const input = item.querySelector('input[name="misi[]"]');
-                const nilaiTeks = input ? input.value.trim() : '';
-                const items = Array.from(missionList.querySelectorAll('.hm-mission-item'));
-                const nomorUrut = items.indexOf(item) + 1;
-
-                if (nilaiTeks && !await confirmAction('remove-mission', 'Hapus butir misi ke-' + nomorUrut + ': ' + nilaiTeks + '?')) return;
-
-                if (items.length <= 1) {
-                    if (input) {
-                        input.value = '';
-                        input.focus();
-                    }
-                } else {
-                    item.remove();
-                    refreshMissionNumbers();
-                }
-            }
-        });
+    function clearDropTarget() {
+        if (dropTarget) delete dropTarget.dataset.dropPosition;
+        dropTarget = null;
     }
+
+    function finishDragging() {
+        drag?.item.classList.remove('is-dragging');
+        drag = null;
+        clearDropTarget();
+    }
+
+    Array.from(missionList.children).forEach(item => {
+        setMissionEditing(item, item.querySelector('[data-mission-input]').value.trim() === '');
+    });
+    updateMissionNumbers();
+
+    addMission.addEventListener('click', () => {
+        const item = missionTemplate.content.firstElementChild.cloneNode(true);
+        missionList.append(item);
+        setMissionEditing(item, true);
+        updateMissionNumbers();
+        item.querySelector('[data-mission-input]').focus();
+        announcement.textContent = 'Butir misi baru ditambahkan.';
+    });
+
+    missionList.addEventListener('input', event => {
+        if (event.target.matches('[data-mission-input]')) {
+            markMissionChanged(event.target.closest('[data-mission-item]'), 'Perubahan belum disimpan');
+        }
+    });
+
+    missionList.addEventListener('click', async event => {
+        if (ignoreGripClick && event.detail > 0 && event.target.closest('[data-mission-grip]')) {
+            ignoreGripClick = false;
+            event.preventDefault();
+            return;
+        }
+
+        const button = event.target.closest('button');
+        const item = button?.closest('[data-mission-item]');
+        if (!item) return;
+
+        if (button.matches('[data-mission-edit]')) {
+            const editing = button.getAttribute('aria-pressed') !== 'true';
+            setMissionEditing(item, editing);
+            if (editing) item.querySelector('[data-mission-input]').focus();
+        } else if (button.matches('[data-mission-up], [data-mission-down]')) {
+            const up = button.hasAttribute('data-mission-up');
+            const sibling = up ? item.previousElementSibling : item.nextElementSibling;
+            if (!sibling) return;
+            moveMission(item, sibling, up ? 'before' : 'after');
+            item.querySelector('[data-mission-order]').open = false;
+            item.querySelector('[data-mission-grip]').focus();
+        } else if (button.matches('[data-mission-remove]')) {
+            const text = item.querySelector('[data-mission-input]').value.trim();
+            const number = item.querySelector('[data-mission-number]').textContent;
+            if (text && !await confirmAction('remove-mission', 'Hapus butir misi ke-' + number + ': ' + text + '?')) return;
+
+            const next = item.nextElementSibling ?? item.previousElementSibling;
+            item.remove();
+            updateMissionNumbers();
+            (next?.querySelector('[data-mission-edit]') ?? addMission).focus();
+            announcement.textContent = 'Butir misi dihapus dari daftar.';
+        }
+    });
+
+    missionList.addEventListener('pointerdown', event => {
+        const grip = event.target.closest('[data-mission-grip]');
+        if (!grip || !event.isPrimary || event.button !== 0) return;
+
+        ignoreGripClick = false;
+        drag = {
+            item: grip.closest('[data-mission-item]'),
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            active: false,
+        };
+        grip.setPointerCapture(event.pointerId);
+    });
+
+    function updateDrag(event) {
+        if (drag?.pointerId !== event.pointerId) return;
+        if (!drag.active) {
+            const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+            if (distance < 6) return;
+            drag.active = true;
+            drag.item.querySelector('[data-mission-order]').open = false;
+            drag.item.classList.add('is-dragging');
+        }
+
+        const item = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-mission-item]');
+        if (!item || item === drag.item || !missionList.contains(item)) {
+            clearDropTarget();
+            return;
+        }
+
+        if (item !== dropTarget) {
+            clearDropTarget();
+            dropTarget = item;
+        }
+        const bounds = item.getBoundingClientRect();
+        item.dataset.dropPosition = event.clientY < bounds.top + bounds.height / 2 ? 'before' : 'after';
+    }
+
+    missionList.addEventListener('pointermove', updateDrag);
+    missionList.addEventListener('pointerup', event => {
+        if (drag?.pointerId !== event.pointerId) return;
+        updateDrag(event);
+        if (drag.active) {
+            ignoreGripClick = true;
+            if (dropTarget) moveMission(drag.item, dropTarget, dropTarget.dataset.dropPosition);
+        }
+        finishDragging();
+    });
+
+    missionList.addEventListener('lostpointercapture', event => {
+        if (drag?.pointerId === event.pointerId) finishDragging();
+    });
+    missionList.addEventListener('pointercancel', event => {
+        if (drag?.pointerId === event.pointerId) finishDragging();
+    });
 }
 
 if (document.querySelector('[data-contact-form] input[name="_method"]')) {

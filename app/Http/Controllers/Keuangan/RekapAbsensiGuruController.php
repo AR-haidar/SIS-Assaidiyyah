@@ -10,6 +10,7 @@ use App\Models\PresensiPegawai;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class RekapAbsensiGuruController extends Controller
@@ -45,17 +46,33 @@ class RekapAbsensiGuruController extends Controller
 
         $totalGuru = (clone $hasil)->distinct()->count('pegawai_id');
         $totalCatatan = (clone $hasil)->count();
+        $kehadiran = (clone $hasil)->where('status', StatusPresensiPegawai::Hadir->value)
+            ->select(['pegawai_id', 'tanggal', 'jam_masuk']);
+        $jamMasukTerakhir = DB::query()->fromSub($kehadiran, 'kehadiran')
+            ->select('kehadiran.jam_masuk')
+            ->whereColumn('kehadiran.pegawai_id', 'presensi_pegawai.pegawai_id')
+            ->latest('kehadiran.tanggal')
+            ->limit(1);
+
         $rekap = (clone $hasil)->select('pegawai_id')
             ->selectRaw('COUNT(*) AS total')
             ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS hadir', [StatusPresensiPegawai::Hadir->value])
             ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS izin', [StatusPresensiPegawai::IzinTugasLuar->value])
             ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS sakit', [StatusPresensiPegawai::Sakit->value])
+            ->selectSub($jamMasukTerakhir, 'jam_masuk_terakhir')
             ->with('pegawai:id,nama_lengkap')
             ->groupBy('pegawai_id')
             ->orderBy(Pegawai::query()->select('nama_lengkap')->whereColumn('pegawai.id', 'presensi_pegawai.pegawai_id'))
             ->orderBy('pegawai_id')
             ->paginate(15)
             ->withQueryString();
+
+        $guruId = $request->integer('guru');
+        $guruTerpilih = $guruId > 0 ? $guru->findOrFail($guruId, ['id', 'nama_lengkap']) : null;
+        $riwayat = $guruTerpilih
+            ? (clone $hasil)->where('pegawai_id', $guruTerpilih->getKey())
+                ->orderByDesc('tanggal')->orderByDesc('id')->paginate(15, ['id', 'tanggal', 'jam_masuk', 'status'], 'riwayat')->withQueryString()
+            : null;
 
         return view('keuangan.rekap-absensi-guru', compact(
             'cari', 'bulan', 'tahun', 'daftarTahun', 'totalGuru', 'totalCatatan', 'rekap',

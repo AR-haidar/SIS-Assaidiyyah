@@ -8,6 +8,7 @@ if (region) {
     const controls = region.querySelector('[data-announcement-controls]');
     const create = region.querySelector('[data-announcement-new]');
     const body = region.querySelector('[data-announcement-rows]');
+    const actionTemplate = region.querySelector('[data-announcement-actions]');
     const search = region.querySelector('[data-announcement-search]');
     const category = region.querySelector('[data-announcement-category]');
     const status = region.querySelector('[data-announcement-status]');
@@ -19,10 +20,16 @@ if (region) {
     let returnFocus = create;
     let page = 1;
 
+    const gunakanIstilahInfaq = teks => String(teks ?? '').replace(/\bSPP\b/gi, 'Infaq');
+
     try {
         const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
         if (!Array.isArray(saved)) throw new Error('Format penyimpanan tidak valid');
-        announcements = saved;
+        announcements = saved.map(item => ({
+            ...item,
+            judul: gunakanIstilahInfaq(item.judul),
+            isi: gunakanIstilahInfaq(item.isi)
+        }));
         create.hidden = false;
     } catch {
         notify('error', 'Gagal memuat draf pengumuman', 'Periksa pengaturan penyimpanan browser.');
@@ -59,17 +66,8 @@ if (region) {
         }
     }
 
-    function action(label, handler) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'action-button';
-        button.textContent = label;
-        button.addEventListener('click', handler);
-        return button;
-    }
-
     function render() {
-        const query = search.value.trim().toLocaleLowerCase('id');
+        const query = gunakanIstilahInfaq(search.value.trim()).toLocaleLowerCase('id');
         const matches = announcements.filter(item =>
             (!category.value || item.kategori === category.value)
             && (!status.value || item.status === status.value)
@@ -94,18 +92,17 @@ if (region) {
             [item.kategori, item.nomor || '—', item.status].forEach(value => {
                 row.insertCell().textContent = value;
             });
-            const actions = document.createElement('div');
-            actions.className = 'flex flex-wrap gap-2';
-            const editButton = action('Edit', () => edit(item, editButton));
-            const deleteButton = action('Hapus', async () => {
+            const actions = actionTemplate.content.firstElementChild.cloneNode(true);
+            const editButton = actions.querySelector('[data-announcement-edit]');
+            const deleteButton = actions.querySelector('[data-announcement-delete]');
+            editButton.addEventListener('click', () => edit(item, editButton));
+            deleteButton.addEventListener('click', async () => {
                 if (!await confirmAction('local-delete') || !save(announcements.filter(entry => entry.id !== item.id))) return;
                 if (editingId === item.id) closeEditor();
                 render();
                 create.focus();
                 notify('success', 'Pengumuman dihapus dari browser');
             });
-            deleteButton.classList.add('action-button--danger');
-            actions.append(editButton, deleteButton);
             row.insertCell().append(actions);
         });
 
@@ -129,8 +126,8 @@ if (region) {
     editor.addEventListener('submit', async event => {
         event.preventDefault();
         const data = Object.fromEntries(new FormData(editor));
-        data.judul = data.judul.trim();
-        data.isi = data.isi.trim();
+        data.judul = gunakanIstilahInfaq(data.judul.trim());
+        data.isi = gunakanIstilahInfaq(data.isi.trim());
         if (!data.judul || !data.isi) {
             notify('error', 'Lengkapi judul dan isi pengumuman');
             editor.elements.namedItem(data.judul ? 'isi' : 'judul').focus();

@@ -2,6 +2,7 @@
     $formKey = $jenis?->getKey() ?? 'tambah';
     $restore = (string) old('jenis_form') === (string) $formKey;
     $value = fn ($field, $default) => $restore ? old($field, $default) : $default;
+    $namaJenis = \App\Support\IstilahTagihan::gunakanInfaq((string) $value('nama', $jenis?->namaTampil()));
 @endphp
 <form method="POST" action="{{ $jenis ? route('keuangan.jenis-tagihan.update', $jenis) : route('keuangan.jenis-tagihan.store') }}"
     class="keuangan-jenis-form flex flex-wrap items-end gap-3" data-confirm-action="{{ $jenis ? 'update' : 'save' }}">
@@ -10,7 +11,7 @@
     <input type="hidden" name="jenis_form" value="{{ $formKey }}">
     <label class="block text-sm">
         Nama
-        <input class="block w-full rounded-md border border-slate-300 p-2" name="nama" required maxlength="60" value="{{ $value('nama', $jenis?->nama) }}">
+        <input class="block w-full rounded-md border border-slate-300 p-2" name="nama" required maxlength="60" value="{{ $namaJenis }}">
     </label>
     <label class="block text-sm">
         Periode

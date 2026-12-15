@@ -16,6 +16,8 @@ class Referensi extends Model
 
     public const DELETED_AT = 'dihapus_pada';
 
+    public const METODE_PEMBAYARAN_SISWA = ['transfer_bank', 'qris'];
+
     protected $table = 'referensi';
 
     protected $fillable = [

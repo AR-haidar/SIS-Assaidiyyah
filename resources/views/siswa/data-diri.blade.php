@@ -286,28 +286,6 @@
                 color: #0f172a;
             }
 
-            .siswa-dd .dd-edit-btn {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                padding: 7px 14px;
-                border: 1px solid #cbd5e1;
-                border-radius: 9px;
-                background: #ffffff;
-                color: #1e293b;
-                font-size: 13px;
-                font-weight: 600;
-                line-height: 1.25;
-                cursor: pointer;
-                transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-            }
-
-            .siswa-dd .dd-edit-btn:hover {
-                background: #eff6ff;
-                border-color: #93c5fd;
-                color: #1d4ed8;
-            }
-
             .siswa-dd .dd-card-body {
                 padding: 20px 22px;
                 min-width: 0;
@@ -350,95 +328,6 @@
                 line-height: 1.45;
                 color: #0f172a;
                 overflow-wrap: anywhere;
-            }
-
-            .siswa-dd .dd-editor {
-                margin-top: 16px;
-                padding-top: 16px;
-                border-top: 1px solid #e2e8f0;
-            }
-
-            .siswa-dd .dd-editor-grid {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 12px;
-            }
-
-            .siswa-dd .dd-editor label {
-                display: flex;
-                flex-direction: column;
-                gap: 5px;
-                font-size: 13px;
-                font-weight: 700;
-                line-height: 1.35;
-                color: #334155;
-            }
-
-            .siswa-dd .dd-editor label.is-wide {
-                grid-column: 1 / -1;
-            }
-
-            .siswa-dd .dd-editor input,
-            .siswa-dd .dd-editor textarea,
-            .siswa-dd .dd-form input[type="text"],
-            .siswa-dd .dd-form input[type="file"] {
-                width: 100%;
-                padding: 9px 12px;
-                border: 1px solid #cbd5e1;
-                border-radius: 9px;
-                background: #ffffff;
-                color: #0f172a;
-                font-size: 13.5px;
-                line-height: 1.45;
-            }
-
-            .siswa-dd .dd-editor input:focus,
-            .siswa-dd .dd-editor textarea:focus,
-            .siswa-dd .dd-form input:focus {
-                outline: 2px solid rgba(37, 99, 235, 0.25);
-                border-color: #2563eb;
-            }
-
-            .siswa-dd .dd-editor-actions {
-                display: flex;
-                flex-wrap: wrap;
-                justify-content: flex-end;
-                gap: 10px;
-                margin-top: 14px;
-            }
-
-            .siswa-dd .dd-btn-cancel {
-                padding: 8px 14px;
-                border: 1px solid #cbd5e1;
-                border-radius: 9px;
-                background: #ffffff;
-                color: #334155;
-                font-size: 13px;
-                font-weight: 600;
-                cursor: pointer;
-            }
-
-            .siswa-dd .dd-btn-submit,
-            .siswa-dd .dd-btn-primary {
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-                padding: 9px 16px;
-                border: 0;
-                border-radius: 9px;
-                background: #2563eb;
-                color: #ffffff;
-                font-size: 13.5px;
-                font-weight: 600;
-                line-height: 1.25;
-                cursor: pointer;
-                transition: background-color 0.15s ease;
-            }
-
-            .siswa-dd .dd-btn-submit:hover,
-            .siswa-dd .dd-btn-primary:hover {
-                background: #1d4ed8;
             }
 
             .siswa-dd .dd-list-rows {
@@ -531,10 +420,10 @@
                 align-items: center;
                 gap: 6px;
                 padding: 7px 13px;
-                border: 1px solid #93c5fd;
+                border: 1px solid var(--action-secondary-border);
                 border-radius: 9px;
                 background: #ffffff;
-                color: #1d4ed8;
+                color: var(--action-secondary-text);
                 font-size: 13px;
                 font-weight: 600;
                 text-decoration: none;
@@ -542,14 +431,13 @@
             }
 
             .siswa-dd .dd-presensi-link:hover {
-                background: #dbeafe;
+                background: var(--action-secondary-hover);
             }
 
             .siswa-dd .dd-berkas-list {
                 display: flex;
                 flex-direction: column;
                 gap: 10px;
-                margin-bottom: 16px;
             }
 
             .siswa-dd .dd-berkas-item {
@@ -576,37 +464,12 @@
                 color: #64748b;
             }
 
-            .siswa-dd .dd-form {
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-            }
-
-            .siswa-dd .dd-form label {
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-                font-size: 13px;
-                font-weight: 700;
-                color: #334155;
-            }
-
             .siswa-dd .dd-bottom-note {
                 display: flex;
-                flex-wrap: wrap;
                 align-items: center;
-                justify-content: space-between;
-                gap: 14px 18px;
+                gap: 12px;
                 padding: 16px 22px;
                 background: #f8fafc;
-            }
-
-            .siswa-dd .dd-note-left {
-                display: flex;
-                align-items: flex-start;
-                gap: 12px;
-                flex: 1 1 320px;
-                min-width: 0;
             }
 
             .siswa-dd .dd-note-icon {
@@ -622,30 +485,15 @@
             }
 
             .siswa-dd .dd-note-text {
+                margin: 0;
                 font-size: 13.5px;
                 line-height: 1.5;
                 color: #334155;
             }
 
-            .siswa-dd .dd-note-link {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 8px 14px;
-                border: 1px solid #cbd5e1;
-                border-radius: 9px;
-                background: #ffffff;
-                color: #1e293b;
-                font-size: 13px;
-                font-weight: 600;
-                text-decoration: none;
-                white-space: nowrap;
-            }
-
-            .siswa-dd .dd-note-link:hover {
-                background: #eff6ff;
-                border-color: #93c5fd;
-                color: #1d4ed8;
+            .siswa-dd .dd-note-text strong {
+                color: var(--portal-heading);
+                font-weight: 700;
             }
 
             @media (max-width: 1199px) {
@@ -697,20 +545,19 @@
                 }
 
                 .siswa-dd .dd-mobile-nav .dd-mobile-nav-btn:hover {
-                    background-color: #ffffff !important;
-                    color: #0f172a !important;
+                    background-color: var(--action-secondary-hover) !important;
+                    color: var(--action-secondary-text) !important;
                 }
 
                 .siswa-dd .dd-mobile-nav .dd-mobile-nav-btn.is-active {
-                    background-color: #ffffff !important;
-                    border-color: #cbd5e1 !important;
-                    color: #1d4ed8 !important;
+                    background-color: var(--action-secondary-hover) !important;
+                    border-color: var(--action-secondary-border) !important;
+                    color: var(--action-secondary-text) !important;
                     font-weight: 700;
                     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
                 }
 
-                .siswa-dd .dd-field-grid,
-                .siswa-dd .dd-editor-grid {
+                .siswa-dd .dd-field-grid {
                     grid-template-columns: 1fr;
                 }
 
@@ -758,17 +605,7 @@
                     padding-right: 16px;
                 }
 
-                .siswa-dd :is(.dd-editor, .dd-form) :is(input, textarea) {
-                    min-width: 0;
-                    font-size: 16px;
-                }
-
-                .siswa-dd .dd-card-head .dd-edit-btn,
-                .siswa-dd .dd-presensi-link,
-                .siswa-dd .dd-note-link,
-                .siswa-dd .dd-btn-primary,
-                .siswa-dd .dd-btn-cancel,
-                .siswa-dd .dd-btn-submit {
+                .siswa-dd .dd-presensi-link {
                     width: 100%;
                     min-height: 44px;
                     justify-content: center;
@@ -910,12 +747,6 @@
                 <section class="dd-card" data-dd-section-panel="orang-tua" aria-labelledby="ddParentTitle">
                     <header class="dd-card-head">
                         <h2 id="ddParentTitle">Data Orang Tua / Wali Murid</h2>
-                        @if ($siswa)
-                            <button type="button" class="dd-edit-btn" data-parent-edit-toggle
-                                aria-expanded="{{ $adaErrorOrangTua ? 'true' : 'false' }}" aria-controls="parentDataEditor">
-                                {{ $adaErrorOrangTua ? 'Tutup Form Edit' : 'Edit Data Orang Tua' }}
-                            </button>
-                        @endif
                     </header>
                     <div class="dd-card-body">
                         <div class="dd-field-grid">
@@ -953,51 +784,6 @@
                                 <span class="dd-field-val">{{ $alamatOrangTua }}</span>
                             </div>
                         </div>
-
-                        @if ($siswa)
-                            <form method="POST" action="{{ route('siswa.profil.orang-tua.store') }}" class="dd-editor"
-                                id="parentDataEditor" data-parent-editor data-confirm-dialog="konfirmasi-orang-tua-siswa"
-                                @if (!$adaErrorOrangTua) hidden @endif>
-                                @csrf
-                                <div class="dd-editor-grid">
-                                    <label>
-                                        <span>Nama Ayah Kandung</span>
-                                        <input name="nama_ayah" type="text" autocomplete="name" maxlength="150"
-                                            value="{{ old('nama_ayah', $namaAyah !== '—' ? $namaAyah : '') }}">
-                                    </label>
-                                    <label>
-                                        <span>Pekerjaan Ayah</span>
-                                        <input name="pekerjaan_ayah" type="text" maxlength="100"
-                                            value="{{ old('pekerjaan_ayah', $pekerjaanAyah !== '—' ? $pekerjaanAyah : '') }}">
-                                    </label>
-                                    <label>
-                                        <span>Nama Ibu Kandung</span>
-                                        <input name="nama_ibu" type="text" autocomplete="name" maxlength="150"
-                                            value="{{ old('nama_ibu', $namaIbu !== '—' ? $namaIbu : '') }}">
-                                    </label>
-                                    <label>
-                                        <span>Pekerjaan Ibu</span>
-                                        <input name="pekerjaan_ibu" type="text" maxlength="100"
-                                            value="{{ old('pekerjaan_ibu', $pekerjaanIbu !== '—' ? $pekerjaanIbu : '') }}">
-                                    </label>
-                                    <label>
-                                        <span>Nomor WhatsApp / HP Aktif</span>
-                                        <input name="no_whatsapp_orang_tua" type="tel" autocomplete="tel"
-                                            maxlength="20" pattern="\+?[0-9\(\) \-]{7,19}"
-                                            data-invalid-message="Masukkan nomor WhatsApp atau HP yang valid."
-                                            value="{{ old('no_whatsapp_orang_tua', $noWaOrangTua !== '—' ? $noWaOrangTua : '') }}">
-                                    </label>
-                                    <label class="is-wide">
-                                        <span>Alamat Domisili Orang Tua / Wali</span>
-                                        <textarea name="alamat_orang_tua" rows="2" autocomplete="street-address" maxlength="500">{{ old('alamat_orang_tua', $alamatOrangTua !== '—' ? $alamatOrangTua : '') }}</textarea>
-                                    </label>
-                                </div>
-                                <div class="dd-editor-actions">
-                                    <button type="button" class="dd-btn-cancel" data-parent-edit-cancel>Batal</button>
-                                    <button type="submit" class="dd-btn-submit">Ajukan Perubahan</button>
-                                </div>
-                            </form>
-                        @endif
                     </div>
                 </section>
             </div>
@@ -1070,120 +856,30 @@
                                 </div>
                             @endforeach
                         </div>
-
-                        @if ($siswa)
-                            <form method="POST" action="{{ route('siswa.permohonan.store') }}" class="dd-form"
-                                data-confirm-dialog="konfirmasi-permohonan-siswa">
-                                @csrf
-                                <label>
-                                    <span>Keterangan Permohonan Pembaruan Data</span>
-                                    <input type="text" name="keterangan" maxlength="1000" required
-                                        data-required-message="Isi keterangan permohonan pembaruan data."
-                                        value="{{ old('keterangan') }}" placeholder="Contoh: Perbaikan penulisan nama">
-                                </label>
-                                <button type="submit" class="dd-btn-primary">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
-                                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                        <polyline points="17 8 12 3 7 8" />
-                                        <line x1="12" y1="3" x2="12" y2="15" />
-                                    </svg>
-                                    <span>Kirim Permohonan</span>
-                                </button>
-                            </form>
-                        @endif
-
-                        @if ($permohonanTerbaru->isNotEmpty())
-                            <h3 class="dd-presensi-title">Permohonan Terbaru</h3>
-                            <ul class="dd-berkas-list">
-                                @foreach ($permohonanTerbaru as $permohonan)
-                                    <li class="dd-berkas-item">
-                                        <span class="dd-berkas-name">
-                                            {{ \Illuminate\Support\Str::limit($permohonan->keterangan, 75) }}
-                                        </span>
-                                        <span class="dd-berkas-format">{{ $permohonan->status->label() }}</span>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @endif
                     </div>
                 </section>
             </div>
         </div>
 
         <aside class="dd-bottom-note" aria-label="Catatan layanan administrasi">
-            <div class="dd-note-left">
-                <div class="dd-note-icon" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="12" y1="16" x2="12" y2="12" />
-                        <line x1="12" y1="8" x2="12.01" y2="8" />
-                    </svg>
-                </div>
-                <div class="dd-note-text">
-                    <strong>Catatan:</strong> Apabila terdapat ketidaksesuaian data kependudukan atau NISN, silakan
-                    kirim permohonan melalui formulir di atas. Serahkan dokumen pendukung ke Tata Usaha MI Assaidiyyah.
-                </div>
-            </div>
-            <a href="{{ url('/#kontak') }}" class="dd-note-link">
-                <span>Kontak Tata Usaha</span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24"
-                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-                    stroke-linejoin="round" aria-hidden="true">
-                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                    <polyline points="15 3 21 3 21 9" />
-                    <line x1="10" y1="14" x2="21" y2="3" />
+            <div class="dd-note-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="16" x2="12" y2="12" />
+                    <line x1="12" y1="8" x2="12.01" y2="8" />
                 </svg>
-            </a>
+            </div>
+            <p class="dd-note-text">
+                <strong>Catatan:</strong> Apabila terdapat ketidaksesuaian data kependudukan atau NISN, silakan langsung mendatangi tata usaha MI Assaidiyah
+            </p>
         </aside>
     </section>
-
-    @if ($siswa)
-        @push('dialogs')
-            <x-confirmation-dialog
-                id="konfirmasi-orang-tua-siswa"
-                class="confirmation-dialog--compact"
-                title="Ajukan perubahan data orang tua?"
-                message="Perubahan data orang tua atau wali akan dikirim ke pihak sekolah untuk diperiksa."
-                confirm-label="Ajukan Perubahan"
-            />
-            <x-confirmation-dialog
-                id="konfirmasi-permohonan-siswa"
-                class="confirmation-dialog--compact"
-                title="Kirim permohonan pembaruan data?"
-                message="Permohonan pembaruan data akan dikirim ke pihak sekolah untuk diperiksa."
-                confirm-label="Kirim Permohonan"
-            />
-        @endpush
-    @endif
 
     @push('scripts')
         <script>
             (function() {
-                const parentEditor = document.querySelector('[data-parent-editor]');
-                const parentEditToggle = document.querySelector('[data-parent-edit-toggle]');
-                const parentCancelBtn = parentEditor?.querySelector('[data-parent-edit-cancel]');
-
-                if (parentEditor && parentEditToggle) {
-                    parentEditToggle.addEventListener('click', function() {
-                        const open = parentEditor.hidden;
-                        parentEditor.hidden = !open;
-                        parentEditToggle.setAttribute('aria-expanded', String(open));
-                        parentEditToggle.textContent = open ? 'Tutup Form Edit' : 'Edit Data Orang Tua';
-                    });
-                }
-
-                if (parentCancelBtn && parentEditor && parentEditToggle) {
-                    parentCancelBtn.addEventListener('click', function() {
-                        parentEditor.hidden = true;
-                        parentEditToggle.setAttribute('aria-expanded', 'false');
-                        parentEditToggle.textContent = 'Edit Data Orang Tua';
-                    });
-                }
-
                 const root = document.querySelector('[data-siswa-data-diri]');
                 if (!root) {
                     return;

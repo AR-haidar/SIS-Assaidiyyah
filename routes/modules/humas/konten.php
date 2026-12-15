@@ -13,6 +13,7 @@ Route::prefix('prestasi')->name('prestasi.')->group(function (): void {
     Route::post('/bulk', [KontenLandingController::class, 'prestasiBulk'])->name('bulk');
     Route::post('/', [KontenLandingController::class, 'prestasiStore'])->name('store');
     Route::get('/{prestasi}/edit', [KontenLandingController::class, 'prestasiEdit'])->name('edit');
+    Route::get('/{prestasi}/foto', [KontenLandingController::class, 'prestasiFoto'])->name('foto');
     Route::put('/{prestasi}', [KontenLandingController::class, 'prestasiUpdate'])->name('update');
     Route::delete('/{prestasi}', [KontenLandingController::class, 'prestasiDestroy'])->name('destroy');
 });
@@ -23,6 +24,7 @@ Route::prefix('guru')->name('guru.')->group(function (): void {
     Route::post('/bulk', [KontenLandingController::class, 'guruBulk'])->name('bulk');
     Route::post('/', [KontenLandingController::class, 'guruStore'])->name('store');
     Route::get('/{profil}/edit', [KontenLandingController::class, 'guruEdit'])->name('edit');
+    Route::patch('/{profil}/visibilitas', [KontenLandingController::class, 'guruVisibilitas'])->name('visibilitas');
     Route::put('/{profil}', [KontenLandingController::class, 'guruUpdate'])->name('update');
     Route::delete('/{profil}', [KontenLandingController::class, 'guruDestroy'])->name('destroy');
 });
