@@ -19,6 +19,17 @@ class DashboardController extends Controller
     {
         $filter = $request->validate(['q' => ['nullable', 'string', 'max:'.Buku::MAKS_JUDUL_KARAKTER]]);
 
+        if ($request->header('X-Pustakawan-Announcement-Fragment') === '1') {
+            return response()
+                ->view(
+                    'perpustakaan.partials.hasil-pengumuman',
+                    $this->dataPengumuman($request)
+                )
+                ->header(
+                    'Vary',
+                    'X-Catalog-Fragment, X-Pustakawan-Announcement-Fragment'
+                );
+        }
         $katalog = Buku::untukKatalog()
             ->with(['kategori:id,nama', 'sampul:id,mime', 'naskah:id,mime,path']);
 
@@ -36,14 +47,20 @@ class DashboardController extends Controller
 
         if ($request->header('X-Catalog-Fragment') === '1') {
             return response()->view('perpustakaan.partials.hasil-katalog', $data)
-                ->header('Vary', 'X-Catalog-Fragment');
+                ->header(
+                    'Vary',
+                    'X-Catalog-Fragment, X-Pustakawan-Announcement-Fragment'
+                );
         }
 
         return response()->view('perpustakaan.dashboard', $data + $this->dataPengumuman($request) + [
             'peran' => 'pustakawan',
             'totalBuku' => Buku::count(),
             'totalKategori' => KategoriBuku::count(),
-        ])->header('Vary', 'X-Catalog-Fragment');
+        ])->header(
+            'Vary',
+            'X-Catalog-Fragment, X-Pustakawan-Announcement-Fragment'
+        );
     }
 
     private function dataPengumuman(Request $request): array
