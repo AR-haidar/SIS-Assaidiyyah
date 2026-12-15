@@ -12,7 +12,7 @@
     @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/perpustakaan/perpustakaan.css', 'resources/js/app.js'])
 </head>
 
-<body class="siswa-page perpustakaan-page">
+<body class="siswa-page portal-shell perpustakaan-page">
     @include('perpustakaan.partials.topbar')
     <div class="siswa-layout">@include('perpustakaan.partials.sidebar')
         <main class="siswa-main perpustakaan-main">@yield('content')</main>

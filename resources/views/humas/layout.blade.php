@@ -68,7 +68,7 @@
             table td > strong,
             [data-announcement-rows] summary
         ),
-        .humas-page :is(.topbar-school-name, .topbar-user-role, .humas-nav-label, .confirmation-dialog h2) {
+        .humas-page :is(.humas-nav-label, .confirmation-dialog h2) {
             color: #123C70 !important;
         }
 
@@ -127,7 +127,7 @@
     </style>
 </head>
 
-<body class="siswa-page operator-page humas-page font-sans antialiased text-slate-900 @yield('page-class')">
+<body class="siswa-page portal-shell operator-page humas-page font-sans antialiased text-slate-900 @yield('page-class')">
     @include('humas.partials.topbar')
     <div class="siswa-layout">
         @include('humas.partials.sidebar')
