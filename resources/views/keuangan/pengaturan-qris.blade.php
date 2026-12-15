@@ -1,5 +1,5 @@
 @extends('keuangan.layout')
-@section('title', 'Pengaturan QRIS')
+@section('title', 'Pengaturan Pembayaran')
 @section('content')
     <section class="keuangan-content space-y-5">
         @include('keuangan.partials.back-link', [
@@ -9,12 +9,36 @@
 
         <header class="keuangan-payments-heading mt-4">
             <div>
-                <h1>Pengaturan QRIS</h1>
-                <p>Unggah satu gambar QRIS madrasah untuk ditampilkan saat staff mencatat pembayaran QRIS.</p>
+                <h1>Pengaturan Pembayaran</h1>
+                <p>Atur rekening transfer dan gambar QRIS resmi yang digunakan untuk pembayaran sekolah.</p>
             </div>
         </header>
 
         <x-form-errors />
+
+        @if (session('status'))
+            <p role="status" class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{{ session('status') }}</p>
+        @endif
+
+        <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h2 class="mb-1 font-semibold text-slate-800">Rekening Transfer Resmi</h2>
+            <p class="mb-4 text-sm text-slate-600">Informasi ini ditampilkan kepada siswa saat memilih Transfer Bank.</p>
+            <form method="POST" action="{{ route('keuangan.pembayaran.simpan-rekening') }}" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                @csrf
+                <label class="block text-sm font-medium text-slate-700">Nama Bank
+                    <input type="text" name="bank_nama" maxlength="80" required value="{{ old('bank_nama', $pengaturan?->bank_nama) }}" placeholder="Contoh: Bank BSI" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </label>
+                <label class="block text-sm font-medium text-slate-700">Nomor Rekening
+                    <input type="text" name="bank_nomor_rekening" maxlength="40" required value="{{ old('bank_nomor_rekening', $pengaturan?->bank_nomor_rekening) }}" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </label>
+                <label class="block text-sm font-medium text-slate-700 sm:col-span-2">Nama Pemilik Rekening
+                    <input type="text" name="bank_pemilik_rekening" maxlength="100" required value="{{ old('bank_pemilik_rekening', $pengaturan?->bank_pemilik_rekening) }}" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </label>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="keuangan-button keuangan-button-primary">Simpan Rekening</button>
+                </div>
+            </form>
+        </section>
 
         <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             @if ($qrisTersedia)

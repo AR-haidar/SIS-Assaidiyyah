@@ -11,4 +11,4 @@ import './notifications';
 import './portal-tables';
 import './announcement-filters';
 import './keuangan-live-search';
-import './keuangan-qris';
+import './keuangan-method-choice';

@@ -80,7 +80,7 @@ class PembayaranController extends Controller
         $qrisTersedia = $berkas !== null
             && Storage::disk($berkas->disk ?: BerkasService::DISK_PRIVATE)->exists($berkas->path);
 
-        return view('keuangan.pengaturan-qris', compact('qrisTersedia'));
+        return view('keuangan.pengaturan-qris', compact('qrisTersedia', 'pengaturan'));
     }
 
     public function simpanQris(Request $request, BerkasService $berkasService): RedirectResponse
@@ -99,6 +99,20 @@ class PembayaranController extends Controller
         $pengaturan->save();
 
         return back()->with('status', 'QRIS berhasil disimpan.');
+    }
+
+    public function simpanRekening(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'bank_nama' => ['required', 'string', 'max:80'],
+            'bank_nomor_rekening' => ['required', 'string', 'max:40'],
+            'bank_pemilik_rekening' => ['required', 'string', 'max:100'],
+        ]);
+
+        $pengaturan = PengaturanKeuangan::query()->first() ?? new PengaturanKeuangan();
+        $pengaturan->fill($data)->save();
+
+        return back()->with('status', 'Rekening resmi berhasil disimpan.');
     }
 
     public function qris(Request $request, BerkasService $berkasService): Response
@@ -127,7 +141,9 @@ class PembayaranController extends Controller
             langsungSetujui: $request->boolean('langsung_setujui', true),
         );
 
-        return back()->with('status', 'Pembayaran petugas berhasil dicatat.');
+        return redirect()
+            ->route('keuangan.pembayaran.index', $request->query())
+            ->with('status', 'Pembayaran petugas berhasil dicatat.');
     }
 
     public function verifikasi(

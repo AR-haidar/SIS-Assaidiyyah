@@ -15,7 +15,7 @@
                 <p class="text-sm text-slate-600">Daftar seluruh tagihan dan status pembayaran siswa</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('keuangan.pembayaran.pengaturan-qris') }}"
+                <a href="{{ route('keuangan.pembayaran.pengaturan') }}"
                     class="action-button action-button--quiet inline-flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -23,7 +23,7 @@
                         <rect x="3" y="14" width="7" height="7" rx="1" />
                         <path d="M14 14h3v3h-3zM20 14v2M17 20h4M20 18v3" />
                     </svg>
-                    <span>Atur QRIS</span>
+                    <span>Atur Metode Pembayaran</span>
                 </a>
                 <a href="{{ route('keuangan.tagihan.create') }}"
                     class="action-button action-button--primary">+ Buat Tagihan</a>
@@ -253,35 +253,8 @@
                                         </a>
                                     @endif
                                     @if (in_array($statusVerifikasi, [null, 'ditolak'], true))
-                                        <select data-payment-method aria-label="Metode pembayaran" class="keuangan-payment-method-select">
-                                            <option value="tunai">Tunai</option>
-                                            <option value="qris" @disabled(!$qrisTersedia || !$metodeQrisId)>QRIS{{ !$qrisTersedia || !$metodeQrisId ? ' (atur QRIS dahulu)' : '' }}</option>
-                                        </select>
-                                        <form method="POST" action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}" data-confirm-action="payment" data-payment-cash>
-                                            @csrf
-                                            <input type="hidden" name="nominal" value="{{ (float) $tagihan->nominal }}">
-                                            <input type="hidden" name="langsung_setujui" value="1">
-                                            @if ($metodeTunaiId)<input type="hidden" name="metode_pembayaran_id" value="{{ $metodeTunaiId }}">@endif
-                                            <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition">Lunasi</button>
-                                        </form>
-                                        @if ($qrisTersedia && $metodeQrisId)
-                                            <button type="button" data-payment-qris data-open-qris="qris-payment-{{ $tagihan->id }}" hidden class="inline-flex items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">Tampilkan QRIS</button>
-                                            <dialog id="qris-payment-{{ $tagihan->id }}" class="keuangan-qris-dialog">
-                                                <div class="keuangan-qris-dialog-content">
-                                                    <header><h2>Pembayaran QRIS</h2><button type="button" data-close-qris aria-label="Tutup">&times;</button></header>
-                                                    <p>{{ $siswa?->nama_lengkap }} · Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}</p>
-                                                    <img src="{{ $urlQris }}" alt="QRIS pembayaran madrasah">
-                                                    <p class="keuangan-qris-help">Minta siswa atau wali memindai QR ini. Setelah pembayaran berhasil dikonfirmasi, staff dapat mencatatnya sebagai lunas.</p>
-                                                    <form method="POST" action="{{ route('keuangan.tagihan.pembayaran.store', $tagihan) }}">
-                                                        @csrf
-                                                        <input type="hidden" name="nominal" value="{{ (float) $tagihan->nominal }}">
-                                                        <input type="hidden" name="langsung_setujui" value="1">
-                                                        <input type="hidden" name="metode_pembayaran_id" value="{{ $metodeQrisId }}">
-                                                        <button type="submit" class="keuangan-button keuangan-button-primary">Konfirmasi Pembayaran &amp; Catat Lunas</button>
-                                                    </form>
-                                                </div>
-                                            </dialog>
-                                        @endif
+                                        <a href="{{ route('keuangan.pembayaran.pilih-metode', ['tagihan' => $tagihan->id] + $parameterDaftar) }}"
+                                            class="keuangan-button keuangan-button-primary">Pilih Metode</a>
                                     @endif
                                 </div>
                                 </td>

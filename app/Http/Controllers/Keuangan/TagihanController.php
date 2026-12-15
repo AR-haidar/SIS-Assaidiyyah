@@ -65,23 +65,12 @@ class TagihanController extends Controller
             'disetujui' => Pembayaran::query()->where('status_verifikasi', StatusVerifikasi::Disetujui->value)->count(),
         ];
 
-        $pengaturanKeuangan = PengaturanKeuangan::query()->with('qris')->first();
-        $berkasQris = $pengaturanKeuangan?->qris;
-        $qrisTersedia = $berkasQris !== null
-            && Storage::disk($berkasQris->disk ?: 'local')->exists($berkasQris->path);
-        $metodeTunaiId = Referensi::query()->kelompok('metode_pembayaran')->where('kode', 'tunai')->value('id');
-        $metodeQrisId = Referensi::query()->kelompok('metode_pembayaran')->where('kode', 'qris')->value('id');
-
         return view('keuangan.pembayaran-siswa', [
             'daftarTagihan' => $daftarTagihan,
             'daftarJenisTagihan' => JenisTagihan::query()->where('aktif', true)->orderBy('nama')->get(),
             'daftarTahunAjaran' => TahunAjaran::query()->orderByDesc('aktif')->orderByDesc('kode')->get(),
             'daftarRombel' => Rombel::query()->with('tahunAjaran')->orderBy('tingkat')->orderBy('nama')->get(),
             'statistik' => $statistik,
-            'metodeTunaiId' => $metodeTunaiId,
-            'metodeQrisId' => $metodeQrisId,
-            'qrisTersedia' => $qrisTersedia,
-            'urlQris' => $qrisTersedia ? route('keuangan.pembayaran.qris') : null,
             'filter' => [
                 'q' => $cari,
                 'jenis_tagihan_id' => is_numeric($jenisTagihanId) ? (int) $jenisTagihanId : null,
@@ -89,6 +78,62 @@ class TagihanController extends Controller
                 'rombel_id' => is_numeric($rombelId) ? (int) $rombelId : null,
                 'status' => $status,
             ],
+        ]);
+    }
+
+    public function metodePembayaran(Request $request, Tagihan $tagihan, string $metode): View|RedirectResponse
+    {
+        $tagihan->load(['siswa', 'jenisTagihan', 'tahunAjaran', 'pembayaranTerakhir']);
+        $status = $tagihan->pembayaranTerakhir?->status_verifikasi?->value;
+        if (in_array($status, [StatusVerifikasi::Menunggu->value, StatusVerifikasi::Disetujui->value], true)) {
+            return redirect()
+                ->route('keuangan.pembayaran.index', $request->only(['q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page']))
+                ->with('status', 'Tagihan ini sudah memiliki pembayaran yang sedang diproses atau sudah lunas.');
+        }
+
+        $pengaturan = PengaturanKeuangan::query()->with('qris')->first();
+        $berkasQris = $pengaturan?->qris;
+        $qrisTersedia = $berkasQris !== null
+            && Storage::disk($berkasQris->disk ?: 'local')->exists($berkasQris->path);
+        if ($metode === 'qris' && ! $qrisTersedia) {
+            return redirect()->route('keuangan.pembayaran.pengaturan')
+                ->with('status', 'Atur QRIS terlebih dahulu sebelum menerima pembayaran QRIS.');
+        }
+
+        $metodeId = Referensi::query()->kelompok('metode_pembayaran')->where('kode', $metode)->value('id');
+        abort_unless($metodeId, 404);
+
+        return view('keuangan.pembayaran-metode', [
+            'tagihan' => $tagihan,
+            'metode' => $metode,
+            'metodeId' => $metodeId,
+            'urlQris' => $qrisTersedia ? route('keuangan.pembayaran.qris') : null,
+            'parameterDaftar' => $request->only(['q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page']),
+        ]);
+    }
+
+    public function pilihMetodePembayaran(Request $request, Tagihan $tagihan): View|RedirectResponse
+    {
+        $tagihan->load(['siswa.rombel', 'jenisTagihan', 'tahunAjaran', 'pembayaranTerakhir']);
+        $status = $tagihan->pembayaranTerakhir?->status_verifikasi?->value;
+        if (in_array($status, [StatusVerifikasi::Menunggu->value, StatusVerifikasi::Disetujui->value], true)) {
+            return redirect()
+                ->route('keuangan.pembayaran.index', $request->only(['q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page']))
+                ->with('status', 'Tagihan ini sudah memiliki pembayaran yang sedang diproses atau sudah lunas.');
+        }
+
+        $pengaturan = PengaturanKeuangan::query()->with('qris')->first();
+        $berkasQris = $pengaturan?->qris;
+        $qrisTersedia = $berkasQris !== null
+            && Storage::disk($berkasQris->disk ?: 'local')->exists($berkasQris->path)
+            && Referensi::query()->kelompok('metode_pembayaran')->where('kode', 'qris')->exists();
+        $rombel = $tagihan->siswa?->rombel->firstWhere('tahun_ajaran_id', $tagihan->tahun_ajaran_id);
+
+        return view('keuangan.pilih-metode-pembayaran', [
+            'tagihan' => $tagihan,
+            'qrisTersedia' => $qrisTersedia,
+            'rombel' => $rombel,
+            'parameterDaftar' => $request->only(['q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page']),
         ]);
     }
 

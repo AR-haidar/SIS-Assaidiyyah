@@ -124,6 +124,23 @@
                     </div>
                 </fieldset>
 
+                @if ($opsiMetodePembayaran->contains('kode', 'transfer_bank'))
+                    <section class="tagihan-card tagihan-panel" aria-labelledby="rekening-transfer-sekolah">
+                        <header class="tagihan-panel-header">
+                            <h2 id="rekening-transfer-sekolah"><x-landing-icon name="building" /> Rekening Transfer Sekolah</h2>
+                        </header>
+                        @if ($pengaturanKeuangan?->bank_nama && $pengaturanKeuangan?->bank_nomor_rekening && $pengaturanKeuangan?->bank_pemilik_rekening)
+                            <dl class="tagihan-detail-grid">
+                                <div><dt>Nama Bank</dt><dd>{{ $pengaturanKeuangan->bank_nama }}</dd></div>
+                                <div><dt>Nomor Rekening</dt><dd>{{ $pengaturanKeuangan->bank_nomor_rekening }}</dd></div>
+                                <div><dt>Nama Pemilik Rekening</dt><dd>{{ $pengaturanKeuangan->bank_pemilik_rekening }}</dd></div>
+                            </dl>
+                        @else
+                            <p class="tagihan-muted">Informasi rekening resmi belum tersedia. Silakan hubungi bagian keuangan sekolah.</p>
+                        @endif
+                    </section>
+                @endif
+
                 <section class="tagihan-card tagihan-panel tagihan-confirmation" aria-labelledby="bukti-pembayaran">
                     <h2 id="bukti-pembayaran">Unggah Bukti Pembayaran</h2>
                     <div class="tagihan-upload-controls">
