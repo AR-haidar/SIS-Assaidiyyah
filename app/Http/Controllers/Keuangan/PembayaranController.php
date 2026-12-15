@@ -12,7 +12,6 @@ use App\Http\Requests\Keuangan\VerifikasiPembayaranRequest;
 use App\Models\Pembayaran;
 use App\Models\PengaturanKeuangan;
 use App\Models\Pengguna;
-use App\Models\Referensi;
 use App\Models\Tagihan;
 use App\Services\BerkasService;
 use Illuminate\Http\RedirectResponse;
@@ -80,9 +79,7 @@ class PembayaranController extends Controller
             'pembayaran' => $pembayaran,
             'buktiTersedia' => $bukti !== null
                 && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->exists($bukti->path),
-            'opsiMetodePembayaran' => $bolehCatat && $perluDicatat
-                ? Referensi::query()->kelompok('metode_pembayaran')->get()
-                : collect(),
+            'bolehProsesPembayaran' => $bolehCatat && $perluDicatat,
         ]);
     }
 
@@ -94,6 +91,43 @@ class PembayaranController extends Controller
             && Storage::disk($berkas->disk ?: BerkasService::DISK_PRIVATE)->exists($berkas->path);
 
         return view('keuangan.pengaturan-qris', compact('qrisTersedia', 'pengaturan'));
+    }
+
+    public function simpanPengaturan(Request $request, BerkasService $berkasService): RedirectResponse
+    {
+        $kolomRekening = ['bank_nama', 'bank_nomor_rekening', 'bank_pemilik_rekening'];
+        $rekeningDiisi = collect($kolomRekening)->contains(fn (string $kolom): bool => $request->filled($kolom));
+        $qrisDiunggah = $request->hasFile('qris');
+
+        if (! $rekeningDiisi && ! $qrisDiunggah) {
+            throw ValidationException::withMessages([
+                'qris' => 'Isi data rekening atau pilih gambar QRIS sebelum menyimpan.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'bank_nama' => [$rekeningDiisi ? 'required' : 'nullable', 'string', 'max:80'],
+            'bank_nomor_rekening' => [$rekeningDiisi ? 'required' : 'nullable', 'string', 'max:40'],
+            'bank_pemilik_rekening' => [$rekeningDiisi ? 'required' : 'nullable', 'string', 'max:100'],
+            'qris' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+        ]);
+
+        $pengaturan = PengaturanKeuangan::query()->first() ?? new PengaturanKeuangan;
+        if ($rekeningDiisi) {
+            $pengaturan->fill(collect($validated)->only($kolomRekening)->all());
+        }
+
+        if ($qrisDiunggah) {
+            $berkasLama = $pengaturan->qris_berkas_id ? $pengaturan->qris : null;
+            $berkasBaru = $berkasLama
+                ? $berkasService->ganti($berkasLama, $validated['qris'], 'keuangan/qris')
+                : $berkasService->simpan($validated['qris'], 'keuangan/qris');
+            $pengaturan->qris_berkas_id = $berkasBaru->getKey();
+        }
+
+        $pengaturan->save();
+
+        return back()->with('status', 'Pengaturan pembayaran berhasil disimpan.');
     }
 
     public function simpanQris(Request $request, BerkasService $berkasService): RedirectResponse
