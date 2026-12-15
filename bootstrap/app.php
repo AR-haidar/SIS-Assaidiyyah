@@ -33,7 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     ->group(function () use ($kode, $prefixUrl): void {
                         require base_path("routes/{$kode}.php");
 
-                        if (! in_array($kode, ['siswa', 'guru', 'kepala'], true)) {
+                        if (! in_array($kode, ['siswa', 'guru', 'kepala', 'operator', 'wali_kelas'], true)) {
                             Route::get('/profile', [ProfilPegawaiController::class, 'show'])
                                 ->defaults('layout', $prefixUrl.'.layout')
                                 ->name('profil.edit');

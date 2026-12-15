@@ -1,4 +1,4 @@
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page),
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page),
 .portal-form-page {
     --portal-heading: #173b66;
     --portal-text: #263b54;
@@ -8,17 +8,17 @@
     --portal-gutter: clamp(.875rem, 2vw, 1.5rem);
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-layout {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-layout {
     background: var(--portal-surface);
 }
 
-body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-layout > main.siswa-main {
+body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-layout > main.siswa-main {
     min-width: 0;
     padding-block: clamp(1.125rem, 2vw, 1.625rem) 2.5rem;
     padding-inline: var(--portal-gutter);
 }
 
-body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) main.siswa-main h1,
+body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) main.siswa-main h1,
 body.portal-form-page main h1 {
     color: var(--portal-heading) !important;
     font-size: clamp(1.5rem, 1.2rem + .8vw, 1.875rem) !important;
@@ -28,42 +28,42 @@ body.portal-form-page main h1 {
     overflow-wrap: anywhere;
 }
 
-body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main h2,
+body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main h2,
 body.portal-form-page main h2 {
     color: var(--portal-heading) !important;
     font-weight: 600;
     line-height: 1.4;
 }
 
-body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) main.siswa-main h1 + p,
+body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) main.siswa-main h1 + p,
 body.portal-form-page main h1 + p {
     color: var(--portal-muted);
     font-size: .875rem !important;
     line-height: 1.55;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-sidebar :is(.sidebar-nav-item, .sidebar-home-link) {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-sidebar :is(.sidebar-nav-item, .sidebar-home-link) {
     min-height: 2.375rem;
     font-size: .8125rem !important;
     line-height: 1.35;
 }
 
-body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-sidebar .sidebar-nav-item:is(.active, [aria-current="page"]) {
+body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-sidebar .sidebar-nav-item:is(.active, [aria-current="page"]) {
     border-color: #d6e6f9 !important;
     background-color: #e6f0fc !important;
     color: #1b579b !important;
     font-weight: 600;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .sidebar-user-name {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .sidebar-user-name {
     font-weight: 600;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .sidebar-user-card :is(.sidebar-user-name, .sidebar-user-meta) {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .sidebar-user-card :is(.sidebar-user-name, .sidebar-user-meta) {
     line-height: 1.35;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .sidebar-user-card form button {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .sidebar-user-card form button {
     display: inline-grid;
     place-items: center;
     width: 2rem;
@@ -75,25 +75,25 @@ body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .s
     opacity: 1;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .sidebar-user-card form button:hover {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .sidebar-user-card form button:hover {
     background-color: #fce9e8;
     color: #a52923;
     box-shadow: none;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main table {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main table {
     border-spacing: 0;
     border-collapse: separate;
 }
 
-body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main table :is(th, td),
+body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main table :is(th, td),
 body.portal-form-page main table :is(th, td) {
     vertical-align: middle;
     line-height: 1.45;
     font-variant-numeric: tabular-nums;
 }
 
-body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main table thead th,
+body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main table thead th,
 body.portal-form-page main table thead th {
     border-bottom: 1px solid var(--portal-line);
     color: var(--portal-heading);
@@ -101,62 +101,62 @@ body.portal-form-page main table thead th {
     font-weight: 600;
 }
 
-body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main table tbody td,
+body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main table tbody td,
 body.portal-form-page main table tbody td {
     border-bottom: 1px solid #e8eef5;
     color: var(--portal-text);
     font-size: .8125rem !important;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main table tbody tr:last-child td {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main table tbody tr:last-child td {
     border-bottom: 0;
 }
 
 @media (hover: hover) {
-    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main table tbody tr:hover td:not([colspan]) {
+    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main table tbody tr:hover td:not([colspan]) {
         background-color: #f5f9ff;
     }
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main table tbody tr:focus-within td {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main table tbody tr:focus-within td {
     background-color: #f5f9ff;
 }
 
-:is(.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main, .portal-form-page main) :is(input, textarea, select):focus-visible {
+:is(.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main, .portal-form-page main) :is(input, textarea, select):focus-visible {
     outline: 2px solid #79a9e6;
     outline-offset: 1px;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main :is(input, textarea)::placeholder {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main :is(input, textarea)::placeholder {
     color: #657b95;
     opacity: 1;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main [aria-invalid="true"]:focus-visible {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main [aria-invalid="true"]:focus-visible {
     outline-color: #d13b3b;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main .action-button {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main .action-button {
     font-size: .8125rem !important;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main form[method="GET"] button[type="submit"]:not(.action-button, .program-sort, .perpustakaan-list-filter-action) {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main form[method="GET"] button[type="submit"]:not(.action-button, .program-sort, .perpustakaan-list-filter-action) {
     min-height: 2.25rem;
     border-radius: .4375rem;
     font-size: .8125rem !important;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main form[data-confirm-action$="-delete"] button[type="submit"]:not(.action-button) {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main form[data-confirm-action$="-delete"] button[type="submit"]:not(.action-button) {
     border-color: #f6c7c4;
     background-color: #fff0f0;
     color: #a52923;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main form[data-confirm-action$="-delete"] button[type="submit"]:not(.action-button):hover {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main form[data-confirm-action$="-delete"] button[type="submit"]:not(.action-button):hover {
     background-color: #fbe0de;
 }
 
-.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main table .action-button {
+.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main table .action-button {
     min-height: 2rem;
     padding-inline: .625rem;
     white-space: nowrap;
@@ -188,52 +188,52 @@ body.portal-form-page main table tbody td {
 }
 
 @media (max-width: 600px) {
-    body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-topbar {
+    body.siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-topbar {
         padding-inline: .75rem;
         gap: .5rem;
     }
 
-    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-topbar :is(.topbar-left, .topbar-brand-wrap, .topbar-brand-text) {
+    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-topbar :is(.topbar-left, .topbar-brand-wrap, .topbar-brand-text) {
         min-width: 0;
         gap: .5rem;
     }
 
-    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-topbar .topbar-brand-text {
+    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-topbar .topbar-brand-text {
         gap: .125rem;
     }
 
-    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-topbar :is(.topbar-school-name, .topbar-system-name) {
+    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-topbar :is(.topbar-school-name, .topbar-system-name) {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-topbar .topbar-logo-slot {
+    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-topbar .topbar-logo-slot {
         width: 3rem;
     }
 
-    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-topbar .topbar-right {
+    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-topbar .topbar-right {
         flex-shrink: 0;
         gap: .5rem;
     }
 
-    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-topbar .topbar-user-info {
+    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-topbar .topbar-user-info {
         max-width: 5.5rem;
     }
 
-    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-topbar :is(.topbar-user-role, .topbar-user-nip) {
+    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-topbar :is(.topbar-user-role, .topbar-user-nip) {
         max-width: 100%;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main h1 + p,
+    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main h1 + p,
     .portal-form-page main h1 + p {
         font-size: .8125rem !important;
     }
 
-    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page) .siswa-main .operator-student-import {
+    .siswa-page:not(.guru-page):not(.kepala-sekolah-page):not(.operator-page):not(.wali-page) .siswa-main .operator-student-import {
         padding: .875rem;
     }
 

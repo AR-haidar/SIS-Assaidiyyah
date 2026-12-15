@@ -160,7 +160,7 @@ export function validateInlineForm(form) {
     return invalidFields.length === 0;
 }
 
-const isRevampRole = document.body?.matches('.guru-page, .kepala-sekolah-page, .operator-page') ?? false;
+const isRevampRole = document.body?.matches('.guru-page, .kepala-sekolah-page, .operator-page, .wali-page') ?? false;
 const inlineSelector = isRevampRole
     ? 'form[data-inline-validation]:not([data-proof-form])'
     : 'form:is([method="post" i], [data-inline-validation], [data-confirm-action]):not([data-proof-form])';

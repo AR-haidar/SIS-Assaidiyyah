@@ -265,41 +265,12 @@
                             </button>
                         </article>
 
-                        <dialog id="{{ $detailId }}" class="guru-announcement-dialog ks-announcement-dialog"
-                            aria-labelledby="{{ $detailId }}-title">
-                            <div class="guru-announcement-dialog__header">
-                                <div>
-                                    <span class="guru-announcement-dialog__meta">{{ $kategoriLabel }} &bull;
-                                        {{ $tanggalTerbit }}</span>
-                                    <h2 id="{{ $detailId }}-title">{{ $item->judul }}</h2>
-                                </div>
-                                <form method="dialog">
-                                    <button type="submit" class="guru-announcement-dialog__close">Tutup</button>
-                                </form>
-                            </div>
-                            <div class="guru-announcement-dialog__body">
-                                {!! nl2br(e(strip_tags((string) ($item->isi ?? 'Tidak ada deskripsi.')))) !!}
-                                @if ($item->nomor_surat)
-                                    <p class="ks-announcement-dialog__extra">Nomor surat: {{ $item->nomor_surat }}</p>
-                                @endif
-                                @if ($item->tayang_selesai)
-                                    <p class="ks-announcement-dialog__extra">Tayang hingga:
-                                        {{ \Illuminate\Support\Carbon::parse($item->tayang_selesai)->translatedFormat('d M Y') }}
-                                    </p>
-                                @endif
-                                @if ($item->lampiran->isNotEmpty())
-                                    <div class="ks-announcement-dialog__attachments">
-                                        <strong>Lampiran</strong>
-                                        @foreach ($item->lampiran as $lampiran)
-                                            <a href="{{ route('kepala.pengumuman.lampiran', ['pengumuman' => $item, 'berkas' => $lampiran]) }}"
-                                                target="_blank" rel="noopener">
-                                                {{ $lampiran->nama_asli ?? $lampiran->nama ?? 'Berkas lampiran' }}
-                                            </a>
-                                        @endforeach
-                                    </div>
-                                @endif
-                            </div>
-                        </dialog>
+                        @include('shared.modal-detail-pengumuman', [
+                            'dialogId' => $detailId,
+                            'item' => $item,
+                            'kategori' => $kategoriLabel,
+                            'lampiranRoute' => 'kepala.pengumuman.lampiran',
+                        ])
                     @endforeach
                 </div>
             @else

@@ -12,23 +12,16 @@
     @vite(['resources/css/app.css', 'resources/css/siswa/siswa.css', 'resources/css/operator/operator.css', 'resources/js/app.js'])
 </head>
 
-<body class="siswa-page wali-page font-sans antialiased text-slate-900 @yield('page-class')">
+<body class="siswa-page wali-page @yield('page-class')">
     @include('wali-kelas.partials.topbar')
     <div class="siswa-layout">
         @include('wali-kelas.partials.sidebar')
         <main class="siswa-main wali-main @yield('main-class')">
-            @yield('content')
+            <div class="wali-content">
+                @yield('content')
+            </div>
         </main>
     </div>
-    <script>
-        const toggleBtn = document.getElementById('sidebarToggle');
-        const sidebar = document.getElementById('waliSidebar');
-        if (toggleBtn && sidebar) {
-            toggleBtn.addEventListener('click', function() {
-                sidebar.classList.toggle('collapsed');
-            });
-        }
-    </script>
 </body>
 
 </html>

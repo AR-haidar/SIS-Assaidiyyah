@@ -26,10 +26,19 @@
                     ? route('operator.pengumuman.store')
                     : url('/operator/pengumuman')));
 
-        $statusSaatIni = old(
-            'status',
-            $isEdit ? $pengumuman->status?->value ?? (string) ($pengumuman->status ?? 'draft') : 'draft',
-        );
+        $statusDefault = $isEdit
+            ? ($pengumuman->status?->value ?? (string) ($pengumuman->status ?? 'draft'))
+            : 'draft';
+        if (
+            $statusDefault === 'terbit'
+            && ! empty($pengumuman->tanggal_terbit)
+            && \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->isFuture()
+        ) {
+            $statusDefault = 'terjadwal';
+        }
+        $statusSaatIni = old('mode_publikasi') === 'terjadwal'
+            ? 'terjadwal'
+            : old('status', $statusDefault);
 
         $sasaranRaw = old('sasaran', $sasaranTersimpan ?? ($isEdit ? $pengumuman->sasaran ?? [] : []));
         if ($sasaranRaw instanceof \Illuminate\Support\Collection) {
@@ -177,11 +186,11 @@
         .ks-ann-form-page .ks-form-card {
             display: flex;
             flex-direction: column;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-            overflow: hidden;
+            box-shadow: none;
+            overflow: visible;
         }
 
         .ks-ann-form-page .ks-form-card-head {
@@ -190,16 +199,17 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 15px 20px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
+            padding: 16px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5ebf2;
+            border-radius: 10px 10px 0 0;
         }
 
         .ks-ann-form-page .ks-form-card-head h2 {
             margin: 0;
-            font-size: 15.5px;
-            font-weight: 700;
-            color: #0f172a;
+            font-size: 17px !important;
+            font-weight: 600 !important;
+            color: #173b66 !important;
         }
 
         .ks-ann-form-page .ks-form-card-head span {
@@ -423,17 +433,23 @@
             display: flex;
             align-items: flex-start;
             gap: 10px;
-            padding: 12px;
-            border: 1px solid #dbeafe;
+            padding: 12px 14px;
+            border: 1px solid #c8dcf7;
             border-radius: 10px;
-            background: #eff6ff;
+            background: #f4f9ff;
             cursor: pointer;
+            line-height: 1.45;
         }
 
         .ks-ann-form-page .ks-pin-box input[type="checkbox"] {
-            margin-top: 2px;
-            accent-color: #2563eb;
+            margin-top: 3px;
+            accent-color: #206bc7;
             flex-shrink: 0;
+        }
+
+        .ks-ann-form-page .ks-option-tile:has(input:checked) {
+            border-color: #206bc7;
+            background: #f0f6ff;
         }
 
         /* Footer Aksi Form */
@@ -745,10 +761,10 @@
                                 </label>
 
                                 <label class="ks-option-tile">
-                                    <input type="radio" name="status" value="arsip" @checked($statusSaatIni === 'arsip')>
+                                    <input type="radio" name="status" value="terjadwal" @checked($statusSaatIni === 'terjadwal')>
                                     <span class="ks-option-text">
-                                        <strong>Arsipkan</strong>
-                                        <small>Simpan ke arsip dokumen madrasah</small>
+                                        <strong>Jadwalkan Penayangan</strong>
+                                        <small>Terbit otomatis sesuai tanggal mulai tayang</small>
                                     </span>
                                 </label>
                             </div>
@@ -756,9 +772,10 @@
 
                         <div class="ks-field">
                             <label for="ks-ann-tanggal-terbit" class="ks-field-label">
-                                <span>Tanggal Mulai Tayang</span>
+                                <span>Tanggal Mulai Tayang <b id="ks-ann-mulai-req" @if ($statusSaatIni !== 'terjadwal') hidden @endif>*</b></span>
                             </label>
                             <input id="ks-ann-tanggal-terbit" type="date" name="tanggal_terbit"
+                                @if ($statusSaatIni === 'terjadwal') required @endif
                                 value="{{ old('tanggal_terbit', isset($pengumuman->tanggal_terbit) ? \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->format('Y-m-d') : '') }}">
                         </div>
 
@@ -770,6 +787,7 @@
                                 value="{{ old('tayang_selesai', isset($pengumuman->tayang_selesai) ? \Carbon\Carbon::parse($pengumuman->tayang_selesai)->format('Y-m-d') : '') }}">
                         </div>
 
+                        <input type="hidden" name="disematkan" value="0">
                         <label class="ks-pin-box">
                             <input type="checkbox" name="disematkan" value="1" @checked((bool) old('disematkan', $pengumuman->disematkan ?? false))>
                             <span class="ks-option-text">
@@ -784,10 +802,16 @@
             {{-- Baris Tombol Aksi --}}
             <footer class="ks-form-actions">
                 <a href="{{ $urlIndex }}" class="ks-btn-cancel">Batal</a>
-                <button type="button" class="ks-btn-draft" id="ks-btn-simpan-draf">Simpan Draf</button>
+                <button type="submit" name="status" value="draft" class="ks-btn-draft" id="ks-btn-simpan-draf"
+                    formnovalidate @if ($statusSaatIni === 'draft') hidden style="display: none;" @endif>Simpan Draf</button>
                 <button type="submit" class="ks-btn-publish" id="ks-btn-publikasikan">
-                    <span>{{ $isEdit ? 'Simpan & Publikasikan' : 'Publikasikan Pengumuman' }}</span>
-                    <span aria-hidden="true">&rarr;</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                        <polyline points="17 21 17 13 7 13 7 21" />
+                        <polyline points="7 3 7 8 15 8" />
+                    </svg>
+                    <span id="ks-btn-submit-label">{{ $statusSaatIni === 'terjadwal' ? 'Jadwalkan Penayangan' : ($statusSaatIni === 'draft' ? 'Simpan sebagai Draf' : ($isEdit ? 'Simpan & Terbitkan' : 'Publikasikan Pengumuman')) }}</span>
                 </button>
             </footer>
         </form>
@@ -807,35 +831,45 @@
                 });
             }
 
-            const form = document.getElementById('ks-ann-form');
-            const btnDraft = document.getElementById('ks-btn-simpan-draf');
-            const btnPublish = document.getElementById('ks-btn-publikasikan');
+            const radios = document.querySelectorAll('input[name="status"][type="radio"]');
+            const mulaiInput = document.getElementById('ks-ann-tanggal-terbit');
+            const mulaiReq = document.getElementById('ks-ann-mulai-req');
+            const draftBtn = document.getElementById('ks-btn-simpan-draf');
+            const submitLabel = document.getElementById('ks-btn-submit-label');
+            const isEdit = @json($isEdit);
+            if (!radios.length || !mulaiInput) return;
 
-            if (form && btnDraft) {
-                btnDraft.addEventListener('click', function() {
-                    const draftRadio = form.querySelector(
-                        'input[type="radio"][name="status"][value="draft"]');
-                    if (draftRadio) {
-                        draftRadio.checked = true;
-                    }
-                    if (typeof form.requestSubmit === 'function') {
-                        form.requestSubmit();
+            const syncMode = (focusDate) => {
+                const active = document.querySelector('input[name="status"][type="radio"]:checked')?.value || 'draft';
+                const isScheduled = active === 'terjadwal';
+                const isDraft = active === 'draft';
+
+                mulaiInput.required = isScheduled;
+                if (mulaiReq) mulaiReq.hidden = !isScheduled;
+                if (draftBtn) {
+                    draftBtn.hidden = isDraft;
+                    draftBtn.style.display = isDraft ? 'none' : '';
+                }
+
+                if (submitLabel) {
+                    if (isScheduled) {
+                        submitLabel.textContent = 'Jadwalkan Penayangan';
+                    } else if (isDraft) {
+                        submitLabel.textContent = 'Simpan sebagai Draf';
                     } else {
-                        form.submit();
+                        submitLabel.textContent = isEdit ? 'Simpan & Terbitkan' : 'Publikasikan Pengumuman';
                     }
-                });
-            }
+                }
 
-            if (form && btnPublish) {
-                btnPublish.addEventListener('click', function() {
-                    const publishRadio = form.querySelector(
-                        'input[type="radio"][name="status"][value="terbit"]');
-                    if (publishRadio && form.querySelector(
-                            'input[type="radio"][name="status"][value="draft"]')?.checked) {
-                        publishRadio.checked = true;
-                    }
-                });
-            }
+                if (isScheduled && focusDate && !mulaiInput.value) {
+                    mulaiInput.focus();
+                }
+            };
+
+            radios.forEach((radio) => {
+                radio.addEventListener('change', () => syncMode(true));
+            });
+            syncMode(false);
         });
     </script>
 @endsection

@@ -29,6 +29,11 @@ class ProfilPendidikController extends Controller
         return view('kepala-sekolah.profil', $this->data($request, 'kepala'));
     }
 
+    public function operator(Request $request): View
+    {
+        return view('operator.profil', $this->data($request, 'operator'));
+    }
+
     public function pasfoto(Request $request): StreamedResponse
     {
         $pasfoto = $request->user()->pegawai()->with('pasfoto')->first()?->pasfoto;
@@ -82,6 +87,7 @@ class ProfilPendidikController extends Controller
         return match ($peran) {
             'wali' => 'wali_kelas',
             'kepala' => 'kepala',
+            'operator' => 'operator',
             default => 'guru',
         };
     }

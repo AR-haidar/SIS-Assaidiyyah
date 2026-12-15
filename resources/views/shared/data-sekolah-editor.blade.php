@@ -85,29 +85,27 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data" data-inline-validation
+                data-confirm-dialog="simpan-identitas-sekolah">
                 @csrf
                 @method('PUT')
                 <div class="ds-grid-2">
                     <label class="ds-field ds-field--wide">
                         <span class="ds-label">Nama Madrasah <b class="ds-req">*</b></span>
                         <input type="text" name="nama" class="ds-input" required
+                            data-required-message="Nama madrasah wajib diisi."
                             value="{{ old('nama', $sekolah->nama ?? 'Madrasah Ibtidaiyah Assaidiyyah') }}"
                             placeholder="Contoh: Madrasah Ibtidaiyah Assaidiyyah">
                     </label>
 
                     <label class="ds-field">
-                        <span class="ds-label">NPSN (8 Digit)</span>
-                        <input type="text" name="npsn" maxlength="20" class="ds-input"
-                            value="{{ old('npsn', $sekolah->npsn ?? '') }}" placeholder="Contoh: 60708912">
-                        <small class="ds-hint">Nomor Pokok Sekolah Nasional resmi Kemdikbud/Kemenag.</small>
-                    </label>
-
-                    <label class="ds-field">
-                        <span class="ds-label">NSM (12 Digit)</span>
-                        <input type="text" name="nsm" maxlength="20" class="ds-input"
-                            value="{{ old('nsm', $sekolah->nsm ?? '') }}" placeholder="Contoh: 111232030045">
-                        <small class="ds-hint">Nomor Statistik Madrasah dari Kementerian Agama.</small>
+                        <span class="ds-label">NPSN (8 Digit) <b class="ds-req">*</b></span>
+                        <input type="text" name="npsn" maxlength="8" inputmode="numeric" pattern="[0-9]{8}"
+                            class="ds-input" required
+                            data-required-message="NPSN (8 digit) wajib diisi."
+                            data-invalid-message="NPSN harus terdiri dari tepat 8 digit angka."
+                            value="{{ old('npsn', $sekolah->npsn ?? '') }}" placeholder="Contoh: 20252101">
+                        <small class="ds-hint">Nomor Pokok Sekolah Nasional resmi (8 digit angka).</small>
                     </label>
 
                     <label class="ds-field">
@@ -197,7 +195,8 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ $formAction }}#school-contact">
+            <form method="POST" action="{{ $formAction }}#school-contact" data-inline-validation
+                data-confirm-dialog="simpan-kontak-sekolah">
                 @csrf
                 @method('PUT')
                 <div class="ds-address-highlight">
@@ -209,8 +208,9 @@
                         </svg>
                     </span>
                     <div style="flex: 1;">
-                        <label class="ds-label" for="ds-alamat">Alamat Lengkap Madrasah</label>
-                        <textarea id="ds-alamat" name="alamat" rows="2" class="ds-textarea"
+                        <label class="ds-label" for="ds-alamat">Alamat Lengkap Madrasah <b class="ds-req">*</b></label>
+                        <textarea id="ds-alamat" name="alamat" rows="2" class="ds-textarea" required
+                            data-required-message="Alamat lengkap madrasah wajib diisi."
                             placeholder="Contoh: Jl. Raya Cipanas No. 12, RT 01/RW 02...">{{ old('alamat', $sekolah->alamat ?? '') }}</textarea>
                     </div>
                 </div>
@@ -242,17 +242,17 @@
                             value="{{ old('kode_pos', $sekolah->kode_pos ?? '') }}" placeholder="Contoh: 43253">
                     </label>
                     <label class="ds-field">
-                        <span class="ds-label">Telepon / Narahubung</span>
+                        <span class="ds-label">Telepon / Narahubung (Opsional)</span>
                         <input type="text" name="telepon" class="ds-input"
                             value="{{ old('telepon', $sekolah->telepon ?? '') }}" placeholder="Contoh: (0263) 512345">
                     </label>
                     <label class="ds-field">
-                        <span class="ds-label">Email Resmi Lembaga</span>
+                        <span class="ds-label">Email Resmi Lembaga (Opsional)</span>
                         <input type="email" name="email" class="ds-input"
                             value="{{ old('email', $sekolah->email ?? '') }}" placeholder="info@mi-assaidiyyah.sch.id">
                     </label>
                     <label class="ds-field">
-                        <span class="ds-label">Website Resmi</span>
+                        <span class="ds-label">Website Resmi (Opsional)</span>
                         <input type="text" name="website" class="ds-input"
                             value="{{ old('website', $sekolah->website ?? '') }}" placeholder="https://mi-assaidiyyah.sch.id">
                     </label>
@@ -289,7 +289,8 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ $visiMisiAction }}#school-vision" class="ds-vision-stack">
+            <form method="POST" action="{{ $visiMisiAction }}#school-vision" class="ds-vision-stack"
+                data-inline-validation data-confirm-dialog="simpan-visi-misi">
                 @csrf
                 @method('PUT')
 
@@ -355,6 +356,18 @@
         </section>
     </div>
 </section>
+
+<x-confirmation-dialog id="simpan-identitas-sekolah" title="Simpan Identitas Sekolah?"
+    message="Perubahan nama madrasah, NPSN, dan data identitas sekolah akan langsung diperbarui pada sistem."
+    confirm-label="Simpan Perubahan" cancel-label="Batal" tone="primary" />
+
+<x-confirmation-dialog id="simpan-kontak-sekolah" title="Simpan Alamat & Kontak?"
+    message="Perubahan alamat lengkap dan saluran kontak resmi madrasah akan langsung diperbarui pada sistem."
+    confirm-label="Simpan Perubahan" cancel-label="Batal" tone="primary" />
+
+<x-confirmation-dialog id="simpan-visi-misi" title="Simpan Visi & Misi Madrasah?"
+    message="Perubahan teks visi dan daftar poin misi madrasah akan langsung diterapkan pada profil sekolah."
+    confirm-label="Simpan Visi & Misi" cancel-label="Batal" tone="primary" />
 
 <x-confirmation-dialog id="hapus-poin-misi" title="Hapus poin misi?"
     message="Poin misi yang dipilih akan dihapus dari daftar. Klik Simpan Visi & Misi untuk menerapkan perubahan."

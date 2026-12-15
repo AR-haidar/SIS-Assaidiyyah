@@ -3,6 +3,7 @@
 // routes/modules/wali_kelas/umum.php
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Presensi\PresensiSiswaController;
+use App\Http\Controllers\ProfilPendidikController;
 use App\Http\Controllers\WaliKelas\SiswaRombelController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,3 +14,7 @@ Route::get('/presensi-absensi', [PresensiSiswaController::class, 'rekapWaliKelas
 Route::get('/dashboard/export/{format}', [DashboardController::class, 'exportSiswaWaliKelas'])
     ->whereIn('format', ['xlsx', 'pdf'])
     ->name('dashboard.export');
+
+Route::get('/profil', [ProfilPendidikController::class, 'wali'])->name('profil.index');
+Route::get('/profile', [ProfilPendidikController::class, 'wali'])->name('profil.edit');
+Route::get('/profile/pasfoto', [ProfilPendidikController::class, 'pasfoto'])->name('profil.pasfoto');

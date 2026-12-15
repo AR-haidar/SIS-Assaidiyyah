@@ -43,13 +43,19 @@ class SimpanSiswaRequest extends FormRequest
             : (is_numeric($siswaRoute) ? (int) $siswaRoute : null);
 
         $wajibVerifikasi = $this->hendakVerifikasi();
-        $aturanIntiVerifikasi = fn (mixed $nilaiTersimpan): array => $wajibVerifikasi && blank($nilaiTersimpan)
+        $aturanIntiVerifikasi = fn (string $field, mixed $nilaiTersimpan): array => $wajibVerifikasi
+            && ($this->exists($field) || blank($nilaiTersimpan))
             ? ['required']
             : ['nullable'];
 
+        $wajibStatusMasuk = $wajibVerifikasi
+            && ($this->exists('status_masuk_input') || blank($siswa?->status_masuk_id));
+
         return [
             'nama_lengkap' => [
-                $siswa instanceof Siswa && filled($siswa->nama_lengkap) ? 'sometimes' : 'required',
+                $this->exists('nama_lengkap') || ! ($siswa instanceof Siswa) || blank($siswa->nama_lengkap)
+                    ? 'required'
+                    : 'sometimes',
                 'string',
                 'max:150',
             ],
@@ -64,27 +70,27 @@ class SimpanSiswaRequest extends FormRequest
                     ->whereNull('dihapus_pada'),
             ],
             'nisn' => [
-                ...$aturanIntiVerifikasi($siswa?->nisn),
+                ...$aturanIntiVerifikasi('nisn', $siswa?->nisn),
                 'digits:10',
                 Rule::unique('siswa', 'nisn')
                     ->ignore($siswaId)
                     ->whereNull('dihapus_pada'),
             ],
             'tahun_masuk' => [
-                'nullable',
+                ...$aturanIntiVerifikasi('tahun_masuk', $siswa?->tahun_masuk),
                 'integer',
                 'min:1900',
                 'max:'.((int) now()->format('Y') + 1),
             ],
             'status_masuk_id' => [
-                ...$aturanIntiVerifikasi($siswa?->status_masuk_id),
+                'nullable',
                 'integer',
                 Rule::exists('referensi', 'id')
                     ->where('kelompok', 'status_masuk')
                     ->where('aktif', true),
             ],
             'status_masuk_input' => [
-                'nullable',
+                $wajibStatusMasuk ? 'required_without_all:status_masuk_id,status_masuk_manual' : 'nullable',
                 'string',
                 'max:100',
             ],
@@ -104,24 +110,40 @@ class SimpanSiswaRequest extends FormRequest
 
             // Biodata diri siswa
             'nik' => [
-                ...$aturanIntiVerifikasi($siswa?->nik),
+                ...$aturanIntiVerifikasi('nik', $siswa?->nik),
                 'digits:16',
                 Rule::unique('siswa', 'nik')
                     ->ignore($siswaId)
                     ->whereNull('dihapus_pada'),
             ],
-            'tempat_lahir' => ['nullable', 'string', 'max:80'],
-            'tanggal_lahir' => ['nullable', 'date', 'before_or_equal:today'],
+            'tempat_lahir' => [
+                ...$aturanIntiVerifikasi('tempat_lahir', $siswa?->tempat_lahir),
+                'string',
+                'max:80',
+            ],
+            'tanggal_lahir' => [
+                ...$aturanIntiVerifikasi('tanggal_lahir', $siswa?->tanggal_lahir),
+                'date',
+                'before_or_equal:today',
+            ],
             'jenis_kelamin' => [
-                ...$aturanIntiVerifikasi($siswa?->jenis_kelamin),
+                ...$aturanIntiVerifikasi('jenis_kelamin', $siswa?->jenis_kelamin),
                 Rule::enum(JenisKelamin::class),
             ],
             'kebutuhan_khusus' => ['nullable', 'string', 'max:150'],
             'disabilitas' => ['nullable', 'string', 'max:150'],
-            'alamat' => ['nullable', 'string', 'max:1000'],
+            'alamat' => [
+                ...$aturanIntiVerifikasi('alamat', $siswa?->alamat),
+                'string',
+                'max:1000',
+            ],
 
             // Data orang tua / wali
-            'nama_ayah' => ['nullable', 'string', 'max:150'],
+            'nama_ayah' => [
+                ...$aturanIntiVerifikasi('nama_ayah', $siswa?->nama_ayah),
+                'string',
+                'max:150',
+            ],
             'nik_ayah' => ['nullable', 'digits:16'],
             'pekerjaan_ayah_id' => [
                 'nullable',
@@ -131,11 +153,15 @@ class SimpanSiswaRequest extends FormRequest
                     ->where('aktif', true),
             ],
             'pekerjaan_ayah_input' => ['nullable', 'string', 'max:100'],
-            'nama_ibu' => ['nullable', 'string', 'max:150'],
+            'nama_ibu' => [
+                ...$aturanIntiVerifikasi('nama_ibu', $siswa?->nama_ibu),
+                'string',
+                'max:150',
+            ],
             'nik_ibu' => ['nullable', 'digits:16'],
             'nama_wali' => ['nullable', 'string', 'max:150'],
             'no_whatsapp_orang_tua' => [
-                'nullable',
+                ...$aturanIntiVerifikasi('no_whatsapp_orang_tua', $siswa?->no_whatsapp_orang_tua),
                 'string',
                 'max:20',
                 'regex:/^[0-9+\-\s]{6,20}$/',
