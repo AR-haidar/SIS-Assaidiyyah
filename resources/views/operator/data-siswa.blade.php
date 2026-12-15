@@ -10,786 +10,352 @@
         $importWarnings = session('import_warnings', []);
     @endphp
 
-    <style>
-        /* Dialog konfirmasi arsip */
-        dialog.operator-confirm-dialog {
-            position: fixed;
-            inset: 0;
-            margin: auto;
-            width: min(440px, calc(100vw - 32px));
-            height: fit-content;
-            max-height: calc(100dvh - 32px);
-            padding: 0;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            background: #ffffff;
-            color: #0f172a;
-            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
-        }
-
-        .operator-students {
-            display: flex;
-            flex-direction: column;
-            gap: 18px;
-        }
-
-        .operator-students .operator-student-import-card {
-            padding: 20px 24px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .operator-students .operator-student-import-header {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            margin-bottom: 16px;
-        }
-
-        .operator-students .operator-student-import-header h2 {
-            margin: 0;
-            font-size: 17px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .operator-students .operator-student-import-header p {
-            margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
-        }
-
-        .operator-students .operator-student-import-form {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .operator-students .operator-student-import-form input[type="file"] {
-            flex: 1 1 280px;
-            min-height: 42px;
-            padding: 7px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
-            font-size: 13.5px;
-            color: #334155;
-        }
-
-        .operator-students .operator-student-import-form input[type="file"]::file-selector-button {
-            margin-right: 12px;
-            padding: 6px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            background: #ffffff;
-            color: #0f172a;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .operator-students .operator-student-import-warnings {
-            margin-top: 14px;
-            padding: 12px 16px;
-            border-radius: 10px;
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            color: #92400e;
-            font-size: 13.5px;
-        }
-
-        .operator-students .operator-student-import-warnings ul {
-            margin: 6px 0 0 18px;
-            padding: 0;
-        }
-
-        .operator-students .operator-students-actions {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .operator-students .operator-btn-outline {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 40px;
-            padding: 0 15px;
-            border-radius: 10px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
-            font-size: 13.5px;
-            font-weight: 600;
-            line-height: 1;
-            text-decoration: none;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-        }
-
-        .operator-students .operator-btn-outline:hover {
-            background: #f8fafc;
-            border-color: #94a3b8;
-            color: #0f172a;
-        }
-
-        .operator-students .operator-btn-danger-outline {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 34px;
-            padding: 0 11px;
-            border-radius: 8px;
-            border: 1px solid #fecaca;
-            background: #fff5f5;
-            color: #b91c1c;
-            font-size: 12.5px;
-            font-weight: 600;
-            line-height: 1;
-            white-space: nowrap;
-            cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .operator-students .operator-btn-danger-outline:hover {
-            background: #fee2e2;
-            border-color: #f87171;
-        }
-
-        .operator-students .operator-btn-edit-outline {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 34px;
-            padding: 0 11px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
-            font-size: 12.5px;
-            font-weight: 600;
-            line-height: 1;
-            text-decoration: none;
-            white-space: nowrap;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .operator-students .operator-btn-edit-outline:hover {
-            background: #f1f5f9;
-            border-color: #94a3b8;
-        }
-
-        .operator-students .operator-student-filters {
-            display: grid;
-            grid-template-columns: minmax(280px, 2.2fr) repeat(3, minmax(145px, 1fr)) auto;
-            align-items: center;
-            gap: 10px;
-            padding: 14px 16px;
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .operator-students .operator-student-search {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            min-height: 40px;
-            padding: 0 12px;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            color: #64748b;
-            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .operator-students .operator-student-search:focus-within {
-            background: #ffffff;
-            border-color: #1d4ed8;
-            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-        }
-
-        .operator-students .operator-student-search svg {
-            flex-shrink: 0;
-            color: #64748b;
-        }
-
-        .operator-students .operator-student-search input {
-            width: 100%;
-            min-width: 0;
-            border: 0;
-            outline: 0;
-            background: transparent;
-            font-size: 13.5px;
-            color: #0f172a;
-        }
-
-        .operator-students .operator-student-search input::placeholder {
-            color: #94a3b8;
-        }
-
-        .operator-students .operator-student-filters select {
-            width: 100%;
-            min-height: 40px;
-            padding: 0 32px 0 12px;
-            background-color: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-weight: 500;
-            color: #1e293b;
-            cursor: pointer;
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 10px center;
-            background-size: 15px;
-            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .operator-students .operator-student-filters select:focus {
-            outline: 0;
-            background-color: #ffffff;
-            border-color: #1d4ed8;
-            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
-        }
-
-        .operator-students .operator-student-filter-actions {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 8px;
-            white-space: nowrap;
-        }
-
-        .operator-students .operator-primary-button {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            min-height: 40px;
-            padding: 0 16px;
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-weight: 600;
-            line-height: 1;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-        .operator-students .operator-row-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
-        }
-
-        .operator-students .operator-bulk-toolbar {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-            padding: 12px 16px;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-radius: 12px;
-        }
-
-        .operator-students .operator-bulk-toolbar strong {
-            color: #991b1b;
-            font-size: 13.5px;
-        }
-
-        .operator-students .operator-student-table-footer {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px 20px;
-            padding: 14px 20px;
-            border-top: 1px solid #e2e8f0;
-            background: #f8fafc;
-            font-size: 13.5px;
-            color: #475569;
-        }
-
-        .operator-students .operator-pagination {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .operator-students .operator-pagination a,
-        .operator-students .operator-pagination span {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 34px;
-            height: 34px;
-            padding: 0 10px;
-            border-radius: 8px;
-            font-size: 13.5px;
-            font-weight: 600;
-            text-decoration: none;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
-        }
-
-        .operator-students .operator-pagination a:hover {
-            background: #f1f5f9;
-            border-color: #94a3b8;
-        }
-
-        .operator-students .operator-pagination .is-active {
-            background: #0f172a;
-            border-color: #0f172a;
-            color: #ffffff;
-        }
-
-        .operator-students .operator-pagination .is-disabled span {
-            opacity: 0.45;
-            background: #f8fafc;
-            color: #94a3b8;
-            cursor: not-allowed;
-        }
-
-        .operator-students .operator-alert-status,
-        .operator-students .operator-alert-error {
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 13.5px;
-        }
-
-        .operator-students .operator-alert-status {
-            background: #ecfdf5;
-            border: 1px solid #a7f3d0;
-            color: #065f46;
-        }
-
-        .operator-students .operator-alert-error {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #991b1b;
-        }
-
-        .operator-students .operator-alert-error ul {
-            margin: 0;
-            padding-left: 18px;
-        }
-
-        /* Dialog konfirmasi arsip */
-        dialog.operator-confirm-dialog {
-            width: min(440px, calc(100vw - 32px));
-            padding: 0;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            background: #ffffff;
-            color: #0f172a;
-            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
-        }
-
-        dialog.operator-confirm-dialog::backdrop {
-            background: rgba(15, 23, 42, 0.48);
-            backdrop-filter: blur(2px);
-        }
-
-        dialog.operator-confirm-dialog .dialog-body {
-            padding: 22px 24px 18px;
-        }
-
-        dialog.operator-confirm-dialog .dialog-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: #fef2f2;
-            color: #dc2626;
-            margin-bottom: 12px;
-        }
-
-        dialog.operator-confirm-dialog h3 {
-            margin: 0 0 8px;
-            font-size: 17px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        dialog.operator-confirm-dialog p {
-            margin: 0;
-            font-size: 14px;
-            line-height: 1.55;
-            color: #475569;
-        }
-
-        dialog.operator-confirm-dialog .dialog-target-name {
-            display: inline-block;
-            margin-top: 8px;
-            padding: 6px 10px;
-            border-radius: 8px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            font-size: 13.5px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        dialog.operator-confirm-dialog .dialog-footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            padding: 14px 24px 20px;
-            border-top: 1px solid #f1f5f9;
-        }
-
-        dialog.operator-confirm-dialog .btn-dialog-cancel {
-            min-height: 38px;
-            padding: 0 16px;
-            border-radius: 10px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #1e293b;
-            font-size: 13.5px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        dialog.operator-confirm-dialog .btn-dialog-cancel:hover {
-            background: #f8fafc;
-        }
-
-        dialog.operator-confirm-dialog .btn-dialog-danger {
-            min-height: 38px;
-            padding: 0 16px;
-            border-radius: 10px;
-            border: 1px solid #dc2626;
-            background: #dc2626;
-            color: #ffffff;
-            font-size: 13.5px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        dialog.operator-confirm-dialog .btn-dialog-danger:hover {
-            background: #b91c1c;
-        }
-
-        @media (max-width: 1180px) {
-            .operator-students .operator-student-filters {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .operator-students .operator-student-filters .operator-student-search,
-            .operator-students .operator-student-filters .operator-student-filter-actions {
-                grid-column: 1 / -1;
-            }
-        }
-
-        @media (max-width: 640px) {
-            .operator-students .operator-student-filters {
-                grid-template-columns: 1fr;
-            }
-
-            .operator-students .operator-student-filters .operator-student-filter-actions {
-                justify-content: stretch;
-            }
-
-            .operator-students .operator-student-filters .operator-btn-outline,
-            .operator-students .operator-student-filters .operator-primary-button {
-                flex: 1;
-            }
-        }
-    </style>
-
-    <section class="operator-students">
-        <header class="operator-students-heading">
+    <section class="operator-dash">
+        <header class="op-page-heading">
             <div>
                 <h1>Direktori &amp; Manajemen Data Siswa</h1>
-                <p>Kelola biodata siswa, status verifikasi, penempatan rombel, dan akun login siswa</p>
+                <p>Kelola biodata siswa, status verifikasi, penempatan rombel, dan akun login siswa.</p>
+            </div>
+            <div class="op-heading-actions">
+                @if (\Illuminate\Support\Facades\Route::has('operator.siswa.arsip'))
+                    <a class="operator-secondary-button" href="{{ route('operator.siswa.arsip') }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="4" width="20" height="5" rx="1" />
+                            <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
+                            <path d="M10 13h4" />
+                        </svg>
+                        <span>Data Arsip</span>
+                    </a>
+                @endif
+                @if (\Illuminate\Support\Facades\Route::has('operator.siswa.export'))
+                    <a class="operator-secondary-button" href="{{ route('operator.siswa.export', request()->query()) }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        <span>Ekspor XLSX</span>
+                    </a>
+                @endif
+                <a href="{{ route('operator.siswa.create') }}" class="operator-primary-button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    <span>Tambah Siswa Baru</span>
+                </a>
             </div>
         </header>
 
-        <section class="operator-student-stats" aria-label="Ringkasan siswa">
-            <article>
-                <span>Total Siswa Aktif</span>
-                <strong>{{ $statistik['total'] ?? 0 }} Siswa</strong>
-            </article>
-            <article>
-                <span>Siswa Laki-laki</span>
-                <strong>{{ $statistik['laki_laki'] ?? 0 }} Siswa</strong>
-            </article>
-            <article>
-                <span>Siswi Perempuan</span>
-                <strong>{{ $statistik['perempuan'] ?? 0 }} Siswi</strong>
-            </article>
-        </section>
-
         @if (session('status'))
-            <div class="operator-alert-status" role="status">{{ session('status') }}</div>
-        @endif
-
-        @if ($errors->any())
-            <div class="operator-alert-error" role="alert">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+            <div role="status" class="op-alert is-success">
+                <strong>{{ session('status') }}</strong>
             </div>
         @endif
 
-        <section class="operator-student-import-card" aria-label="Impor data siswa">
-            <div class="operator-student-import-header">
+        @if (session('pin_baru'))
+            <div role="status" class="op-alert is-info">
+                <span>PIN aktif siswa saat ini: <strong style="font-family: monospace;">{{ session('pin_baru') }}</strong></span>
+            </div>
+        @endif
+
+        @if (!empty($importWarnings))
+            <div role="status" class="op-alert is-info">
                 <div>
-                    <h2>Impor Data Siswa (EMIS / XLSX / CSV)</h2>
-                    <p>Unggah berkas <code>.xlsx</code>, <code>.xls</code>, atau <code>.csv</code> untuk memproses data
-                        siswa secara massal.</p>
-                </div>
-                @if (\Illuminate\Support\Facades\Route::has('operator.siswa.import.template'))
-                    <a class="operator-btn-outline" href="{{ route('operator.siswa.import.template') }}">
-                        Unduh Template XLSX
-                    </a>
-                @endif
-            </div>
-
-            <form method="POST"
-                action="{{ \Illuminate\Support\Facades\Route::has('operator.siswa.import') ? route('operator.siswa.import') : url('/operator/siswa/import') }}"
-                enctype="multipart/form-data" class="operator-student-import-form">
-                @csrf
-                <input type="file" name="file" accept=".xlsx,.xls,.csv" required
-                    aria-label="Pilih berkas impor siswa">
-                <button type="submit" class="operator-primary-button">
-                    Impor Data Siswa
-                </button>
-            </form>
-
-            @if (!empty($importWarnings))
-                <div class="operator-student-import-warnings" role="status">
-                    <strong>Catatan selama proses impor:</strong>
-                    <ul>
-                        @foreach ($importWarnings as $peringatan)
-                            <li>{{ $peringatan }}</li>
+                    <strong>Catatan Impor:</strong>
+                    <ul style="margin: 4px 0 0 18px; padding: 0;">
+                        @foreach ($importWarnings as $warning)
+                            <li>{{ $warning }}</li>
                         @endforeach
                     </ul>
                 </div>
-            @endif
+            </div>
+        @endif
+
+        <section aria-label="Ringkasan siswa" class="op-stats-grid op-stats-grid--3">
+            <article class="op-stat-card">
+                <div class="op-stat-meta">
+                    <span>Total Siswa Aktif</span>
+                    <strong>{{ $statistik['total'] ?? 0 }} <small>Siswa</small></strong>
+                </div>
+                <span class="op-stat-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                </span>
+            </article>
+            <article class="op-stat-card">
+                <div class="op-stat-meta">
+                    <span>Siswa Laki-laki</span>
+                    <strong>{{ $statistik['laki_laki'] ?? 0 }} <small>Siswa</small></strong>
+                </div>
+                <span class="op-stat-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                    </svg>
+                </span>
+            </article>
+            <article class="op-stat-card">
+                <div class="op-stat-meta">
+                    <span>Siswi Perempuan</span>
+                    <strong>{{ $statistik['perempuan'] ?? 0 }} <small>Siswi</small></strong>
+                </div>
+                <span class="op-stat-icon is-green" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                    </svg>
+                </span>
+            </article>
         </section>
 
-        <div class="operator-students-actions">
-            <a class="operator-btn-outline" href="{{ route('operator.siswa.arsip') }}">
-                <span>Data Arsip</span>
-            </a>
-            <a class="operator-btn-outline" href="{{ route('operator.siswa.export', request()->query()) }}">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-                <span>Export Excel</span>
-            </a>
+        {{-- Impor Siswa Excel / CSV --}}
+        @if (\Illuminate\Support\Facades\Route::has('operator.siswa.import'))
+            <section class="operator-panel op-import-banner" aria-label="Impor siswa dari Excel atau CSV">
+                <div class="op-import-banner__info">
+                    <h2>Impor Data Siswa dari Excel / CSV</h2>
+                    <p>Unggah berkas <code>.xlsx</code> atau <code>.csv</code> sesuai templat resmi madrasah.</p>
+                </div>
+                <form method="POST" action="{{ route('operator.siswa.import') }}" enctype="multipart/form-data"
+                    class="op-import-banner__actions">
+                    @csrf
+                    @if (\Illuminate\Support\Facades\Route::has('operator.siswa.import.template'))
+                        <a href="{{ route('operator.siswa.import.template') }}" class="operator-secondary-button">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                                <path d="M12 18v-6M9 15l3 3 3-3" />
+                            </svg>
+                            <span>Unduh Templat</span>
+                        </a>
+                    @endif
+                    <label class="operator-secondary-button" style="cursor: pointer;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <span>Pilih File XLSX / CSV</span>
+                        <input type="file" name="file" accept=".xlsx,.csv" hidden onchange="this.form.submit()">
+                    </label>
+                </form>
+            </section>
+        @endif
 
-            <a class="operator-primary-button" href="{{ route('operator.siswa.create') }}">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" />
-                </svg>
-                <span>Tambah Siswa Baru</span>
-            </a>
-        </div>
+        {{-- Live Search & Instant Filter (Tanpa tombol Reset) --}}
+        <form method="GET" action="{{ route('operator.siswa.index') }}" class="operator-panel op-live-filter-card"
+            data-live-search-form data-live-target="#operator-siswa-results">
+            <div class="op-siswa-filter-grid">
+                <label class="op-field">
+                    <span>Pencarian Siswa</span>
+                    <div class="operator-input-group">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                            aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="m20 20-4-4" />
+                        </svg>
+                        <input type="search" name="q" value="{{ $filter['q'] ?? '' }}"
+                            placeholder="Cari nama, NISN, NIK, ortu, atau HP..." aria-label="Cari nama siswa atau NISN">
+                    </div>
+                </label>
 
-        <form method="GET" action="{{ route('operator.siswa.index') }}" class="operator-student-filters"
-            aria-label="Filter data siswa">
-            <label class="operator-student-search">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="m20 20-4-4" />
-                </svg>
-                <input type="search" name="q" value="{{ $filter['q'] ?? '' }}"
-                    placeholder="Cari nama, NISN, NIK, ortu, atau no. HP"
-                    aria-label="Cari nama siswa, NISN, NIK, nama orang tua, atau nomor telepon">
-            </label>
+                <label class="op-field">
+                    <span>Tingkat / Kelas</span>
+                    <select name="kelas" aria-label="Filter Kelas" class="op-select">
+                        <option value="">Semua Kelas</option>
+                        @foreach (range(1, 6) as $kelas)
+                            <option value="{{ $kelas }}" @selected((string) ($filter['kelas'] ?? '') === (string) $kelas)>
+                                Kelas {{ $kelas }}
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
 
-            <select name="kelas" id="filter-kelas-siswa" aria-label="Filter Kelas">
-                <option value="">Semua Kelas</option>
-                @foreach (range(1, 6) as $kelas)
-                    <option value="{{ $kelas }}" @selected((string) ($filter['kelas'] ?? '') === (string) $kelas)>
-                        Kelas {{ $kelas }}
-                    </option>
-                @endforeach
-            </select>
+                <label class="op-field">
+                    <span>Rombel</span>
+                    <select name="rombel" aria-label="Filter Rombel" class="op-select">
+                        <option value="">Semua Rombel</option>
+                        @if ($daftarRombel->isNotEmpty())
+                            @foreach ($daftarRombel as $itemRombel)
+                                <option value="{{ $itemRombel->nama }}" @selected(($filter['rombel'] ?? '') === $itemRombel->nama)>
+                                    {{ $itemRombel->nama }}
+                                </option>
+                            @endforeach
+                        @else
+                            @foreach (['A', 'B', 'C'] as $kodeRombel)
+                                <option value="{{ $kodeRombel }}" @selected(($filter['rombel'] ?? '') === $kodeRombel)>
+                                    Rombel {{ $kodeRombel }}
+                                </option>
+                            @endforeach
+                        @endif
+                    </select>
+                </label>
 
-            <select name="rombel" id="filter-rombel-siswa" data-default-label="Semua Rombel" aria-label="Filter Rombel">
-                <option value="">Semua Rombel</option>
-                @if ($daftarRombel->isNotEmpty())
-                    @foreach ($daftarRombel as $itemRombel)
-                        <option value="{{ $itemRombel->nama }}" data-tingkat="{{ $itemRombel->tingkat }}"
-                            @selected(($filter['rombel'] ?? '') === $itemRombel->nama)>
-                            {{ $itemRombel->nama }}
-                        </option>
-                    @endforeach
-                @else
-                    @foreach (['01', '02', '03'] as $kodeRombel)
-                        <option value="{{ $kodeRombel }}" @selected(($filter['rombel'] ?? '') === $kodeRombel)>
-                            Rombel {{ $kodeRombel }}
-                        </option>
-                    @endforeach
-                @endif
-            </select>
-
-            <select name="status_data" aria-label="Filter Status Data">
-                <option value="">Semua Status</option>
-                @foreach ($opsiStatusData as $nilaiStatus => $labelStatus)
-                    <option value="{{ $nilaiStatus }}" @selected(($filter['status_data'] ?? '') === $nilaiStatus)>
-                        {{ $labelStatus }}
-                    </option>
-                @endforeach
-            </select>
-
-            <div class="operator-student-filter-actions">
-                <a class="operator-btn-outline" href="{{ route('operator.siswa.index') }}">Reset</a>
-                <button class="operator-primary-button" type="submit">Terapkan Filter</button>
+                <label class="op-field">
+                    <span>Status Verifikasi</span>
+                    <select name="status_data" aria-label="Filter Status Data" class="op-select">
+                        <option value="">Semua Status</option>
+                        @foreach ($opsiStatusData as $nilaiStatus => $labelStatus)
+                            <option value="{{ $nilaiStatus }}" @selected(($filter['status_data'] ?? '') === $nilaiStatus)>
+                                {{ $labelStatus }}
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
             </div>
         </form>
 
-        <div id="bulk-toolbar-aktif" class="operator-bulk-toolbar" role="region" aria-label="Aksi massal siswa">
-            <strong><span data-bulk-count>0</span> data siswa dipilih</strong>
-            <button type="button" id="btn-arsip-massal" class="operator-btn-danger-outline">
-                Arsipkan Terpilih
-            </button>
-        </div>
+        <div id="operator-siswa-results">
+            @if (\Illuminate\Support\Facades\Route::has('operator.siswa.bulk.destroy'))
+                <form id="form-bulk-siswa" method="POST" action="{{ route('operator.siswa.bulk.destroy') }}"
+                    data-confirm-dialog="bulk-arsip-siswa">
+                    @csrf
+                    @method('DELETE')
+                </form>
+                <div class="op-bulk-bar" data-bulk-toolbar="siswa" hidden role="region"
+                    aria-label="Aksi massal data siswa">
+                    <span><strong data-bulk-count>0</strong> siswa dipilih</span>
+                    <div class="op-bulk-bar__actions">
+                        <button type="button" class="operator-secondary-button" style="min-height: 34px; padding: 0 12px;"
+                            data-bulk-clear="siswa">Batal Pilih</button>
+                        <button type="submit" form="form-bulk-siswa" class="operator-table-btn operator-table-btn--danger">
+                            Arsipkan Terpilih
+                        </button>
+                    </div>
+                </div>
+            @endif
 
-        <form id="form-bulk-siswa" method="POST" action="{{ route('operator.siswa.bulk.destroy') }}">
-            @csrf
-            @method('DELETE')
-
-            <section class="operator-student-table-card" aria-label="Daftar data siswa">
-                <div class="operator-student-table-scroll">
-                    <table>
+            <section aria-label="Daftar data siswa" class="operator-panel" style="padding: 0; overflow: hidden;">
+                <div class="operator-table-scroll" style="border: 0; border-radius: 0;">
+                    <table class="operator-data-table">
                         <thead>
                             <tr>
-                                <th style="width: 38px;">
-                                    <input type="checkbox" data-select-all aria-label="Pilih semua siswa di halaman ini">
-                                </th>
-                                <th>No</th>
+                                @if (\Illuminate\Support\Facades\Route::has('operator.siswa.bulk.destroy'))
+                                    <th class="op-check-col">
+                                        <input type="checkbox" class="op-checkbox" data-bulk-select-all="siswa"
+                                            aria-label="Pilih semua siswa">
+                                    </th>
+                                @endif
+                                <th class="is-center" style="width: 52px;">No</th>
                                 <th>Nama Lengkap</th>
                                 <th>NISN / NIK</th>
                                 <th>Tempat, Tgl Lahir</th>
-                                <th>L/P</th>
-                                <th>Rombel Aktif</th>
-                                <th>Status Data</th>
+                                <th class="is-center">L/P</th>
+                                <th class="is-center">Rombel Aktif</th>
+                                <th class="is-center">Status Data</th>
                                 <th>Akun Siswa</th>
-                                <th>Aksi</th>
+                                <th class="is-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($daftarSiswa as $index => $siswa)
                                 @php
-                                    $nomor = $isPaginator ? $daftarSiswa->firstItem() + $index : $index + 1;
                                     $anggotaAktif = $siswa->keanggotaanRombel->sortByDesc('id')->first();
                                     $rombelAktif = $anggotaAktif?->rombel;
                                     $statusValue = $siswa->status_data?->value;
-                                    $namaIbu = $siswa->nama_ibu ?? ($siswa->nama_ibu_kandung ?? null);
-                                    $jkLabel =
-                                        $siswa->jenis_kelamin?->value === 'L' || $siswa->jenis_kelamin === 'L'
-                                            ? 'Laki-laki'
-                                            : ($siswa->jenis_kelamin?->value === 'P' || $siswa->jenis_kelamin === 'P'
-                                                ? 'Perempuan'
-                                                : $siswa->jenis_kelamin?->label() ?? '—');
+                                    $modalId = 'modal-kelola-siswa-' . $siswa->id;
                                 @endphp
                                 <tr>
+                                    @if (\Illuminate\Support\Facades\Route::has('operator.siswa.bulk.destroy'))
+                                        <td class="op-check-col">
+                                            <input type="checkbox" name="ids[]" value="{{ $siswa->id }}"
+                                                form="form-bulk-siswa" class="op-checkbox" data-bulk-item="siswa"
+                                                aria-label="Pilih {{ $siswa->nama_lengkap }}">
+                                        </td>
+                                    @endif
+                                    <td class="is-center">{{ $isPaginator ? $daftarSiswa->firstItem() + $index : $index + 1 }}</td>
                                     <td>
-                                        <input type="checkbox" name="ids[]" value="{{ $siswa->getKey() }}"
-                                            data-row-check aria-label="Pilih {{ $siswa->nama_lengkap }}">
-                                    </td>
-                                    <td>{{ $nomor }}</td>
-                                    <td>
-                                        <strong>{{ $siswa->nama_lengkap }}</strong>
-                                        @if ($namaIbu)
-                                            <small style="display:block; color:#64748b;">Ibu: {{ $namaIbu }}</small>
+                                        <strong style="color: #173b66; font-weight: 600;">{{ $siswa->nama_lengkap }}</strong>
+                                        @if ($siswa->nama_ibu)
+                                            <span style="display: block; font-size: 12px; color: #60758d;">
+                                                Ibu: {{ $siswa->nama_ibu }}
+                                            </span>
                                         @endif
                                     </td>
-                                    <td>
-                                        <span style="display:block;">NISN: {{ $siswa->nisn ?? '—' }}</span>
-                                        <small style="display:block; color:#64748b;">NIK: {{ $siswa->nik ?? '—' }}</small>
+                                    <td class="is-nowrap">
+                                        <span style="display: block; font-size: 13px; font-weight: 600; color: #263b53;">
+                                            NISN: {{ $siswa->nisn ?? '—' }}
+                                        </span>
+                                        <span style="display: block; font-size: 12px; color: #60758d;">
+                                            NIK: {{ $siswa->nik ?? '—' }}
+                                        </span>
                                     </td>
-                                    <td>
+                                    <td class="is-nowrap">
                                         {{ $siswa->tempat_lahir ?? '—' }}{{ $siswa->tanggal_lahir ? ', ' . $siswa->tanggal_lahir->format('d/m/Y') : '' }}
                                     </td>
-                                    <td>{{ $jkLabel }}</td>
-                                    <td>
+                                    <td class="is-center">{{ $siswa->jenis_kelamin?->value ?? '—' }}</td>
+                                    <td class="is-center">
                                         @if ($rombelAktif)
-                                            <strong>{{ $rombelAktif->nama }}</strong>
+                                            <span class="op-badge is-blue">{{ $rombelAktif->nama }}</span>
                                         @else
-                                            <span style="color:#94a3b8;">Belum ditempatkan</span>
+                                            <span style="font-size: 12px; color: #8a9fba;">Belum ditempatkan</span>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td class="is-center">
                                         @if ($statusValue === 'terverifikasi')
-                                            <span style="color:#047857; font-weight:600;">Terverifikasi</span>
-                                        @elseif (in_array($statusValue, ['draft', 'draf'], true))
-                                            <span style="color:#b45309; font-weight:600;">Draf</span>
+                                            <span class="op-badge is-green">Terverifikasi</span>
+                                        @elseif ($statusValue === 'draf')
+                                            <span class="op-badge is-amber">Draf</span>
                                         @else
-                                            <span>{{ $siswa->status_data?->label() ?? '—' }}</span>
+                                            <span class="op-badge is-slate">{{ $siswa->status_data?->label() ?? '—' }}</span>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td class="is-nowrap">
                                         @if ($siswa->pengguna)
-                                            <span style="color:#047857;">Aktif ({{ $siswa->pengguna->username }})</span>
+                                            <span class="op-badge is-green">Aktif ({{ $siswa->pengguna->username }})</span>
                                         @else
-                                            <span style="color:#94a3b8;">Belum dibuat</span>
+                                            <span style="font-size: 12px; color: #8a9fba;">Belum dibuat</span>
                                         @endif
                                     </td>
-                                    <td>
-                                        <div class="operator-row-actions">
-                                            <a class="operator-btn-edit-outline"
-                                                href="{{ route('operator.siswa.edit', $siswa) }}">
-                                                Kelola / Edit
-                                            </a>
-                                            <button type="button" class="operator-btn-danger-outline"
-                                                data-open-arsip-dialog
-                                                data-form-id="form-arsip-tunggal-{{ $siswa->getKey() }}"
-                                                data-nama-siswa="{{ $siswa->nama_lengkap }}">
-                                                Arsipkan
+                                    <td class="is-center">
+                                        <div class="operator-table-actions">
+                                            <button type="button" class="operator-table-btn operator-table-btn--primary"
+                                                data-student-modal-open="{{ $modalId }}" aria-haspopup="dialog">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
+                                                    viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                    aria-hidden="true">
+                                                    <path d="M12 20h9" />
+                                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                                </svg>
+                                                <span>Kelola / Edit</span>
                                             </button>
+                                            <form method="POST" action="{{ route('operator.siswa.destroy', $siswa) }}"
+                                                data-confirm-dialog="arsip-siswa">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="operator-table-btn operator-table-btn--danger">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
+                                                        viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                                        aria-hidden="true">
+                                                        <rect x="2" y="4" width="20" height="5" rx="1" />
+                                                        <path d="M4 9v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
+                                                        <path d="M10 13h4" />
+                                                    </svg>
+                                                    <span>Arsipkan</span>
+                                                </button>
+                                            </form>
                                         </div>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="10" class="operator-student-empty">
-                                        <strong>Belum Ada Data Siswa Dimuat</strong>
-                                        <p>Gunakan tombol di atas untuk menambah siswa baru secara manual<br
-                                                class="operator-student-desktop-break"> atau impor data dari berkas
-                                            XLSX/CSV.
-                                        </p>
-                                        <a class="operator-primary-button" href="{{ route('operator.siswa.create') }}">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
-                                                viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                                aria-hidden="true">
-                                                <circle cx="9" cy="8" r="3" />
-                                                <path d="M3 20v-1a6 6 0 0 1 12 0v1M19 8v6M16 11h6" />
-                                            </svg>
-                                            Tambah Siswa Baru
-                                        </a>
+                                    <td colspan="10" class="operator-empty-cell">
+                                        <strong>Siswa Tidak Ditemukan</strong>
+                                        <p>Ubah kata kunci pencarian atau tambahkan siswa baru.</p>
                                     </td>
                                 </tr>
                             @endforelse
@@ -797,236 +363,134 @@
                     </table>
                 </div>
 
-                <footer class="operator-student-table-footer">
+                <footer class="op-table-footer">
                     <span>
-                        Menampilkan
-                        <strong>{{ $isPaginator ? $daftarSiswa->firstItem() ?? 0 : ($daftarSiswa->count() > 0 ? 1 : 0) }}–{{ $isPaginator ? $daftarSiswa->lastItem() ?? 0 : $daftarSiswa->count() }}</strong>
-                        dari
+                        Menampilkan <strong>{{ $daftarSiswa->count() }}</strong> dari
                         <strong>{{ $isPaginator ? $daftarSiswa->total() : $daftarSiswa->count() }}</strong> siswa
                     </span>
-
                     @if ($isPaginator && $daftarSiswa->hasPages())
-                        <nav class="operator-pagination" aria-label="Navigasi halaman siswa">
-                            @if ($daftarSiswa->onFirstPage())
-                                <span class="is-disabled" aria-disabled="true">&lsaquo;</span>
-                            @else
-                                <a href="{{ $daftarSiswa->previousPageUrl() }}" rel="prev"
-                                    aria-label="Halaman sebelumnya">&lsaquo;</a>
-                            @endif
-
-                            @foreach ($daftarSiswa->getUrlRange(1, $daftarSiswa->lastPage()) as $halaman => $url)
-                                @if ($halaman === $daftarSiswa->currentPage())
-                                    <span class="is-active" aria-current="page">{{ $halaman }}</span>
-                                @else
-                                    <a href="{{ $url }}">{{ $halaman }}</a>
-                                @endif
-                            @endforeach
-
-                            @if ($daftarSiswa->hasMorePages())
-                                <a href="{{ $daftarSiswa->nextPageUrl() }}" rel="next"
-                                    aria-label="Halaman berikutnya">&rsaquo;</a>
-                            @else
-                                <span class="is-disabled" aria-disabled="true">&rsaquo;</span>
-                            @endif
-                        </nav>
+                        <div>{{ $daftarSiswa->links() }}</div>
                     @endif
                 </footer>
             </section>
-        </form>
 
-        @foreach ($daftarSiswa as $siswa)
-            <form id="form-arsip-tunggal-{{ $siswa->getKey() }}" method="POST"
-                action="{{ route('operator.siswa.destroy', $siswa) }}" style="display: none;">
-                @csrf
-                @method('DELETE')
-            </form>
-        @endforeach
+            {{-- Floating Modal Card (Mengambang Menimpa Tabel) untuk Kelola / Edit Siswa --}}
+            @foreach ($daftarSiswa as $siswa)
+                @php
+                    $modalId = 'modal-kelola-siswa-' . $siswa->id;
+                    $statusValue = $siswa->status_data?->value;
+                @endphp
+                <dialog id="{{ $modalId }}" class="op-floating-modal" aria-labelledby="{{ $modalId }}-title">
+                    <div class="op-floating-modal__header">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <h2 id="{{ $modalId }}-title">{{ $siswa->nama_lengkap }}</h2>
+                                @if ($statusValue === 'terverifikasi')
+                                    <span class="op-badge is-green">Terverifikasi</span>
+                                @elseif ($statusValue === 'draf')
+                                    <span class="op-badge is-amber">Draf</span>
+                                @endif
+                            </div>
+                            <p>NISN: {{ $siswa->nisn ?? '—' }} &bull; NIK: {{ $siswa->nik ?? '—' }}</p>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <a href="{{ route('operator.siswa.edit', $siswa) }}" class="operator-secondary-button"
+                                style="min-height: 36px;">Edit Biodata Lengkap</a>
+                            <button type="button" class="op-floating-modal__close" data-student-modal-close
+                                aria-label="Tutup panel kelola siswa">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
 
-        {{-- Dialog Konfirmasi Arsip Siswa --}}
-        <dialog id="dialog-arsip-siswa" class="operator-confirm-dialog" aria-labelledby="dialog-arsip-judul">
-            <div class="dialog-body">
-                <div class="dialog-icon" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect width="20" height="5" x="2" y="3" rx="1" />
-                        <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
-                        <path d="M10 12h4" />
-                    </svg>
-                </div>
-                <h3 id="dialog-arsip-judul">Arsipkan Data Siswa?</h3>
-                <p id="dialog-arsip-deskripsi">
-                    Data siswa yang diarsipkan akan disembunyikan dari daftar aktif, namun tetap dapat dipulihkan kembali
-                    melalui menu <strong>Data Arsip</strong>.
-                </p>
-                <div id="dialog-arsip-target" class="dialog-target-name"></div>
-            </div>
-            <div class="dialog-footer">
-                <button type="button" class="btn-dialog-cancel" id="btn-dialog-arsip-batal">Batal</button>
-                <button type="button" class="btn-dialog-danger" id="btn-dialog-arsip-konfirmasi">Ya, Arsipkan</button>
-            </div>
-        </dialog>
+                    <div class="op-floating-modal__body">
+                        <div class="op-modal-grid">
+                            <section class="op-modal-section">
+                                <header>
+                                    <h3>Penempatan Rombel</h3>
+                                    <p>Satu siswa hanya menempati satu rombel per tahun ajaran.</p>
+                                </header>
+                                <form method="POST" action="{{ route('operator.siswa.rombel', $siswa) }}"
+                                    class="op-modal-inline-form">
+                                    @csrf
+                                    <select name="rombel_id" required class="op-select">
+                                        <option value="">Pilih Rombel Tujuan</option>
+                                        @foreach ($daftarRombel as $rombel)
+                                            <option value="{{ $rombel->id }}">
+                                                {{ $rombel->nama }}{{ $rombel->tahunAjaran ? ' (' . $rombel->tahunAjaran->kode . ')' : '' }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="operator-primary-button" style="min-height: 38px;">
+                                        Tetapkan
+                                    </button>
+                                </form>
+
+                                <div class="op-modal-list">
+                                    @forelse ($siswa->keanggotaanRombel as $anggota)
+                                        <div class="op-modal-list-item">
+                                            <strong>{{ $anggota->rombel?->nama ?? '—' }}</strong>
+                                            <span>Tahun Ajaran: {{ $anggota->rombel?->tahunAjaran?->kode ?? '—' }}</span>
+                                        </div>
+                                    @empty
+                                        <p class="op-modal-empty">Belum ada riwayat penempatan rombel.</p>
+                                    @endforelse
+                                </div>
+                            </section>
+
+                            <section class="op-modal-section">
+                                <header>
+                                    <h3>Akun Login &amp; PIN Siswa</h3>
+                                    <p>Username memakai NISN siswa dan PIN 6 digit angka.</p>
+                                </header>
+
+                                @if ($siswa->pengguna)
+                                    <div class="op-alert is-success" style="padding: 10px 12px;">
+                                        <div>
+                                            <div>Username Aktif: <strong>{{ $siswa->pengguna->username }}</strong></div>
+                                            <small style="color: #047857;">Status Akun:
+                                                {{ $siswa->pengguna->aktif ? 'Aktif' : 'Nonaktif' }}</small>
+                                        </div>
+                                    </div>
+
+                                    <form method="POST" action="{{ route('operator.siswa.akun.reset-pin', $siswa) }}"
+                                        class="op-modal-inline-form">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="text" name="pin_baru" maxlength="6" pattern="[0-9]{6}" required
+                                            placeholder="PIN baru 6 digit" class="op-input">
+                                        <button type="submit" class="operator-secondary-button" style="min-height: 38px;">
+                                            Reset PIN
+                                        </button>
+                                    </form>
+                                @else
+                                    <form method="POST" action="{{ route('operator.siswa.akun.buat', $siswa) }}"
+                                        class="op-modal-inline-form">
+                                        @csrf
+                                        <input type="text" name="pin" maxlength="6" pattern="[0-9]{6}" required
+                                            placeholder="Buat PIN 6 digit angka" class="op-input">
+                                        <button type="submit" class="operator-primary-button" style="min-height: 38px;">
+                                            Buat Akun Siswa
+                                        </button>
+                                    </form>
+                                @endif
+                            </section>
+                        </div>
+                    </div>
+                </dialog>
+            @endforeach
+        </div>
     </section>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const selectKelas = document.getElementById('filter-kelas-siswa');
-            const selectRombel = document.getElementById('filter-rombel-siswa');
-            if (selectKelas && selectRombel) {
-                const opsiKosongRombel = selectRombel.querySelector('option[value=""]');
-                const labelRombelAsli = selectRombel.getAttribute('data-default-label') || 'Semua Rombel';
-
-                function saringOpsiRombel() {
-                    if (opsiKosongRombel) {
-                        opsiKosongRombel.textContent = labelRombelAsli;
-                        opsiKosongRombel.hidden = false;
-                    }
-
-                    const tingkatDipilih = selectKelas.value;
-                    let opsiAktifMasihCocok = false;
-
-                    Array.from(selectRombel.options).forEach(function(opt) {
-                        if (opt.value === '') {
-                            opt.hidden = false;
-                            return;
-                        }
-
-                        const tingkatOpsi = opt.getAttribute('data-tingkat');
-                        const cocok = !tingkatDipilih || !tingkatOpsi || tingkatOpsi === tingkatDipilih;
-                        opt.hidden = !cocok;
-                        opt.disabled = !cocok;
-
-                        if (cocok && opt.selected) {
-                            opsiAktifMasihCocok = true;
-                        }
-                    });
-
-                    if (selectRombel.value !== '' && !opsiAktifMasihCocok) {
-                        selectRombel.value = '';
-                    }
-                }
-
-                selectKelas.addEventListener('change', saringOpsiRombel);
-                saringOpsiRombel();
-                setTimeout(saringOpsiRombel, 0);
-            }
-
-            const selectAll = document.querySelector('[data-select-all]');
-            const rowChecks = Array.from(document.querySelectorAll('[data-row-check]'));
-            const bulkToolbar = document.getElementById('bulk-toolbar-aktif');
-            const bulkCountEl = bulkToolbar ? bulkToolbar.querySelector('[data-bulk-count]') : null;
-
-            function hitungTerpilih() {
-                return rowChecks.filter(function(cb) {
-                    return cb.checked;
-                }).length;
-            }
-
-            function perbaruiBulkToolbar() {
-                const jumlahTerpilih = hitungTerpilih();
-
-                if (bulkCountEl) {
-                    bulkCountEl.textContent = String(jumlahTerpilih);
-                }
-
-                if (bulkToolbar) {
-                    bulkToolbar.style.display = jumlahTerpilih > 0 ? 'flex' : 'none';
-                }
-
-                if (selectAll && rowChecks.length > 0) {
-                    selectAll.checked = jumlahTerpilih === rowChecks.length;
-                    selectAll.indeterminate = jumlahTerpilih > 0 && jumlahTerpilih < rowChecks.length;
-                }
-            }
-
-            if (selectAll) {
-                selectAll.addEventListener('change', function() {
-                    rowChecks.forEach(function(cb) {
-                        cb.checked = selectAll.checked;
-                    });
-                    perbaruiBulkToolbar();
-                });
-            }
-
-            rowChecks.forEach(function(cb) {
-                cb.addEventListener('change', perbaruiBulkToolbar);
-            });
-
-            perbaruiBulkToolbar();
-
-            // Dialog konfirmasi arsip (menggantikan confirm() JS)
-            const dialogArsip = document.getElementById('dialog-arsip-siswa');
-            const dialogJudul = document.getElementById('dialog-arsip-judul');
-            const dialogTarget = document.getElementById('dialog-arsip-target');
-            const btnBatal = document.getElementById('btn-dialog-arsip-batal');
-            const btnKonfirmasi = document.getElementById('btn-dialog-arsip-konfirmasi');
-            let targetFormId = null;
-
-            function bukaDialogArsip(judul, labelTarget, formId) {
-                if (!dialogArsip) return;
-                targetFormId = formId;
-                if (dialogJudul) dialogJudul.textContent = judul;
-                if (dialogTarget) dialogTarget.textContent = labelTarget;
-                if (typeof dialogArsip.showModal === 'function') {
-                    dialogArsip.showModal();
-                } else {
-                    dialogArsip.setAttribute('open', '');
-                }
-            }
-
-            function tutupDialogArsip() {
-                if (!dialogArsip) return;
-                targetFormId = null;
-                if (typeof dialogArsip.close === 'function') {
-                    dialogArsip.close();
-                } else {
-                    dialogArsip.removeAttribute('open');
-                }
-            }
-
-            document.querySelectorAll('[data-open-arsip-dialog]').forEach(function(btn) {
-                btn.addEventListener('click', function() {
-                    const formId = btn.getAttribute('data-form-id');
-                    const namaSiswa = btn.getAttribute('data-nama-siswa') || 'Siswa terpilih';
-                    bukaDialogArsip('Arsipkan Data Siswa?', namaSiswa, formId);
-                });
-            });
-
-            const btnArsipMassal = document.getElementById('btn-arsip-massal');
-            if (btnArsipMassal) {
-                btnArsipMassal.addEventListener('click', function() {
-                    const jumlah = hitungTerpilih();
-                    if (jumlah <= 0) return;
-                    bukaDialogArsip(
-                        'Arsipkan Data Siswa Terpilih?',
-                        jumlah + ' data siswa terpilih',
-                        'form-bulk-siswa'
-                    );
-                });
-            }
-
-            if (btnBatal) {
-                btnBatal.addEventListener('click', tutupDialogArsip);
-            }
-
-            if (btnKonfirmasi) {
-                btnKonfirmasi.addEventListener('click', function() {
-                    if (!targetFormId) return;
-                    const formTarget = document.getElementById(targetFormId);
-                    tutupDialogArsip();
-                    if (formTarget) {
-                        formTarget.submit();
-                    }
-                });
-            }
-
-            if (dialogArsip) {
-                dialogArsip.addEventListener('click', function(e) {
-                    if (e.target === dialogArsip) {
-                        tutupDialogArsip();
-                    }
-                });
-            }
-        });
-    </script>
+    <x-confirmation-dialog id="arsip-siswa" title="Arsipkan data siswa?"
+        message="Data siswa akan diarsipkan dan dapat dipulihkan lewat menu Data Arsip." confirm-label="Arsipkan"
+        cancel-label="Batal" tone="danger" />
+    <x-confirmation-dialog id="bulk-arsip-siswa" title="Arsipkan seluruh siswa terpilih?"
+        message="Seluruh data siswa yang dipilih akan dipindahkan ke Data Arsip dan dapat dipulihkan kapan saja."
+        confirm-label="Arsipkan Terpilih" cancel-label="Batal" tone="danger" />
 @endsection

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Enums\JenisAkun;
 use App\Http\Controllers\Controller;
+use App\Models\LogAktivitas;
 use App\Models\Pengguna;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\RedirectResponse;
@@ -87,12 +88,27 @@ class LoginController extends Controller
     public function destroy(Request $request): RedirectResponse
     {
         $peranAktif = $request->session()->get('peran_aktif');
+        $pengguna = $request->user();
+
+        if ($pengguna !== null) {
+            LogAktivitas::create([
+                'pengguna_id' => $pengguna->id,
+                'modul' => 'auth',
+                'aksi' => 'logout',
+                'objek' => 'pengguna',
+                'objek_id' => $pengguna->id,
+                'ringkasan' => 'Keluar dari sistem',
+                'waktu' => now(),
+            ]);
+        }
+
+        $request->session()->forget('peran_aktif');
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        $response = redirect()->route('login');
+        $response = redirect()->route('login')->with('status', 'Anda berhasil keluar dari sistem.');
 
         if (in_array($peranAktif, ['guru', 'pustakawan'], true)) {
             $response->with('logout_status', 'Anda berhasil keluar dari sistem.');

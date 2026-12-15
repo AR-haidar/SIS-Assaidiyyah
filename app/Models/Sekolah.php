@@ -56,4 +56,9 @@ class Sekolah extends Model
     {
         return $this->belongsTo(Berkas::class, 'sk_berkas_id');
     }
+
+    public function skBerkas(): BelongsTo
+    {
+        return $this->belongsTo(Berkas::class, 'sk_berkas_id');
+    }
 }

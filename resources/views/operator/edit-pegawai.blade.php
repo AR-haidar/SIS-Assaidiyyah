@@ -30,20 +30,22 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            min-height: 40px;
-            padding: 6px 12px;
-            border-radius: 10px;
-            border: 1px solid #cbd5e1;
+            min-height: 38px;
+            padding: 0 14px;
+            border-radius: 8px;
+            border: 1px solid #cbd8e7;
             background: #ffffff;
-            color: #1e293b;
-            font-size: 14.5px;
+            color: #405875;
+            font-size: 13.5px;
             font-weight: 600;
             text-decoration: none;
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease;
         }
 
         .operator-teacher-edit .operator-teacher-back:hover {
-            background: #f8fafc;
-            border-color: #94a3b8;
+            background: #edf4fc;
+            border-color: #9eb8d5;
+            color: #206bc7;
         }
 
         .operator-teacher-edit .operator-teacher-edit-header {
@@ -56,17 +58,17 @@
         }
 
         .operator-teacher-edit h1 {
-            font-size: clamp(1.6rem, 2.6vw, 2rem);
+            font-size: clamp(24px, 2.4vw, 28px);
             line-height: 1.25;
             margin: 0;
             font-weight: 700;
-            color: #0f172a;
+            color: #173b66 !important;
         }
 
         .operator-teacher-edit .operator-subtitle {
             margin: 6px 0 0;
-            font-size: 15px;
-            color: #64748b;
+            font-size: 14px;
+            color: #60758d;
         }
 
         .operator-teacher-edit .operator-teacher-edit-grid {
@@ -85,10 +87,10 @@
 
         .operator-teacher-edit .operator-teacher-card {
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            padding: 24px 26px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
+            padding: 20px 22px;
+            box-shadow: none;
         }
 
         .operator-teacher-edit .operator-teacher-card>header {
@@ -96,40 +98,40 @@
             align-items: flex-start;
             justify-content: space-between;
             gap: 14px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             padding-bottom: 14px;
-            border-bottom: 1px solid #f1f5f9;
+            border-bottom: 1px solid #e5ebf2;
         }
 
         .operator-teacher-edit .operator-teacher-card>header h2 {
-            font-size: 1.18rem;
+            font-size: 18px;
             line-height: 1.35;
             font-weight: 700;
-            color: #0f172a;
+            color: #173b66 !important;
             margin: 0;
         }
 
         .operator-teacher-edit .operator-teacher-card>header p {
-            font-size: 14px;
+            font-size: 13.5px;
             line-height: 1.5;
-            color: #64748b;
-            margin: 5px 0 0;
+            color: #60758d;
+            margin: 4px 0 0;
         }
 
         .operator-teacher-edit .operator-teacher-fields {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px 18px;
+            gap: 16px;
         }
 
         .operator-teacher-edit .operator-teacher-field {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            font-size: 15.5px;
-            line-height: 1.45;
+            gap: 6px;
+            font-size: 13px;
+            line-height: 1.4;
             font-weight: 600;
-            color: #0f172a;
+            color: #405875;
             margin: 0;
         }
 
@@ -144,9 +146,9 @@
         }
 
         .operator-teacher-edit .operator-teacher-field small {
-            font-size: 13.5px;
+            font-size: 12.5px;
             font-weight: 400;
-            color: #64748b;
+            color: #60758d;
         }
 
         .operator-teacher-edit .operator-teacher-field input[type="text"],
@@ -155,20 +157,21 @@
         .operator-teacher-edit .operator-teacher-field input[type="email"],
         .operator-teacher-edit .operator-teacher-field select,
         .operator-teacher-edit .operator-teacher-field textarea {
-            font-size: 15.5px;
+            font-size: 14px;
             line-height: 1.5;
             font-weight: 400;
-            color: #0f172a;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            min-height: 46px;
-            padding: 10px 14px;
+            color: #173b66;
+            background: #ffffff;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            min-height: 40px;
+            padding: 8px 12px;
             width: 100%;
+            transition: border-color .15s ease, box-shadow .15s ease;
         }
 
         .operator-teacher-edit .operator-teacher-field textarea {
-            min-height: 92px;
+            min-height: 84px;
         }
 
         .operator-teacher-edit .operator-teacher-field input:focus,
@@ -176,22 +179,22 @@
         .operator-teacher-edit .operator-teacher-field textarea:focus {
             outline: 0;
             background: #ffffff;
-            border-color: #1d4ed8;
-            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+            border-color: #206bc7;
+            box-shadow: 0 0 0 3px rgba(32, 107, 199, .12);
         }
 
         .operator-teacher-edit fieldset.operator-teacher-field {
             border: 0;
             padding: 0;
             margin: 0;
-            gap: 10px;
+            gap: 8px;
         }
 
         .operator-teacher-edit fieldset.operator-teacher-field legend {
-            font-size: 15.5px;
+            font-size: 13px;
             font-weight: 600;
-            color: #0f172a;
-            margin-bottom: 10px;
+            color: #405875;
+            margin-bottom: 6px;
             padding: 0;
         }
 
@@ -283,21 +286,35 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
-            min-height: 46px;
-            padding: 10px 20px;
-            border-radius: 10px;
-            border: 1px solid #cbd5e1;
+            min-height: 42px;
+            padding: 0 18px;
+            border-radius: 8px;
+            border: 1px solid #cbd8e7;
             background: #ffffff;
-            color: #1e293b;
+            color: #405875;
             text-decoration: none;
             cursor: pointer;
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+        }
+
+        .operator-teacher-edit .operator-teacher-actions a:hover,
+        .operator-teacher-edit .operator-teacher-actions button:not(.primary):hover {
+            background: #edf4fc;
+            border-color: #9eb8d5;
+            color: #206bc7;
         }
 
         .operator-teacher-edit .operator-teacher-actions button.primary {
-            border-color: #0f172a;
-            background: #0f172a;
+            border-color: #206bc7;
+            background: #206bc7;
+            color: #ffffff;
+        }
+
+        .operator-teacher-edit .operator-teacher-actions button.primary:hover {
+            border-color: #1956a3;
+            background: #1956a3;
             color: #ffffff;
         }
 

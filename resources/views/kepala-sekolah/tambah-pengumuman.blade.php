@@ -105,37 +105,38 @@
 
         .ks-ann-form-page .ks-page-heading h1 {
             margin: 0;
-            font-size: 22px;
+            font-size: clamp(24px, 2.4vw, 28px);
             font-weight: 700;
-            color: #0f172a;
+            color: #173b66 !important;
         }
 
         .ks-ann-form-page .ks-page-heading p {
             margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
+            font-size: 14px;
+            color: #60758d;
         }
 
         .ks-ann-form-page .ks-btn-back {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            min-height: 38px;
+            min-height: 40px;
             padding: 0 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
+            border: 1px solid #cbd8e7;
+            border-radius: 8px;
             background: #ffffff;
-            color: #334155;
-            font-size: 13px;
+            color: #405875;
+            font-size: 13.5px;
             font-weight: 600;
             text-decoration: none;
             white-space: nowrap;
-            transition: background-color 0.15s ease, color 0.15s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .ks-ann-form-page .ks-btn-back:hover {
-            background: #f8fafc;
-            color: #0f172a;
+            background: #edf4fc;
+            border-color: #9eb8d5;
+            color: #206bc7;
         }
 
         /* Alert Error */
@@ -454,40 +455,45 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 40px;
+            min-height: 42px;
             padding: 0 16px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
+            border: 1px solid #cbd8e7;
+            border-radius: 8px;
             background: #ffffff;
-            color: #334155;
-            font-size: 13.5px;
+            color: #405875;
+            font-size: 14px;
             font-weight: 600;
             text-decoration: none;
             cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .ks-ann-form-page .ks-btn-cancel:hover {
-            background: #f8fafc;
-            color: #0f172a;
+            background: #edf4fc;
+            border-color: #9eb8d5;
+            color: #206bc7;
         }
 
         .ks-ann-form-page .ks-btn-draft {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 40px;
+            min-height: 42px;
             padding: 0 16px;
-            border: 1px solid #93c5fd;
-            border-radius: 10px;
-            background: #eff6ff;
-            color: #1d4ed8;
-            font-size: 13.5px;
+            border: 1px solid #c8dcf7;
+            border-radius: 8px;
+            background: #f4f9ff;
+            color: #206bc7;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .ks-ann-form-page .ks-btn-draft:hover {
-            background: #dbeafe;
+            background: #206bc7;
+            border-color: #206bc7;
+            color: #ffffff;
         }
 
         .ks-ann-form-page .ks-btn-publish {
@@ -495,19 +501,21 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            min-height: 40px;
+            min-height: 42px;
             padding: 0 18px;
-            border: 1px solid #1d4ed8;
-            border-radius: 10px;
-            background: #2563eb;
+            border: 1px solid #206bc7;
+            border-radius: 8px;
+            background: #206bc7;
             color: #ffffff;
-            font-size: 13.5px;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
         .ks-ann-form-page .ks-btn-publish:hover {
-            background: #1d4ed8;
+            background: #1956a3;
+            border-color: #1956a3;
         }
 
         @media (max-width: 1024px) {

@@ -10,33 +10,50 @@
 
     <style>
         .operator-student-create {
-            font-size: 16px;
+            font-size: 14px;
             line-height: 1.6;
-            color: #0f172a;
+            color: #263b53;
         }
 
         .operator-student-create .operator-student-back {
-            font-size: 15px;
+            font-size: 13.5px;
+            font-weight: 600;
             line-height: 1.5;
-            min-height: 42px;
-            padding: 6px 10px;
+            min-height: 36px;
+            padding: 4px 0;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
+            color: #206bc7;
+            text-decoration: none;
+            transition: color .15s ease;
+        }
+
+        .operator-student-create .operator-student-back:hover {
+            color: #173b66;
+            text-decoration: underline;
         }
 
         .operator-student-create h1 {
-            font-size: clamp(1.6rem, 2.6vw, 2rem);
+            font-size: clamp(24px, 2.4vw, 28px);
             line-height: 1.25;
             margin-top: 8px;
             font-weight: 700;
-            color: #0f172a;
+            color: #173b66 !important;
         }
 
         .operator-student-create .operator-subtitle {
-            font-size: 15.5px;
-            line-height: 1.6;
-            color: #475569;
+            font-size: 14px;
+            line-height: 1.55;
+            color: #60758d;
+        }
+
+        .operator-student-create .operator-student-step {
+            background: #ffffff;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
+            padding: 20px 22px;
+            box-shadow: none;
         }
 
         .operator-student-create .operator-student-step>header {
@@ -44,24 +61,36 @@
             align-items: flex-start;
             justify-content: space-between;
             gap: 16px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e5ebf2;
         }
 
         .operator-student-create .operator-student-step>header h2 {
-            font-size: 1.25rem;
+            font-size: 18px;
             line-height: 1.35;
             font-weight: 700;
-            color: #0f172a;
+            color: #173b66 !important;
+            margin: 0;
         }
 
         .operator-student-create .operator-student-step>header p {
-            font-size: 15px;
+            font-size: 13.5px;
             line-height: 1.5;
-            color: #64748b;
+            color: #60758d;
+            margin: 4px 0 0;
         }
 
         .operator-student-create .operator-student-step>header span {
-            font-size: 14px;
-            line-height: 1.4;
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: #eaf2ff;
+            border: 1px solid #cfe1fb;
+            color: #1b579b;
+            font-size: 12px;
+            line-height: 1.2;
             font-weight: 600;
             white-space: nowrap;
             flex-shrink: 0;
@@ -72,63 +101,74 @@
             display: flex;
             flex-direction: column;
             align-items: stretch;
-            gap: 8px;
+            gap: 6px;
         }
 
         .operator-student-create .operator-student-fields label {
-            font-size: 19px;
-            line-height: 1.45;
-            font-weight: 700;
-            color: #0f172a;
+            font-size: 13px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: #405875;
         }
 
         .operator-student-create .operator-student-fields label b {
             color: #dc2626;
             font-weight: 700;
-            margin-left: 3px;
+            margin-left: 2px;
         }
 
         .operator-student-create .operator-student-fields input,
         .operator-student-create .operator-student-fields select,
         .operator-student-create .operator-student-fields textarea {
-            font-size: 16.5px;
+            width: 100%;
+            font-size: 14px;
+            font-weight: 400;
             line-height: 1.5;
-            color: #0f172a;
-            min-height: 46px;
-            padding: 10px 14px;
+            color: #173b66;
+            background: #ffffff;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            min-height: 40px;
+            padding: 8px 12px;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+
+        .operator-student-create .operator-student-fields :is(input, select, textarea):focus {
+            outline: 0;
+            border-color: #206bc7;
+            box-shadow: 0 0 0 3px rgba(32, 107, 199, .12);
         }
 
         .operator-student-create .operator-student-fields textarea {
-            min-height: 88px;
+            min-height: 84px;
         }
 
         .operator-student-create .operator-student-fields input::placeholder,
         .operator-student-create .operator-student-fields textarea::placeholder {
-            color: #94a3b8;
-            font-size: 15px;
+            color: #8aa0b8;
+            font-size: 13.5px;
             font-weight: 400;
         }
 
         .operator-student-create .is-invalid {
-            border-color: #dc2626 !important;
-            background-color: #fef2f2 !important;
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12) !important;
+            border-color: #b63a37 !important;
+            background-color: #fff !important;
         }
 
         .operator-student-create .field-error-msg {
             display: block;
             margin-top: 2px;
-            font-size: 13.5px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 500;
             line-height: 1.4;
-            color: #dc2626;
+            color: #a62d2a;
         }
 
         .operator-student-create .operator-alert-box {
             margin: 14px 0 18px;
-            padding: 14px 18px;
-            border-radius: 12px;
-            font-size: 15px;
+            padding: 13px 16px;
+            border-radius: 10px;
+            font-size: 14px;
             line-height: 1.55;
         }
 
@@ -152,40 +192,96 @@
         .operator-student-create .operator-student-uploads {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 16px;
+            gap: 14px;
         }
 
         .operator-student-create .operator-student-uploads>label {
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 6px;
+            gap: 8px;
             padding: 16px;
-            border: 1.5px dashed #cbd5e1;
-            border-radius: 12px;
-            background: #f8fafc;
+            border: 1.5px dashed #bfd6f4;
+            border-radius: 10px;
+            background: #f8fbff;
             cursor: pointer;
+            transition: border-color .15s ease, background-color .15s ease;
+        }
+
+        .operator-student-create .operator-student-uploads>label:hover {
+            border-color: #206bc7;
+            background: #edf4fc;
         }
 
         .operator-student-create .operator-student-uploads strong {
-            font-size: 16px;
-            line-height: 1.45;
-            color: #0f172a;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #173b66;
         }
 
         .operator-student-create .operator-student-uploads small,
         .operator-student-create .operator-student-uploads input[type="file"] {
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 400;
             line-height: 1.5;
-            color: #475569;
+            color: #60758d;
+        }
+
+        .operator-student-create .operator-student-uploads input[type="file"]::file-selector-button {
+            padding: 6px 12px;
+            margin-right: 10px;
+            border: 1px solid #cbd8e7;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #206bc7;
+            font: 600 13px 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background-color .15s ease, border-color .15s ease;
+        }
+
+        .operator-student-create .operator-student-uploads input[type="file"]::file-selector-button:hover {
+            background: #edf4fc;
+            border-color: #9eb8d5;
         }
 
         .operator-student-create .operator-student-create-actions a,
         .operator-student-create .operator-student-create-actions button {
-            font-size: 15.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
             line-height: 1.4;
-            min-height: 46px;
-            padding: 10px 18px;
+            min-height: 42px;
+            padding: 0 18px;
+            border-radius: 8px;
+            border: 1px solid #cbd8e7;
+            background: #ffffff;
+            color: #405875;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+        }
+
+        .operator-student-create .operator-student-create-actions a:hover,
+        .operator-student-create .operator-student-create-actions button:not(.primary):hover {
+            background: #edf4fc;
+            border-color: #9eb8d5;
+            color: #206bc7;
+        }
+
+        .operator-student-create .operator-student-create-actions button.primary {
+            border-color: #206bc7;
+            background: #206bc7;
+            color: #ffffff;
+        }
+
+        .operator-student-create .operator-student-create-actions button.primary:hover {
+            border-color: #1956a3;
+            background: #1956a3;
+            color: #ffffff;
         }
     </style>
 

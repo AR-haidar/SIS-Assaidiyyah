@@ -9,6 +9,15 @@
         $hariIzin = $hariIzin ?? $ringkasanPresensi['izin'] ?? null;
         $hariSakit = $hariSakit ?? $ringkasanPresensi['sakit'] ?? null;
 
+        $daftarPengumuman = $daftarPengumuman ?? collect();
+        $statistikPengumuman = $statistikPengumuman ?? [
+            'total' => $daftarPengumuman->count(),
+            'active' => $daftarPengumuman->count(),
+            'staff' => 0,
+            'archive' => 0,
+        ];
+        $daftarKategori = $daftarKategori ?? ['Akademik', 'Guru & Staf', 'Kegiatan Madrasah', 'Informasi Umum'];
+
         $profileUrl = \Illuminate\Support\Facades\Route::has('guru.profil.edit')
             ? route('guru.profil.edit')
             : (\Illuminate\Support\Facades\Route::has('guru.profil.show')
@@ -72,19 +81,113 @@
         </article>
     </section>
 
-    <section class="dashboard-announcement-panel" aria-labelledby="guruAnnouncementsTitle" data-guru-announcement-search>
+    <section class="dashboard-announcement-panel" aria-labelledby="guruAnnouncementsTitle">
         <h2 id="guruAnnouncementsTitle">Pengumuman Madrasah</h2>
-        @include('shared.announcement-controls', [
-            'announcementTabs' => $tabPengumuman,
-            'announcementActiveTab' => $tabAktif,
+        @include('guru.partials.announcement-controls', [
+            'announcementStats' => [
+                ['key' => 'total', 'label' => 'Total Pengumuman', 'value' => $statistikPengumuman['total'] ?? 0],
+                ['key' => 'active', 'label' => 'Pengumuman Aktif', 'value' => $statistikPengumuman['active'] ?? 0],
+                ['key' => 'staff', 'label' => 'Informasi Guru', 'value' => $statistikPengumuman['staff'] ?? 0],
+                [
+                    'key' => 'archive',
+                    'label' => 'Arsip Pengumuman',
+                    'value' => $statistikPengumuman['archive'] ?? 0,
+                ],
+            ],
+            'announcementTabs' => [
+                ['value' => 'all', 'label' => 'Semua Warta', 'count' => $statistikPengumuman['total'] ?? 0],
+                ['value' => 'academic', 'label' => 'Akademik', 'count' => $statistikPengumuman['academic'] ?? 0],
+                ['value' => 'staff', 'label' => 'Guru & Staf', 'count' => $statistikPengumuman['staff'] ?? 0],
+                [
+                    'value' => 'general',
+                    'label' => 'Informasi Umum',
+                    'count' => $statistikPengumuman['general'] ?? 0,
+                ],
+            ],
             'announcementCategories' => $daftarKategori,
-            'announcementStatuses' => [['value' => 'terbit', 'label' => 'Terbit']],
             'announcementSearch' => 'Cari pengumuman untuk guru',
-            'announcementSearchMax' => 200,
         ])
 
-        <div data-guru-announcement-results>
-            @include('guru.partials.hasil-pengumuman')
+        @if ($daftarPengumuman->isNotEmpty())
+            <div class="guru-table-scroll">
+                <table class="guru-attendance-table guru-announcement-table">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Judul Pengumuman</th>
+                            <th>Kategori</th>
+                            <th>Tanggal</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($daftarPengumuman as $item)
+                            @php
+                                $detailId = 'guru-announcement-detail-'.$item->id;
+                                $kategoriLabel = $item->kategori?->label ?? ($item->kategori?->nama ?? 'Informasi Umum');
+                                $tanggalTerbit = !empty($item->tanggal_terbit)
+                                    ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y')
+                                    : '-';
+                            @endphp
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
+                                <td><strong>{{ $item->judul }}</strong></td>
+                                <td>{{ $kategoriLabel }}</td>
+                                <td>{{ $tanggalTerbit }}</td>
+                                <td>
+                                    <button type="button" class="guru-announcement-detail-button"
+                                        data-announcement-detail="{{ $detailId }}" aria-haspopup="dialog"
+                                        aria-label="Lihat detail pengumuman {{ $item->judul }}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                        <span>Lihat Detail</span>
+                                    </button>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            @foreach ($daftarPengumuman as $item)
+                @php
+                    $detailId = 'guru-announcement-detail-'.$item->id;
+                    $kategoriLabel = $item->kategori?->label ?? ($item->kategori?->nama ?? 'Informasi Umum');
+                    $tanggalTerbit = !empty($item->tanggal_terbit)
+                        ? \Illuminate\Support\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y')
+                        : '-';
+                @endphp
+                <dialog id="{{ $detailId }}" class="guru-announcement-dialog"
+                    aria-labelledby="{{ $detailId }}-title">
+                    <div class="guru-announcement-dialog__header">
+                        <div>
+                            <span class="guru-announcement-dialog__meta">{{ $kategoriLabel }} &bull; {{ $tanggalTerbit }}</span>
+                            <h2 id="{{ $detailId }}-title">{{ $item->judul }}</h2>
+                        </div>
+                        <form method="dialog">
+                            <button type="submit" class="guru-announcement-dialog__close">Tutup</button>
+                        </form>
+                    </div>
+                    <div class="guru-announcement-dialog__body">
+                        {!! nl2br(e(strip_tags((string) ($item->isi ?? 'Tidak ada deskripsi.')))) !!}
+                    </div>
+                </dialog>
+            @endforeach
+        @endif
+
+        <div class="shared-announcement-empty" @if ($daftarPengumuman->isNotEmpty()) hidden @endif>
+            <span class="shared-announcement-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="23"
+                    height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 11v2a2 2 0 0 0 2 2h2l8 5V4l-8 5H5a2 2 0 0 0-2 2Z" />
+                    <path d="M18 9a4 4 0 0 1 0 6" />
+                </svg></span>
+            <strong>Belum Ada Pengumuman Diterbitkan</strong>
+            <p>Pengumuman resmi madrasah akan ditampilkan di sini jika tersedia.</p>
         </div>
     </section>
 @endsection
