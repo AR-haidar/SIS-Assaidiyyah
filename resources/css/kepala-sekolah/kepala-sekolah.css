@@ -1079,6 +1079,26 @@ body.kepala-sekolah-page {
     }
 }
 
+.kepala-sekolah-page .ks-status-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 12px 15px;
+    border-radius: 9px;
+    border: 1px solid #dce5ef;
+    background: #ffffff;
+    color: #263b53;
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.kepala-sekolah-page .ks-status-alert.is-success {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+}
+
 .kepala-sekolah-page .topbar-brand-wrap {
     min-height: 44px;
     border-radius: 8px;

@@ -162,6 +162,14 @@
                     <span><strong>Sematkan Pengumuman</strong><small>Tampil sebagai prioritas pada pinboard
                             dashboard.</small></span>
                 </label>
+
+                <input type="hidden" name="kirim_whatsapp" value="0">
+                <label class="ks-switch-field ks-pin-field ks-field--wide">
+                    <input type="checkbox" name="kirim_whatsapp" value="1"
+                        @checked((bool) old('kirim_whatsapp', ! $isEdit || $statusSaatIni !== 'terbit'))>
+                    <span><strong>Kirim Notifikasi WhatsApp</strong><small>Kirim otomatis ke nomor WA sasaran saat
+                            pengumuman diterbitkan.</small></span>
+                </label>
             </div>
         </section>
 

@@ -230,6 +230,18 @@
                             <small>Tampil sebagai prioritas pada pinboard atas</small>
                         </span>
                     </label>
+
+                    @php
+                        $defaultKirimWa = ! $isEdit || $statusSaatIni !== 'terbit';
+                    @endphp
+                    <input type="hidden" name="kirim_whatsapp" value="0">
+                    <label class="op-choice-card" id="op-wa-card">
+                        <input type="checkbox" id="op-wa-checkbox" name="kirim_whatsapp" value="1" @checked((bool) old('kirim_whatsapp', $defaultKirimWa))>
+                        <span>
+                            <strong>Kirim Notifikasi WhatsApp</strong>
+                            <small id="op-wa-help">Kirim otomatis ke nomor WA sasaran saat pengumuman diterbitkan</small>
+                        </span>
+                    </label>
                 </aside>
             </div>
 
@@ -257,6 +269,9 @@
             const mulaiReq = document.getElementById('ann-mulai-req');
             const draftBtn = document.getElementById('op-ann-draft-btn');
             const submitLabel = document.getElementById('op-ann-submit-label');
+            const waCard = document.getElementById('op-wa-card');
+            const waCheckbox = document.getElementById('op-wa-checkbox');
+            const waHelp = document.getElementById('op-wa-help');
             const isEdit = @json($isEdit);
             if (!radios.length || !mulaiInput) return;
 
@@ -269,6 +284,17 @@
                 if (draftBtn) {
                     draftBtn.hidden = isDraft;
                     draftBtn.style.display = isDraft ? 'none' : '';
+                }
+                if (waCard && waCheckbox) {
+                    waCheckbox.disabled = isDraft;
+                    waCard.style.opacity = isDraft ? '0.6' : '';
+                    if (waHelp) {
+                        waHelp.textContent = isDraft
+                            ? 'Tidak dikirim saat disimpan sebagai draf'
+                            : (isScheduled
+                                ? 'Notifikasi WA akan mengikuti jadwal penayangan yang dipilih'
+                                : 'Kirim otomatis ke nomor WA sasaran saat pengumuman diterbitkan');
+                    }
                 }
 
                 if (submitLabel) {

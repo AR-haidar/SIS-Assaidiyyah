@@ -37,6 +37,12 @@
         @endif
     </header>
 
+    @if (session('status'))
+        <div role="status" class="ks-status-alert is-success">
+            <strong>{{ session('status') }}</strong>
+        </div>
+    @endif
+
     <section class="ks-announcement-stats" aria-label="Ringkasan publikasi">
         <article class="ks-announcement-stat">
             <div><span>TOTAL PUBLIKASI</span><strong>{{ $statistik['total'] ?? 0 }}</strong></div>

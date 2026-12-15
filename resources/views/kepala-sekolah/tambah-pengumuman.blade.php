@@ -795,6 +795,18 @@
                                 <small>Tampilkan di urutan prioritas teratas</small>
                             </span>
                         </label>
+
+                        @php
+                            $defaultKirimWa = ! $isEdit || $statusSaatIni !== 'terbit';
+                        @endphp
+                        <input type="hidden" name="kirim_whatsapp" value="0">
+                        <label class="ks-pin-box" id="ks-wa-card">
+                            <input type="checkbox" id="ks-wa-checkbox" name="kirim_whatsapp" value="1" @checked((bool) old('kirim_whatsapp', $defaultKirimWa))>
+                            <span class="ks-option-text">
+                                <strong>Kirim Notifikasi WhatsApp</strong>
+                                <small id="ks-wa-help">Kirim otomatis ke nomor WA sasaran saat pengumuman diterbitkan</small>
+                            </span>
+                        </label>
                     </div>
                 </aside>
             </div>
@@ -836,6 +848,9 @@
             const mulaiReq = document.getElementById('ks-ann-mulai-req');
             const draftBtn = document.getElementById('ks-btn-simpan-draf');
             const submitLabel = document.getElementById('ks-btn-submit-label');
+            const waCard = document.getElementById('ks-wa-card');
+            const waCheckbox = document.getElementById('ks-wa-checkbox');
+            const waHelp = document.getElementById('ks-wa-help');
             const isEdit = @json($isEdit);
             if (!radios.length || !mulaiInput) return;
 
@@ -849,6 +864,17 @@
                 if (draftBtn) {
                     draftBtn.hidden = isDraft;
                     draftBtn.style.display = isDraft ? 'none' : '';
+                }
+                if (waCard && waCheckbox) {
+                    waCheckbox.disabled = isDraft;
+                    waCard.style.opacity = isDraft ? '0.6' : '';
+                    if (waHelp) {
+                        waHelp.textContent = isDraft
+                            ? 'Tidak dikirim saat disimpan sebagai draf'
+                            : (isScheduled
+                                ? 'Notifikasi WA akan mengikuti jadwal penayangan yang dipilih'
+                                : 'Kirim otomatis ke nomor WA sasaran saat pengumuman diterbitkan');
+                    }
                 }
 
                 if (submitLabel) {
