@@ -727,9 +727,9 @@ body.keuangan-page .keuangan-main .keuangan-dashboard form.keuangan-filter-pills
 /* Pengumuman Keuangan: gaya Operator dalam kerangka portal Keuangan. */
 .keuangan-page .keuangan-main .keuangan-announcement-page {
     width: 100%;
-    max-width: 1120px;
+    max-width: none;
     min-width: 0;
-    margin-inline: auto;
+    margin-inline: 0;
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -1192,6 +1192,8 @@ body.keuangan-page .keuangan-main .keuangan-dashboard form.keuangan-filter-pills
 @media (max-width: 640px) {
     .keuangan-page .keuangan-main .keuangan-announcement-page {
         gap: 14px;
+        max-width: none;
+        margin-inline: 0;
     }
 
     .keuangan-announcement-page .op-page-heading {

@@ -231,9 +231,9 @@
                                     <td class="is-nowrap">
                                         <span class="op-badge is-blue">{{ $item->kategori?->label ?? $item->kategori?->nama ?? 'Umum' }}</span>
                                     </td>
-                                    <td class="is-nowrap">{{ $item->nomor_surat ?: 'â€”' }}</td>
+                                    <td class="is-nowrap">{{ $item->nomor_surat ?: '—' }}</td>
                                     <td class="is-center is-nowrap">
-                                        {{ $item->tanggal_terbit ? \Carbon\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : 'â€”' }}
+                                        {{ $item->tanggal_terbit ? \Carbon\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : '—' }}
                                     </td>
                                     <td>
                                         <div style="display: flex; flex-wrap: wrap; gap: 4px;">
