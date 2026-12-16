@@ -35,6 +35,17 @@ class BuatTagihanMassalRequest extends FormRequest
             ));
         }
 
+        $nominal = $this->input('nominal');
+        if (is_string($nominal)) {
+            $bersih = trim($nominal);
+            if (preg_match('/^(?:Rp\.?\s*)?(\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/i', $bersih, $cocok) === 1) {
+                $angka = str_replace('.', '', $cocok[1]);
+                $data['nominal'] = isset($cocok[2]) ? $angka.'.'.$cocok[2] : $angka;
+            } elseif (preg_match('/^Rp\.?\s*(\d+(?:[.,]\d{1,2})?)$/i', $bersih, $cocok) === 1) {
+                $data['nominal'] = str_replace(',', '.', $cocok[1]);
+            }
+        }
+
         if ($data !== []) {
             $this->merge($data);
         }

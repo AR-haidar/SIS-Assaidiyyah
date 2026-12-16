@@ -20,31 +20,25 @@
     @endphp
 
     <style>
-        .humas-kontak-editor .siswa-main.humas-main {
-            background-color: #f5f7fc;
-        }
-
         .hm-kontak-editor {
-            --kontak-biru: #123c70;
-            --kontak-redup: #536983;
-            --kontak-input: #f4f7fa;
+            --kontak-biru: #173b66;
+            --kontak-redup: #60758d;
+            --kontak-input: #fff;
             display: grid;
-            gap: 22px;
+            gap: 20px;
             min-width: 0;
             container-type: inline-size;
         }
 
         .hm-kontak-editor .hm-kontak-heading h1 {
             margin: 0;
-            font-size: clamp(22px, 2.4vw, 28px);
-            line-height: 1.25;
         }
 
         .hm-kontak-editor .hm-kontak-heading p {
             max-width: 64ch;
-            margin: 6px 0 0;
+            margin: 5px 0 0;
             color: var(--kontak-redup);
-            font-size: 14px;
+            font-size: 13px;
             line-height: 1.5;
         }
 
@@ -54,12 +48,12 @@
         }
 
         .hm-kontak-editor .hm-kontak-form {
-            gap: clamp(20px, 3vw, 42px);
+            gap: 20px;
         }
 
         .hm-kontak-editor .hm-kontak-row {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 22px;
+            gap: 20px;
             align-items: start;
         }
 
@@ -71,12 +65,13 @@
         .hm-kontak-editor .hm-kontak-card {
             display: grid;
             align-content: start;
-            gap: 20px;
+            gap: 18px;
             min-width: 0;
-            padding: clamp(16px, 2.3vw, 25px);
-            border: 1px solid #edf0f6;
-            border-radius: 8px;
+            padding: clamp(16px, 2.2vw, 22px);
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #fff;
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
         }
 
         .hm-kontak-editor .hm-kontak-card-header {
@@ -87,7 +82,9 @@
 
         .hm-kontak-editor .hm-kontak-card-header h2 {
             margin: 0;
-            font-size: 17px;
+            color: #173b66;
+            font-size: 16px;
+            font-weight: 700;
             line-height: 1.35;
         }
 
@@ -95,16 +92,16 @@
             display: grid;
             flex: none;
             place-items: center;
-            width: 32px;
-            height: 32px;
-            border-radius: 5px;
-            background: #e8f2ff;
-            color: var(--humas-button-blue, #1c5fb4);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: #eaf2ff;
+            color: #206bc7;
         }
 
         .hm-kontak-editor .hm-kontak-card-icon svg {
-            width: 17px;
-            height: 17px;
+            width: 18px;
+            height: 18px;
         }
 
         .hm-kontak-editor .hm-kontak-card-header p,
@@ -121,7 +118,7 @@
 
         .hm-kontak-editor .hm-kontak-field {
             align-content: start;
-            gap: 5px;
+            gap: 6px;
         }
 
         .hm-kontak-editor .hm-kontak-pair {
@@ -138,15 +135,18 @@
             gap: 3px 8px;
             color: var(--kontak-biru);
             font-size: 13px;
+            font-weight: 600;
         }
 
         .hm-kontak-editor .hm-kontak-label small {
             color: var(--kontak-redup);
-            font-size: 11px;
+            font-size: 11.5px;
+            font-weight: 500;
         }
 
         .hm-kontak-editor .hm-kontak-label .hm-kontak-quick {
-            color: var(--humas-button-blue, #1c5fb4);
+            color: #206bc7;
+            font-weight: 600;
         }
 
         .hm-kontak-editor :is(input, textarea) {
@@ -155,12 +155,12 @@
             min-width: 0;
             min-height: 38px;
             padding: 8px 12px;
-            border: 1px solid transparent;
-            border-radius: 5px;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
             background: var(--kontak-input);
-            color: #20334b;
+            color: #263b53;
             font: inherit;
-            font-size: 13px;
+            font-size: 13.5px;
             line-height: 1.5;
         }
 
@@ -169,27 +169,19 @@
             resize: vertical;
         }
 
-        .hm-kontak-editor :is(input, textarea):focus-visible {
-            outline: 2px solid var(--humas-button-blue, #1c5fb4);
-            outline-offset: 1px;
-        }
-
         .hm-kontak-editor .hm-kontak-input-group {
             display: flex;
             align-items: center;
             min-width: 0;
-            border-radius: 5px;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
             background: var(--kontak-input);
-        }
-
-        .hm-kontak-editor .hm-kontak-input-group:focus-within {
-            outline: 2px solid var(--humas-button-blue, #1c5fb4);
-            outline-offset: 1px;
         }
 
         .hm-kontak-editor .hm-kontak-input-group input {
             flex: 1;
             padding-inline-start: 8px;
+            border: 0;
             outline: none;
             background: transparent;
         }
@@ -198,23 +190,25 @@
             display: grid;
             flex: none;
             place-items: center;
-            min-width: 32px;
+            min-width: 34px;
             padding-inline: 6px;
             color: var(--kontak-biru);
-            font-size: 11px;
+            font-size: 11.5px;
+            font-weight: 600;
         }
 
         .hm-kontak-editor .hm-kontak-addon svg {
             width: 15px;
             height: 15px;
-            color: #536983;
+            color: #60758d;
         }
 
         .hm-kontak-editor .hm-kontak-addon--map {
             align-self: stretch;
-            padding-inline: 9px;
-            border-radius: 5px 0 0 5px;
-            background: #dceaff;
+            padding-inline: 10px;
+            border-radius: 7px 0 0 7px;
+            background: #eaf2ff;
+            color: #206bc7;
         }
 
         .hm-kontak-editor .hm-kontak-map {
@@ -238,26 +232,30 @@
         .hm-kontak-editor .hm-kontak-closed {
             margin: 0;
             color: var(--kontak-redup);
-            font-size: 12px;
+            font-size: 12.5px;
         }
 
         .hm-kontak-editor .hm-kontak-closed strong {
             color: var(--kontak-biru);
         }
 
-        .hm-kontak-editor .hm-kontak-status,
-        .hm-kontak-editor .hm-kontak-error {
-            padding: 12px 16px;
-            border-radius: 8px;
-            background: #e8f2ff;
-            color: var(--kontak-biru);
-            font-size: 13px;
+        .hm-kontak-editor .hm-kontak-status {
+            padding: 12px 15px;
+            border: 1px solid #a7f3d0;
+            border-radius: 9px;
+            background: #ecfdf5;
+            color: #065f46;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         .hm-kontak-editor .hm-kontak-error {
+            padding: 12px 15px;
             border: 1px solid #fecaca;
-            background: #fff1f1;
+            border-radius: 9px;
+            background: #fef2f2;
             color: #991b1b;
+            font-size: 14px;
         }
 
         .hm-kontak-editor .hm-kontak-error ul {
@@ -271,7 +269,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px 18px;
-            margin-top: clamp(8px, 2vw, 20px);
+            margin-top: 4px;
         }
 
         .hm-kontak-editor .hm-kontak-footer-note {
@@ -280,13 +278,18 @@
             align-items: center;
             gap: 6px 9px;
             color: var(--kontak-redup);
-            font-size: 12px;
+            font-size: 12.5px;
         }
 
         .hm-kontak-editor .hm-kontak-footer-note a {
-            color: var(--humas-button-blue, #1c5fb4);
+            color: #206bc7;
+            font-weight: 600;
             text-underline-offset: 2px;
             text-decoration: underline;
+        }
+
+        .hm-kontak-editor .hm-kontak-footer-note a:hover {
+            color: #173b66;
         }
 
         .hm-kontak-editor .hm-kontak-actions {

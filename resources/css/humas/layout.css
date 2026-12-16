@@ -1,23 +1,39 @@
+/* ==========================================================================
+   Humas Unified Design System (Selaras Operator, Kepala Sekolah, Wali Kelas & Keuangan)
+   Token: Heading #173b66 | Primary #206bc7 -> #1956a3 | Body #263b53 | Muted #60758d
+   Surface #f5f8fc | Line #dce5ef | Radius 10px | Shadow 0 1px 2px rgb(15 23 42 / 4%)
+   ========================================================================== */
+
 .humas-page .siswa-layout {
     width: 100%;
     min-width: 0;
-    min-height: calc(100dvh - var(--portal-topbar-height));
+    min-height: calc(100dvh - 68px);
     padding-top: 0;
+    background: #f5f8fc;
 }
 
 .humas-page .siswa-sidebar {
     position: sticky;
-    inset: var(--portal-topbar-height) auto auto;
-    flex: 0 0 248px;
-    width: 248px;
+    inset: 68px auto auto;
+    flex: 0 0 244px;
+    width: 244px;
     min-width: 0;
-    height: calc(100dvh - var(--portal-topbar-height));
+    height: calc(100dvh - 68px);
     padding: 0;
     transform: none;
     box-shadow: none;
 }
 
-.humas-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item, .humas-nav-label, .sidebar-footer .action-button) {
+.humas-page .siswa-sidebar .sidebar-nav {
+    padding: 18px 12px;
+    gap: 6px;
+}
+
+.humas-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item) {
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 14px !important;
     font-weight: 600;
 }
 
@@ -25,27 +41,546 @@
     display: flex;
 }
 
-.humas-page .siswa-sidebar .sidebar-nav-item.active {
+.humas-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item):hover {
+    background: #edf4fc !important;
+    color: #206bc7 !important;
+}
+
+body.siswa-page.humas-page .siswa-sidebar .sidebar-nav-item:is(.active, [aria-current="page"]) {
     border-color: #206bc7 !important;
     background-color: #206bc7 !important;
     color: #fff !important;
+    font-weight: 600;
 }
 
-.humas-page .siswa-main.humas-main {
+body.siswa-page.humas-page .siswa-sidebar .sidebar-nav-item:is(.active, [aria-current="page"]):hover {
+    border-color: #1956a3 !important;
+    background-color: #1956a3 !important;
+    color: #fff !important;
+}
+
+.humas-page .siswa-sidebar .humas-nav-label {
+    margin: 0;
+    padding: 12px 10px 4px;
+    color: #7185a1 !important;
+    font-size: 10.5px !important;
+    font-weight: 600;
+    letter-spacing: .45px;
+    text-transform: uppercase;
+}
+
+.humas-page .siswa-sidebar .humas-nav-label:first-child {
+    padding-top: 2px;
+}
+
+body.portal-shell.humas-page .sidebar-footer .portal-logout-button:is(:hover, :focus-visible) {
+    border-color: #fecaca !important;
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+}
+
+body.humas-page .siswa-layout > main.siswa-main.humas-main {
     flex: 1 1 auto;
     width: auto;
     min-width: 0;
     max-width: 100%;
-    min-height: calc(100dvh - var(--portal-topbar-height));
+    min-height: calc(100dvh - 68px);
     margin-left: 0;
+    padding: 28px clamp(16px, 3vw, 36px) 44px;
     overflow-x: clip;
-    background-color: #edf3fa;
+    background-color: #f5f8fc !important;
+    color: #263b53;
 }
 
 .humas-sidebar-backdrop {
     display: none;
 }
 
+/* Container Width Seragam */
+body.humas-page .humas-main :is(
+    .hm-reset-dashboard,
+    .hm-beranda-page,
+    .hm-profil-page,
+    .hm-program-page,
+    .hm-guru-page,
+    .hm-prestasi-page,
+    .hm-kontak-page,
+    .hm-kontak-editor,
+    .hm-guru-form-page,
+    .hm-prog-form-page,
+    .hm-prestasi-form-page,
+    .humas-content,
+    .profil-pegawai
+) {
+    width: 100%;
+    max-width: 1120px !important;
+    min-width: 0;
+    margin-inline: auto;
+}
+
+.humas-page .humas-activity {
+    width: 100%;
+    max-width: none;
+}
+
+/* Tipografi Heading Halaman Seragam */
+body.humas-page main.humas-main h1 {
+    margin: 0;
+    color: #173b66 !important;
+    font-size: clamp(22px, 2.2vw, 26px) !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+    letter-spacing: -.35px !important;
+}
+
+body.humas-page main.humas-main h1 + p {
+    margin: 5px 0 0;
+    color: #60758d !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    font-weight: 400 !important;
+}
+
+body.humas-page main.humas-main h2:not(.hm-stat-card h2) {
+    color: #173b66 !important;
+    font-weight: 700;
+}
+
+/* Back Link Bersih (Identik Keuangan & Operator) */
+body.humas-page .humas-main .humas-page-back {
+    margin: 0 0 -4px;
+}
+
+body.humas-page .humas-main .humas-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #206bc7;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+body.humas-page .humas-main .humas-back-link:is(:hover, :focus-visible) {
+    color: #173b66;
+    text-decoration: underline;
+}
+
+body.humas-page .humas-main .humas-page-back svg {
+    flex-shrink: 0;
+}
+
+/* Kartu Statistik Seragam (Identik .op-stat-card & .keuangan-stat-card) */
+body.humas-page .humas-main .hm-stat-card {
+    position: relative;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    min-width: 0;
+    min-height: 88px;
+    padding: 15px 16px !important;
+    border: 1px solid #dce5ef !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 4%) !important;
+}
+
+body.humas-page .humas-main .hm-stat-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+body.humas-page .humas-main .hm-stat-card :is(.hm-stat-meta > h2, .hm-stat-meta > span, > h2, > span:not(.hm-stat-icon)) {
+    margin: 0 !important;
+    color: #60758d !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    letter-spacing: .35px !important;
+    text-transform: uppercase !important;
+    line-height: 1.35 !important;
+}
+
+body.humas-page .humas-main .hm-stat-card strong {
+    display: block;
+    margin: 0 !important;
+    color: #173b66 !important;
+    font-size: 23px !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    font-variant-numeric: tabular-nums;
+}
+
+body.humas-page .humas-main .hm-stat-card small {
+    display: block;
+    margin: 0 !important;
+    color: #7185a1 !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    line-height: 1.35 !important;
+}
+
+body.humas-page .humas-main .hm-stat-icon {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    transform: none !important;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px !important;
+    background: #eaf2ff;
+    color: #206bc7;
+}
+
+body.humas-page .humas-main .hm-stat-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+body.humas-page .humas-main .hm-stat-icon.is-green {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+body.humas-page .humas-main .hm-stat-icon.is-amber {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+body.humas-page .humas-main .hm-stat-icon.is-slate {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+/* Panel & Kartu Seragam */
+body.humas-page .humas-main :is(
+    .hm-panel,
+    .hm-card,
+    .hm-side-card,
+    .hm-filter-card,
+    .hm-filter-bar,
+    .hm-table-card,
+    .hm-preview-section,
+    .hm-program-editor,
+    .hm-kontak-card
+) {
+    border: 1px solid #dce5ef !important;
+    border-radius: 10px !important;
+    background: #fff !important;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 4%) !important;
+}
+
+/* Banner Notifikasi Inline Seragam (Identik .op-alert) */
+body.humas-page .humas-main :is(.hm-alert-success, .hm-kontak-status, .hm-form-message:not([role="alert"])) {
+    border: 1px solid #a7f3d0 !important;
+    border-radius: 9px !important;
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+    padding: 12px 15px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.5;
+    box-shadow: none !important;
+}
+
+body.humas-page .humas-main :is(.hm-alert-error, .hm-kontak-error, .hm-form-message[role="alert"]) {
+    border: 1px solid #fecaca !important;
+    border-radius: 9px !important;
+    background: #fef2f2 !important;
+    color: #991b1b !important;
+    padding: 12px 15px !important;
+    font-size: 14px !important;
+    font-weight: 500;
+    line-height: 1.5;
+    box-shadow: none !important;
+}
+
+/* Sistem Tombol Seragam */
+body.humas-page .humas-main :is(
+    a.hm-btn-add,
+    button.hm-btn-filter,
+    button.hm-btn-publish,
+    button.hm-btn-save,
+    .action-button--primary,
+    a.hm-live-btn,
+    a.hm-cta-btn,
+    .hm-search-form button[type="submit"]
+) {
+    min-height: 38px;
+    border: 1px solid #206bc7 !important;
+    border-radius: 8px !important;
+    background: #206bc7 !important;
+    color: #fff !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+body.humas-page .humas-main :is(
+    a.hm-btn-add,
+    button.hm-btn-filter,
+    button.hm-btn-publish,
+    button.hm-btn-save,
+    .action-button--primary,
+    a.hm-live-btn,
+    a.hm-cta-btn,
+    .hm-search-form button[type="submit"]
+):is(:hover, :focus-visible):not(:disabled) {
+    border-color: #1956a3 !important;
+    background: #1956a3 !important;
+    color: #fff !important;
+}
+
+body.humas-page .humas-main :is(
+    a.hm-btn-cancel,
+    button.hm-btn-draft,
+    button.hm-btn-bulk-draft,
+    button.hm-btn-pick,
+    .action-button:not(.action-button--primary):not(.action-button--danger):not(.action-button--danger-solid):not(.action-button--quiet):not(.hm-row-action):not(.hm-btn-remove-img)
+) {
+    min-height: 38px;
+    border: 1px solid #cbd8e7 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: #206bc7 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+body.humas-page .humas-main :is(
+    a.hm-btn-cancel,
+    button.hm-btn-draft,
+    button.hm-btn-bulk-draft,
+    button.hm-btn-pick,
+    .action-button:not(.action-button--primary):not(.action-button--danger):not(.action-button--danger-solid):not(.action-button--quiet):not(.hm-row-action):not(.hm-btn-remove-img)
+):is(:hover, :focus-visible):not(:disabled) {
+    border-color: #9eb8d5 !important;
+    background: #edf4fc !important;
+    color: #173b66 !important;
+}
+
+body.humas-page .humas-main :is(button.hm-btn-delete, button.hm-btn-bulk-delete, .hm-btn-remove-img, .action-button--danger) {
+    border: 1px solid #fecaca !important;
+    border-radius: 8px !important;
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+body.humas-page .humas-main :is(button.hm-btn-delete, button.hm-btn-bulk-delete, .hm-btn-remove-img, .action-button--danger):is(:hover, :focus-visible):not(:disabled) {
+    border-color: #dc2626 !important;
+    background: #dc2626 !important;
+    color: #fff !important;
+}
+
+body.humas-page .humas-main button.hm-btn-archive {
+    border: 1px solid #fde68a !important;
+    border-radius: 8px !important;
+    background: #fffbeb !important;
+    color: #b45309 !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+body.humas-page .humas-main button.hm-btn-archive:is(:hover, :focus-visible):not(:disabled) {
+    border-color: #f59e0b !important;
+    background: #fef3c7 !important;
+    color: #92400e !important;
+}
+
+/* Input & Focus Ring Seragam */
+body.humas-page .humas-main :is(
+    input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]),
+    select,
+    textarea
+) {
+    border: 1px solid #cfdbe8;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #263b53;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+body.humas-page .humas-main :is(
+    input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]),
+    select,
+    textarea
+):focus {
+    border-color: #206bc7 !important;
+    background-color: #fff !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgb(32 107 199 / 12%) !important;
+}
+
+body.humas-page .humas-main .hm-kontak-input-group {
+    border: 1px solid #cfdbe8 !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+body.humas-page .humas-main .hm-kontak-input-group:focus-within {
+    border-color: #206bc7 !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgb(32 107 199 / 12%) !important;
+}
+
+body.humas-page .humas-main .hm-kontak-input-group input {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+body.humas-page .humas-main :is(input[type="checkbox"], input[type="radio"]) {
+    accent-color: #206bc7;
+}
+
+/* Tabel Data Seragam (Identik Operator & Keuangan) */
+.humas-main :is(.hm-table-scroll, .hm-table-wrap, .ks-table-scroll) {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.humas-main :is(.hm-table-scroll, .hm-table-wrap, .ks-table-scroll):focus-visible {
+    outline: 2px solid #206bc7;
+    outline-offset: -2px;
+}
+
+body.humas-page .humas-main :is(.hm-table-wrap, .hm-table-scroll) table {
+    width: 100%;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    text-align: left;
+}
+
+body.humas-page .humas-main :is(.hm-table-wrap, .hm-table-scroll) thead {
+    background: #f4f7fa !important;
+}
+
+body.humas-page .humas-main :is(.hm-table-wrap, .hm-table-scroll) thead th {
+    height: 42px;
+    padding: 0 14px !important;
+    background: #f4f7fa !important;
+    border-bottom: 1px solid #dce5ef !important;
+    color: #52657d !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: .28px !important;
+    text-transform: uppercase !important;
+    white-space: nowrap;
+}
+
+body.humas-page .humas-main :is(.hm-table-wrap, .hm-table-scroll) tbody td {
+    padding: 11px 14px !important;
+    border-bottom: 1px solid #e7edf4 !important;
+    color: #263b53 !important;
+    font-size: 13px !important;
+    line-height: 1.45;
+    vertical-align: middle;
+}
+
+body.humas-page .humas-main :is(.hm-table-wrap, .hm-table-scroll) tbody td strong {
+    color: #173b66;
+    font-weight: 600;
+}
+
+body.humas-page .humas-main :is(.hm-table-wrap, .hm-table-scroll) tbody tr:nth-child(even) td {
+    background: #fbfcfe;
+}
+
+body.humas-page .humas-main :is(.hm-table-wrap, .hm-table-scroll) tbody tr:hover td {
+    background: #f2f7ff !important;
+}
+
+body.humas-page .humas-main :is(.hm-table-wrap, .hm-table-scroll) tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+body.humas-page .humas-main .hm-table-footer {
+    border-top: 1px solid #e7edf4;
+    background: #f8fafc !important;
+    color: #60758d !important;
+    font-size: 12px !important;
+}
+
+/* Badge Status Seragam */
+body.humas-page .humas-main :is(.hm-badge-pub, .hm-badge-ok, .hm-status:not(.hm-status--draft)) {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    background: #ecfdf5 !important;
+    color: #047857 !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+body.humas-page .humas-main :is(.hm-badge-draft, .hm-status--draft) {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    background: #fffbeb !important;
+    color: #b45309 !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+body.humas-page .humas-main .hm-badge-muted {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+body.humas-page .humas-main :is(.hm-category, .hm-badge-order, .hm-role-tag) {
+    border-radius: 999px !important;
+    padding: 3px 10px !important;
+    background: #eaf2ff !important;
+    color: #206bc7 !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+}
+
+body.humas-page .humas-main .hm-status::before {
+    background: #047857 !important;
+}
+
+body.humas-page .humas-main .hm-status--draft::before {
+    background: #b45309 !important;
+}
+
+.humas-main :is(.hm-row-actions, .hm-bulk-actions, .hm-form-footer, .hm-actions-bar) {
+    flex-wrap: wrap;
+}
+
+.humas-main nav[role="navigation"] > div:last-child {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+/* Responsive Breakpoints */
 @media (width < 1024px) {
     .humas-page:has(.siswa-sidebar.is-open) {
         overflow: hidden;
@@ -53,7 +588,7 @@
 
     .humas-page .siswa-sidebar {
         position: fixed;
-        inset: var(--portal-topbar-height) auto 0 0;
+        inset: 68px auto 0 0;
         z-index: 51;
         width: min(288px, calc(100% - 48px));
         height: auto;
@@ -73,7 +608,7 @@
     .humas-sidebar-backdrop.is-open {
         display: block;
         position: fixed;
-        inset: var(--portal-topbar-height) 0 0;
+        inset: 68px 0 0;
         z-index: 50;
         background: rgba(15, 23, 42, .38);
     }
@@ -81,109 +616,6 @@
     .humas-page .siswa-sidebar :is(.sidebar-home-link, .sidebar-nav-item) {
         min-height: 44px;
     }
-}
-
-@media (max-width: 640px) {
-    body.humas-page {
-        --portal-gutter: clamp(12px, 4vw, 20px);
-    }
-
-    .humas-page .confirmation-dialog--compact {
-        max-height: calc(100dvh - 24px);
-        padding: 20px;
-        overflow-y: auto;
-    }
-
-    .humas-page .confirmation-dialog--compact .confirmation-dialog__actions button {
-        min-height: 44px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .humas-page .siswa-sidebar {
-        transition: none;
-    }
-}
-
-.humas-page .humas-content{width:100%;max-width:1440px;margin:0 auto}.humas-page .humas-activity{width:100%;max-width:none}
-.humas-page .humas-home-editor{max-width:1440px;margin-right:auto;margin-left:auto}
-.humas-page .humas-profile-page{max-width:1440px;margin-right:auto;margin-left:auto}
-.humas-page .humas-home-form{column-gap:14px}
-.humas-page .humas-profile-grid{column-gap:14px}
-.humas-page .humas-profile-heading{padding-right:0;padding-left:0}
-.humas-page .humas-profile-actions{margin-right:0;margin-left:0}
-.humas-page .humas-profile-heading{align-items:flex-start;justify-content:flex-start}
-.humas-page .humas-profile-heading>div{width:auto!important;max-width:none;flex:1 1 auto}
-.humas-page .humas-profile-heading p{max-width:900px}
-.humas-page .humas-profile-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
-
-:is(.hm-program-page, .hm-guru-page, .hm-prestasi-page) .hm-stat-card {
-    padding: 16px 18px;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    background: #ffffff;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-:is(.hm-program-page, .hm-guru-page, .hm-prestasi-page) .hm-stat-card h2 {
-    margin: 0;
-    color: #344a65;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-:is(.hm-program-page, .hm-guru-page, .hm-prestasi-page) .hm-stat-card strong {
-    display: block;
-    margin-top: 6px;
-    color: #163e74;
-    font-size: 26px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.15;
-}
-
-:is(.hm-program-page, .hm-guru-page, .hm-prestasi-page) .hm-stat-card small {
-    display: block;
-    margin-top: 4px;
-    color: #536b89;
-    font-size: 12px;
-}
-
-.humas-main .humas-page-back {
-    margin-block-end: 12px;
-}
-
-.humas-main :is(.hm-guru-form-page, .hm-prog-form-page, .hm-prestasi-form-page) > .humas-page-back {
-    margin-block-end: 0;
-}
-
-.humas-main .humas-page-back .action-button {
-    justify-content: flex-start;
-    text-align: start;
-}
-
-.humas-main .humas-page-back svg {
-    flex-shrink: 0;
-}
-
-.humas-main :is(.hm-table-scroll, .hm-table-wrap, .ks-table-scroll) {
-    max-width: 100%;
-    overflow-x: auto;
-}
-
-.humas-main :is(.hm-table-scroll, .hm-table-wrap, .ks-table-scroll):focus-visible {
-    outline: 2px solid var(--action-primary-background);
-    outline-offset: -2px;
-}
-
-.humas-main :is(.hm-row-actions, .hm-bulk-actions, .hm-form-footer, .hm-actions-bar) {
-    flex-wrap: wrap;
-}
-
-.humas-main nav[role="navigation"] > div:last-child {
-    flex-wrap: wrap;
-    gap: 8px 12px;
 }
 
 @media (1024px <= width < 1200px) {
@@ -204,6 +636,24 @@
 }
 
 @media (max-width: 640px) {
+    body.humas-page {
+        --portal-gutter: clamp(12px, 4vw, 20px);
+    }
+
+    body.humas-page .siswa-layout > main.siswa-main.humas-main {
+        padding: 20px 14px 32px;
+    }
+
+    .humas-page .confirmation-dialog--compact {
+        max-height: calc(100dvh - 24px);
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .humas-page .confirmation-dialog--compact .confirmation-dialog__actions button {
+        min-height: 44px;
+    }
+
     .humas-page .humas-main :is(
         .action-button, .hm-btn-add, .hm-btn-filter, .hm-btn-edit, .hm-btn-delete,
         .hm-btn-draft, .hm-btn-save, .hm-btn-publish, .hm-btn-cancel
@@ -217,7 +667,7 @@
         white-space: normal;
     }
 
-    .humas-page .humas-main :is(.hm-top-bar, .hm-panel) {
+    .humas-page .humas-main .hm-panel {
         padding-inline: 14px !important;
     }
 
@@ -285,5 +735,11 @@
     .humas-main [data-humas-announcements] .ks-table-scroll table:has(tbody td:nth-child(2)),
     .humas-main .hm-table-wrap table:has(tbody td:nth-child(2)) {
         min-width: 36rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .humas-page .siswa-sidebar {
+        transition: none;
     }
 }

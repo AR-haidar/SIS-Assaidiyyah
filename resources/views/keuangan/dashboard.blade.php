@@ -35,23 +35,52 @@
             </div>
         </header>
 
-        <div class="keuangan-status-cards" aria-label="Ringkasan status pembayaran">
-            <article class="keuangan-status-card">
-                <span>Status Antrean</span>
-                <h2>Menunggu Verifikasi</h2>
-                <p><strong>{{ $statistik['menunggu'] ?? '—' }}</strong> Transaksi</p>
+        @include('keuangan.partials.flash-alert')
+
+        <section class="keuangan-stat-grid" aria-label="Ringkasan status pembayaran">
+            <article class="keuangan-stat-card">
+                <div class="keuangan-stat-meta">
+                    <span>Menunggu Verifikasi</span>
+                    <strong>{{ $statistik['menunggu'] ?? 0 }}</strong>
+                    <small>Transaksi antrean</small>
+                </div>
+                <span class="keuangan-stat-icon is-amber" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                    </svg>
+                </span>
             </article>
-            <article class="keuangan-status-card">
-                <span>Status Valid</span>
-                <h2>Pembayaran Disetujui</h2>
-                <p><strong>{{ $statistik['disetujui'] ?? '—' }}</strong> Transaksi</p>
+            <article class="keuangan-stat-card">
+                <div class="keuangan-stat-meta">
+                    <span>Pembayaran Disetujui</span>
+                    <strong>{{ $statistik['disetujui'] ?? 0 }}</strong>
+                    <small>Transaksi lunas</small>
+                </div>
+                <span class="keuangan-stat-icon is-green" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m8 12 2.5 2.5L16 9" />
+                    </svg>
+                </span>
             </article>
-            <article class="keuangan-status-card">
-                <span>Status Retur</span>
-                <h2>Pembayaran Ditolak</h2>
-                <p><strong>{{ $statistik['ditolak'] ?? '—' }}</strong> Transaksi</p>
+            <article class="keuangan-stat-card">
+                <div class="keuangan-stat-meta">
+                    <span>Pembayaran Ditolak</span>
+                    <strong>{{ $statistik['ditolak'] ?? 0 }}</strong>
+                    <small>Transaksi retur</small>
+                </div>
+                <span class="keuangan-stat-icon is-red" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m9 9 6 6m0-6-6 6" />
+                    </svg>
+                </span>
             </article>
-        </div>
+        </section>
 
         <section class="keuangan-verification-card">
             <header class="keuangan-verification-heading">
@@ -100,6 +129,7 @@
                             <th>Nominal</th>
                             <th>Tanggal Pengajuan</th>
                             <th>Status</th>
+                            <th style="text-align: center;">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -113,20 +143,23 @@
                             @endphp
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
-                                <td><a href="{{ $detailUrl }}"><strong>{{ $siswa?->nama_lengkap ?? '—' }}</strong></a></td>
+                                <td><a href="{{ $detailUrl }}" style="color: #173b66; text-decoration: none;"><strong>{{ $siswa?->nama_lengkap ?? '—' }}</strong></a></td>
                                 <td>{{ $kelas?->nama ?? '—' }}</td>
                                 <td>{{ $tagihan?->jenisTagihan?->namaTampil() ?? '—' }}</td>
                                 <td>Rp {{ number_format((float) $pembayaran->nominal, 0, ',', '.') }}</td>
-                                <td>{{ $pembayaran->tanggal_pengajuan?->translatedFormat('d M Y') ?? '—' }}</td>
+                                <td>{{ $pembayaran->tanggal_pengajuan?->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') ?? '—' }}</td>
                                 <td>
                                     <span class="keuangan-status-badge" data-status="{{ $status?->value }}">
                                         {{ $status?->value === 'menunggu' ? 'Menunggu Verifikasi' : ($status?->label() ?? '—') }}
                                     </span>
                                 </td>
+                                <td style="text-align: center;">
+                                    <a href="{{ $detailUrl }}" class="keuangan-table-btn">Detail</a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="keuangan-empty-state">
+                                <td colspan="8" class="keuangan-empty-state">
                                     <strong>{{ $cari !== '' || $jenisTerpilih !== '' ? 'Tidak ada pembayaran yang sesuai.' : 'Belum ada transaksi pembayaran.' }}</strong>
                                 </td>
                             </tr>
@@ -134,6 +167,10 @@
                     </tbody>
                 </table>
             </div>
+            <footer class="keuangan-table-footer">
+                <span>Menampilkan <strong>{{ $pembayaranTerbaru->count() }}</strong> transaksi terbaru</span>
+                <a href="{{ $pembayaranIndexUrl }}" style="color: #206bc7; font-weight: 600; text-decoration: none;">Lihat semua pembayaran &rarr;</a>
+            </footer>
         </section>
     </section>
 @endsection

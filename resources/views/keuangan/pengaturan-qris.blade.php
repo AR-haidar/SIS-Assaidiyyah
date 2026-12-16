@@ -14,11 +14,9 @@
             </div>
         </header>
 
-        <x-form-errors />
+        @include('keuangan.partials.flash-alert')
 
-        @if (session('status'))
-            <p role="status" class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{{ session('status') }}</p>
-        @endif
+        <x-form-errors />
 
         <form method="POST" action="{{ route('keuangan.pembayaran.simpan-pengaturan') }}" enctype="multipart/form-data" class="space-y-5">
             @csrf
@@ -50,9 +48,17 @@
 
                 <label class="block max-w-xl text-sm font-medium text-slate-700">
                     {{ $qrisTersedia ? 'Ganti gambar QRIS' : 'Pilih gambar QRIS' }}
-                    <input type="file" name="qris" accept="image/jpeg,image/png,image/webp" class="mt-2 block w-full rounded-lg border border-slate-300 p-2 text-sm">
-                    <span class="mt-1 block text-xs font-normal text-slate-500">JPG, PNG, atau WebP. Maksimal 5 MB.</span>
+                    <input type="file" name="qris" accept="image/jpeg,image/png,image/webp" data-qris-validator-input
+                        class="mt-2 block w-full rounded-lg border border-slate-300 p-2 text-sm">
+                    <span class="mt-1 block text-xs font-normal text-slate-500">JPG, PNG, atau WebP. Maksimal 5 MB. Sistem memverifikasi otomatis bahwa gambar adalah QRIS resmi Bank Indonesia.</span>
                 </label>
+
+                <div data-qris-validator-status role="status" aria-live="polite" hidden class="keuangan-qris-feedback"></div>
+
+                <div data-qris-preview-wrap hidden class="mt-4">
+                    <p class="mb-2 text-xs font-semibold" style="color: #60758d;">PRATINJAU QRIS BARU</p>
+                    <img data-qris-preview-img alt="Pratinjau gambar QRIS baru" class="max-h-64 w-auto rounded-lg border border-slate-200 p-2">
+                </div>
             </section>
 
             <div class="flex justify-end border-t border-slate-100 pt-4">

@@ -20,7 +20,7 @@
                 <div><dt>Nama Siswa</dt><dd>{{ $tagihan->siswa?->nama_lengkap ?? '—' }}</dd></div>
                 <div><dt>NISN</dt><dd>{{ $tagihan->siswa?->nisn ?? '—' }}</dd></div>
                 <div><dt>Kelas</dt><dd>{{ $rombel?->nama ?? '—' }}</dd></div>
-                <div><dt>Jenis Tagihan</dt><dd>{{ $tagihan->jenisTagihan?->nama ?? '—' }}</dd></div>
+                <div><dt>Jenis Tagihan</dt><dd>{{ $tagihan->jenisTagihan?->namaTampil() ?? '—' }}</dd></div>
                 <div><dt>Periode</dt><dd>{{ $tagihan->periode_bulan?->locale('id')->translatedFormat('F Y') ?? $tagihan->tahunAjaran?->kode ?? '—' }}</dd></div>
                 <div><dt>Tanggal Jatuh Tempo</dt><dd>{{ $tagihan->jatuh_tempo?->locale('id')->translatedFormat('j F Y') ?? '—' }}</dd></div>
                 <div><dt>Nominal Tagihan</dt><dd class="is-amount">Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}</dd></div>

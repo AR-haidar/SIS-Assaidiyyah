@@ -16,6 +16,8 @@ Route::prefix('tagihan')->name('tagihan.')->group(function (): void {
     Route::get('/tambah', [TagihanController::class, 'create'])->name('create');
     Route::post('/massal', [TagihanController::class, 'buatMassal'])->name('massal');
     Route::get('/{tagihan}', [PembayaranController::class, 'showTagihan'])->name('show');
+    Route::put('/{tagihan}', [TagihanController::class, 'update'])->name('update');
+    Route::delete('/{tagihan}', [TagihanController::class, 'destroy'])->name('destroy');
     Route::post('/{tagihan}/pembayaran', [PembayaranController::class, 'store'])->name('pembayaran.store');
 });
 
@@ -29,4 +31,5 @@ Route::prefix('pembayaran')->name('pembayaran.')->group(function (): void {
     Route::get('/{pembayaran}', [PembayaranController::class, 'show'])->name('show');
     Route::post('/{pembayaran}/verifikasi', [PembayaranController::class, 'verifikasi'])->name('verifikasi');
     Route::get('/{pembayaran}/bukti', [PembayaranController::class, 'bukti'])->name('bukti');
+    Route::get('/{pembayaran}/kwitansi', [PembayaranController::class, 'kwitansi'])->name('kwitansi');
 });

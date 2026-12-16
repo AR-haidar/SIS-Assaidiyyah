@@ -29,15 +29,14 @@
             flex-direction: column;
             gap: 18px;
             width: 100%;
-            max-width: none;
         }
 
         .hm-prestasi-page .hm-heading {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            gap: 14px;
+            gap: 12px 16px;
             width: 100%;
         }
 
@@ -45,27 +44,24 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 12.5px;
-            color: #64748b;
+            font-size: 12px;
+            color: #60758d;
             margin-bottom: 4px;
         }
 
         .hm-prestasi-page .hm-breadcrumb strong {
-            color: #0f172a;
+            color: #173b66;
             font-weight: 600;
         }
 
         .hm-prestasi-page .hm-heading h1 {
             margin: 0;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
         }
 
         .hm-prestasi-page .hm-heading p {
-            margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
+            margin: 5px 0 0;
+            font-size: 13px;
+            color: #60758d;
         }
 
         .hm-prestasi-page .hm-btn-add {
@@ -73,41 +69,40 @@
             align-items: center;
             justify-content: center;
             gap: 7px;
-            min-height: 40px;
-            padding: 0 16px;
-            border: 1px solid #1d4ed8;
-            border-radius: 10px;
-            background: #2563eb;
+            min-height: 38px;
+            padding: 0 15px;
+            border: 1px solid #206bc7;
+            border-radius: 8px;
+            background: #206bc7;
             color: #ffffff;
             font-size: 13px;
             font-weight: 600;
             text-decoration: none;
             white-space: nowrap;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
         .hm-prestasi-page .hm-btn-add:hover {
-            background: #1d4ed8;
-            border-color: #1e40af;
+            background: #1956a3;
+            border-color: #1956a3;
         }
 
         .hm-prestasi-page .hm-alert-success {
-            padding: 12px 16px;
-            border-radius: 12px;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #166534;
-            font-size: 13.5px;
-            font-weight: 500;
+            padding: 12px 15px;
+            border-radius: 9px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         .hm-prestasi-page .hm-alert-error {
-            padding: 12px 16px;
-            border-radius: 12px;
+            padding: 12px 15px;
+            border-radius: 9px;
             background: #fef2f2;
             border: 1px solid #fecaca;
             color: #991b1b;
-            font-size: 13.5px;
+            font-size: 14px;
         }
 
         .hm-prestasi-page .hm-alert-error ul {
@@ -118,7 +113,7 @@
         .hm-prestasi-page .hm-stats-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 14px;
+            gap: 12px;
             width: 100%;
         }
 
@@ -128,10 +123,10 @@
             gap: 10px;
             align-items: center;
             padding: 14px 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
         }
 
         .hm-prestasi-page .hm-search-wrap {
@@ -145,7 +140,7 @@
             left: 11px;
             width: 15px;
             height: 15px;
-            color: #64748b;
+            color: #60758d;
             pointer-events: none;
         }
 
@@ -153,11 +148,11 @@
         .hm-prestasi-page .hm-filter-bar select {
             width: 100%;
             min-height: 38px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            background: #fff;
             font-size: 13px;
-            color: #0f172a;
+            color: #263b53;
             box-sizing: border-box;
         }
 
@@ -175,11 +170,8 @@
             justify-content: center;
             gap: 6px;
             min-height: 38px;
-            padding: 0 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #1e293b;
+            padding: 0 15px;
+            border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
@@ -192,10 +184,6 @@
             flex-shrink: 0;
         }
 
-        .hm-prestasi-page .hm-btn-filter:hover {
-            background: #f8fafc;
-        }
-
         .hm-prestasi-page .hm-bulk-bar {
             display: none;
             flex-wrap: wrap;
@@ -203,9 +191,9 @@
             justify-content: space-between;
             gap: 12px;
             padding: 12px 16px;
-            border: 1px solid #bfdbfe;
-            border-radius: 12px;
-            background: #eff6ff;
+            border: 1px solid #c8dcf7;
+            border-radius: 10px;
+            background: #edf4fc;
         }
 
         .hm-prestasi-page .hm-bulk-bar.is-visible {
@@ -215,7 +203,7 @@
         .hm-prestasi-page .hm-bulk-info {
             font-size: 13px;
             font-weight: 600;
-            color: #1e3a8a;
+            color: #173b66;
         }
 
         .hm-prestasi-page .hm-bulk-actions {
@@ -225,31 +213,34 @@
             gap: 8px;
         }
 
-        .hm-prestasi-page .hm-btn-archive {
+        .hm-prestasi-page button.hm-btn-archive,
+        .hm-prestasi-page button.hm-btn-delete {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            min-height: 34px;
-            padding: 0 12px;
-            border: 1px solid #fcd34d;
+            min-height: 36px;
+            padding: 0 14px;
             border-radius: 8px;
-            background: #fffbeb;
-            color: #92400e;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 600;
+            line-height: 1;
             cursor: pointer;
+            box-sizing: border-box;
         }
 
-        .hm-prestasi-page .hm-btn-archive:hover {
-            background: #fef3c7;
+        .hm-prestasi-page button.hm-btn-archive svg,
+        .hm-prestasi-page button.hm-btn-delete svg {
+            width: 13px;
+            height: 13px;
+            flex-shrink: 0;
         }
 
         .hm-prestasi-page .hm-table-card {
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
             overflow: hidden;
         }
 
@@ -260,32 +251,8 @@
 
         .hm-prestasi-page table {
             width: 100%;
-            min-width: 940px;
-            border-collapse: collapse;
+            min-width: 920px;
             font-size: 13px;
-        }
-
-        .hm-prestasi-page thead th {
-            padding: 12px 14px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 11.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: #475569;
-            text-align: left;
-        }
-
-        .hm-prestasi-page tbody td {
-            padding: 14px;
-            border-bottom: 1px solid #f1f5f9;
-            color: #1e293b;
-            vertical-align: middle;
-        }
-
-        .hm-prestasi-page tbody tr:hover td {
-            background: #f8fafc;
         }
 
         .hm-prestasi-page .hm-number-cell {
@@ -300,9 +267,9 @@
             place-items: center;
             width: 56px;
             height: 44px;
-            border-radius: 5px;
-            background: #e9f1fc;
-            color: #5d7899;
+            border-radius: 6px;
+            background: #eaf2ff;
+            color: #60758d;
             object-fit: cover;
         }
 
@@ -317,13 +284,14 @@
         }
 
         .hm-prestasi-page .hm-prestasi-name strong {
-            font-size: 14px;
+            font-size: 13.5px;
             line-height: 1.4;
         }
 
         .hm-prestasi-page .hm-recipient {
             width: 21%;
-            color: #123c70;
+            color: #173b66;
+            font-weight: 500;
             overflow-wrap: anywhere;
         }
 
@@ -333,20 +301,21 @@
             -webkit-line-clamp: 3;
             margin-top: 3px;
             overflow: hidden;
-            color: #64758d;
+            color: #60758d;
             font-size: 12px;
+            font-weight: 400;
             line-height: 1.45;
         }
 
         .hm-prestasi-page .hm-year {
-            color: #64758d;
+            color: #60758d;
             white-space: nowrap;
         }
 
         .hm-prestasi-page input[type="checkbox"] {
             width: 15px;
             height: 15px;
-            accent-color: #2563eb;
+            accent-color: #206bc7;
             cursor: pointer;
         }
 
@@ -354,7 +323,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 3px 9px;
+            padding: 3px 10px;
             border-radius: 999px;
             font-size: 11.5px;
             font-weight: 600;
@@ -363,9 +332,8 @@
 
         .hm-prestasi-page .hm-category {
             max-width: 170px;
-            border-radius: 5px;
-            background: #e8f1ff;
-            color: #145eb8;
+            background: #eaf2ff;
+            color: #206bc7;
             white-space: normal;
             overflow-wrap: anywhere;
         }
@@ -377,90 +345,25 @@
         .hm-prestasi-page .hm-status {
             gap: 5px;
             border-radius: 999px;
-            background: #deedff;
-            color: #123c70;
+            background: #ecfdf5;
+            color: #047857;
         }
 
         .hm-prestasi-page .hm-status::before {
             width: 6px;
             height: 6px;
             border-radius: 50%;
-            background: #1c5fb4;
+            background: #047857;
             content: '';
         }
 
         .hm-prestasi-page .hm-status--draft {
-            background: #f2f5f8;
-            color: #5d6e86;
+            background: #fffbeb;
+            color: #b45309;
         }
 
         .hm-prestasi-page .hm-status--draft::before {
-            background: #657994;
-        }
-
-        .hm-prestasi-page table .hm-row-action {
-            --action-background: #f5f7fb;
-        }
-
-        .hm-prestasi-page button.hm-btn-archive {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            height: 36px;
-            padding: 0 14px;
-            border: 1px solid #d97706 !important;
-            border-radius: 8px;
-            background: #f59e0b !important;
-            color: #ffffff !important;
-            font-size: 12.5px;
-            font-weight: 600;
-            line-height: 1;
-            cursor: pointer;
-            box-sizing: border-box;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .hm-prestasi-page button.hm-btn-archive:hover {
-            background: #d97706 !important;
-            border-color: #b45309 !important;
-        }
-
-        .hm-prestasi-page button.hm-btn-delete {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            height: 34px;
-            padding: 0 12px;
-            border: 1px solid #b91c1c !important;
-            border-radius: 8px;
-            background: #dc2626 !important;
-            color: #ffffff !important;
-            font-size: 12px;
-            font-weight: 600;
-            line-height: 1;
-            cursor: pointer;
-            box-sizing: border-box;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .hm-prestasi-page .hm-bulk-actions button.hm-btn-delete {
-            height: 36px;
-            padding: 0 14px;
-            font-size: 12.5px;
-        }
-
-        .hm-prestasi-page button.hm-btn-delete:hover {
-            background: #b91c1c !important;
-            border-color: #991b1b !important;
-        }
-
-        .hm-prestasi-page button.hm-btn-archive svg,
-        .hm-prestasi-page button.hm-btn-delete svg {
-            width: 13px;
-            height: 13px;
-            flex-shrink: 0;
+            background: #b45309;
         }
 
         .hm-prestasi-page .hm-table-footer {
@@ -470,9 +373,10 @@
             justify-content: space-between;
             gap: 12px;
             padding: 12px 16px;
+            border-top: 1px solid #e7edf4;
             background: #f8fafc;
-            font-size: 12.5px;
-            color: #64748b;
+            font-size: 12px;
+            color: #60758d;
         }
 
         .hm-prestasi-page .hm-pagination {
@@ -484,16 +388,26 @@
         .hm-prestasi-page .hm-pagination :is(a, span) {
             display: grid;
             place-items: center;
-            min-width: 34px;
-            min-height: 34px;
-            border-radius: 5px;
+            min-width: 32px;
+            min-height: 32px;
+            border: 1px solid #dce5ef;
+            border-radius: 7px;
             background: #fff;
-            color: #123c70;
+            color: #526a84;
+            font-size: 12.5px;
+            font-weight: 600;
             text-decoration: none;
         }
 
+        .hm-prestasi-page .hm-pagination a:hover {
+            border-color: #9eb8d5;
+            background: #edf4fc;
+            color: #206bc7;
+        }
+
         .hm-prestasi-page .hm-pagination [aria-current="page"] {
-            background: var(--humas-button-blue, #1c5fb4);
+            border-color: #206bc7;
+            background: #206bc7;
             color: #fff;
         }
 
@@ -512,7 +426,6 @@
         }
 
         @media (max-width: 640px) {
-
             .hm-prestasi-page .hm-stats-grid,
             .hm-prestasi-page .hm-filter-bar {
                 grid-template-columns: 1fr;
@@ -561,27 +474,58 @@
 
         <div class="hm-stats-grid">
             <article class="hm-stat-card">
-                <h2>Total Prestasi Dicatat</h2>
-                <strong>{{ $statistik['total'] ?? 0 }}</strong>
-                <small>{{ $statistik['aktif'] ?? 0 }} tayang di website</small>
+                <div class="hm-stat-meta">
+                    <h2>Total Prestasi Dicatat</h2>
+                    <strong>{{ $statistik['total'] ?? 0 }}</strong>
+                    <small>{{ $statistik['aktif'] ?? 0 }} tayang di website</small>
+                </div>
+                <span class="hm-stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 21h8m-4-7v7M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H4v1a4 4 0 0 0 3.4 4M17 6h3v1a4 4 0 0 1-3.4 4" />
+                    </svg>
+                </span>
             </article>
 
             <article class="hm-stat-card">
-                <h2>Bidang Keagamaan</h2>
-                <strong>{{ $statistik['keagamaan'] ?? 0 }}</strong>
-                <small>Tahfidz &amp; MTQ unggulan</small>
+                <div class="hm-stat-meta">
+                    <h2>Bidang Keagamaan</h2>
+                    <strong>{{ $statistik['keagamaan'] ?? 0 }}</strong>
+                    <small>Tahfidz &amp; MTQ unggulan</small>
+                </div>
+                <span class="hm-stat-icon is-green" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                    </svg>
+                </span>
             </article>
 
             <article class="hm-stat-card">
-                <h2>Bidang Akademik</h2>
-                <strong>{{ $statistik['akademik'] ?? 0 }}</strong>
-                <small>Sains, Matematika, dll</small>
+                <div class="hm-stat-meta">
+                    <h2>Bidang Akademik</h2>
+                    <strong>{{ $statistik['akademik'] ?? 0 }}</strong>
+                    <small>Sains, Matematika, dll</small>
+                </div>
+                <span class="hm-stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 3 10 5-10 5L2 8l10-5Z" />
+                        <path d="M6 10.5v5c3 2.5 9 2.5 12 0v-5" />
+                    </svg>
+                </span>
             </article>
 
             <article class="hm-stat-card">
-                <h2>Olahraga &amp; Seni Budaya</h2>
-                <strong>{{ $statistik['olahraga_seni'] ?? 0 }}</strong>
-                <small>Pencak Silat &amp; Hadroh</small>
+                <div class="hm-stat-meta">
+                    <h2>Olahraga &amp; Seni Budaya</h2>
+                    <strong>{{ $statistik['olahraga_seni'] ?? 0 }}</strong>
+                    <small>Pencak Silat &amp; Hadroh</small>
+                </div>
+                <span class="hm-stat-icon is-amber" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="5" />
+                        <path d="M8.5 12.5 7 21l5-2.5L17 21l-1.5-8.5" />
+                    </svg>
+                </span>
             </article>
         </div>
 

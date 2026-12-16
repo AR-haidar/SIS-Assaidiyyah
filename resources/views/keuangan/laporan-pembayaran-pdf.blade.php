@@ -24,10 +24,10 @@
         $totalTerbayar = $baris->where('status_kunci', 'lunas')->sum('nominal');
     @endphp
 
-    <h1>Laporan Pembayaran Siswa MI Assaidiyyah</h1>
+    <h1>Laporan Pembayaran Siswa {{ $namaSekolah ?? "MI Assa'idiyyah" }}</h1>
     <div class="muted">
         Tahun ajaran {{ $tahunAjaran?->kode ?? '-' }} &middot; {{ $labelStatus }} &middot;
-        Dicetak {{ $dicetakPada->translatedFormat('d F Y H:i') }}
+        Dicetak {{ $dicetakPada->locale('id')->translatedFormat('d F Y H:i') }} WIB
     </div>
 
     <table>

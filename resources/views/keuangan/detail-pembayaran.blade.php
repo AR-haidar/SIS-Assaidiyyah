@@ -22,8 +22,20 @@
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900">{{ $pembayaran ? 'Detail Pembayaran' : 'Detail Tagihan' }}</h1>
                 <p class="text-sm text-slate-600">{{ $pembayaran ? 'Peninjauan bukti dan status pembayaran siswa' : 'Rincian tagihan siswa yang belum dibayar' }}</p>
             </div>
+            @if ($pembayaran && $statusValue === 'disetujui')
+                <a href="{{ route('keuangan.pembayaran.kwitansi', $pembayaran) }}" target="_blank" rel="noopener"
+                    class="keuangan-button keuangan-button-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <path d="M14 2v6h6M8 13h8M8 17h5M8 9h2" />
+                    </svg>
+                    <span>Unduh Kwitansi (PDF)</span>
+                </a>
+            @endif
         </header>
 
+        @include('keuangan.partials.flash-alert')
 
         @if ($errors->any())
             <div role="alert"
@@ -70,7 +82,8 @@
                         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
                         <div class="flex items-start gap-3">
                             <span
-                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                                class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                                style="background: #eaf2ff; color: #206bc7;">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
                                     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                     stroke-linejoin="round" aria-hidden="true">
@@ -83,8 +96,15 @@
                                 <p class="text-xs text-slate-500">Parameter iuran serta nominal rincian tagihan</p>
                             </div>
                         </div>
-                        <span
-                            class="inline-flex self-start sm:self-auto items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-800">
+                        @php
+                            $badgeClass = match ($statusValue) {
+                                'disetujui' => 'keuangan-badge is-green',
+                                'menunggu' => 'keuangan-badge is-amber',
+                                'ditolak' => 'keuangan-badge is-red',
+                                default => 'keuangan-badge',
+                            };
+                        @endphp
+                        <span class="{{ $badgeClass }} self-start sm:self-auto">
                             Status: {{ $pembayaran?->status_verifikasi?->label() ?? 'Belum Dibayar' }}
                         </span>
                     </header>
@@ -98,12 +118,12 @@
                         <div class="space-y-1">
                             <span class="block text-xs text-slate-500">Periode Tagihan</span>
                             <strong
-                                class="font-semibold text-slate-900">{{ $tagihan?->periode_bulan ? $tagihan->periode_bulan->translatedFormat('F Y') : 'Sekali Bayar' }}</strong>
+                                class="font-semibold text-slate-900">{{ $tagihan?->periode_bulan ? $tagihan->periode_bulan->locale('id')->translatedFormat('F Y') : 'Sekali Bayar' }}</strong>
                         </div>
-                        <div class="sm:col-span-2 rounded-lg bg-slate-50 p-3.5 border border-slate-100 space-y-1">
-                            <span class="block text-xs text-slate-500">{{ $pembayaran ? 'Total Nominal Pembayaran' : 'Nominal Tagihan' }}</span>
+                        <div class="sm:col-span-2 rounded-lg p-3.5 space-y-1" style="background: #f5f8fc; border: 1px solid #dce5ef;">
+                            <span class="block text-xs" style="color: #60758d;">{{ $pembayaran ? 'Total Nominal Pembayaran' : 'Nominal Tagihan' }}</span>
                             <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-                                <strong class="text-lg sm:text-xl font-bold text-emerald-700">Rp
+                                <strong class="text-lg sm:text-xl font-bold" style="color: #206bc7;">Rp
                                     {{ number_format((float) ($pembayaran?->nominal ?? $tagihan?->nominal), 0, ',', '.') }}</strong>
                                 @if ($pembayaran)
                                     <small class="text-xs text-slate-500">Nominal Tagihan: Rp
@@ -125,13 +145,27 @@
                         <div class="sm:col-span-2 space-y-1">
                             <span class="block text-xs text-slate-500">Tanggal &amp; Waktu Pengajuan</span>
                             <strong
-                                class="font-semibold text-slate-900">{{ $pembayaran->tanggal_pengajuan?->format('d M Y H:i') ?? '—' }}</strong>
+                                class="font-semibold text-slate-900">{{ $pembayaran->tanggal_pengajuan?->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y H:i') ?? '—' }}</strong>
                         </div>
                         @if ($pembayaran->tanggal_pembayaran)
-                            <div class="sm:col-span-2 space-y-1">
+                            <div class="space-y-1">
                                 <span class="block text-xs text-slate-500">Tanggal Pembayaran Dikonfirmasi</span>
                                 <strong
-                                    class="font-semibold text-slate-900">{{ $pembayaran->tanggal_pembayaran->format('d M Y') }}</strong>
+                                    class="font-semibold text-slate-900">{{ $pembayaran->tanggal_pembayaran->locale('id')->translatedFormat('d M Y') }}</strong>
+                            </div>
+                        @endif
+                        @if ($pembayaran->diverifikasi_oleh || $pembayaran->diverifikasi_pada)
+                            <div class="space-y-1">
+                                <span class="block text-xs text-slate-500">Diverifikasi Oleh</span>
+                                <strong class="font-semibold text-slate-900">
+                                    {{ $pembayaran->verifikator?->nama_tampil ?? $pembayaran->verifikator?->username ?? 'Staf Keuangan' }}
+                                </strong>
+                            </div>
+                            <div class="sm:col-span-2 space-y-1">
+                                <span class="block text-xs text-slate-500">Waktu Verifikasi</span>
+                                <strong class="font-semibold text-slate-900">
+                                    {{ $pembayaran->diverifikasi_pada?->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y H:i') ? $pembayaran->diverifikasi_pada->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y H:i') . ' WIB' : '—' }}
+                                </strong>
                             </div>
                         @endif
                         @if ($pembayaran->alasan_penolakan)
@@ -163,6 +197,56 @@
                     </section>
                 @endif
 
+                @if ($bolehKelolaTagihan ?? false)
+                    @php
+                        $nominalEditAngka = (string) (int) round((float) old('nominal', $tagihan->nominal));
+                        $nominalEditTampil = $nominalEditAngka !== '' ? number_format((int) $nominalEditAngka, 0, ',', '.') : '';
+                    @endphp
+                    <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
+                        <header class="border-b border-slate-100 pb-3">
+                            <h2 class="text-base font-bold text-slate-900">Kelola Tagihan</h2>
+                            <p class="mt-1 text-xs text-slate-500">Ubah nominal/jatuh tempo atau hapus tagihan sebelum dibayar.</p>
+                        </header>
+
+                        <form method="POST" action="{{ route('keuangan.tagihan.update', $tagihan) }}" class="space-y-3">
+                            @csrf
+                            @method('PUT')
+                            <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-700">
+                                <span>Nominal Tagihan (Rp)</span>
+                                <div class="flex items-stretch overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-[#206bc7] focus-within:ring-2 focus-within:ring-[#206bc7]/15">
+                                    <span class="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-xs font-semibold" style="color: #526a84;">Rp</span>
+                                    <input id="keuangan-edit-nominal-display" type="text" inputmode="numeric" autocomplete="off" required
+                                        value="{{ $nominalEditTampil }}" aria-label="Edit nominal tagihan"
+                                        class="w-full border-0 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:outline-none focus:ring-0"
+                                        style="border: 0 !important; box-shadow: none !important; border-radius: 0 !important;">
+                                    <input type="hidden" id="keuangan-edit-nominal-raw" name="nominal" value="{{ $nominalEditAngka }}">
+                                </div>
+                            </label>
+                            <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-700">
+                                <span>Tanggal Jatuh Tempo</span>
+                                <input type="date" name="jatuh_tempo" required
+                                    value="{{ old('jatuh_tempo', $tagihan->jatuh_tempo?->format('Y-m-d')) }}"
+                                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900">
+                            </label>
+                            <button type="submit" class="keuangan-button w-full">Simpan Perubahan Tagihan</button>
+                        </form>
+
+                        <div class="border-t border-slate-100 pt-3">
+                            <form method="POST" action="{{ route('keuangan.tagihan.destroy', ['tagihan' => $tagihan] + request()->only(['q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page'])) }}"
+                                data-confirm-dialog="hapus-tagihan-{{ $tagihan->id }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="action-button action-button--danger w-full">Hapus Tagihan</button>
+                            </form>
+                            <x-confirmation-dialog id="hapus-tagihan-{{ $tagihan->id }}"
+                                class="confirmation-dialog--compact"
+                                title="Hapus tagihan ini?"
+                                :message="'Tagihan ' . ($tagihan->jenisTagihan?->namaTampil() ?? 'siswa') . ' milik ' . ($siswa?->nama_lengkap ?? 'siswa') . ' akan dihapus dari daftar tagihan.'"
+                                confirm-label="Hapus Tagihan" cancel-label="Batal" tone="danger" />
+                        </div>
+                    </section>
+                @endif
+
                 @if ($pembayaran)
                 <section class="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4">
                     <header class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
@@ -191,7 +275,7 @@
                             </div>
                         @endif
                         <a href="{{ route('keuangan.pembayaran.bukti', $pembayaran) }}" target="_blank"
-                            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                            class="keuangan-button w-full">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" aria-hidden="true">
@@ -224,11 +308,11 @@
                         <label class="flex flex-col gap-1.5 text-xs font-semibold text-slate-700">
                             <span>Tanggal Pembayaran Sah</span>
                             <input type="date" name="tanggal_pembayaran"
-                                value="{{ old('tanggal_pembayaran', $pembayaran->tanggal_pembayaran?->format('Y-m-d') ?? now()->format('Y-m-d')) }}"
-                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
+                                value="{{ old('tanggal_pembayaran', $pembayaran->tanggal_pembayaran?->format('Y-m-d') ?? now('Asia/Jakarta')->format('Y-m-d')) }}"
+                                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900">
                         </label>
                         <button type="submit"
-                            class="action-button action-button--primary w-full">
+                            class="keuangan-button keuangan-button-primary w-full">
                             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24"
                                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                 stroke-linejoin="round" aria-hidden="true">
@@ -248,7 +332,7 @@
                                 <span>Alasan Penolakan / Revisi</span>
                                 <textarea name="alasan_penolakan" rows="2" required
                                     placeholder="Tuliskan alasan penolakan atau catatan revisi..."
-                                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600/20">{{ old('alasan_penolakan', $pembayaran->alasan_penolakan) }}</textarea>
+                                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900">{{ old('alasan_penolakan', $pembayaran->alasan_penolakan) }}</textarea>
                             </label>
                             <button type="submit"
                                 class="action-button action-button--danger w-full">
@@ -270,4 +354,25 @@
             </aside>
         </div>
     </section>
+
+    @if ($bolehKelolaTagihan ?? false)
+        @push('scripts')
+            <script>
+                (() => {
+                    const disp = document.getElementById('keuangan-edit-nominal-display');
+                    const raw = document.getElementById('keuangan-edit-nominal-raw');
+                    if (!disp || !raw) return;
+                    const fmt = (d) => d.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                    const sync = () => {
+                        const angka = disp.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+                        raw.value = angka;
+                        disp.value = angka ? fmt(angka) : '';
+                        disp.setCustomValidity(angka && Number(angka) >= 1 ? '' : 'Nominal tagihan minimal Rp 1.');
+                    };
+                    disp.addEventListener('input', sync);
+                    disp.addEventListener('blur', sync);
+                })();
+            </script>
+        @endpush
+    @endif
 @endsection

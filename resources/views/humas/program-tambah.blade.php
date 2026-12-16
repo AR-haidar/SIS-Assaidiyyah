@@ -35,7 +35,6 @@
             flex-direction: column;
             gap: 16px;
             width: 100%;
-            max-width: none;
         }
 
         .hm-prog-form-page .hm-header-row {
@@ -48,24 +47,21 @@
 
         .hm-prog-form-page h1 {
             margin: 0;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
         }
 
         .hm-prog-form-page .hm-intro {
-            margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
+            margin: 5px 0 0;
+            font-size: 13px;
+            color: #60758d;
         }
 
         .hm-prog-form-page .hm-alert-error {
-            padding: 12px 16px;
-            border-radius: 12px;
+            padding: 12px 15px;
+            border-radius: 9px;
             background: #fef2f2;
             border: 1px solid #fecaca;
             color: #991b1b;
-            font-size: 13.5px;
+            font-size: 14px;
         }
 
         .hm-prog-form-page .hm-alert-error ul {
@@ -81,10 +77,10 @@
             width: 100%;
             box-sizing: border-box;
             padding: 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
         }
 
         .hm-prog-form-page .hm-col-main,
@@ -99,9 +95,9 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #1e293b;
+            font-size: 13px;
+            font-weight: 600;
+            color: #173b66;
         }
 
         .hm-prog-form-page .hm-label-row {
@@ -116,9 +112,9 @@
         }
 
         .hm-prog-form-page label.hm-field small {
-            font-size: 11.5px;
-            font-weight: 500;
-            color: #64748b;
+            font-size: 12px;
+            font-weight: 400;
+            color: #60758d;
         }
 
         .hm-prog-form-page input[type="text"],
@@ -127,13 +123,13 @@
             width: 100%;
             box-sizing: border-box;
             padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            background: #fff;
             font-family: inherit;
             font-size: 13.5px;
             font-weight: 400;
-            color: #0f172a;
+            color: #263b53;
         }
 
         .hm-prog-form-page textarea {
@@ -146,30 +142,37 @@
             align-items: center;
             gap: 10px;
             padding: 16px;
-            border: 1.5px dashed #cbd5e1;
-            border-radius: 12px;
+            border: 1.5px dashed #cbd8e7;
+            border-radius: 10px;
             background: #f8fafc;
+            color: #173b66;
             text-align: center;
             cursor: pointer;
+            transition: border-color .15s ease, background-color .15s ease;
+        }
+
+        .hm-prog-form-page .hm-upload-box:hover {
+            border-color: #206bc7;
+            background: #edf4fc;
         }
 
         .hm-prog-form-page .hm-upload-box img {
             width: 100%;
             max-width: 240px;
             aspect-ratio: 4 / 3;
-            border-radius: 10px;
+            border-radius: 8px;
             object-fit: cover;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #dce5ef;
             background: #ffffff;
         }
 
         .hm-prog-form-page .hm-thumb-caption {
             display: inline-block;
-            padding: 2px 8px;
+            padding: 3px 10px;
             border-radius: 999px;
-            background: #e2e8f0;
-            color: #334155;
-            font-size: 11px;
+            background: #eaf2ff;
+            color: #206bc7;
+            font-size: 11.5px;
             font-weight: 600;
         }
 
@@ -179,8 +182,8 @@
             gap: 8px;
             margin: 0;
             padding: 14px;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #f8fafc;
         }
 
@@ -188,7 +191,7 @@
             padding: 0 6px;
             font-size: 12.5px;
             font-weight: 700;
-            color: #1e293b;
+            color: #173b66;
         }
 
         .hm-prog-form-page fieldset.hm-visibility label {
@@ -197,7 +200,7 @@
             gap: 8px;
             font-size: 13px;
             font-weight: 500;
-            color: #0f172a;
+            color: #263b53;
             cursor: pointer;
         }
 
@@ -206,47 +209,23 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: flex-end;
-            gap: 10px;
-            padding-top: 12px;
-            border-top: 1px solid #e2e8f0;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid #e7edf4;
         }
 
-        .hm-prog-form-page a.hm-btn-cancel {
+        .hm-prog-form-page a.hm-btn-cancel,
+        .hm-prog-form-page button.hm-btn-draft,
+        .hm-prog-form-page button.hm-btn-publish {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             min-height: 38px;
-            padding: 0 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #334155;
+            padding: 0 15px;
+            border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
             text-decoration: none;
-        }
-
-        .hm-prog-form-page button.hm-btn-draft {
-            min-height: 38px;
-            padding: 0 15px;
-            border: 1px solid #93c5fd !important;
-            border-radius: 10px;
-            background: #eff6ff !important;
-            color: #1d4ed8 !important;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .hm-prog-form-page button.hm-btn-publish {
-            min-height: 38px;
-            padding: 0 16px;
-            border: 1px solid #1d4ed8 !important;
-            border-radius: 10px;
-            background: #2563eb !important;
-            color: #ffffff !important;
-            font-size: 13px;
-            font-weight: 600;
             cursor: pointer;
         }
 

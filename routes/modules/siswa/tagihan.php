@@ -13,6 +13,7 @@ Route::prefix('tagihan')->name('tagihan.')->group(function (): void {
         ->whereIn('metode', Referensi::METODE_PEMBAYARAN_SISWA)->name('konfirmasi-pembayaran');
     Route::get('/{tagihan}/bukti/{pembayaran}', [TagihanSiswaController::class, 'bukti'])
         ->whereNumber('pembayaran')->name('bukti');
+    Route::get('/{tagihan}/kwitansi', [TagihanSiswaController::class, 'kwitansi'])->name('kwitansi');
     Route::post('/{tagihan}/ajukan-pembayaran', [TagihanSiswaController::class, 'ajukanPembayaran'])->name('ajukan-pembayaran');
 });
 

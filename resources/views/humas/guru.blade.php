@@ -25,29 +25,25 @@
             flex-direction: column;
             gap: 18px;
             width: 100%;
-            max-width: none;
         }
 
         .hm-guru-page .hm-heading {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            gap: 14px;
+            gap: 12px 16px;
             width: 100%;
         }
 
         .hm-guru-page .hm-heading h1 {
             margin: 0;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
         }
 
         .hm-guru-page .hm-heading p {
-            margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
+            margin: 5px 0 0;
+            font-size: 13px;
+            color: #60758d;
         }
 
         .hm-guru-page a.hm-btn-add {
@@ -55,12 +51,12 @@
             align-items: center;
             justify-content: center;
             gap: 7px;
-            min-height: 40px;
-            padding: 0 16px;
-            border: 1px solid #1d4ed8;
-            border-radius: 10px;
-            background: #2563eb !important;
-            color: #ffffff !important;
+            min-height: 38px;
+            padding: 0 15px;
+            border: 1px solid #206bc7;
+            border-radius: 8px;
+            background: #206bc7;
+            color: #ffffff;
             font-size: 13px;
             font-weight: 600;
             text-decoration: none;
@@ -68,27 +64,27 @@
         }
 
         .hm-guru-page a.hm-btn-add:hover {
-            background: #1d4ed8 !important;
-            border-color: #1e40af;
+            background: #1956a3;
+            border-color: #1956a3;
         }
 
         .hm-guru-page .hm-alert-success {
-            padding: 12px 16px;
-            border-radius: 12px;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #166534;
-            font-size: 13.5px;
-            font-weight: 500;
+            padding: 12px 15px;
+            border-radius: 9px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         .hm-guru-page .hm-alert-error {
-            padding: 12px 16px;
-            border-radius: 12px;
+            padding: 12px 15px;
+            border-radius: 9px;
             background: #fef2f2;
             border: 1px solid #fecaca;
             color: #991b1b;
-            font-size: 13.5px;
+            font-size: 14px;
         }
 
         .hm-guru-page .hm-alert-error ul {
@@ -97,13 +93,12 @@
         }
 
         .hm-guru-page .hm-notice {
-            padding: 14px 16px;
-            border: 1px solid #cbd5e1;
-            border-left: 4px solid #2563eb;
-            border-radius: 12px;
-            background: #f8fafc;
+            padding: 14px 18px;
+            border: 1px solid #c8dcf7;
+            border-radius: 10px;
+            background: #edf4fc;
             font-size: 13px;
-            color: #334155;
+            color: #475c74;
             line-height: 1.55;
         }
 
@@ -111,10 +106,14 @@
             margin: 0;
         }
 
+        .hm-guru-page .hm-notice strong {
+            color: #173b66;
+        }
+
         .hm-guru-page .hm-stats-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
+            gap: 12px;
             width: 100%;
         }
 
@@ -124,10 +123,10 @@
             gap: 10px;
             align-items: center;
             padding: 14px 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
         }
 
         .hm-guru-page .hm-search-wrap {
@@ -141,7 +140,7 @@
             left: 11px;
             width: 15px;
             height: 15px;
-            color: #64748b;
+            color: #60758d;
             pointer-events: none;
         }
 
@@ -149,11 +148,11 @@
         .hm-guru-page .hm-filter-bar select {
             width: 100%;
             min-height: 38px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            background: #fff;
             font-size: 13px;
-            color: #0f172a;
+            color: #263b53;
             box-sizing: border-box;
         }
 
@@ -171,19 +170,12 @@
             justify-content: center;
             gap: 6px;
             min-height: 38px;
-            padding: 0 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff !important;
-            color: #1e293b !important;
+            padding: 0 15px;
+            border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
-        }
-
-        .hm-guru-page button.hm-btn-filter:hover {
-            background: #f8fafc !important;
         }
 
         .hm-guru-page .hm-bulk-bar {
@@ -193,9 +185,9 @@
             justify-content: space-between;
             gap: 12px;
             padding: 12px 16px;
-            border: 1px solid #bfdbfe;
-            border-radius: 12px;
-            background: #eff6ff;
+            border: 1px solid #c8dcf7;
+            border-radius: 10px;
+            background: #edf4fc;
         }
 
         .hm-guru-page .hm-bulk-bar.is-visible {
@@ -205,7 +197,7 @@
         .hm-guru-page .hm-bulk-info {
             font-size: 13px;
             font-weight: 600;
-            color: #1e3a8a;
+            color: #173b66;
         }
 
         .hm-guru-page .hm-bulk-actions {
@@ -215,31 +207,26 @@
             gap: 8px;
         }
 
-        .hm-guru-page button.hm-btn-archive {
+        .hm-guru-page button.hm-btn-archive,
+        .hm-guru-page button.hm-btn-delete {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            height: 36px;
+            min-height: 36px;
             padding: 0 14px;
-            border: 1px solid #d97706 !important;
             border-radius: 8px;
-            background: #f59e0b !important;
-            color: #ffffff !important;
             font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
-        }
-
-        .hm-guru-page button.hm-btn-archive:hover {
-            background: #d97706 !important;
+            box-sizing: border-box;
         }
 
         .hm-guru-page .hm-table-card {
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
             overflow: hidden;
         }
 
@@ -248,180 +235,17 @@
             overflow-x: auto;
         }
 
-        .hm-guru-page table {
+        .hm-guru-page .hm-table-scroll table {
             width: 100%;
-            border-collapse: collapse;
+            min-width: 1020px;
             font-size: 13px;
-        }
-
-        .hm-guru-page thead th {
-            padding: 12px 14px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 11.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: #475569;
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        .hm-guru-page tbody td {
-            padding: 12px 14px;
-            border-bottom: 1px solid #f1f5f9;
-            color: #1e293b;
-            vertical-align: middle;
-        }
-
-        .hm-guru-page tbody tr:hover td {
-            background: #f8fafc;
         }
 
         .hm-guru-page input[type="checkbox"] {
             width: 15px;
             height: 15px;
-            accent-color: #2563eb;
+            accent-color: #206bc7;
             cursor: pointer;
-        }
-
-        .hm-guru-page .hm-badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 3px 9px;
-            border-radius: 999px;
-            font-size: 11.5px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-
-        .hm-guru-page .hm-badge-muted {
-            background: #f1f5f9;
-            color: #475569;
-        }
-
-        .hm-guru-page button.hm-btn-delete {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            height: 34px;
-            padding: 0 12px;
-            border: 1px solid #b91c1c !important;
-            border-radius: 8px;
-            background: #dc2626 !important;
-            color: #ffffff !important;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            box-sizing: border-box;
-        }
-
-        .hm-guru-page .hm-bulk-actions button.hm-btn-delete {
-            height: 36px;
-            padding: 0 14px;
-            font-size: 12.5px;
-        }
-
-        .hm-guru-page button.hm-btn-delete:hover {
-            background: #b91c1c !important;
-        }
-
-        .hm-guru-page .hm-table-footer {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 12px 16px;
-            background: #f8fafc;
-            font-size: 12.5px;
-            color: #64748b;
-        }
-
-        .hm-guru-page .hm-preview-section {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            padding: 18px 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
-            background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .hm-guru-page .hm-preview-section h2 {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .hm-guru-page .hm-preview-section > p {
-            margin: 0;
-            font-size: 13px;
-            color: #64748b;
-        }
-
-        .hm-guru-page .hm-preview-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
-            margin-top: 4px;
-        }
-
-        .hm-guru-page .hm-preview-card {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            padding: 14px 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            background: #f8fafc;
-        }
-
-        .hm-guru-page .hm-preview-card strong {
-            font-size: 14px;
-            font-weight: 700;
-            color: #0f172a;
-        }
-
-        .hm-guru-page .hm-preview-card span {
-            font-size: 12px;
-            font-weight: 600;
-            color: #2563eb;
-        }
-
-        .hm-guru-page .hm-preview-card p {
-            margin: 4px 0 0;
-            font-size: 12.5px;
-            color: #475569;
-            line-height: 1.45;
-        }
-
-        .hm-guru-page .hm-notice {
-            border: 0;
-            border-radius: 8px;
-            background: #e7f1fd;
-        }
-
-        .hm-guru-page .hm-stat-card,
-        .hm-guru-page .hm-filter-bar,
-        .hm-guru-page .hm-table-card,
-        .hm-guru-page .hm-preview-section {
-            border-radius: 8px;
-            box-shadow: none;
-        }
-
-        .hm-guru-page .hm-filter-bar :is(input, select) {
-            border-color: transparent;
-            border-radius: 5px;
-            background: #f5f7fb;
-        }
-
-        .hm-guru-page .hm-table-scroll table {
-            min-width: 1100px;
         }
 
         .hm-guru-page .hm-teacher-photo {
@@ -429,13 +253,13 @@
             place-items: center;
             width: 48px;
             height: 48px;
-            border-radius: 5px;
+            border-radius: 8px;
             object-fit: cover;
         }
 
         .hm-guru-page .hm-teacher-photo--empty {
-            background: #e8f1fb;
-            color: #6b85a5;
+            background: #eaf2ff;
+            color: #60758d;
         }
 
         .hm-guru-page .hm-order-value {
@@ -443,25 +267,27 @@
             place-items: center;
             min-width: 34px;
             min-height: 30px;
-            border-radius: 4px;
-            background: #f4f7fb;
-            color: #123c70;
+            border-radius: 6px;
+            background: #eaf2ff;
+            color: #206bc7;
+            font-weight: 700;
         }
 
         .hm-guru-page .hm-teacher-nip {
             display: block;
-            margin-top: 4px;
-            color: #687d9a;
-            font-size: 11px;
+            margin-top: 3px;
+            color: #60758d;
+            font-size: 11.5px;
         }
 
         .hm-guru-page .hm-teacher-role {
-            color: #1c5fb4;
+            color: #206bc7 !important;
+            font-weight: 600;
         }
 
         .hm-guru-page .hm-teacher-bio {
             max-width: 270px;
-            color: #475569;
+            color: #60758d !important;
             font-style: italic;
             line-height: 1.5;
         }
@@ -473,13 +299,15 @@
             padding: 0;
             border: 0;
             background: transparent;
-            color: #64748b;
+            color: #60758d;
+            font-size: 12.5px;
+            font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
         }
 
         .hm-guru-page .hm-visibility-switch.is-active {
-            color: #1c5fb4;
+            color: #047857;
         }
 
         .hm-guru-page .hm-switch-track {
@@ -487,7 +315,8 @@
             width: 36px;
             height: 20px;
             border-radius: 20px;
-            background: #c9ced8;
+            background: #cbd5e1;
+            transition: background-color .15s ease;
         }
 
         .hm-guru-page .hm-switch-track::after {
@@ -499,42 +328,112 @@
             border-radius: 50%;
             background: #fff;
             content: '';
+            transition: transform .15s ease;
         }
 
         .hm-guru-page .is-active .hm-switch-track {
-            background: #1c5fb4;
+            background: #206bc7;
         }
 
         .hm-guru-page .is-active .hm-switch-track::after {
             transform: translateX(16px);
         }
 
+        .hm-guru-page .hm-table-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border-top: 1px solid #e7edf4;
+            background: #f8fafc;
+            font-size: 12px;
+            color: #60758d;
+        }
+
+        .hm-guru-page .hm-preview-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 18px 20px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+        }
+
+        .hm-guru-page .hm-preview-section h2 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #173b66;
+        }
+
+        .hm-guru-page .hm-preview-section > p {
+            margin: 0;
+            font-size: 13px;
+            color: #60758d;
+        }
+
+        .hm-guru-page .hm-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 4px;
+        }
+
         .hm-guru-page .hm-preview-card {
             position: relative;
+            display: flex;
+            flex-direction: column;
             align-items: center;
+            gap: 6px;
             min-height: 220px;
-            padding: 28px 16px 16px;
-            border: 0;
-            border-radius: 8px;
+            padding: 30px 16px 16px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
+            background: #f8fafc;
             text-align: center;
+        }
+
+        .hm-guru-page .hm-preview-card strong {
+            font-size: 14px;
+            font-weight: 700;
+            color: #173b66;
+        }
+
+        .hm-guru-page .hm-preview-card span {
+            font-size: 12px;
+            font-weight: 600;
+            color: #206bc7;
+        }
+
+        .hm-guru-page .hm-preview-card p {
+            margin: 2px 0 0;
+            font-size: 12.5px;
+            color: #60758d;
+            line-height: 1.45;
         }
 
         .hm-guru-page .hm-preview-position {
             position: absolute;
-            top: 12px;
-            left: 12px;
-            padding: 3px 7px;
-            border-radius: 4px;
-            background: #deedff;
-            color: #123c70;
+            top: 10px;
+            left: 10px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #eaf2ff;
+            color: #206bc7;
+            font-size: 11px;
+            font-weight: 600;
         }
 
         .hm-guru-page .hm-preview-photo {
             display: grid;
             place-items: center;
-            width: 96px;
-            height: 96px;
-            border-radius: 8px;
+            width: 88px;
+            height: 88px;
+            border-radius: 10px;
             object-fit: cover;
         }
 
@@ -549,13 +448,24 @@
             place-items: center;
             min-width: 32px;
             min-height: 32px;
-            border-radius: 4px;
-            color: #536b89;
+            border: 1px solid #dce5ef;
+            border-radius: 7px;
+            background: #fff;
+            color: #526a84;
+            font-size: 12.5px;
+            font-weight: 600;
             text-decoration: none;
         }
 
+        .hm-guru-page .hm-pagination a:hover {
+            border-color: #9eb8d5;
+            background: #edf4fc;
+            color: #206bc7;
+        }
+
         .hm-guru-page .hm-pagination [aria-current="page"] {
-            background: #1c5fb4;
+            border-color: #206bc7;
+            background: #206bc7;
             color: #fff;
         }
 
@@ -613,14 +523,32 @@
 
         <div class="hm-stats-grid">
             <article class="hm-stat-card">
-                <h2>Status Visibilitas Aktif</h2>
-                <strong data-teacher-published>{{ $statistik['aktif'] ?? 0 }} Guru</strong>
-                <small>Live di Website</small>
+                <div class="hm-stat-meta">
+                    <h2>Status Visibilitas Aktif</h2>
+                    <strong data-teacher-published>{{ $statistik['aktif'] ?? 0 }} Guru</strong>
+                    <small>Live di Website</small>
+                </div>
+                <span class="hm-stat-icon is-green" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <polyline points="16 11 18 13 22 9" />
+                    </svg>
+                </span>
             </article>
             <article class="hm-stat-card">
-                <h2>Draf / Disembunyikan</h2>
-                <strong data-teacher-draft>{{ $statistik['nonaktif'] ?? 0 }} Profil</strong>
-                <small>Menunggu Publikasi</small>
+                <div class="hm-stat-meta">
+                    <h2>Draf / Disembunyikan</h2>
+                    <strong data-teacher-draft>{{ $statistik['nonaktif'] ?? 0 }} Profil</strong>
+                    <small>Menunggu Publikasi</small>
+                </div>
+                <span class="hm-stat-icon is-amber" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                </span>
             </article>
         </div>
 

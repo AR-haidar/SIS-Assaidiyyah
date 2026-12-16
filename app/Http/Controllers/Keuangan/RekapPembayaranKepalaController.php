@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Keuangan;
 use App\Enums\StatusVerifikasi;
 use App\Http\Controllers\Controller;
 use App\Models\Rombel;
+use App\Models\Sekolah;
 use App\Models\TahunAjaran;
+use App\Support\IstilahTagihan;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -36,11 +38,12 @@ class RekapPembayaranKepalaController extends Controller
         $kode = str_replace('/', '-', $data['tahunAjaran']?->kode ?? 'semua');
 
         return Pdf::loadView('kepala-sekolah.rekap-pembayaran-pdf', [
+            'namaSekolah' => Sekolah::query()->value('nama') ?: "MI Assa'idiyyah",
             'tahunAjaran' => $data['tahunAjaran'],
             'rincianKelas' => $data['rincianKelas'],
             'ringkasan' => $data['ringkasan'],
             'statusFilter' => (string) $request->query('status', ''),
-            'dicetakPada' => now(),
+            'dicetakPada' => now('Asia/Jakarta'),
         ])->setPaper('a4', 'landscape')->stream("rekap-pembayaran-{$kode}.pdf");
     }
 
@@ -155,11 +158,17 @@ class RekapPembayaranKepalaController extends Controller
                 ->selectRaw('j.nama, SUM(t.nominal) AS total')
                 ->pluck('total', 'nama');
 
+        $perJenisNormal = collect();
+        foreach ($perJenis as $namaAsli => $total) {
+            $namaTampil = IstilahTagihan::gunakanInfaq((string) $namaAsli);
+            $perJenisNormal[$namaTampil] = (float) ($perJenisNormal[$namaTampil] ?? 0) + (float) $total;
+        }
+
         $hasil = [];
         foreach (self::KATEGORI_TETAP as $nama) {
-            $hasil[$nama] = (float) ($perJenis[$nama] ?? 0);
+            $hasil[$nama] = (float) ($perJenisNormal[$nama] ?? 0);
         }
-        $hasil['Tagihan Lainnya'] = (float) $perJenis->except(self::KATEGORI_TETAP)->sum();
+        $hasil['Tagihan Lainnya'] = (float) $perJenisNormal->except(self::KATEGORI_TETAP)->sum();
 
         return $hasil;
     }

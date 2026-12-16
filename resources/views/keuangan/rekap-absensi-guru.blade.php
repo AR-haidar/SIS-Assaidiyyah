@@ -14,16 +14,46 @@
                     terpilih.</p>
             </div>
         </header>
-        <section class="attendance-summary" aria-label="Ringkasan absensi guru">
-            <article><span class="keuangan-card-title">Guru dengan
-                    Presensi</span><strong>{{ $totalGuru }}</strong><small>Sesuai filter</small></article>
-            <article><span class="keuangan-card-title">Catatan Presensi
-                    Valid</span><strong>{{ $totalCatatan }}</strong><small>Sesuai filter</small></article>
+        @include('keuangan.partials.flash-alert')
+        <section class="keuangan-stat-grid keuangan-stat-grid--2" aria-label="Ringkasan absensi guru">
+            <article class="keuangan-stat-card">
+                <div class="keuangan-stat-meta">
+                    <span>Guru dengan Presensi</span>
+                    <strong>{{ $totalGuru }}</strong>
+                    <small>Sesuai filter aktif</small>
+                </div>
+                <span class="keuangan-stat-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                </span>
+            </article>
+            <article class="keuangan-stat-card">
+                <div class="keuangan-stat-meta">
+                    <span>Catatan Presensi Valid</span>
+                    <strong>{{ $totalCatatan }}</strong>
+                    <small>Tervalidasi oleh Operator</small>
+                </div>
+                <span class="keuangan-stat-icon is-green" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                        <path d="m9 16 2 2 4-4" />
+                    </svg>
+                </span>
+            </article>
         </section>
         <form method="GET" action="{{ route('keuangan.rekap_absensi_guru.index') }}"
             class="keuangan-revision-filters attendance-filters">
             <input type="search" name="search" data-keuangan-live-search value="{{ $cari }}"
-                placeholder="Cari nama guru" aria-label="Cari nama guru">
+                placeholder="Cari nama guru..." aria-label="Cari nama guru">
             <select name="bulan" aria-label="Bulan">
                 <option value="">Semua Bulan</option>
                 @foreach (range(1, 12) as $nomor)
@@ -37,14 +67,19 @@
                     <option value="{{ $nomor }}" @selected($tahun === $nomor)>{{ $nomor }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="keuangan-button attendance-filter-submit">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z" />
-                </svg>
-                <span>Terapkan Filter</span>
-            </button>
+            <div class="flex items-center gap-2">
+                @if ($cari !== '' || $bulan > 0 || $tahun > 0)
+                    <a href="{{ route('keuangan.rekap_absensi_guru.index') }}" class="keuangan-button">Reset</a>
+                @endif
+                <button type="submit" class="keuangan-button keuangan-button-primary attendance-filter-submit">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M4 5h16l-6.5 7.5V19l-3 1v-7.5L4 5Z" />
+                    </svg>
+                    <span>Terapkan Filter</span>
+                </button>
+            </div>
         </form>
         <div id="daftar-guru" class="keuangan-payment-table-card keuangan-payment-table-scroll scroll-mt-20" role="region"
             aria-label="Tabel rekap absensi guru" tabindex="0">
@@ -63,16 +98,16 @@
                 <tbody>
                     @forelse ($rekap as $baris)
                         <tr>
-                            <td>{{ $baris->pegawai?->nama_lengkap ?? '—' }}</td>
+                            <td><strong style="color: #173b66; font-weight: 600;">{{ $baris->pegawai?->nama_lengkap ?? '—' }}</strong></td>
                             <td>{{ $baris->hadir }}</td>
                             <td>{{ $baris->izin }}</td>
                             <td>{{ $baris->sakit }}</td>
-                            <td>{{ $baris->total }}</td>
+                            <td><strong>{{ $baris->total }}</strong></td>
                             <td class="whitespace-nowrap">
                                 {{ $baris->jam_masuk_terakhir ? substr($baris->jam_masuk_terakhir, 0, 5) . ' WIB' : '—' }}
                             </td>
                             <td>
-                                <a class="action-button action-button--quiet"
+                                <a class="keuangan-table-btn"
                                     href="{{ route('keuangan.rekap_absensi_guru.show', ['guru' => $baris->pegawai_id] + $tautanFilter) }}">
                                     Lihat Detail
                                 </a>
@@ -85,10 +120,13 @@
                     @endforelse
                 </tbody>
             </table>
+            <footer class="keuangan-table-footer">
+                <span>Menampilkan <strong>{{ $rekap->count() }}</strong> dari <strong>{{ $rekap->total() }}</strong> guru</span>
+                @if ($rekap->hasPages())
+                    <div class="keuangan-pagination">{{ $rekap->links() }}</div>
+                @endif
+            </footer>
         </div>
-        @if ($rekap->hasPages())
-            <div class="my-3">{{ $rekap->links() }}</div>
-        @endif
 
         @if ($guruTerpilih)
             <section id="riwayat-guru" class="mt-6 scroll-mt-20" aria-labelledby="judul-riwayat-guru">
@@ -112,7 +150,7 @@
                         <tbody>
                             @forelse ($riwayat as $catatan)
                                 <tr>
-                                    <td>{{ $catatan->tanggal->translatedFormat('d M Y') }}</td>
+                                    <td>{{ $catatan->tanggal->locale('id')->translatedFormat('d M Y') }}</td>
                                     <td>{{ $catatan->status->label() }}</td>
                                     <td class="whitespace-nowrap">
                                         {{ $catatan->jam_masuk ? substr($catatan->jam_masuk, 0, 5) . ' WIB' : '—' }}</td>

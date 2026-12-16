@@ -33,6 +33,11 @@ class LaporanPembayaran
         $tagihan = Tagihan::query()
             ->where('tahun_ajaran_id', $tahun->getKey())
             ->when(! empty($filter['jenis']), fn ($q) => $q->where('jenis_tagihan_id', (int) $filter['jenis']))
+            ->when(! empty($filter['rombel_id']), function ($q) use ($filter, $tahun): void {
+                $q->whereHas('siswa.rombel', fn ($sub) => $sub
+                    ->whereKey((int) $filter['rombel_id'])
+                    ->where('rombel.tahun_ajaran_id', $tahun->getKey()));
+            })
             ->with([
                 'siswa.rombel' => fn ($q) => $q->where('rombel.tahun_ajaran_id', $tahun->getKey()),
                 'jenisTagihan',
@@ -66,7 +71,7 @@ class LaporanPembayaran
                     'nisn' => $t->siswa?->nisn ?? '-',
                     'kelas' => $t->siswa?->rombel->first()?->nama ?? '-',
                     'jenis' => $t->jenisTagihan?->namaTampil() ?? '-',
-                    'periode' => $t->periode_bulan?->translatedFormat('F Y') ?? '-',
+                    'periode' => $t->periode_bulan?->locale('id')->translatedFormat('F Y') ?? '-',
                     'nominal' => (float) $t->nominal,
                     'jatuh_tempo' => $t->jatuh_tempo?->format('d/m/Y') ?? '-',
                     'status' => self::STATUS[$kunci],

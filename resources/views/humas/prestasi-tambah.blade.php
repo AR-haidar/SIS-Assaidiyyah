@@ -30,9 +30,8 @@
         .hm-prestasi-form-page {
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
             width: 100%;
-            max-width: none;
         }
 
         .hm-prestasi-form-page .hm-form-top {
@@ -45,24 +44,21 @@
 
         .hm-prestasi-form-page .hm-form-top h1 {
             margin: 0;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
         }
 
         .hm-prestasi-form-page .hm-form-top p {
-            margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
+            margin: 5px 0 0;
+            font-size: 13px;
+            color: #60758d;
         }
 
         .hm-prestasi-form-page .hm-alert-error {
-            padding: 12px 16px;
-            border-radius: 12px;
+            padding: 12px 15px;
+            border-radius: 9px;
             background: #fef2f2;
             border: 1px solid #fecaca;
             color: #991b1b;
-            font-size: 13.5px;
+            font-size: 14px;
         }
 
         .hm-prestasi-form-page .hm-alert-error ul {
@@ -83,10 +79,10 @@
             flex-direction: column;
             gap: 16px;
             padding: 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
         }
 
         .hm-prestasi-form-page .hm-side-card {
@@ -94,10 +90,10 @@
             flex-direction: column;
             gap: 14px;
             padding: 18px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
         }
 
         .hm-prestasi-form-page .hm-side-head {
@@ -109,26 +105,26 @@
         .hm-prestasi-form-page .hm-side-icon {
             display: inline-grid;
             place-items: center;
-            width: 34px;
-            height: 34px;
-            min-width: 34px;
-            min-height: 34px;
-            border-radius: 10px;
-            background: #eff6ff;
-            color: #2563eb;
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            min-height: 36px;
+            border-radius: 8px;
+            background: #eaf2ff;
+            color: #206bc7;
             flex-shrink: 0;
         }
 
         .hm-prestasi-form-page .hm-side-icon svg {
-            width: 17px;
-            height: 17px;
+            width: 18px;
+            height: 18px;
         }
 
         .hm-prestasi-form-page .hm-side-card h2 {
             margin: 0;
-            font-size: 14.5px;
+            font-size: 15px;
             font-weight: 700;
-            color: #0f172a;
+            color: #173b66;
         }
 
         .hm-prestasi-form-page .hm-side-list {
@@ -137,18 +133,18 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            font-size: 12.5px;
-            color: #475569;
+            font-size: 13px;
+            color: #475c74;
             line-height: 1.5;
         }
 
         .hm-prestasi-form-page .hm-side-note {
             padding: 12px;
-            border-radius: 10px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            font-size: 12px;
-            color: #475569;
+            border-radius: 8px;
+            background: #edf4fc;
+            border: 1px solid #c8dcf7;
+            font-size: 12.5px;
+            color: #475c74;
             line-height: 1.5;
         }
 
@@ -172,9 +168,9 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #1e293b;
+            font-size: 13px;
+            font-weight: 600;
+            color: #173b66;
         }
 
         .hm-prestasi-form-page .hm-req {
@@ -183,9 +179,9 @@
         }
 
         .hm-prestasi-form-page .hm-hint {
-            font-size: 11.5px;
-            font-weight: 500;
-            color: #64748b;
+            font-size: 12px;
+            font-weight: 400;
+            color: #60758d;
         }
 
         .hm-prestasi-form-page .hm-hint-right {
@@ -201,12 +197,12 @@
             width: 100%;
             box-sizing: border-box;
             padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            background: #fff;
             font-family: inherit;
             font-size: 13.5px;
-            color: #0f172a;
+            color: #263b53;
         }
 
         .hm-prestasi-form-page textarea {
@@ -222,22 +218,24 @@
             justify-content: center;
             gap: 6px;
             padding: 18px 16px;
-            border: 1.5px dashed #cbd5e1;
-            border-radius: 12px;
+            border: 1.5px dashed #cbd8e7;
+            border-radius: 10px;
             background: #f8fafc;
+            color: #173b66;
             text-align: center;
             cursor: pointer;
+            transition: border-color .15s ease, background-color .15s ease;
         }
 
         .hm-prestasi-form-page .hm-upload-box:hover {
-            border-color: #2563eb;
-            background: #eff6ff;
+            border-color: #206bc7;
+            background: #edf4fc;
         }
 
         .hm-prestasi-form-page .hm-upload-box svg {
             width: 22px;
             height: 22px;
-            color: #2563eb;
+            color: #206bc7;
             flex-shrink: 0;
         }
 
@@ -260,27 +258,27 @@
             align-items: flex-start;
             gap: 9px;
             padding: 11px 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
+            border: 1px solid #dce5ef;
+            border-radius: 8px;
             background: #f8fafc;
             cursor: pointer;
         }
 
         .hm-prestasi-form-page .hm-radio-tile input {
             margin-top: 2px;
-            accent-color: #2563eb;
+            accent-color: #206bc7;
         }
 
         .hm-prestasi-form-page .hm-radio-tile strong {
             display: block;
             font-size: 13px;
-            color: #0f172a;
+            color: #173b66;
         }
 
         .hm-prestasi-form-page .hm-radio-tile small {
             display: block;
             font-size: 11.5px;
-            color: #64748b;
+            color: #60758d;
         }
 
         .hm-prestasi-form-page .hm-actions {
@@ -288,38 +286,22 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: flex-end;
-            gap: 10px;
-            padding-top: 10px;
-            border-top: 1px solid #e2e8f0;
+            gap: 8px;
+            padding-top: 14px;
+            border-top: 1px solid #e7edf4;
         }
 
-        .hm-prestasi-form-page .hm-btn-cancel {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 40px;
-            padding: 0 16px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #334155;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
+        .hm-prestasi-form-page .hm-btn-cancel,
         .hm-prestasi-form-page .hm-btn-draft {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 40px;
-            padding: 0 16px;
-            border: 1px solid #93c5fd;
-            border-radius: 10px;
-            background: #eff6ff;
-            color: #1d4ed8;
+            min-height: 38px;
+            padding: 0 15px;
+            border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
+            text-decoration: none;
             cursor: pointer;
         }
 

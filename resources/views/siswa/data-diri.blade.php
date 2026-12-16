@@ -70,25 +70,26 @@
                 width: 100%;
                 max-width: 100%;
                 min-width: 0;
-                font-size: 14.5px;
+                font-size: 14px;
                 line-height: 1.55;
-                color: #0f172a;
+                color: #263b53;
             }
 
             .siswa-dd .dd-header h1 {
                 margin: 0;
-                font-size: 26px;
+                font-size: clamp(22px, 2.2vw, 26px);
                 font-weight: 700;
-                line-height: 1.2;
-                color: #0f172a;
+                line-height: 1.25;
+                letter-spacing: -.35px;
+                color: #173b66;
             }
 
             .siswa-dd .dd-header p {
                 margin: 5px 0 0;
-                font-size: 14px;
+                font-size: 13px;
                 font-weight: 400;
-                line-height: 1.45;
-                color: #64748b;
+                line-height: 1.5;
+                color: #60758d;
             }
 
             .siswa-dd .dd-mobile-nav {
@@ -97,16 +98,16 @@
 
             .siswa-dd .dd-alert-status,
             .siswa-dd .dd-alert-error {
-                padding: 12px 16px;
-                border-radius: 10px;
-                font-size: 13.5px;
+                padding: 12px 15px;
+                border-radius: 9px;
+                font-size: 14px;
                 line-height: 1.5;
             }
 
             .siswa-dd .dd-alert-status {
-                border: 1px solid #bbf7d0;
-                background: #f0fdf4;
-                color: #166534;
+                border: 1px solid #a7f3d0;
+                background: #ecfdf5;
+                color: #065f46;
             }
 
             .siswa-dd .dd-alert-error {
@@ -123,10 +124,10 @@
             .siswa-dd .dd-profile-card,
             .siswa-dd .dd-card,
             .siswa-dd .dd-bottom-note {
-                border: 1px solid #e2e8f0;
-                border-radius: 14px;
+                border: 1px solid #dce5ef;
+                border-radius: 10px;
                 background: #ffffff;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+                box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
                 min-width: 0;
             }
 
@@ -135,7 +136,7 @@
                 grid-template-columns: 132px minmax(0, 1fr);
                 gap: 22px;
                 align-items: center;
-                padding: 20px 22px;
+                padding: 20px;
             }
 
             .siswa-dd .dd-pasfoto-wrap {
@@ -153,10 +154,10 @@
                 gap: 6px;
                 width: 112px;
                 height: 144px;
-                border: 1px dashed #cbd5e1;
-                border-radius: 12px;
+                border: 1px dashed #cbd8e7;
+                border-radius: 10px;
                 background: #f8fafc;
-                color: #64748b;
+                color: #60758d;
                 overflow: hidden;
             }
 
@@ -168,16 +169,16 @@
 
             .siswa-dd .dd-pasfoto-label {
                 font-size: 12.5px;
-                font-weight: 700;
+                font-weight: 600;
                 line-height: 1.3;
-                color: #334155;
+                color: #263b53;
             }
 
             .siswa-dd .dd-pasfoto-size {
                 font-size: 12px;
                 font-weight: 500;
                 line-height: 1.3;
-                color: #64748b;
+                color: #60758d;
             }
 
             .siswa-dd .dd-profile-info {
@@ -199,7 +200,7 @@
                 align-items: center;
                 gap: 7px;
                 padding: 5px 12px;
-                border: 1px solid #bbf7d0;
+                border: 1px solid #a7f3d0;
                 border-radius: 999px;
                 background: #ecfdf5;
                 color: #047857;
@@ -219,15 +220,15 @@
                 font-size: 13px;
                 font-weight: 600;
                 line-height: 1.3;
-                color: #64748b;
+                color: #60758d;
             }
 
             .siswa-dd .dd-profile-card .dd-profile-name {
                 margin: 0;
-                font-size: 21px;
+                font-size: 20px;
                 font-weight: 700;
                 line-height: 1.3;
-                color: #0f172a;
+                color: #173b66;
                 overflow-wrap: anywhere;
             }
 
@@ -241,10 +242,10 @@
                 display: inline-flex;
                 align-items: center;
                 padding: 6px 12px;
-                border: 1px solid #e2e8f0;
-                border-radius: 9px;
+                border: 1px solid #dce5ef;
+                border-radius: 8px;
                 background: #f8fafc;
-                color: #334155;
+                color: #263b53;
                 font-size: 13px;
                 font-weight: 600;
                 line-height: 1.3;
@@ -277,21 +278,21 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 10px 14px;
-                padding: 16px 22px;
+                padding: 16px 20px;
                 background: #f8fafc;
-                border-bottom: 1px solid #e2e8f0;
+                border-bottom: 1px solid #dce5ef;
             }
 
             .siswa-dd .dd-card > .dd-card-head h2 {
                 margin: 0;
-                font-size: 17px;
+                font-size: 16px;
                 font-weight: 700;
-                line-height: 1.3;
-                color: #0f172a;
+                line-height: 1.35;
+                color: #173b66;
             }
 
             .siswa-dd .dd-card-body {
-                padding: 20px 22px;
+                padding: 20px;
                 min-width: 0;
             }
 
@@ -307,8 +308,8 @@
                 gap: 4px;
                 min-width: 0;
                 padding: 12px 14px;
-                border: 1px solid #e2e8f0;
-                border-radius: 10px;
+                border: 1px solid #dce5ef;
+                border-radius: 8px;
                 background: #f8fafc;
             }
 
@@ -317,10 +318,10 @@
             }
 
             .siswa-dd .dd-field-label {
-                font-size: 12.5px;
-                font-weight: 700;
+                font-size: 12px;
+                font-weight: 600;
                 line-height: 1.35;
-                color: #64748b;
+                color: #60758d;
             }
 
             .siswa-dd .dd-field-val {
@@ -330,15 +331,15 @@
                 font-size: 14px;
                 font-weight: 600;
                 line-height: 1.45;
-                color: #0f172a;
+                color: #173b66;
                 overflow-wrap: anywhere;
             }
 
             .siswa-dd .dd-list-rows {
                 display: flex;
                 flex-direction: column;
-                border: 1px solid #e2e8f0;
-                border-radius: 10px;
+                border: 1px solid #dce5ef;
+                border-radius: 8px;
                 background: #f8fafc;
                 overflow: hidden;
             }
@@ -350,7 +351,7 @@
                 justify-content: space-between;
                 gap: 8px 14px;
                 padding: 12px 15px;
-                border-bottom: 1px solid #e2e8f0;
+                border-bottom: 1px solid #dce5ef;
             }
 
             .siswa-dd .dd-list-row:last-child {
@@ -359,14 +360,14 @@
 
             .siswa-dd .dd-list-label {
                 font-size: 13px;
-                font-weight: 700;
-                color: #64748b;
+                font-weight: 600;
+                color: #60758d;
             }
 
             .siswa-dd .dd-list-val {
                 font-size: 14px;
                 font-weight: 700;
-                color: #0f172a;
+                color: #173b66;
                 overflow-wrap: anywhere;
             }
 
@@ -378,9 +379,9 @@
                 gap: 12px;
                 margin-top: 14px;
                 padding: 14px 16px;
-                border: 1px solid #bfdbfe;
-                border-radius: 12px;
-                background: #eff6ff;
+                border: 1px solid #c8dcf7;
+                border-radius: 10px;
+                background: #f4f9ff;
             }
 
             .siswa-dd .dd-presensi-left {
@@ -397,9 +398,9 @@
                 width: 38px;
                 height: 38px;
                 flex-shrink: 0;
-                border-radius: 10px;
-                background: #dbeafe;
-                color: #1d4ed8;
+                border-radius: 8px;
+                background: #eaf2ff;
+                color: #206bc7;
             }
 
             .siswa-dd .dd-presensi-texts {
@@ -411,23 +412,25 @@
             .siswa-dd .dd-presensi-title {
                 font-size: 14px;
                 font-weight: 700;
-                color: #0f172a;
+                color: #173b66;
             }
 
             .siswa-dd .dd-presensi-sub {
                 font-size: 12.5px;
-                color: #475569;
+                color: #60758d;
             }
 
             .siswa-dd .dd-presensi-link {
                 display: inline-flex;
                 align-items: center;
+                justify-content: center;
                 gap: 6px;
-                padding: 7px 13px;
-                border: 1px solid var(--action-secondary-border);
-                border-radius: 9px;
+                min-height: 34px;
+                padding: 0 13px;
+                border: 1px solid #cbd8e7;
+                border-radius: 8px;
                 background: #ffffff;
-                color: var(--action-secondary-text);
+                color: #206bc7;
                 font-size: 13px;
                 font-weight: 600;
                 text-decoration: none;
@@ -435,7 +438,9 @@
             }
 
             .siswa-dd .dd-presensi-link:hover {
-                background: var(--action-secondary-hover);
+                background: #edf4fc;
+                border-color: #9eb8d5;
+                color: #173b66;
             }
 
             .siswa-dd .dd-berkas-list {
@@ -451,29 +456,29 @@
                 justify-content: space-between;
                 gap: 8px 12px;
                 padding: 12px 14px;
-                border: 1px solid #e2e8f0;
-                border-radius: 10px;
+                border: 1px solid #dce5ef;
+                border-radius: 8px;
                 background: #f8fafc;
             }
 
             .siswa-dd .dd-berkas-name {
                 font-size: 14px;
                 font-weight: 700;
-                color: #0f172a;
+                color: #173b66;
             }
 
             .siswa-dd .dd-berkas-format {
                 font-size: 12.5px;
                 font-weight: 600;
-                color: #64748b;
+                color: #60758d;
             }
 
             .siswa-dd .dd-bottom-note {
                 display: flex;
                 align-items: center;
                 gap: 12px;
-                padding: 16px 22px;
-                background: #f8fafc;
+                padding: 16px 20px;
+                background: #ffffff;
             }
 
             .siswa-dd .dd-note-icon {
@@ -483,20 +488,20 @@
                 width: 36px;
                 height: 36px;
                 flex-shrink: 0;
-                border-radius: 10px;
-                background: #e0f2fe;
-                color: #0369a1;
+                border-radius: 8px;
+                background: #eaf2ff;
+                color: #206bc7;
             }
 
             .siswa-dd .dd-note-text {
                 margin: 0;
                 font-size: 13.5px;
                 line-height: 1.5;
-                color: #334155;
+                color: #263b53;
             }
 
             .siswa-dd .dd-note-text strong {
-                color: var(--portal-heading);
+                color: #173b66;
                 font-weight: 700;
             }
 
@@ -523,8 +528,8 @@
                     gap: 6px;
                     flex-wrap: wrap;
                     padding: 6px;
-                    border: 1px solid #e2e8f0;
-                    border-radius: 12px;
+                    border: 1px solid #dce5ef;
+                    border-radius: 10px;
                     background: #f8fafc;
                 }
 
@@ -538,7 +543,7 @@
                     border: 1px solid transparent !important;
                     border-radius: 8px !important;
                     background-color: transparent !important;
-                    color: #475569 !important;
+                    color: #526a84 !important;
                     font-size: 13px;
                     font-weight: 600;
                     line-height: 1.25;
@@ -549,16 +554,16 @@
                 }
 
                 .siswa-dd .dd-mobile-nav .dd-mobile-nav-btn:hover {
-                    background-color: var(--action-secondary-hover) !important;
-                    color: var(--action-secondary-text) !important;
+                    background-color: #edf4fc !important;
+                    color: #206bc7 !important;
                 }
 
                 .siswa-dd .dd-mobile-nav .dd-mobile-nav-btn.is-active {
-                    background-color: var(--action-secondary-hover) !important;
-                    border-color: var(--action-secondary-border) !important;
-                    color: var(--action-secondary-text) !important;
-                    font-weight: 700;
-                    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+                    background-color: #206bc7 !important;
+                    border-color: #206bc7 !important;
+                    color: #ffffff !important;
+                    font-weight: 600;
+                    box-shadow: none !important;
                 }
 
                 .siswa-dd .dd-field-grid {
@@ -779,7 +784,7 @@
                                 <span class="dd-field-val">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
                                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        stroke-linecap="round" stroke-linejoin="round" style="color:#64748b;"
+                                        stroke-linecap="round" stroke-linejoin="round" style="color:#60758d;"
                                         aria-hidden="true">
                                         <path
                                             d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
@@ -823,7 +828,7 @@
                             </div>
                             <div class="dd-list-row">
                                 <span class="dd-list-label">Tingkat Kehadiran</span>
-                                <span class="dd-list-val" style="color:#1d4ed8;">{{ $persentaseKehadiran }}</span>
+                                <span class="dd-list-val" style="color:#206bc7;">{{ $persentaseKehadiran }}</span>
                             </div>
                         </div>
 

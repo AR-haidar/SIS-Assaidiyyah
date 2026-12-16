@@ -22,14 +22,17 @@
         if (
             $statusDefault === 'terbit'
             && ! empty($pengumuman->tanggal_terbit)
-            && \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->isFuture()
+            && \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->timezone('Asia/Jakarta')->isAfter(now('Asia/Jakarta'))
         ) {
             $statusDefault = 'terjadwal';
         }
         $statusSaatIni = old('mode_publikasi') === 'terjadwal'
             ? 'terjadwal'
             : old('status', $statusDefault);
-        $sasaranTerpilih = old('sasaran', is_array($sasaranTerpilih ?? null) ? $sasaranTerpilih : []);
+        $sasaranDefault = is_array($sasaranTersimpan ?? null)
+            ? $sasaranTersimpan
+            : (is_array($sasaranTerpilih ?? null) ? $sasaranTerpilih : []);
+        $sasaranTerpilih = old('sasaran', $sasaranDefault);
         $sasaranTerpilih = is_array($sasaranTerpilih) ? $sasaranTerpilih : [$sasaranTerpilih];
     @endphp
 

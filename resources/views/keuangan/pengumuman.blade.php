@@ -1,4 +1,4 @@
-﻿@extends('keuangan.layout')
+@extends('keuangan.layout')
 @section('title', 'Pengumuman Keuangan')
 @section('page-class', 'ks-announcements-page')
 @section('content')
@@ -44,11 +44,7 @@
             </a>
         </header>
 
-        @if (session('status'))
-            <div role="status" class="op-alert is-success">
-                <strong>{{ session('status') }}</strong>
-            </div>
-        @endif
+        @include('keuangan.partials.flash-alert')
 
         <section class="op-stats-grid" aria-label="Ringkasan publikasi">
             <article class="op-stat-card">
@@ -231,9 +227,9 @@
                                     <td class="is-nowrap">
                                         <span class="op-badge is-blue">{{ $item->kategori?->label ?? $item->kategori?->nama ?? 'Umum' }}</span>
                                     </td>
-                                    <td class="is-nowrap">{{ $item->nomor_surat ?: 'â€”' }}</td>
+                                    <td class="is-nowrap">{{ $item->nomor_surat ?: '—' }}</td>
                                     <td class="is-center is-nowrap">
-                                        {{ $item->tanggal_terbit ? \Carbon\Carbon::parse($item->tanggal_terbit)->translatedFormat('d M Y') : 'â€”' }}
+                                        {{ $item->tanggal_terbit ? \Carbon\Carbon::parse($item->tanggal_terbit)->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y') : '—' }}
                                     </td>
                                     <td>
                                         <div style="display: flex; flex-wrap: wrap; gap: 4px;">
@@ -278,7 +274,7 @@
                                         </div>
                                         <x-confirmation-dialog id="hapus-pengumuman-{{ $item->id }}"
                                             title="Hapus pengumuman?"
-                                            :message="'Pengumuman â€œ' . $item->judul . 'â€ akan dihapus dari daftar pengumuman.'"
+                                            :message="'Pengumuman “' . App\Support\IstilahTagihan::gunakanInfaq($item->judul) . '” akan dihapus dari daftar pengumuman.'"
                                             confirm-label="Hapus Pengumuman" tone="danger" />
                                     </td>
                                 </tr>

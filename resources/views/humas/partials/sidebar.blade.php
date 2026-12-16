@@ -1,6 +1,11 @@
 <aside class="siswa-sidebar" id="humasSidebar" aria-label="Sidebar navigasi Humas">
     <a href="{{ url('/') }}" class="sidebar-home-link" aria-label="Kembali ke beranda">
-        <span aria-hidden="true">←</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+            <path d="M20 12H9" />
+            <path d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4" />
+        </svg>
         <span>Kembali ke Beranda</span>
     </a>
     <nav class="sidebar-nav" aria-label="Navigasi Humas">
@@ -44,8 +49,8 @@
             </svg>
             Program &amp; Ekstrakurikuler
         </a>
-        <a href="{{ url('/humas/guru') }}" class="sidebar-nav-item {{ request()->is('humas/guru') ? 'active' : '' }}"
-            @if (request()->is('humas/guru')) aria-current="page" @endif>
+        <a href="{{ url('/humas/guru') }}" class="sidebar-nav-item {{ request()->is('humas/guru', 'humas/guru/*') ? 'active' : '' }}"
+            @if (request()->is('humas/guru', 'humas/guru/*')) aria-current="page" @endif>
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6M23 11h-6" />
@@ -53,8 +58,8 @@
             Profil Guru
         </a>
         <a href="{{ url('/humas/prestasi') }}"
-            class="sidebar-nav-item {{ request()->is('humas/prestasi') ? 'active' : '' }}"
-            @if (request()->is('humas/prestasi')) aria-current="page" @endif>
+            class="sidebar-nav-item {{ request()->is('humas/prestasi', 'humas/prestasi/*') ? 'active' : '' }}"
+            @if (request()->is('humas/prestasi', 'humas/prestasi/*')) aria-current="page" @endif>
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-7v7M7 4h10v5a5 5 0 0 1-10 0V4Zm0 2H4v1a4 4 0 0 0 3.4 4M17 6h3v1a4 4 0 0 1-3.4 4" />

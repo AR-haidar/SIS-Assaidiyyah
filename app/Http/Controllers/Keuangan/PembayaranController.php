@@ -12,14 +12,16 @@ use App\Http\Requests\Keuangan\VerifikasiPembayaranRequest;
 use App\Models\Pembayaran;
 use App\Models\PengaturanKeuangan;
 use App\Models\Pengguna;
+use App\Models\Referensi;
 use App\Models\Tagihan;
 use App\Services\BerkasService;
+use App\Services\Keuangan\KwitansiPembayaranService;
+use App\Services\Keuangan\ValidasiQrisService;
 use App\Services\NotifikasiWhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -78,9 +80,9 @@ class PembayaranController extends Controller
         return view('keuangan.detail-pembayaran', [
             'tagihan' => $tagihan,
             'pembayaran' => $pembayaran,
-            'buktiTersedia' => $bukti !== null
-                && Storage::disk($bukti->disk ?: BerkasService::DISK_PRIVATE)->exists($bukti->path),
+            'buktiTersedia' => $bukti !== null && $bukti->tersediaDiPenyimpanan(),
             'bolehProsesPembayaran' => $bolehCatat && $perluDicatat,
+            'bolehKelolaTagihan' => $tagihan !== null && $perluDicatat,
         ]);
     }
 
@@ -88,14 +90,16 @@ class PembayaranController extends Controller
     {
         $pengaturan = PengaturanKeuangan::query()->with('qris')->first();
         $berkas = $pengaturan?->qris;
-        $qrisTersedia = $berkas !== null
-            && Storage::disk($berkas->disk ?: BerkasService::DISK_PRIVATE)->exists($berkas->path);
+        $qrisTersedia = $berkas !== null && $berkas->tersediaDiPenyimpanan();
 
         return view('keuangan.pengaturan-qris', compact('qrisTersedia', 'pengaturan'));
     }
 
-    public function simpanPengaturan(Request $request, BerkasService $berkasService): RedirectResponse
-    {
+    public function simpanPengaturan(
+        Request $request,
+        BerkasService $berkasService,
+        ValidasiQrisService $validasiQris,
+    ): RedirectResponse {
         $kolomRekening = ['bank_nama', 'bank_nomor_rekening', 'bank_pemilik_rekening'];
         $rekeningDiisi = collect($kolomRekening)->contains(fn (string $kolom): bool => $request->filled($kolom));
         $qrisDiunggah = $request->hasFile('qris');
@@ -113,6 +117,24 @@ class PembayaranController extends Controller
             'qris' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
         ]);
 
+        $catatanQris = '';
+        if ($qrisDiunggah) {
+            /** @var UploadedFile $fileQris */
+            $fileQris = $validated['qris'];
+            $hasilQris = $validasiQris->validasiGambar((string) $fileQris->getRealPath());
+
+            if (! $hasilQris['valid']) {
+                throw ValidationException::withMessages([
+                    'qris' => $hasilQris['alasan'] ?? 'Gambar yang diunggah bukan QRIS resmi yang valid.',
+                ]);
+            }
+
+            if (! empty($hasilQris['merchant_name'])) {
+                $kota = ! empty($hasilQris['merchant_city']) ? ' — '.$hasilQris['merchant_city'] : '';
+                $catatanQris = " QRIS terverifikasi ({$hasilQris['merchant_name']}{$kota}).";
+            }
+        }
+
         $pengaturan = PengaturanKeuangan::query()->first() ?? new PengaturanKeuangan;
         if ($rekeningDiisi) {
             $pengaturan->fill(collect($validated)->only($kolomRekening)->all());
@@ -124,18 +146,32 @@ class PembayaranController extends Controller
                 ? $berkasService->ganti($berkasLama, $validated['qris'], 'keuangan/qris')
                 : $berkasService->simpan($validated['qris'], 'keuangan/qris');
             $pengaturan->qris_berkas_id = $berkasBaru->getKey();
+            Referensi::pastikanMetodeQris();
         }
 
         $pengaturan->save();
 
-        return back()->with('status', 'Pengaturan pembayaran berhasil disimpan.');
+        return back()->with('status', 'Pengaturan pembayaran berhasil disimpan.'.$catatanQris);
     }
 
-    public function simpanQris(Request $request, BerkasService $berkasService): RedirectResponse
-    {
+    public function simpanQris(
+        Request $request,
+        BerkasService $berkasService,
+        ValidasiQrisService $validasiQris,
+    ): RedirectResponse {
         $validated = $request->validate([
             'qris' => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
         ]);
+
+        /** @var UploadedFile $fileQris */
+        $fileQris = $validated['qris'];
+        $hasilQris = $validasiQris->validasiGambar((string) $fileQris->getRealPath());
+
+        if (! $hasilQris['valid']) {
+            throw ValidationException::withMessages([
+                'qris' => $hasilQris['alasan'] ?? 'Gambar yang diunggah bukan QRIS resmi yang valid.',
+            ]);
+        }
 
         $pengaturan = PengaturanKeuangan::query()->first() ?? new PengaturanKeuangan;
         $berkasLama = $pengaturan->qris_berkas_id ? $pengaturan->qris : null;
@@ -145,8 +181,11 @@ class PembayaranController extends Controller
 
         $pengaturan->qris_berkas_id = $berkasBaru->getKey();
         $pengaturan->save();
+        Referensi::pastikanMetodeQris();
 
-        return back()->with('status', 'QRIS berhasil disimpan.');
+        $infoMerchant = ! empty($hasilQris['merchant_name']) ? " ({$hasilQris['merchant_name']})" : '';
+
+        return back()->with('status', "QRIS berhasil disimpan{$infoMerchant}.");
     }
 
     public function simpanRekening(Request $request): RedirectResponse
@@ -264,5 +303,12 @@ class PembayaranController extends Controller
         abort_if($pembayaran->buktiBerkas === null, 404);
 
         return $berkasService->respons($pembayaran->buktiBerkas, $request);
+    }
+
+    public function kwitansi(
+        Pembayaran $pembayaran,
+        KwitansiPembayaranService $kwitansi,
+    ): Response {
+        return $kwitansi->streamPdf($pembayaran);
     }
 }

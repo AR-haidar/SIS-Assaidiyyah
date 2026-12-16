@@ -98,34 +98,35 @@
                 width: 100%;
                 max-width: 100%;
                 min-width: 0;
-                font-size: 14.5px;
+                font-size: 14px;
                 line-height: 1.55;
-                color: #0f172a;
+                color: #263b53;
             }
 
             .siswa-abs .abs-header h1 {
                 margin: 0;
-                font-size: 26px;
+                font-size: clamp(22px, 2.2vw, 26px);
                 font-weight: 700;
-                line-height: 1.2;
-                color: #0f172a;
+                line-height: 1.25;
+                letter-spacing: -.35px;
+                color: #173b66;
             }
 
             .siswa-abs .abs-header p {
                 margin: 5px 0 0;
-                font-size: 14px;
+                font-size: 13px;
                 font-weight: 400;
-                line-height: 1.45;
-                color: #64748b;
+                line-height: 1.5;
+                color: #60758d;
             }
 
             .siswa-abs .abs-info-card,
             .siswa-abs .abs-filter-card,
             .siswa-abs .abs-table-card {
-                border: 1px solid #e2e8f0;
-                border-radius: 14px;
+                border: 1px solid #dce5ef;
+                border-radius: 10px;
                 background: #ffffff;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+                box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
                 min-width: 0;
             }
 
@@ -142,25 +143,25 @@
                 gap: 4px;
                 min-width: 0;
                 padding: 12px 14px;
-                border: 1px solid #e2e8f0;
-                border-radius: 10px;
+                border: 1px solid #dce5ef;
+                border-radius: 8px;
                 background: #f8fafc;
             }
 
             .siswa-abs .abs-info-key {
-                font-size: 12px;
+                font-size: 11.5px;
                 font-weight: 700;
                 letter-spacing: 0.04em;
                 line-height: 1.3;
-                color: #64748b;
+                color: #60758d;
                 text-transform: uppercase;
             }
 
             .siswa-abs .abs-info-val {
-                font-size: 14.5px;
+                font-size: 14px;
                 font-weight: 700;
                 line-height: 1.4;
-                color: #0f172a;
+                color: #173b66;
                 overflow-wrap: anywhere;
             }
 
@@ -184,9 +185,9 @@
                 align-items: center;
                 gap: 6px;
                 font-size: 13px;
-                font-weight: 700;
+                font-weight: 600;
                 line-height: 1.35;
-                color: #334155;
+                color: #263b53;
             }
 
             .siswa-abs .abs-select-wrapper {
@@ -198,12 +199,13 @@
 
             .siswa-abs .abs-select-input {
                 width: 100%;
+                min-height: 38px;
                 appearance: none;
-                padding: 9px 36px 9px 12px;
-                border: 1px solid #cbd5e1;
-                border-radius: 9px;
+                padding: 8px 36px 8px 12px;
+                border: 1px solid #cfdbe8;
+                border-radius: 8px;
                 background: #ffffff;
-                color: #0f172a;
+                color: #263b53;
                 font-size: 13.5px;
                 font-weight: 500;
                 line-height: 1.4;
@@ -211,8 +213,9 @@
             }
 
             .siswa-abs .abs-select-input:focus {
-                outline: 2px solid rgba(37, 99, 235, 0.25);
-                border-color: #2563eb;
+                outline: none;
+                border-color: #206bc7;
+                box-shadow: 0 0 0 3px rgb(32 107 199 / 12%);
             }
 
             .siswa-abs .abs-select-icon {
@@ -220,7 +223,7 @@
                 position: absolute;
                 right: 12px;
                 display: inline-flex;
-                color: #64748b;
+                color: #60758d;
             }
 
             .siswa-abs .abs-btn-filter {
@@ -228,22 +231,23 @@
                 align-items: center;
                 justify-content: center;
                 gap: 7px;
-                height: 40px;
+                min-height: 38px;
                 padding: 0 16px;
-                border: 0;
-                border-radius: 9px;
-                background: var(--action-primary-background);
+                border: 1px solid #206bc7;
+                border-radius: 8px;
+                background: #206bc7;
                 color: #ffffff;
                 font-size: 13px;
                 font-weight: 600;
                 line-height: 1.25;
                 white-space: nowrap;
                 cursor: pointer;
-                transition: background-color 0.15s ease;
+                transition: background-color 0.15s ease, border-color 0.15s ease;
             }
 
             .siswa-abs .abs-btn-filter:hover {
-                background: var(--action-primary-hover);
+                background: #1956a3;
+                border-color: #1956a3;
             }
 
             .siswa-abs .abs-stat-grid {
@@ -258,11 +262,11 @@
                 flex-direction: column;
                 gap: 8px;
                 min-width: 0;
-                padding: 18px 20px;
-                border: 1px solid #e2e8f0;
-                border-radius: 14px;
+                padding: 16px 18px;
+                border: 1px solid #dce5ef;
+                border-radius: 10px;
                 background: #ffffff;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+                box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
             }
 
             .siswa-abs .abs-stat-header {
@@ -283,7 +287,7 @@
             }
 
             .siswa-abs .abs-stat-box.izin .abs-status-dot {
-                background: #2563eb;
+                background: #206bc7;
             }
 
             .siswa-abs .abs-stat-box.sakit .abs-status-dot {
@@ -295,18 +299,18 @@
             }
 
             .siswa-abs .abs-status-title {
-                font-size: 12.5px;
+                font-size: 12px;
                 font-weight: 700;
                 letter-spacing: 0.04em;
                 line-height: 1.3;
-                color: #64748b;
+                color: #60758d;
             }
 
             .siswa-abs .abs-stat-value {
-                font-size: 24px;
+                font-size: 23px;
                 font-weight: 700;
                 line-height: 1.15;
-                color: #0f172a;
+                color: #173b66;
                 overflow-wrap: anywhere;
             }
 
@@ -322,22 +326,22 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 10px 16px;
-                padding: 16px 22px;
+                padding: 16px 20px;
                 background: #f8fafc;
-                border-bottom: 1px solid #e2e8f0;
+                border-bottom: 1px solid #dce5ef;
             }
 
             .siswa-abs .abs-table-head h2 {
                 margin: 0;
-                font-size: 17px;
-                line-height: 1.3;
-                color: #0f172a;
+                font-size: 16px;
+                line-height: 1.35;
+                color: #173b66;
             }
 
             .siswa-abs .abs-table-head p {
                 margin: 3px 0 0;
                 font-size: 13px;
-                color: #64748b;
+                color: #60758d;
             }
 
             .siswa-abs .abs-weekly-bar {
@@ -346,8 +350,8 @@
                 align-items: center;
                 justify-content: space-between;
                 gap: 12px 16px;
-                padding: 14px 22px;
-                border-bottom: 1px solid #e2e8f0;
+                padding: 14px 20px;
+                border-bottom: 1px solid #dce5ef;
                 background: #ffffff;
             }
 
@@ -362,11 +366,12 @@
                 display: inline-flex;
                 align-items: center;
                 justify-content: center;
-                padding: 7px 13px;
-                border: 1px solid var(--action-secondary-border);
-                border-radius: 999px;
+                min-height: 34px;
+                padding: 0 13px;
+                border: 1px solid #cbd8e7;
+                border-radius: 8px;
                 background: #ffffff;
-                color: var(--action-secondary-text);
+                color: #206bc7;
                 font-size: 12.5px;
                 font-weight: 600;
                 line-height: 1.2;
@@ -375,13 +380,21 @@
             }
 
             .siswa-abs .abs-pill-btn:hover {
-                background: var(--action-secondary-hover);
-                border-color: var(--action-primary-background);
+                background: #edf4fc;
+                border-color: #9eb8d5;
+                color: #173b66;
             }
 
             .siswa-abs .abs-pill-btn.is-active {
-                background: var(--action-secondary-hover);
-                border-color: var(--action-primary-background);
+                background: #206bc7;
+                border-color: #206bc7;
+                color: #ffffff;
+            }
+
+            .siswa-abs .abs-pill-btn.is-active:hover {
+                background: #1956a3;
+                border-color: #1956a3;
+                color: #ffffff;
             }
 
             .siswa-abs .abs-week-stepper {
@@ -399,16 +412,18 @@
                 width: 36px;
                 height: 36px;
                 flex-shrink: 0;
-                border: 1px solid var(--action-secondary-border);
-                border-radius: 9px;
+                border: 1px solid #cbd8e7;
+                border-radius: 8px;
                 background: #ffffff;
-                color: var(--action-secondary-text);
+                color: #206bc7;
                 cursor: pointer;
-                transition: background-color 0.15s ease;
+                transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
             }
 
             .siswa-abs .abs-step-btn:hover:not(:disabled) {
-                background: var(--action-secondary-hover);
+                background: #edf4fc;
+                border-color: #9eb8d5;
+                color: #173b66;
             }
 
             .siswa-abs .abs-step-btn:disabled {
@@ -418,12 +433,12 @@
 
             .siswa-abs .abs-active-week-badge {
                 padding: 7px 12px;
-                border: 1px solid #e2e8f0;
-                border-radius: 9px;
+                border: 1px solid #dce5ef;
+                border-radius: 8px;
                 background: #f8fafc;
                 font-size: 13px;
                 font-weight: 700;
-                color: #0f172a;
+                color: #173b66;
             }
 
             .siswa-abs .abs-date-jump-box {
@@ -435,50 +450,55 @@
 
             .siswa-abs .abs-date-jump-box label {
                 font-size: 12.5px;
-                font-weight: 700;
-                color: #334155;
+                font-weight: 600;
+                color: #263b53;
             }
 
             .siswa-abs .abs-date-jump-box input[type="date"] {
-                padding: 8px 11px;
-                border: 1px solid #cbd5e1;
-                border-radius: 9px;
+                min-height: 36px;
+                padding: 6px 11px;
+                border: 1px solid #cfdbe8;
+                border-radius: 8px;
                 background: #ffffff;
-                color: #0f172a;
+                color: #263b53;
                 font-size: 13px;
                 font-weight: 500;
             }
 
             .siswa-abs .abs-date-jump-box input[type="date"]:focus {
-                outline: 2px solid rgba(37, 99, 235, 0.25);
-                border-color: #2563eb;
+                outline: none;
+                border-color: #206bc7;
+                box-shadow: 0 0 0 3px rgb(32 107 199 / 12%);
             }
 
             .siswa-abs .abs-btn-clear {
-                padding: 8px 11px;
-                border: 1px solid var(--action-secondary-border);
-                border-radius: 9px;
+                min-height: 36px;
+                padding: 0 12px;
+                border: 1px solid #cbd8e7;
+                border-radius: 8px;
                 background: #ffffff;
-                color: var(--action-secondary-text);
+                color: #206bc7;
                 font-size: 12.5px;
                 font-weight: 600;
                 cursor: pointer;
             }
 
             .siswa-abs .abs-btn-clear:hover {
-                background: var(--action-secondary-hover);
+                background: #edf4fc;
+                border-color: #9eb8d5;
+                color: #173b66;
             }
 
             .siswa-abs .abs-week-groups {
                 display: flex;
                 flex-direction: column;
                 gap: 16px;
-                padding: 20px 22px;
+                padding: 20px;
             }
 
             .siswa-abs .abs-week-block {
-                border: 1px solid #e2e8f0;
-                border-radius: 12px;
+                border: 1px solid #dce5ef;
+                border-radius: 10px;
                 background: #ffffff;
                 overflow: hidden;
             }
@@ -491,13 +511,13 @@
                 gap: 10px 14px;
                 padding: 13px 16px;
                 background: #f8fafc;
-                border-bottom: 1px solid #e2e8f0;
+                border-bottom: 1px solid #dce5ef;
             }
 
             .siswa-abs .abs-week-title {
-                font-size: 14.5px;
+                font-size: 14px;
                 font-weight: 700;
-                color: #0f172a;
+                color: #173b66;
             }
 
             .siswa-abs .abs-week-summary {
@@ -511,11 +531,11 @@
                 align-items: center;
                 padding: 3px 9px;
                 border-radius: 999px;
-                border: 1px solid #e2e8f0;
+                border: 1px solid #dce5ef;
                 background: #ffffff;
                 font-size: 12px;
                 font-weight: 600;
-                color: #334155;
+                color: #263b53;
             }
 
             .siswa-abs .abs-table-wrap {
@@ -533,18 +553,20 @@
             .siswa-abs .abs-table {
                 width: 100%;
                 min-width: 560px;
-                border-collapse: collapse;
+                border-collapse: separate;
+                border-spacing: 0;
                 text-align: left;
             }
 
             .siswa-abs .abs-table th {
-                padding: 11px 16px;
-                border-bottom: 1px solid #e2e8f0;
-                background: #ffffff;
-                font-size: 12px;
-                letter-spacing: 0.04em;
+                height: 42px;
+                padding: 0 16px;
+                border-bottom: 1px solid #dce5ef;
+                background: #f4f7fa;
+                font-size: 11px;
+                letter-spacing: 0.28px;
                 line-height: 1.35;
-                color: #64748b;
+                color: #52657d;
                 text-transform: uppercase;
                 white-space: nowrap;
             }
@@ -554,13 +576,21 @@
             }
 
             .siswa-abs .abs-table td {
-                padding: 12px 16px;
-                border-bottom: 1px solid #e2e8f0;
-                font-size: 14px;
+                padding: 11px 16px;
+                border-bottom: 1px solid #e7edf4;
+                font-size: 13px;
                 font-weight: 500;
                 line-height: 1.45;
-                color: #0f172a;
-                vertical-align: top;
+                color: #263b53;
+                vertical-align: middle;
+            }
+
+            .siswa-abs .abs-table tbody tr:nth-child(even) td {
+                background: #fbfcfe;
+            }
+
+            .siswa-abs .abs-table tbody tr:hover td {
+                background: #f2f7ff;
             }
 
             .siswa-abs .abs-table tbody tr:last-child td {
@@ -568,17 +598,17 @@
             }
 
             .siswa-abs .abs-table tbody tr.is-highlighted td {
-                background: #eff6ff;
+                background: #edf4fc;
             }
 
             .siswa-abs .abs-badge {
                 display: inline-flex;
                 align-items: center;
-                padding: 4px 10px;
+                padding: 3px 10px;
                 border-radius: 999px;
-                font-size: 12.5px;
+                font-size: 12px;
                 font-weight: 600;
-                line-height: 1.25;
+                line-height: 1.3;
                 white-space: nowrap;
             }
 
@@ -588,8 +618,8 @@
             }
 
             .siswa-abs .abs-badge.is-izin {
-                background: #eff6ff;
-                color: #1d4ed8;
+                background: #eaf2ff;
+                color: #206bc7;
             }
 
             .siswa-abs .abs-badge.is-sakit {
@@ -606,7 +636,7 @@
                 padding: 28px 20px;
                 text-align: center;
                 font-size: 13.5px;
-                color: #64748b;
+                color: #60758d;
             }
 
             @media (max-width: 1199px) {

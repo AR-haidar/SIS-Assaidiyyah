@@ -1245,3 +1245,508 @@ body.keuangan-page .keuangan-main .keuangan-dashboard form.keuangan-filter-pills
         flex: 1 1 auto;
     }
 }
+
+/* ==========================================================================
+   Keuangan Unified Design System (Selaras Operator, Kepala Sekolah & Wali Kelas)
+   Token: Heading #173b66 | Primary #206bc7 -> #1956a3 | Body #263b53 | Muted #60758d
+   ========================================================================== */
+body.keuangan-page .siswa-layout > main.keuangan-main {
+    padding: 28px clamp(16px, 3vw, 36px) 44px;
+    background: #f5f8fc;
+    color: #263b53;
+}
+
+.keuangan-page .keuangan-main > :is(.keuangan-content, .keuangan-dashboard, .keuangan-payments, .keuangan-announcement-page, .profil-pegawai) {
+    width: 100%;
+    max-width: 1120px;
+    min-width: 0;
+    margin-inline: auto;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-dashboard, .keuangan-content, .keuangan-payments) {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.keuangan-page .keuangan-main > .keuangan-content.space-y-5 > :not([hidden]) ~ :not([hidden]),
+.keuangan-page .keuangan-main > .keuangan-content.space-y-4 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0;
+}
+
+/* Heading Halaman Seragam */
+body.keuangan-page main.keuangan-main h1 {
+    margin: 0;
+    color: #173b66 !important;
+    font-size: clamp(22px, 2.2vw, 26px) !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+    letter-spacing: -.35px !important;
+}
+
+body.keuangan-page main.keuangan-main h1 + p {
+    margin: 5px 0 0;
+    color: #60758d !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    font-weight: 400 !important;
+}
+
+body.keuangan-page main.keuangan-main h2 {
+    margin: 0;
+    color: #173b66 !important;
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+    font-weight: 700 !important;
+}
+
+.keuangan-page .keuangan-page-back {
+    margin: 0 0 -8px;
+}
+
+.keuangan-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #206bc7;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.keuangan-back-link:hover {
+    color: #173b66;
+    text-decoration: underline;
+}
+
+/* Sistem Tombol Seragam (Identik Operator & Kepala Sekolah) */
+.keuangan-page .keuangan-main :is(.keuangan-button, .action-button, .keuangan-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 15px;
+    border: 1px solid #cbd8e7;
+    border-radius: 8px;
+    background: #fff;
+    color: #206bc7;
+    font: inherit;
+    font-size: 13px !important;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-button, .action-button, .keuangan-btn):not(.keuangan-button-primary):not(.action-button--primary):not(.action-button--danger):not(.keuangan-btn--primary):not(.keuangan-btn--danger):not(.keuangan-table-btn):hover,
+.keuangan-page .keuangan-main :is(.keuangan-button, .action-button, .keuangan-btn):not(.keuangan-button-primary):not(.action-button--primary):not(.action-button--danger):not(.keuangan-btn--primary):not(.keuangan-btn--danger):not(.keuangan-table-btn):focus-visible {
+    border-color: #9eb8d5 !important;
+    background: #edf4fc !important;
+    color: #173b66 !important;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-button-primary, .action-button--primary, .keuangan-btn--primary) {
+    border-color: #206bc7 !important;
+    background: #206bc7 !important;
+    color: #fff !important;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-button-primary, .action-button--primary, .keuangan-btn--primary):hover,
+.keuangan-page .keuangan-main :is(.keuangan-button-primary, .action-button--primary, .keuangan-btn--primary):focus-visible {
+    border-color: #1956a3 !important;
+    background: #1956a3 !important;
+    color: #fff !important;
+}
+
+.keuangan-page .keuangan-main :is(.action-button--danger, .keuangan-btn--danger) {
+    border-color: #fecaca !important;
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+}
+
+.keuangan-page .keuangan-main :is(.action-button--danger, .keuangan-btn--danger):hover,
+.keuangan-page .keuangan-main :is(.action-button--danger, .keuangan-btn--danger):focus-visible {
+    border-color: #dc2626 !important;
+    background: #dc2626 !important;
+    color: #fff !important;
+}
+
+.keuangan-page .keuangan-main .keuangan-dashboard-actions .keuangan-button-light {
+    border-color: #cbd8e7 !important;
+    background: #fff !important;
+    color: #206bc7 !important;
+}
+
+.keuangan-page .keuangan-main .keuangan-dashboard-actions .keuangan-button-light:hover,
+.keuangan-page .keuangan-main .keuangan-dashboard-actions .keuangan-button-light:focus-visible {
+    border-color: #9eb8d5 !important;
+    background: #edf4fc !important;
+    color: #173b66 !important;
+}
+
+/* Tombol Aksi di Dalam Tabel (Identik .operator-table-btn) */
+.keuangan-page .keuangan-main .keuangan-table-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 0 11px;
+    border: 1px solid #c8dcf7;
+    border-radius: 7px;
+    background: #f4f9ff;
+    color: #206bc7;
+    font: inherit;
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.keuangan-page .keuangan-main .keuangan-table-btn:hover,
+.keuangan-page .keuangan-main .keuangan-table-btn:focus-visible {
+    border-color: #206bc7 !important;
+    background: #206bc7 !important;
+    color: #fff !important;
+}
+
+.keuangan-page .keuangan-main .keuangan-table-btn--primary {
+    border-color: #206bc7;
+    background: #206bc7;
+    color: #fff;
+}
+
+.keuangan-page .keuangan-main .keuangan-table-btn--primary:hover,
+.keuangan-page .keuangan-main .keuangan-table-btn--primary:focus-visible {
+    border-color: #1956a3 !important;
+    background: #1956a3 !important;
+    color: #fff !important;
+}
+
+.keuangan-page .keuangan-main .keuangan-table-btn--danger {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.keuangan-page .keuangan-main .keuangan-table-btn--danger:hover,
+.keuangan-page .keuangan-main .keuangan-table-btn--danger:focus-visible {
+    border-color: #dc2626 !important;
+    background: #dc2626 !important;
+    color: #fff !important;
+}
+
+/* Kartu Statistik Seragam (Identik .op-stats-grid / .op-stat-card) */
+.keuangan-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+.keuangan-stat-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.keuangan-stat-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    min-height: 88px;
+    padding: 15px 16px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+.keuangan-stat-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.keuangan-stat-meta > span {
+    color: #60758d;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .35px;
+    text-transform: uppercase;
+    line-height: 1.35;
+}
+
+.keuangan-stat-meta > strong {
+    color: #173b66;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.keuangan-stat-meta > small {
+    color: #7185a1;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.keuangan-stat-icon {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #eaf2ff;
+    color: #206bc7;
+}
+
+.keuangan-stat-icon.is-green {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.keuangan-stat-icon.is-amber {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.keuangan-stat-icon.is-red {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+/* Panel & Input Seragam */
+.keuangan-page .keuangan-main :is(
+    .keuangan-content :is(article, section, form).rounded-xl,
+    .keuangan-verification-card,
+    .keuangan-revision-form,
+    .keuangan-revision-filters,
+    .keuangan-payment-table-card,
+    .keuangan-method-summary,
+    .profil-pegawai-panel,
+    .profil-pegawai-ringkasan
+) {
+    border: 1px solid #dce5ef !important;
+    border-radius: 10px !important;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 4%) !important;
+}
+
+.keuangan-page .keuangan-main :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+    border-color: #cfdbe8;
+    border-radius: 8px;
+    color: #263b53;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.keuangan-page .keuangan-main :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus {
+    border-color: #206bc7 !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgb(32 107 199 / 12%) !important;
+}
+
+/* Tabel Data Seragam (Identik Operator & Pengumuman) */
+.keuangan-page .keuangan-main .keuangan-data-table,
+.keuangan-page .keuangan-main .keuangan-attendance-table,
+.keuangan-page .keuangan-main .keuangan-verification-card table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-data-table, .keuangan-attendance-table, .keuangan-verification-card table) thead {
+    background: #f4f7fa !important;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-data-table, .keuangan-attendance-table, .keuangan-verification-card table) thead th {
+    height: 42px;
+    padding: 0 14px;
+    border-bottom: 1px solid #dce5ef !important;
+    color: #52657d !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: .28px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-data-table, .keuangan-attendance-table, .keuangan-verification-card table) tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #e7edf4 !important;
+    color: #263b53 !important;
+    font-size: 13px !important;
+    line-height: 1.45;
+    vertical-align: middle;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-data-table, .keuangan-attendance-table, .keuangan-verification-card table) tbody tr:nth-child(even) td {
+    background: #fbfcfe;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-data-table, .keuangan-attendance-table, .keuangan-verification-card table) tbody tr:hover td {
+    background: #f2f7ff !important;
+}
+
+.keuangan-page .keuangan-main :is(.keuangan-data-table, .keuangan-attendance-table, .keuangan-verification-card table) tbody tr:last-child td {
+    border-bottom: 0 !important;
+}
+
+.keuangan-table-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid #e7edf4;
+    background: #f8fafc;
+    color: #60758d;
+    font-size: 12px;
+}
+
+.keuangan-table-footer strong {
+    color: #173b66;
+}
+
+/* Badge Status Seragam (Identik .op-badge) */
+.keuangan-badge,
+.keuangan-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.keuangan-badge.is-green,
+.keuangan-status-badge[data-status="disetujui"] {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.keuangan-badge.is-amber,
+.keuangan-status-badge[data-status="menunggu"] {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.keuangan-badge.is-red,
+.keuangan-status-badge[data-status="ditolak"] {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.keuangan-badge.is-blue {
+    background: #eaf2ff;
+    color: #206bc7;
+}
+
+/* Filter Pills Dashboard Seragam */
+.keuangan-page .keuangan-dashboard .keuangan-filter-pills button {
+    min-height: 34px;
+    padding: 0 13px;
+    border: 1px solid #cfdbe8;
+    border-radius: 8px !important;
+    background: #fff;
+    color: #526a84;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.keuangan-page .keuangan-dashboard .keuangan-filter-pills button:hover {
+    border-color: #bfd6f4 !important;
+    background: #edf4fc !important;
+    color: #206bc7 !important;
+}
+
+.keuangan-page .keuangan-dashboard .keuangan-filter-pills button.selected {
+    border-color: #206bc7 !important;
+    background: #206bc7 !important;
+    color: #fff !important;
+}
+
+.keuangan-page .keuangan-dashboard .keuangan-filter-pills button.selected:hover {
+    border-color: #1956a3 !important;
+    background: #1956a3 !important;
+    color: #fff !important;
+}
+
+/* Jenis Tagihan Details Summary Button */
+.keuangan-jenis-page details summary.keuangan-table-btn {
+    list-style: none;
+    width: fit-content;
+}
+
+.keuangan-jenis-page details summary.keuangan-table-btn::-webkit-details-marker {
+    display: none;
+}
+
+/* Feedback Validasi QRIS Real-Time */
+.keuangan-qris-feedback {
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    border: 1px solid #dce5ef;
+    background: #f8fafc;
+    color: #263b53;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.keuangan-qris-feedback[hidden] {
+    display: none;
+}
+
+.keuangan-qris-feedback.is-checking {
+    border-color: #bfd6f4;
+    background: #edf4fc;
+    color: #173b66;
+}
+
+.keuangan-qris-feedback.is-valid {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.keuangan-qris-feedback.is-error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+@media (max-width: 900px) {
+    .keuangan-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    body.keuangan-page .siswa-layout > main.keuangan-main {
+        padding: 20px 14px 32px;
+    }
+
+    .keuangan-stat-grid,
+    .keuangan-stat-grid--2 {
+        grid-template-columns: 1fr;
+    }
+}

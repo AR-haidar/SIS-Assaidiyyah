@@ -15,9 +15,11 @@ use App\Models\Siswa;
 use App\Models\Tagihan;
 use App\Models\TahunAjaran;
 use App\Services\NotifikasiWhatsAppService;
+use App\Support\LogAktivitas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class TagihanController extends Controller
@@ -94,11 +96,14 @@ class TagihanController extends Controller
 
         $pengaturan = PengaturanKeuangan::query()->with('qris')->first();
         $berkasQris = $pengaturan?->qris;
-        $qrisTersedia = $berkasQris !== null
-            && Storage::disk($berkasQris->disk ?: 'local')->exists($berkasQris->path);
+        $qrisTersedia = $berkasQris !== null && $berkasQris->tersediaDiPenyimpanan();
         if ($metode === 'qris' && ! $qrisTersedia) {
             return redirect()->route('keuangan.pembayaran.pengaturan')
                 ->with('status', 'Atur QRIS terlebih dahulu sebelum menerima pembayaran QRIS.');
+        }
+
+        if ($metode === 'qris') {
+            Referensi::pastikanMetodeQris();
         }
 
         $metodeId = Referensi::query()->kelompok('metode_pembayaran')->where('kode', $metode)->value('id');
@@ -125,8 +130,11 @@ class TagihanController extends Controller
 
         $pengaturan = PengaturanKeuangan::query()->with('qris')->first();
         $berkasQris = $pengaturan?->qris;
-        $qrisTersedia = $berkasQris !== null
-            && Storage::disk($berkasQris->disk ?: 'local')->exists($berkasQris->path)
+        $qrisAdaBerkas = $berkasQris !== null && $berkasQris->tersediaDiPenyimpanan();
+        if ($qrisAdaBerkas) {
+            Referensi::pastikanMetodeQris();
+        }
+        $qrisTersedia = $qrisAdaBerkas
             && Referensi::query()->kelompok('metode_pembayaran')->where('kode', 'qris')->exists();
         $rombel = $tagihan->siswa?->rombel->firstWhere('tahun_ajaran_id', $tagihan->tahun_ajaran_id);
 
@@ -197,5 +205,76 @@ class TagihanController extends Controller
                 'status_title' => $hasil['dibuat'] > 0 ? 'Tagihan berhasil dibuat.' : 'Pembuatan tagihan selesai.',
                 'status_detail' => "{$hasil['dibuat']} tagihan baru dan {$hasil['dilewati']} dilewati.{$catatanWa}",
             ]);
+    }
+
+    public function update(Request $request, Tagihan $tagihan): RedirectResponse
+    {
+        $terkunci = $tagihan->pembayaran()
+            ->whereIn('status_verifikasi', [StatusVerifikasi::Menunggu->value, StatusVerifikasi::Disetujui->value])
+            ->exists();
+
+        if ($terkunci) {
+            return back()->with('error', 'Tagihan yang sudah lunas atau sedang menunggu verifikasi tidak dapat diubah.');
+        }
+
+        $nominalInput = $request->input('nominal');
+        if (is_string($nominalInput)) {
+            $bersih = trim($nominalInput);
+            if (preg_match('/^(?:Rp\.?\s*)?(\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/i', $bersih, $cocok) === 1) {
+                $angka = str_replace('.', '', $cocok[1]);
+                $request->merge(['nominal' => isset($cocok[2]) ? $angka.'.'.$cocok[2] : $angka]);
+            } elseif (preg_match('/^Rp\.?\s*(\d+(?:[.,]\d{1,2})?)$/i', $bersih, $cocok) === 1) {
+                $request->merge(['nominal' => str_replace(',', '.', $cocok[1])]);
+            }
+        }
+
+        $validated = $request->validate([
+            'nominal' => ['required', 'numeric', 'min:1', 'max:999999999999.99'],
+            'jatuh_tempo' => ['required', 'date'],
+        ], [], [
+            'nominal' => 'nominal tagihan',
+            'jatuh_tempo' => 'tanggal jatuh tempo',
+        ]);
+
+        $tagihan->update([
+            'nominal' => round((float) $validated['nominal'], 2),
+            'jatuh_tempo' => $validated['jatuh_tempo'],
+        ]);
+
+        LogAktivitas::catat(
+            modul: 'keuangan',
+            aksi: 'perbarui_tagihan',
+            objek: $tagihan,
+            ringkasan: 'Memperbarui nominal/jatuh tempo tagihan #'.$tagihan->getKey(),
+        );
+
+        return back()->with('status', 'Rincian tagihan berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request, Tagihan $tagihan): RedirectResponse
+    {
+        $terkunci = $tagihan->pembayaran()
+            ->whereIn('status_verifikasi', [StatusVerifikasi::Menunggu->value, StatusVerifikasi::Disetujui->value])
+            ->exists();
+
+        if ($terkunci) {
+            return back()->with('error', 'Tagihan yang sudah lunas atau sedang menunggu verifikasi tidak dapat dihapus.');
+        }
+
+        DB::transaction(function () use ($tagihan): void {
+            $tagihan->pembayaran()->delete();
+            $tagihan->delete();
+
+            LogAktivitas::catat(
+                modul: 'keuangan',
+                aksi: 'hapus_tagihan',
+                objek: $tagihan,
+                ringkasan: 'Menghapus tagihan #'.$tagihan->getKey(),
+            );
+        });
+
+        return redirect()
+            ->route('keuangan.pembayaran.index', $request->only(['q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page']))
+            ->with('status', 'Tagihan berhasil dihapus.');
     }
 }

@@ -23,32 +23,30 @@
 
     <style>
         .hm-program-page {
-            display: flex;
-            flex-direction: column;
+            display: grid;
             gap: 18px;
             width: 100%;
-            max-width: none;
+            container-type: inline-size;
         }
 
         .hm-program-page .hm-heading {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
-            gap: 12px;
+            gap: 12px 16px;
         }
 
         .hm-program-page .hm-heading h1 {
             margin: 0;
-            font-size: 22px;
-            font-weight: 700;
-            color: #0f172a;
         }
 
         .hm-program-page .hm-heading p {
-            margin: 4px 0 0;
-            font-size: 13.5px;
-            color: #64748b;
+            max-width: 65ch;
+            margin: 5px 0 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #60758d;
         }
 
         .hm-program-page a.hm-btn-add {
@@ -57,10 +55,10 @@
             justify-content: center;
             gap: 6px;
             min-height: 38px;
-            padding: 0 16px;
-            border: 1px solid #1d4ed8;
-            border-radius: 10px;
-            background: #2563eb;
+            padding: 0 15px;
+            border: 1px solid #206bc7;
+            border-radius: 8px;
+            background: #206bc7;
             color: #ffffff;
             font-size: 13px;
             font-weight: 600;
@@ -69,26 +67,27 @@
         }
 
         .hm-program-page a.hm-btn-add:hover {
-            background: #1d4ed8;
+            background: #1956a3;
+            border-color: #1956a3;
         }
 
         .hm-program-page .hm-alert-success {
-            padding: 12px 16px;
-            border-radius: 12px;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            color: #166534;
-            font-size: 13.5px;
-            font-weight: 500;
+            padding: 12px 15px;
+            border-radius: 9px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         .hm-program-page .hm-alert-error {
-            padding: 12px 16px;
-            border-radius: 12px;
+            padding: 12px 15px;
+            border-radius: 9px;
             background: #fef2f2;
             border: 1px solid #fecaca;
             color: #991b1b;
-            font-size: 13.5px;
+            font-size: 14px;
         }
 
         .hm-program-page .hm-alert-error ul {
@@ -99,50 +98,65 @@
         .hm-program-page .hm-stats-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 14px;
+            gap: 12px;
             width: 100%;
         }
 
         .hm-program-page .hm-filter-card {
             display: flex;
-            flex-direction: column;
+            flex-flow: row wrap;
+            align-items: center;
             gap: 12px;
             padding: 14px 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
         }
 
         .hm-program-page .hm-tabs {
+            flex: 1 1 380px;
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 6px;
         }
 
         .hm-program-page .hm-tabs a {
             display: inline-flex;
             align-items: center;
-            min-height: 34px;
-            padding: 0 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 999px;
-            background: #f8fafc;
-            color: #334155;
+            min-height: 36px;
+            padding: 0 13px;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            background: #fff;
+            color: #526a84;
             font-size: 12.5px;
             font-weight: 600;
             text-decoration: none;
         }
 
+        .hm-program-page .hm-tabs a:hover {
+            border-color: #bfd6f4;
+            background: #edf4fc;
+            color: #206bc7;
+        }
+
         .hm-program-page .hm-tabs a.active {
-            border-color: #1d4ed8;
-            background: #eff6ff;
-            color: #1d4ed8;
+            border-color: #206bc7;
+            background: #206bc7;
+            color: #fff;
+        }
+
+        .hm-program-page .hm-tabs a.active:hover {
+            border-color: #1956a3;
+            background: #1956a3;
+            color: #fff;
         }
 
         .hm-program-page .hm-filter-row {
+            flex: 1 1 340px;
             display: grid;
-            grid-template-columns: minmax(200px, 2fr) minmax(160px, 1fr) auto;
+            grid-template-columns: minmax(140px, 1fr) minmax(120px, .65fr) auto;
             gap: 10px;
             align-items: center;
         }
@@ -158,7 +172,7 @@
             left: 11px;
             width: 15px;
             height: 15px;
-            color: #64748b;
+            color: #60758d;
             pointer-events: none;
         }
 
@@ -166,11 +180,11 @@
         .hm-program-page .hm-filter-row select {
             width: 100%;
             min-height: 38px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            background: #fff;
             font-size: 13px;
-            color: #0f172a;
+            color: #263b53;
             box-sizing: border-box;
         }
 
@@ -188,32 +202,29 @@
             justify-content: center;
             gap: 6px;
             min-height: 38px;
-            padding: 0 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #ffffff !important;
-            color: #1e293b !important;
+            padding: 0 15px;
+            border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
         }
 
-        .hm-program-page button.hm-btn-filter:hover {
-            background: #f8fafc !important;
-        }
-
         .hm-program-page .hm-bulk-bar {
-            display: flex;
+            display: none;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             padding: 10px 16px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 12.5px;
-            color: #475569;
+            background: #edf4fc;
+            border-bottom: 1px solid #c8dcf7;
+            font-size: 13px;
+            color: #173b66;
+        }
+
+        .hm-program-page .hm-bulk-bar.is-visible {
+            display: flex;
         }
 
         .hm-program-page .hm-bulk-actions {
@@ -223,44 +234,18 @@
             gap: 8px;
         }
 
-        .hm-program-page button.hm-btn-bulk-draft {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            height: 34px;
-            padding: 0 12px;
-            border: 1px solid #93c5fd !important;
-            border-radius: 8px;
-            background: #eff6ff !important;
-            color: #1d4ed8 !important;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            box-sizing: border-box;
-        }
-
-        .hm-program-page button.hm-btn-bulk-draft:hover:not(:disabled) {
-            background: #dbeafe !important;
-        }
-
+        .hm-program-page button.hm-btn-bulk-draft,
         .hm-program-page button.hm-btn-bulk-delete {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            height: 34px;
+            min-height: 34px;
             padding: 0 12px;
-            border: 1px solid #b91c1c !important;
             border-radius: 8px;
-            background: #dc2626 !important;
-            color: #ffffff !important;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
             box-sizing: border-box;
-        }
-
-        .hm-program-page button.hm-btn-bulk-delete:hover:not(:disabled) {
-            background: #b91c1c !important;
         }
 
         .hm-program-page .hm-bulk-actions button:disabled {
@@ -269,10 +254,10 @@
         }
 
         .hm-program-page .hm-table-card {
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
             overflow: hidden;
         }
 
@@ -281,209 +266,28 @@
             overflow-x: auto;
         }
 
-        .hm-program-page table {
+        .hm-program-page .hm-table-scroll table {
             width: 100%;
-            border-collapse: collapse;
+            min-width: 920px;
             font-size: 13px;
-        }
-
-        .hm-program-page thead th {
-            padding: 12px 14px;
-            background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
-            font-size: 11.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: #475569;
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        .hm-program-page tbody td {
-            padding: 12px 14px;
-            border-bottom: 1px solid #f1f5f9;
-            color: #1e293b;
-            vertical-align: middle;
-        }
-
-        .hm-program-page tbody tr:hover td {
-            background: #f8fafc;
         }
 
         .hm-program-page input[type="checkbox"] {
             width: 15px;
             height: 15px;
             cursor: pointer;
-            accent-color: #2563eb;
+            accent-color: #206bc7;
         }
 
         .hm-program-page .hm-badge {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 3px 9px;
+            padding: 3px 10px;
             border-radius: 999px;
             font-size: 11.5px;
             font-weight: 600;
             white-space: nowrap;
-        }
-
-        .hm-program-page .hm-badge-muted {
-            background: #f1f5f9;
-            color: #475569;
-        }
-
-        .hm-program-page .hm-badge-order {
-            background: #eff6ff;
-            color: #1d4ed8;
-            font-weight: 700;
-        }
-
-        .hm-program-page .hm-table-footer {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 12px 16px;
-            background: #f8fafc;
-            font-size: 12.5px;
-            color: #64748b;
-        }
-
-        @media (max-width: 900px) {
-
-            .hm-program-page .hm-filter-row,
-            .hm-program-page .hm-stats-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .humas-program-editor .siswa-main.humas-main {
-            background-color: #f5f7fc;
-        }
-
-        .hm-program-page {
-            display: grid;
-            gap: 22px;
-            container-type: inline-size;
-        }
-
-        .hm-program-page .hm-heading p {
-            max-width: 65ch;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        .hm-program-page .hm-stats-grid {
-            gap: 16px;
-        }
-
-        .hm-program-page .hm-stat-card {
-            position: relative;
-            padding: 16px 60px 16px 18px;
-            border-radius: 8px;
-            border-color: #edf0f6;
-            box-shadow: none;
-        }
-
-        .hm-program-page .hm-stat-card h2 {
-            font-size: 12px;
-        }
-
-        .hm-program-page .hm-stat-card strong {
-            font-size: 25px;
-            margin-top: 5px;
-        }
-
-        .hm-program-page .hm-stat-card small {
-            font-size: 12px;
-            margin-top: 4px;
-        }
-
-        .hm-program-page .hm-stat-icon {
-            position: absolute;
-            right: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            display: grid;
-            place-items: center;
-            width: 36px;
-            height: 36px;
-            border-radius: 5px;
-            background: #eaf2ff;
-            color: #2168c6;
-        }
-
-        .hm-program-page .hm-filter-card {
-            display: flex;
-            flex-flow: row wrap;
-            align-items: center;
-            gap: 12px;
-            border-color: #edf0f6;
-            border-radius: 8px;
-            box-shadow: none;
-        }
-
-        .hm-program-page .hm-tabs {
-            flex: 1 1 400px;
-            gap: 3px;
-        }
-
-        .hm-program-page .hm-tabs a {
-            border: 0;
-            border-radius: 4px;
-            min-height: 34px;
-            background: #f7f9fc;
-        }
-
-        .hm-program-page .hm-tabs a.active {
-            background: #2168c6;
-            color: #fff;
-        }
-
-        .hm-program-page .hm-filter-row {
-            flex: 1 1 340px;
-            grid-template-columns: minmax(130px, 1fr) minmax(110px, .65fr) auto;
-        }
-
-        .hm-program-page .hm-filter-row :is(input[type="search"], select) {
-            border-color: transparent;
-            border-radius: 5px;
-            background: #f5f7fb;
-        }
-
-        .hm-program-page button.hm-btn-filter {
-            border-radius: 5px;
-        }
-
-        .hm-program-page .hm-table-card {
-            border-color: #edf0f6;
-            border-radius: 8px;
-            box-shadow: none;
-        }
-
-        .hm-program-page .hm-bulk-bar {
-            display: none;
-        }
-
-        .hm-program-page .hm-bulk-bar.is-visible {
-            display: flex;
-        }
-
-        .hm-program-page .hm-table-scroll table {
-            min-width: 960px;
-        }
-
-        .hm-program-page .hm-table-scroll th {
-            height: 48px;
-            background: #f7f9fc;
-        }
-
-        .hm-program-page .hm-table-scroll td {
-            height: 72px;
-            font-size: 13px;
         }
 
         .hm-program-page .hm-program-thumb {
@@ -491,9 +295,9 @@
             place-items: center;
             width: 60px;
             height: 45px;
-            border-radius: 5px;
-            background: #e8f0fc;
-            color: #617b9b;
+            border-radius: 6px;
+            background: #eaf2ff;
+            color: #60758d;
             object-fit: cover;
         }
 
@@ -507,8 +311,16 @@
         }
 
         .hm-program-page .hm-table-footer {
-            background: #fff;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            border-top: 1px solid #e7edf4;
+            background: #f8fafc;
             font-size: 12px;
+            color: #60758d;
         }
 
         .hm-program-page .hm-pagination {
@@ -522,23 +334,35 @@
             place-items: center;
             min-width: 32px;
             min-height: 32px;
-            border-radius: 4px;
-            color: #536b89;
+            border: 1px solid #dce5ef;
+            border-radius: 7px;
+            background: #fff;
+            color: #526a84;
+            font-size: 12.5px;
+            font-weight: 600;
             text-decoration: none;
         }
 
+        .hm-program-page .hm-pagination a:hover {
+            border-color: #9eb8d5;
+            background: #edf4fc;
+            color: #206bc7;
+        }
+
         .hm-program-page .hm-pagination [aria-current="page"] {
-            background: #2168c6;
+            border-color: #206bc7;
+            background: #206bc7;
             color: #fff;
         }
 
         .hm-program-page .hm-program-editor {
             display: grid;
             gap: 16px;
-            padding: clamp(16px, 2vw, 24px);
-            border: 1px solid #edf0f6;
-            border-radius: 8px;
+            padding: clamp(16px, 2vw, 22px);
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #fff;
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
             scroll-margin-top: 85px;
         }
 
@@ -547,34 +371,36 @@
             align-items: center;
             gap: 10px;
             padding-bottom: 12px;
-            border-bottom: 1px solid #edf0f6;
+            border-bottom: 1px solid #e7edf4;
         }
 
         .hm-program-editor .hm-editor-heading>span {
             display: grid;
             place-items: center;
-            width: 32px;
-            height: 32px;
-            border-radius: 4px;
-            background: #e8f2ff;
-            color: #2168c6;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: #eaf2ff;
+            color: #206bc7;
         }
 
         .hm-program-editor .hm-editor-heading h2 {
             margin: 0;
+            color: #173b66;
             font-size: 16px;
+            font-weight: 700;
         }
 
         .hm-program-editor .hm-editor-heading p {
             margin: 3px 0 0;
-            color: #5b6f89;
-            font-size: 12px;
+            color: #60758d;
+            font-size: 12.5px;
         }
 
         .hm-program-editor .hm-editor-grid {
             display: grid;
             grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-            gap: 24px;
+            gap: 20px;
             align-items: start;
         }
 
@@ -588,25 +414,27 @@
         .hm-program-editor .hm-field {
             display: grid;
             gap: 6px;
-            color: #123c70;
+            color: #173b66;
             font-size: 13px;
+            font-weight: 600;
             min-width: 0;
         }
 
         .hm-program-editor .hm-field b {
-            color: #b91c1c;
+            color: #dc2626;
         }
 
         .hm-program-editor .hm-field :is(input:not([type="file"]), textarea) {
             width: 100%;
             min-width: 0;
             padding: 10px 12px;
-            border: 1px solid transparent;
-            border-radius: 5px;
-            background: #f4f7fa;
-            color: #243650;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            background: #fff;
+            color: #263b53;
             font: inherit;
-            font-size: 14px;
+            font-size: 13.5px;
+            font-weight: 400;
             line-height: 1.5;
         }
 
@@ -623,8 +451,9 @@
         }
 
         .hm-program-editor :is(small, .hm-editor-help) {
-            color: #5b6f89;
+            color: #60758d;
             font-size: 12px;
+            font-weight: 400;
             line-height: 1.5;
         }
 
@@ -634,18 +463,26 @@
             align-content: center;
             justify-items: center;
             gap: 8px;
-            min-height: 190px;
-            padding: 12px;
-            border-radius: 6px;
-            background: #f4f7fa;
+            min-height: 180px;
+            padding: 14px;
+            border: 1.5px dashed #cbd8e7;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #173b66;
             text-align: center;
             cursor: pointer;
+            transition: border-color .15s ease, background-color .15s ease;
+        }
+
+        .hm-program-editor .hm-upload-box:hover {
+            border-color: #206bc7;
+            background: #edf4fc;
         }
 
         .hm-program-editor .hm-upload-box img {
             width: 100%;
             aspect-ratio: 4 / 3;
-            border-radius: 4px;
+            border-radius: 8px;
             object-fit: cover;
         }
 
@@ -659,7 +496,7 @@
         }
 
         .hm-program-editor .hm-upload-box:focus-within {
-            outline: 2px solid #2168c6;
+            outline: 2px solid #206bc7;
             outline-offset: 2px;
         }
 
@@ -676,16 +513,26 @@
             display: grid;
             gap: 8px;
             margin: 0;
-            padding: 12px;
-            border: 1px solid #edf0f6;
-            border-radius: 5px;
+            padding: 12px 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
+            background: #f8fafc;
             font-size: 13px;
+        }
+
+        .hm-program-editor .hm-visibility legend {
+            padding: 0 4px;
+            color: #173b66;
+            font-weight: 700;
         }
 
         .hm-program-editor .hm-visibility label {
             display: flex;
             align-items: center;
             gap: 8px;
+            color: #263b53;
+            font-weight: 500;
+            cursor: pointer;
         }
 
         .hm-program-editor .hm-form-footer {
@@ -693,12 +540,12 @@
             flex-wrap: wrap;
             justify-content: flex-end;
             gap: 8px;
-            margin-top: 30px;
+            margin-top: 10px;
+            padding-top: 14px;
+            border-top: 1px solid #e7edf4;
         }
 
-        @container (max-width: 620px)
-
-            {
+        @container (max-width: 620px) {
             .hm-program-editor .hm-editor-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
@@ -710,12 +557,6 @@
             .hm-program-page .hm-filter-row {
                 grid-template-columns: minmax(0, 1fr);
             }
-
-        }
-
-        .hm-program-editor .hm-field :is(input, textarea):focus-visible {
-            outline: 2px solid #2168c6;
-            outline-offset: 2px;
         }
     </style>
 
@@ -745,16 +586,20 @@
 
         <div class="hm-stats-grid">
             <article class="hm-stat-card">
-                <span class="hm-stat-icon"><x-landing-icon name="image" /></span>
-                <h2>Total Program</h2>
-                <strong data-program-total>{{ $statistik['total'] ?? 0 }}</strong>
-                <small>Semua katalog terdaftar</small>
+                <div class="hm-stat-meta">
+                    <h2>Total Program</h2>
+                    <strong data-program-total>{{ $statistik['total'] ?? 0 }}</strong>
+                    <small>Semua katalog terdaftar</small>
+                </div>
+                <span class="hm-stat-icon" aria-hidden="true"><x-landing-icon name="image" /></span>
             </article>
             <article class="hm-stat-card">
-                <span class="hm-stat-icon"><x-feedback-icon name="draft" /></span>
-                <h2>Status Draf</h2>
-                <strong data-program-drafts>{{ $statistik['draft'] ?? 0 }}</strong>
-                <small>Perlu penyelesaian data</small>
+                <div class="hm-stat-meta">
+                    <h2>Status Draf</h2>
+                    <strong data-program-drafts>{{ $statistik['draft'] ?? 0 }}</strong>
+                    <small>Perlu penyelesaian data</small>
+                </div>
+                <span class="hm-stat-icon is-amber" aria-hidden="true"><x-feedback-icon name="draft" /></span>
             </article>
         </div>
 
@@ -856,7 +701,7 @@
                                     <td>{{ $prog->kategori ?? 'Program Unggulan' }}</td>
                                     <td><span class="hm-program-description">{{ $prog->deskripsi ?? '—' }}</span></td>
                                     <td>
-                                        <span class="hm-badge {{ $isAktif ? 'hm-badge-ok' : 'hm-badge-muted' }}">
+                                        <span class="hm-badge {{ $isAktif ? 'hm-badge-ok' : 'hm-badge-draft' }}">
                                             {{ $statusLabel }}
                                         </span>
                                     </td>

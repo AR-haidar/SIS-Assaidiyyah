@@ -1,11 +1,27 @@
 @props(['roleLabel', 'name' => null, 'sidebarId' => null])
 
 @php
-    $displayName = $name ?? auth()->user()?->nama_tampil ?? $roleLabel;
+    $pengguna = auth()->user();
+    $displayName = $name ?? $pengguna?->nama_tampil ?? $roleLabel;
     $tahunAjaran = \App\Models\TahunAjaran::query()->aktif()->latest('tanggal_mulai')->value('kode');
     $namaSekolah = \Illuminate\Support\Facades\Schema::hasTable('sekolah')
         ? (\App\Models\Sekolah::query()->value('nama') ?: 'MI Assaidiyyah')
         : 'MI Assaidiyyah';
+    $identitasTambahan = '';
+    if (mb_strtolower($roleLabel) === 'siswa') {
+        $nisn = $pengguna?->siswa?->nisn;
+        if (filled($nisn)) {
+            $identitasTambahan = 'NISN ' . $nisn;
+        }
+    } else {
+        $pegawai = $pengguna?->pegawai;
+        if (filled($pegawai?->nip)) {
+            $identitasTambahan = 'NIP ' . $pegawai->nip;
+        } elseif (filled($pegawai?->nuptk)) {
+            $identitasTambahan = 'NUPTK ' . $pegawai->nuptk;
+        }
+    }
+    $roleSubtitle = $identitasTambahan !== '' ? $roleLabel . ' · ' . $identitasTambahan : $roleLabel;
     $menuLabel = 'Buka menu ' . mb_strtolower($roleLabel);
 @endphp
 
@@ -40,7 +56,7 @@
         <div class="portal-topbar-divider" aria-hidden="true"></div>
         <div class="portal-topbar-identity">
             <div class="portal-topbar-name" title="{{ $displayName }}">{{ $displayName }}</div>
-            <div class="portal-topbar-role">{{ $roleLabel }}</div>
+            <div class="portal-topbar-role">{{ $roleSubtitle }}</div>
         </div>
         <div class="portal-topbar-avatar" aria-hidden="true">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"

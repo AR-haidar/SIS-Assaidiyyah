@@ -67,9 +67,9 @@
             width: 100%;
             max-width: 100%;
             min-width: 0;
-            font-size: 15px;
+            font-size: 14px;
             line-height: 1.55;
-            color: #0f172a;
+            color: #263b53;
         }
 
         .siswa-dash .siswa-dash-heading {
@@ -88,18 +88,19 @@
 
         .siswa-dash .siswa-dash-heading h1 {
             margin: 0;
-            font-size: 26px;
+            font-size: clamp(22px, 2.2vw, 26px);
             font-weight: 700;
-            line-height: 1.2;
-            color: #0f172a;
+            line-height: 1.25;
+            letter-spacing: -.35px;
+            color: #173b66;
         }
 
         .siswa-dash .siswa-dash-heading p {
             margin: 5px 0 0;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 400;
-            line-height: 1.45;
-            color: #64748b;
+            line-height: 1.5;
+            color: #60758d;
         }
 
         .siswa-dash .siswa-dash-actions {
@@ -121,15 +122,16 @@
             align-items: center;
             gap: 8px;
             max-width: 100%;
-            padding: 8px 14px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
+            min-height: 38px;
+            padding: 7px 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 8px;
             background: #ffffff;
-            color: #1e293b;
-            font-size: 13.5px;
+            color: #263b53;
+            font-size: 13px;
             font-weight: 600;
             line-height: 1.3;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
         }
 
         .siswa-dash .siswa-status-pill span {
@@ -145,18 +147,19 @@
             width: 38px;
             height: 38px;
             flex-shrink: 0;
-            border: 1px solid var(--action-secondary-border);
-            border-radius: 10px;
+            border: 1px solid #cbd8e7;
+            border-radius: 8px;
             background: #ffffff;
-            color: var(--action-secondary-text);
+            color: #206bc7;
             text-decoration: none;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
             transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .siswa-dash .siswa-refresh-btn:hover {
-            background: var(--action-secondary-hover);
-            border-color: var(--action-primary-background);
+            background: #edf4fc;
+            border-color: #9eb8d5;
+            color: #173b66;
         }
 
         .siswa-dash .siswa-mobile-nav {
@@ -176,11 +179,11 @@
             justify-content: flex-start;
             gap: 14px;
             min-width: 0;
-            padding: 18px 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            padding: 16px 18px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
             text-align: left;
         }
 
@@ -188,17 +191,17 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
             background: #ecfdf5;
             color: #059669;
             flex-shrink: 0;
         }
 
         .siswa-dash .siswa-stat-icon.is-blue {
-            background: #eff6ff;
-            color: #2563eb;
+            background: #eaf2ff;
+            color: #206bc7;
         }
 
         .siswa-dash .siswa-stat-icon.is-amber {
@@ -220,17 +223,17 @@
         }
 
         .siswa-dash .siswa-stat-meta span {
-            font-size: 13.5px;
-            font-weight: 700;
+            font-size: 13px;
+            font-weight: 600;
             line-height: 1.35;
-            color: #64748b;
+            color: #60758d;
         }
 
         .siswa-dash .siswa-stat-meta strong {
-            font-size: 24px;
+            font-size: 23px;
             font-weight: 700;
             line-height: 1.15;
-            color: #0f172a;
+            color: #173b66;
             overflow-wrap: anywhere;
         }
 
@@ -238,10 +241,10 @@
             display: flex;
             flex-direction: column;
             min-width: 0;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
             overflow: hidden;
         }
 
@@ -251,9 +254,9 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px 14px;
-            padding: 16px 22px;
+            padding: 16px 20px;
             background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #dce5ef;
         }
 
         .siswa-dash .siswa-card-head>div {
@@ -263,18 +266,18 @@
 
         .siswa-dash .siswa-card > .siswa-card-head h2 {
             margin: 0;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 700;
-            line-height: 1.3;
-            color: #0f172a;
+            line-height: 1.35;
+            color: #173b66;
         }
 
         .siswa-dash .siswa-card-head p {
             margin: 3px 0 0;
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 400;
-            line-height: 1.4;
-            color: #64748b;
+            line-height: 1.45;
+            color: #60758d;
         }
 
         .siswa-dash .siswa-card-link {
@@ -283,12 +286,13 @@
             justify-content: center;
             gap: 6px;
             flex-shrink: 0;
-            padding: 8px 14px;
-            border: 1px solid var(--action-secondary-border);
-            border-radius: 9px;
+            min-height: 36px;
+            padding: 0 14px;
+            border: 1px solid #cbd8e7;
+            border-radius: 8px;
             background: #ffffff;
-            color: var(--action-secondary-text);
-            font-size: 13.5px;
+            color: #206bc7;
+            font-size: 13px;
             font-weight: 600;
             line-height: 1.25;
             text-decoration: none;
@@ -297,12 +301,13 @@
         }
 
         .siswa-dash .siswa-card-link:hover {
-            background: var(--action-secondary-hover);
-            border-color: var(--action-primary-background);
+            background: #edf4fc;
+            border-color: #9eb8d5;
+            color: #173b66;
         }
 
         .siswa-dash .siswa-card-body {
-            padding: 20px 22px;
+            padding: 20px;
             min-width: 0;
         }
 
@@ -328,10 +333,10 @@
             gap: 6px;
             width: 112px;
             height: 144px;
-            border: 1px dashed #cbd5e1;
-            border-radius: 12px;
+            border: 1px dashed #cbd8e7;
+            border-radius: 10px;
             background: #f8fafc;
-            color: #64748b;
+            color: #60758d;
             overflow: hidden;
         }
 
@@ -350,10 +355,10 @@
         }
 
         .siswa-dash .siswa-photo-meta {
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 500;
             line-height: 1.3;
-            color: #64748b;
+            color: #60758d;
         }
 
         .siswa-dash .siswa-identity-grid {
@@ -369,23 +374,23 @@
             gap: 4px;
             min-width: 0;
             padding: 13px 15px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
+            border: 1px solid #dce5ef;
+            border-radius: 8px;
             background: #f8fafc;
         }
 
         .siswa-dash .siswa-info-tile span {
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 12.5px;
+            font-weight: 600;
             line-height: 1.35;
-            color: #64748b;
+            color: #60758d;
         }
 
         .siswa-dash .siswa-info-tile strong {
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 700;
             line-height: 1.4;
-            color: #0f172a;
+            color: #173b66;
             overflow-wrap: anywhere;
         }
 
@@ -399,8 +404,8 @@
 
         .siswa-dash .siswa-progress-panel {
             padding: 16px 18px;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #f8fafc;
         }
 
@@ -410,10 +415,10 @@
             justify-content: space-between;
             gap: 10px;
             margin-bottom: 10px;
-            font-size: 14.5px;
+            font-size: 14px;
             font-weight: 700;
             line-height: 1.35;
-            color: #0f172a;
+            color: #173b66;
         }
 
         .siswa-dash .siswa-progress-percent {
@@ -428,7 +433,7 @@
             width: 100%;
             height: 10px;
             border-radius: 999px;
-            background: #e2e8f0;
+            background: #dce5ef;
             overflow: hidden;
         }
 
@@ -449,7 +454,7 @@
             font-size: 13px;
             font-weight: 500;
             line-height: 1.4;
-            color: #64748b;
+            color: #60758d;
         }
 
         .siswa-dash .siswa-card-foot {
@@ -459,20 +464,20 @@
             justify-content: space-between;
             gap: 10px;
             margin-top: auto;
-            padding: 13px 22px;
+            padding: 13px 20px;
             background: #f8fafc;
-            border-top: 1px solid #e2e8f0;
-            font-size: 13.5px;
+            border-top: 1px solid #dce5ef;
+            font-size: 13px;
             font-weight: 400;
             line-height: 1.4;
-            color: #64748b;
+            color: #60758d;
         }
 
         .siswa-dash .siswa-bill-alert {
             margin-bottom: 14px;
             padding: 12px 15px;
             border: 1px solid #fde68a;
-            border-radius: 10px;
+            border-radius: 9px;
             background: #fffbeb;
             color: #92400e;
             font-size: 13.5px;
@@ -498,31 +503,31 @@
             gap: 4px;
             min-width: 0;
             padding: 13px 15px;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
+            border: 1px solid #dce5ef;
+            border-radius: 8px;
             background: #f8fafc;
         }
 
         .siswa-dash .siswa-spp-item span {
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 12.5px;
+            font-weight: 600;
             line-height: 1.35;
-            color: #64748b;
+            color: #60758d;
         }
 
         .siswa-dash .siswa-spp-item strong {
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 700;
             line-height: 1.4;
-            color: #0f172a;
+            color: #173b66;
             overflow-wrap: anywhere;
         }
 
         .siswa-dash .siswa-spp-item strong.is-amount {
-            font-size: 18.5px;
+            font-size: 18px;
             font-weight: 700;
             line-height: 1.25;
-            color: #1d4ed8;
+            color: #206bc7;
         }
 
         .siswa-dash .siswa-spp-actions {
@@ -537,19 +542,22 @@
             align-items: center;
             justify-content: center;
             gap: 7px;
-            padding: 10px 16px;
-            border-radius: 9px;
-            background: var(--action-primary-background);
+            min-height: 38px;
+            padding: 0 16px;
+            border: 1px solid #206bc7;
+            border-radius: 8px;
+            background: #206bc7;
             color: #ffffff;
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 600;
             line-height: 1.25;
             text-decoration: none;
-            transition: background-color 0.15s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
         .siswa-dash .siswa-btn-primary:hover {
-            background: var(--action-primary-hover);
+            background: #1956a3;
+            border-color: #1956a3;
         }
 
         .siswa-dash .siswa-btn-secondary {
@@ -557,24 +565,27 @@
             align-items: center;
             justify-content: center;
             gap: 7px;
-            padding: 10px 16px;
-            border: 1px solid var(--action-secondary-border);
-            border-radius: 9px;
+            min-height: 38px;
+            padding: 0 16px;
+            border: 1px solid #cbd8e7;
+            border-radius: 8px;
             background: #ffffff;
-            color: var(--action-secondary-text);
-            font-size: 13.5px;
+            color: #206bc7;
+            font-size: 13px;
             font-weight: 600;
             line-height: 1.25;
             text-decoration: none;
-            transition: background-color 0.15s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .siswa-dash .siswa-btn-secondary:hover {
-            background: var(--action-secondary-hover);
+            background: #edf4fc;
+            border-color: #9eb8d5;
+            color: #173b66;
         }
 
         .siswa-dash .siswa-announcement-section .siswa-card-body {
-            font-size: 15px;
+            font-size: 14px;
         }
 
         .siswa-dash .siswa-announcement-list {
@@ -589,54 +600,59 @@
             gap: 6px;
             min-width: 0;
             padding: 15px 17px;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #f8fafc;
         }
 
         .siswa-dash .siswa-announcement-item small {
-            font-size: 13.5px;
+            font-size: 12.5px;
             font-weight: 600;
             line-height: 1.4;
-            color: #475569;
+            color: #60758d;
         }
 
         .siswa-dash .siswa-announcement-item h4 {
             margin: 0;
-            font-size: 16.5px;
+            font-size: 16px;
             font-weight: 700;
             line-height: 1.4;
-            color: #0f172a;
+            color: #173b66;
             overflow-wrap: anywhere;
         }
 
         .siswa-dash .siswa-announcement-item p {
             margin: 0;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 400;
             line-height: 1.6;
-            color: #334155;
+            color: #263b53;
             overflow-wrap: anywhere;
         }
 
         .siswa-dash .siswa-announcement-detail-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             align-self: flex-start;
+            min-height: 32px;
             margin-top: 4px;
-            padding: 6px 12px;
-            border: 1px solid var(--action-secondary-border);
-            border-radius: 8px;
-            background: #ffffff;
-            color: var(--action-secondary-text);
-            font-size: 13px;
+            padding: 0 12px;
+            border: 1px solid #c8dcf7;
+            border-radius: 7px;
+            background: #f4f9ff;
+            color: #206bc7;
+            font-size: 12.5px;
             font-weight: 600;
             line-height: 1.25;
             cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
         }
 
         .siswa-dash .siswa-announcement-detail-btn:hover {
-            background: var(--action-secondary-hover);
-            border-color: var(--action-primary-background);
+            background: #206bc7;
+            border-color: #206bc7;
+            color: #ffffff;
         }
 
         .siswa-modal-backdrop {
@@ -657,8 +673,8 @@
         .siswa-modal-card {
             width: 100%;
             max-width: 560px;
-            border: 1px solid #e2e8f0;
-            border-radius: 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
             background: #ffffff;
             box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.18);
             overflow: hidden;
@@ -671,28 +687,29 @@
             gap: 12px;
             padding: 16px 20px;
             background: #f8fafc;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid #dce5ef;
         }
 
         .siswa-modal-head h3 {
             margin: 0;
-            font-size: 16.5px;
+            font-size: 16px;
             font-weight: 700;
-            color: #0f172a;
+            color: #173b66;
         }
 
         .siswa-modal-head p {
             margin: 4px 0 0;
             font-size: 12.5px;
-            color: #64748b;
+            color: #60758d;
         }
 
         .siswa-modal-close {
-            padding: 6px 11px;
-            border: 1px solid var(--action-secondary-border);
-            border-radius: 8px;
+            min-height: 32px;
+            padding: 0 12px;
+            border: 1px solid #cbd8e7;
+            border-radius: 7px;
             background: #ffffff;
-            color: var(--action-secondary-text);
+            color: #206bc7;
             font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
@@ -700,7 +717,9 @@
         }
 
         .siswa-modal-close:hover {
-            background: var(--action-secondary-hover);
+            background: #edf4fc;
+            border-color: #9eb8d5;
+            color: #173b66;
         }
 
         .siswa-modal-body {
@@ -709,7 +728,7 @@
             overflow-y: auto;
             font-size: 14px;
             line-height: 1.65;
-            color: #1e293b;
+            color: #263b53;
             white-space: pre-line;
         }
 
@@ -718,10 +737,10 @@
             flex-direction: column;
             gap: 10px;
             padding: 14px 20px 18px;
-            border-top: 1px solid #e2e8f0;
+            border-top: 1px solid #dce5ef;
             background: #f8fafc;
             font-size: 13px;
-            color: #334155;
+            color: #263b53;
         }
 
         .siswa-modal-extra[hidden] {
@@ -743,7 +762,7 @@
         .siswa-modal-extra-field span {
             font-size: 11.5px;
             font-weight: 700;
-            color: #64748b;
+            color: #60758d;
             text-transform: uppercase;
             letter-spacing: 0.03em;
         }
@@ -751,7 +770,7 @@
         .siswa-modal-extra-field strong {
             font-size: 13.5px;
             font-weight: 600;
-            color: #0f172a;
+            color: #173b66;
         }
 
         .siswa-modal-attachments {
@@ -765,19 +784,21 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 11px;
-            border: 1px solid var(--action-secondary-border);
-            border-radius: 8px;
+            min-height: 32px;
+            padding: 0 11px;
+            border: 1px solid #cbd8e7;
+            border-radius: 7px;
             background: #ffffff;
-            color: var(--action-secondary-text);
+            color: #206bc7;
             font-size: 12.5px;
             font-weight: 600;
             text-decoration: none;
         }
 
         .siswa-modal-attachment-link:hover {
-            background: var(--action-secondary-hover);
-            border-color: var(--action-primary-background);
+            background: #edf4fc;
+            border-color: #9eb8d5;
+            color: #173b66;
         }
 
         .siswa-dash .siswa-empty-box {
@@ -793,35 +814,35 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: #eff6ff;
-            color: #2563eb;
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: #eaf2ff;
+            color: #206bc7;
         }
 
         .siswa-dash .siswa-empty-box h4 {
             margin: 0;
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 700;
             line-height: 1.35;
-            color: #0f172a;
+            color: #173b66;
         }
 
         .siswa-dash .siswa-empty-box p {
             margin: 0;
             max-width: 500px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 400;
             line-height: 1.6;
-            color: #475569;
+            color: #60758d;
         }
 
         .siswa-dash .siswa-empty-box small {
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 500;
             line-height: 1.4;
-            color: #64748b;
+            color: #60758d;
         }
 
         @media (min-width: 1440px) {
@@ -868,8 +889,8 @@
                 gap: 6px;
                 flex-wrap: wrap;
                 padding: 6px;
-                border: 1px solid #e2e8f0;
-                border-radius: 12px;
+                border: 1px solid #dce5ef;
+                border-radius: 10px;
                 background: #f8fafc;
             }
 
@@ -883,7 +904,7 @@
                 border: 1px solid transparent !important;
                 border-radius: 8px !important;
                 background-color: transparent !important;
-                color: #475569 !important;
+                color: #526a84 !important;
                 font-size: 13px;
                 font-weight: 600;
                 line-height: 1.25;
@@ -894,16 +915,16 @@
             }
 
             .siswa-dash .siswa-mobile-nav .siswa-mobile-nav-btn:hover {
-                background-color: var(--action-secondary-hover) !important;
-                color: var(--action-secondary-text) !important;
+                background-color: #edf4fc !important;
+                color: #206bc7 !important;
             }
 
             .siswa-dash .siswa-mobile-nav .siswa-mobile-nav-btn.is-active {
-                background-color: var(--action-secondary-hover) !important;
-                border-color: var(--action-secondary-border) !important;
-                color: var(--action-secondary-text) !important;
-                font-weight: 700;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+                background-color: #206bc7 !important;
+                border-color: #206bc7 !important;
+                color: #ffffff !important;
+                font-weight: 600;
+                box-shadow: none !important;
             }
         }
 
