@@ -36,7 +36,29 @@ if (form) {
 
                 results.innerHTML = html;
                 initializeCoverPreviews(results);
-                history.replaceState(history.state, '', url);
+                const currentUrl = new URL(window.location.href);
+
+                currentUrl.searchParams.delete('page');
+
+                if (keyword) {
+                    currentUrl.searchParams.set('q', keyword);
+                } else {
+                    currentUrl.searchParams.delete('q');
+                }
+
+                history.replaceState(
+                    history.state,
+                    '',
+                    currentUrl
+                );
+
+                const announcementForm = document.querySelector(
+                    '[data-announcement-filter-form]'
+                );
+
+                if (announcementForm) {
+                    announcementForm.elements.q.value = keyword;
+                }
             } catch {
                 if (submitted && !request.signal.aborted) window.location.assign(url);
             }
