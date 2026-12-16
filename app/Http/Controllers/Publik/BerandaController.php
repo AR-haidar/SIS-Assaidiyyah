@@ -4,19 +4,17 @@ namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
 use App\Models\Berkas;
+use App\Models\KontakSekolah;
 use App\Models\KontenBeranda;
 use App\Models\MisiSekolah;
-use App\Models\PesanKontak;
 use App\Models\PrestasiSekolah;
 use App\Models\ProfilGuruPublik;
 use App\Models\ProgramUnggulan;
 use App\Models\Sekolah;
 use App\Support\PortalPublik;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -59,10 +57,12 @@ class BerandaController extends Controller
                 ->first()
             : null;
 
-        // dd($profilGuruPublik);
-        // dd($prestasiSekolah);
-        // dd($programUnggulan);
-        // dd($kontenBeranda);
+        $kontak = Schema::hasTable('kontak_sekolah')
+            ? KontakSekolah::query()
+                ->where('status', 'terbit')
+                ->latest('id')
+                ->first()
+            : null;
 
         return view('home', [
             'portal' => route(PortalPublik::rute($request)),
@@ -72,38 +72,8 @@ class BerandaController extends Controller
             'profilGuruPublik' => $profilGuruPublik,
             'prestasiSekolah' => $prestasiSekolah,
             'kontenBeranda' => $kontenBeranda,
+            'kontak' => $kontak,
         ]);
-    }
-
-    public function kirimPesan(Request $request): RedirectResponse
-    {
-        $validator = Validator::make($request->all(), [
-            'nama_pengirim' => ['required', 'string', 'max:150'],
-            'kontak' => ['required', 'string', 'max:100'],
-            'subjek' => ['required', 'string', 'max:150'],
-            'pesan' => ['required', 'string', 'max:3000'],
-        ], [
-            'required' => ':Attribute wajib diisi.',
-            'max' => ':Attribute maksimal :max karakter.',
-        ], [
-            'nama_pengirim' => 'nama lengkap',
-            'kontak' => 'email atau kontak aktif',
-        ]);
-
-        $kembali = redirect()->route('publik.beranda')->withFragment('kontak');
-
-        if ($validator->fails()) {
-            return $kembali->withInput()->withErrors($validator, 'kontak');
-        }
-
-        $data = $validator->validated();
-        PesanKontak::create([
-            'nama_pengirim' => $data['nama_pengirim'],
-            'kontak' => $data['kontak'],
-            'isi_pesan' => 'Subjek: '.$data['subjek']."\n\n".$data['pesan'],
-        ]);
-
-        return $kembali->with('pesan_kontak_status', 'Pesan Anda berhasil diterima.');
     }
 
     public function foto(string $jenis, int $id): StreamedResponse

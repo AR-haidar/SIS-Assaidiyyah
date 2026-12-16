@@ -14,6 +14,7 @@ use App\Models\Referensi;
 use App\Models\Siswa;
 use App\Models\Tagihan;
 use App\Services\BerkasService;
+use App\Services\Keuangan\KwitansiPembayaranService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -112,6 +113,9 @@ class TagihanSiswaController extends Controller
         $qrisTersedia = $berkasQris !== null
             && in_array($berkasQris->mime, ['image/jpeg', 'image/png', 'image/webp'], true)
             && $berkasQris->tersediaDiPenyimpanan();
+        if ($qrisTersedia) {
+            Referensi::pastikanMetodeQris();
+        }
         $opsiMetodePembayaran = $bolehBayar
             ? Referensi::query()
                 ->kelompok('metode_pembayaran')
@@ -134,6 +138,7 @@ class TagihanSiswaController extends Controller
             'buktiTersedia' => $buktiTersedia,
             'bolehBayar' => $bolehBayar,
             'opsiMetodePembayaran' => $opsiMetodePembayaran,
+            'pengaturanKeuangan' => $pengaturanKeuangan,
             'filterDaftar' => $this->filterDaftar($request),
             'daftarUrl' => route('siswa.tagihan.index', $this->filterDaftar($request)).'#daftar-tagihan',
         ]);
@@ -152,6 +157,9 @@ class TagihanSiswaController extends Controller
 
         $kode = $request->query('metode');
         abort_unless(in_array($kode, Referensi::METODE_PEMBAYARAN_SISWA, true), 404);
+        if ($kode === 'qris') {
+            Referensi::pastikanMetodeQris();
+        }
         $metode = Referensi::query()->kelompok('metode_pembayaran')->where('kode', $kode)->firstOrFail();
         $pengaturanKeuangan = PengaturanKeuangan::query()->with('qris')->first();
         $berkasQris = $pengaturanKeuangan?->qris;
@@ -161,6 +169,9 @@ class TagihanSiswaController extends Controller
         $qrisTersedia = $berkasQris !== null
             && in_array($berkasQris->mime, ['image/jpeg', 'image/png', 'image/webp'], true)
             && $berkasQris->tersediaDiPenyimpanan();
+        if ($qrisTersedia) {
+            Referensi::pastikanMetodeQris();
+        }
 
         if (($kode === 'transfer_bank' && ! $rekeningTersedia) || ($kode === 'qris' && ! $qrisTersedia)) {
             return redirect()
@@ -222,6 +233,20 @@ class TagihanSiswaController extends Controller
         $response->headers->set('X-Content-Type-Options', 'nosniff');
 
         return $response;
+    }
+
+    public function kwitansi(
+        Request $request,
+        Tagihan $tagihan,
+        KwitansiPembayaranService $kwitansi,
+    ): Response {
+        $siswa = $request->user()->siswa()->firstOrFail();
+        abort_unless((int) $tagihan->siswa_id === (int) $siswa->getKey(), 403);
+
+        $pembayaran = $tagihan->pembayaranTerakhir;
+        abort_unless($pembayaran !== null && $pembayaran->status_verifikasi === StatusVerifikasi::Disetujui, 404);
+
+        return $kwitansi->streamPdf($pembayaran);
     }
 
     public function ajukanPembayaran(

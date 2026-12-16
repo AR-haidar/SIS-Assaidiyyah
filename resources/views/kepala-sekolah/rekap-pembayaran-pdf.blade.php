@@ -26,10 +26,10 @@
         $totalTunggakan = $rincianKelas->sum('tunggakan');
     @endphp
 
-    <h1>Rekapitulasi Pembayaran MI Assaidiyyah</h1>
+    <h1>Rekapitulasi Pembayaran {{ $namaSekolah ?? "MI Assa'idiyyah" }}</h1>
     <div class="muted">
         Tahun ajaran {{ $tahunAjaran?->kode ?? '-' }} &middot; {{ $labelStatus }} &middot;
-        Dicetak {{ $dicetakPada->translatedFormat('d F Y H:i') }}
+        Dicetak {{ $dicetakPada->locale('id')->translatedFormat('d F Y H:i') }} WIB
     </div>
 
     <h2>Ringkasan</h2>

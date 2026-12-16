@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\JenisBerkasSiswa;
 use App\Enums\StatusPengumuman;
 use App\Enums\StatusPresensiPegawai;
 use App\Enums\StatusPresensiSiswa;
 use App\Enums\StatusValidasiPresensi;
 use App\Enums\StatusVerifikasi;
 use App\Exports\RekapSiswaWaliKelasExport;
+use App\Models\Berkas;
 use App\Models\LogAktivitas;
 use App\Models\Pegawai;
 use App\Models\Pembayaran;
@@ -399,6 +401,7 @@ class DashboardController extends Controller
                     'keanggotaanRombel.rombel.waliKelas',
                     'keanggotaanRombel.rombel.tahunAjaran.semester',
                     'statusKesiswaan',
+                    'berkas',
                 ])
                 ->where('pengguna_id', $pengguna->getKey())
                 ->first()
@@ -475,7 +478,7 @@ class DashboardController extends Controller
 
             if ($tagihanAcuan) {
                 $nominalTagihan = (float) $tagihanAcuan->nominal;
-                $jatuhTempo = $tagihanAcuan->jatuh_tempo?->translatedFormat('d M Y') ?? '—';
+                $jatuhTempo = $tagihanAcuan->jatuh_tempo?->locale('id')->translatedFormat('d M Y') ?? '—';
                 $statusTagihan = match ($tagihanAcuan->pembayaranTerakhir?->status_verifikasi) {
                     StatusVerifikasi::Disetujui => 'Lunas',
                     StatusVerifikasi::Menunggu => 'Menunggu Verifikasi',
@@ -552,14 +555,23 @@ class DashboardController extends Controller
                     });
                 }
 
-                $daftarPengumuman = $pengumumanQuery->limit(10)->get();
+                $daftarPengumuman = $pengumumanQuery
+                    ->with(['kategori', 'lampiran'])
+                    ->limit(10)
+                    ->get();
                 $statistikPengumuman['total'] = $daftarPengumuman->count();
                 $statistikPengumuman['active'] = $daftarPengumuman->count();
             }
         }
 
+        $pasfoto = $siswa?->berkas->firstWhere('pivot.jenis', JenisBerkasSiswa::Pasfoto->value);
+        $pasfotoTersedia = $pasfoto instanceof Berkas
+            && in_array($pasfoto->mime, ['image/jpeg', 'image/png', 'image/webp'], true)
+            && $pasfoto->tersediaDiPenyimpanan();
+
         return view('siswa.dashboard', [
             'siswa' => $siswa,
+            'pasfotoUrl' => $pasfotoTersedia ? route('siswa.profil.pasfoto') : null,
             'kelasNama' => $rombelAktif?->nama ?? 'Kelas -',
             'waliKelasNama' => $rombelAktif?->waliKelas?->nama_lengkap ?? '—',
             'tahunAjaranLabel' => $rombelAktif?->tahunAjaran?->kode ?? '—',
@@ -808,15 +820,17 @@ class DashboardController extends Controller
      */
     private function queryPengumumanTayang(): Builder
     {
+        $hariIniWib = now('Asia/Jakarta')->toDateString();
+
         $query = Pengumuman::query()
             ->where('status', StatusPengumuman::Terbit->value)
-            ->where(function ($q): void {
+            ->where(function ($q) use ($hariIniWib): void {
                 $q->whereNull('tanggal_terbit')
-                    ->orWhere('tanggal_terbit', '<=', now());
+                    ->orWhereDate('tanggal_terbit', '<=', $hariIniWib);
             })
-            ->where(function ($q): void {
+            ->where(function ($q) use ($hariIniWib): void {
                 $q->whereNull('tayang_selesai')
-                    ->orWhere('tayang_selesai', '>=', now()->startOfDay());
+                    ->orWhereDate('tayang_selesai', '>=', $hariIniWib);
             })
             ->orderByDesc('disematkan');
 

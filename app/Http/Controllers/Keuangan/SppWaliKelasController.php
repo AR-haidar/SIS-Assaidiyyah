@@ -53,8 +53,10 @@ class SppWaliKelasController extends Controller
         $daftarSiswa = $anggota()
             ->with(['tagihan' => fn ($t) => $t->where('tahun_ajaran_id', $tahunId)->with('pembayaran')])
             ->when($cari !== '', function (Builder $q) use ($cari): void {
-                $like = '%'.addcslashes($cari, '%_\\').'%';
-                $q->where(fn ($w) => $w->where('nama_lengkap', 'ilike', $like)->orWhere('nisn', 'like', $like));
+                $pola = '%'.mb_strtolower(addcslashes($cari, '%_\\')).'%';
+                $q->where(fn ($w) => $w
+                    ->whereRaw('LOWER(nama_lengkap) LIKE ?', [$pola])
+                    ->orWhereRaw("LOWER(COALESCE(nisn, '')) LIKE ?", [$pola]));
             })
             ->when($status === 'verified', fn (Builder $q) => $this->lunas($q, $tahunId))
             ->when($status === 'pending', fn (Builder $q) => $this->menunggu($q, $tahunId))
@@ -117,7 +119,7 @@ class SppWaliKelasController extends Controller
     {
         return $q->whereHas('tagihan', fn ($t) => $t
             ->where('tahun_ajaran_id', $tahunId)
-            ->whereDate('jatuh_tempo', '<', today())
+            ->whereDate('jatuh_tempo', '<', now('Asia/Jakarta')->toDateString())
             ->whereDoesntHave('pembayaran', fn ($p) => $p->whereIn('status_verifikasi', [
                 StatusVerifikasi::Menunggu->value,
                 StatusVerifikasi::Disetujui->value,

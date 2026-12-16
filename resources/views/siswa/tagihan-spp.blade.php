@@ -53,40 +53,41 @@
                 width: 100%;
                 max-width: 100%;
                 min-width: 0;
-                font-size: 14.5px;
+                font-size: 14px;
                 line-height: 1.55;
-                color: #0f172a;
+                color: #263b53;
             }
 
             .siswa-spp .spp-header h1 {
                 margin: 0;
-                font-size: 26px;
+                font-size: clamp(22px, 2.2vw, 26px);
                 font-weight: 700;
-                line-height: 1.2;
-                color: #0f172a;
+                line-height: 1.25;
+                letter-spacing: -.35px;
+                color: #173b66;
             }
 
             .siswa-spp .spp-header p {
                 margin: 5px 0 0;
-                font-size: 14px;
+                font-size: 13px;
                 font-weight: 400;
-                line-height: 1.45;
-                color: #64748b;
+                line-height: 1.5;
+                color: #60758d;
             }
 
             .siswa-spp .spp-alert-status,
             .siswa-spp .spp-alert-error {
                 margin-top: 12px;
-                padding: 12px 16px;
-                border-radius: 10px;
-                font-size: 13.5px;
+                padding: 12px 15px;
+                border-radius: 9px;
+                font-size: 14px;
                 line-height: 1.5;
             }
 
             .siswa-spp .spp-alert-status {
-                border: 1px solid #bbf7d0;
-                background: #f0fdf4;
-                color: #166534;
+                border: 1px solid #a7f3d0;
+                background: #ecfdf5;
+                color: #065f46;
             }
 
             .siswa-spp .spp-alert-error {
@@ -101,10 +102,10 @@
             }
 
             .siswa-spp .spp-student-banner {
-                border: 1px solid #e2e8f0;
-                border-radius: 14px;
+                border: 1px solid #dce5ef;
+                border-radius: 10px;
                 background: #ffffff;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+                box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
                 min-width: 0;
             }
 
@@ -122,9 +123,9 @@
                 width: 44px;
                 height: 44px;
                 flex-shrink: 0;
-                border-radius: 12px;
-                background: #eff6ff;
-                color: #1d4ed8;
+                border-radius: 8px;
+                background: #eaf2ff;
+                color: #206bc7;
             }
 
             .siswa-spp .spp-student-fields {
@@ -143,15 +144,15 @@
             }
 
             .siswa-spp .spp-banner-key {
-                font-size: 12.5px;
-                font-weight: 700;
-                color: #64748b;
+                font-size: 12px;
+                font-weight: 600;
+                color: #60758d;
             }
 
             .siswa-spp .spp-banner-val {
-                font-size: 14.5px;
+                font-size: 14px;
                 font-weight: 700;
-                color: #0f172a;
+                color: #173b66;
                 overflow-wrap: anywhere;
             }
 
@@ -167,19 +168,19 @@
                 flex-direction: column;
                 gap: 6px;
                 min-width: 0;
-                padding: 18px 20px;
-                border: 1px solid #e2e8f0;
-                border-radius: 14px;
+                padding: 16px 18px;
+                border: 1px solid #dce5ef;
+                border-radius: 10px;
                 background: #ffffff;
-                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+                box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
             }
 
             .siswa-spp .spp-sum-label {
-                font-size: 12px;
+                font-size: 11.5px;
                 font-weight: 700;
                 letter-spacing: 0.04em;
                 line-height: 1.3;
-                color: #64748b;
+                color: #60758d;
                 text-transform: uppercase;
             }
 
@@ -187,7 +188,7 @@
                 font-size: 22px;
                 font-weight: 700;
                 line-height: 1.2;
-                color: #0f172a;
+                color: #173b66;
                 overflow-wrap: anywhere;
             }
 
@@ -217,20 +218,21 @@
                 appearance: none;
                 min-height: 38px;
                 padding: 8px 36px 8px 12px;
-                border: 1px solid #cbd5e1 !important;
-                border-radius: 10px;
+                border: 1px solid #cfdbe8 !important;
+                border-radius: 8px !important;
                 background-color: #ffffff !important;
-                color: #0f172a !important;
+                color: #263b53 !important;
                 font-size: 13px;
                 font-weight: 600;
                 line-height: 1.35;
                 cursor: pointer;
-                transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+                transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
             }
 
             .siswa-spp .spp-select-input:focus {
-                outline: 2px solid var(--action-secondary-hover);
-                border-color: var(--action-primary-background) !important;
+                outline: none;
+                border-color: #206bc7 !important;
+                box-shadow: 0 0 0 3px rgb(32 107 199 / 12%);
             }
 
             .siswa-spp .spp-select-icon {
@@ -238,7 +240,7 @@
                 position: absolute;
                 right: 12px;
                 display: inline-flex;
-                color: #64748b;
+                color: #60758d;
             }
 
             @media (width < 900px),

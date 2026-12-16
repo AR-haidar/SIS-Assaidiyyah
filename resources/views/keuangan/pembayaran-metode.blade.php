@@ -10,13 +10,39 @@
         <header class="keuangan-payments-heading mt-4">
             <div>
                 <h1>{{ $metode === 'qris' ? 'Pembayaran QRIS' : 'Pembayaran Tunai' }}</h1>
-                <p>{{ $tagihan->siswa?->nama_lengkap }} · {{ $tagihan->jenisTagihan?->nama }}</p>
+                <p>{{ $tagihan->siswa?->nama_lengkap }} · {{ $tagihan->jenisTagihan?->namaTampil() }}</p>
             </div>
         </header>
 
-        <section class="attendance-summary" aria-label="Ringkasan tagihan">
-            <article><span>Nama Siswa</span><strong>{{ $tagihan->siswa?->nama_lengkap ?? '—' }}</strong><small>NISN {{ $tagihan->siswa?->nisn ?? '—' }}</small></article>
-            <article><span>Nominal Tagihan</span><strong>Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}</strong><small>{{ $tagihan->jatuh_tempo?->translatedFormat('d M Y') ? 'Jatuh tempo '.$tagihan->jatuh_tempo->translatedFormat('d M Y') : 'Tanggal jatuh tempo tidak tersedia' }}</small></article>
+        <section class="keuangan-stat-grid keuangan-stat-grid--2" aria-label="Ringkasan tagihan">
+            <article class="keuangan-stat-card">
+                <div class="keuangan-stat-meta">
+                    <span>Nama Siswa</span>
+                    <strong style="font-size: 18px;">{{ $tagihan->siswa?->nama_lengkap ?? '—' }}</strong>
+                    <small>NISN {{ $tagihan->siswa?->nisn ?? '—' }}</small>
+                </div>
+                <span class="keuangan-stat-icon" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 20a8 8 0 0 1 16 0" />
+                    </svg>
+                </span>
+            </article>
+            <article class="keuangan-stat-card">
+                <div class="keuangan-stat-meta">
+                    <span>Nominal Tagihan</span>
+                    <strong>Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}</strong>
+                    <small>{{ $tagihan->jatuh_tempo ? 'Jatuh tempo '.$tagihan->jatuh_tempo->locale('id')->translatedFormat('d M Y') : 'Tanggal jatuh tempo tidak tersedia' }}</small>
+                </div>
+                <span class="keuangan-stat-icon is-green" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="5" width="20" height="14" rx="2" />
+                        <path d="M2 10h20M7 15h3" />
+                    </svg>
+                </span>
+            </article>
         </section>
 
         <section class="keuangan-payment-table-card p-5">
@@ -29,7 +55,7 @@
                 </div>
             @else
                 <div class="mx-auto max-w-xl text-center">
-                    <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl bg-emerald-50 text-emerald-700" aria-hidden="true">
+                    <span class="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl" style="background: #eaf2ff; color: #206bc7;" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
                     </span>
                     <h2 class="mb-2 text-lg font-semibold text-slate-800">Konfirmasi Pembayaran Tunai</h2>

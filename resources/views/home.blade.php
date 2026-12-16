@@ -52,10 +52,35 @@
         $profilGuruPublik = collect($profilGuruPublik ?? []);
         $prestasiSekolah = collect($prestasiSekolah ?? []);
 
+        $kontak = $kontak ?? null;
         $namaSekolah = $sekolah?->nama ?: 'MI Assaidiyyah';
-        $alamat = $kontak->alamat ?? $sekolah?->alamat;
-        $teleponTampil = $kontak->telepon ?? $sekolah?->telepon;
-        $emailTampil = $kontak->email ?? $sekolah?->email;
+        $bagianAlamat = array_values(array_filter([
+            trim((string) ($kontak?->alamat ?: $sekolah?->alamat)),
+            trim((string) ($kontak?->wilayah ?? '')),
+            trim((string) ($kontak?->kode_pos ?? '')),
+        ]));
+        $alamat = $bagianAlamat !== [] ? implode(', ', $bagianAlamat) : null;
+
+        $daftarTelepon = array_values(array_unique(array_filter([
+            trim((string) ($kontak?->telepon ?: $sekolah?->telepon)),
+            trim((string) ($kontak?->whatsapp ?? '')),
+        ])));
+        $teleponTampil = $daftarTelepon !== [] ? implode(' / ', $daftarTelepon) : null;
+
+        $emailUtama = trim((string) ($kontak?->email ?: $sekolah?->email));
+        $emailSpmb = trim((string) ($kontak?->email_spmb ?? ''));
+        $emailTampil = $emailUtama !== '' ? $emailUtama : ($emailSpmb !== '' ? $emailSpmb : null);
+        if ($emailUtama !== '' && $emailSpmb !== '' && strcasecmp($emailUtama, $emailSpmb) !== 0) {
+            $emailTampil = $emailUtama . ' (SPMB: ' . $emailSpmb . ')';
+        }
+
+        $jamLayananTampil = trim((string) ($kontak?->jam_layanan ?? ''));
+        $catatanLayanan = trim((string) ($kontak?->catatan_layanan ?? ''));
+        if ($jamLayananTampil !== '' && $catatanLayanan !== '') {
+            $jamLayananTampil .= ' — ' . $catatanLayanan;
+        } elseif ($jamLayananTampil === '' && $catatanLayanan !== '') {
+            $jamLayananTampil = $catatanLayanan;
+        }
         $katalog = \Illuminate\Support\Facades\Route::has('publik.perpustakaan.index')
             ? route('publik.perpustakaan.index')
             : url('/perpustakaan');
@@ -111,16 +136,13 @@
             'Portal informasi, akademik, administrasi, dan layanan digital MI Assaidiyyah untuk siswa, orang tua, guru, dan tenaga kependidikan.');
 
         $heroBannerSrc = null;
-        if (!empty($kontenBeranda?->banner_berkas_id)) {
-            $berkasBanner = \App\Models\Berkas::query()->find($kontenBeranda->banner_berkas_id);
-            if ($berkasBanner && !empty($berkasBanner->path)) {
-                $cleanPath = ltrim((string) $berkasBanner->path, '/');
-                if (\Illuminate\Support\Facades\Storage::disk('public')->exists($cleanPath)) {
-                    $heroBannerSrc = '/storage/' . $cleanPath;
-                }
+        if (!empty($kontenBeranda?->id) && !empty($kontenBeranda?->banner_berkas_id)) {
+            $berkasBanner = $kontenBeranda->banner ?? \App\Models\Berkas::query()->find($kontenBeranda->banner_berkas_id);
+            if ($berkasBanner instanceof \App\Models\Berkas && $berkasBanner->tersediaDiPenyimpanan()) {
+                $heroBannerSrc = route('publik.foto', ['beranda', $kontenBeranda->id]);
             }
         }
-        if (!$heroBannerSrc && $sekolah?->fotoGedung) {
+        if (!$heroBannerSrc && $sekolah?->fotoGedung?->tersediaDiPenyimpanan()) {
             $heroBannerSrc = route('publik.foto', ['gedung', $sekolah->id]);
         }
 
@@ -205,7 +227,9 @@
                 </header>
                 <div class="landing-grid">
                     @forelse ($programUnggulan as $program)
-                        @php($fotoProgram = $program->foto ? route('publik.foto', ['program', $program->id]) : '')
+                        @php
+                            $fotoProgram = $program->foto ? route('publik.foto', ['program', $program->id]) : '';
+                        @endphp
                         <article class="landing-card landing-tile">
                             <x-landing-photo :src="$fotoProgram ?: null" :label="'Foto ' . $program->nama" />
                             <div class="landing-tile-body">
@@ -248,7 +272,9 @@
                 </header>
                 <div class="landing-grid landing-grid-four">
                     @forelse ($profilGuruPublik as $guru)
-                        @php($namaGuru = $guru->nama_tampil ?: ($guru->pegawai?->nama_lengkap ?: 'Tenaga Pendidik'))
+                        @php
+                            $namaGuru = $guru->nama_tampil ?: ($guru->pegawai?->nama_lengkap ?: 'Tenaga Pendidik');
+                        @endphp
                         <article class="landing-card landing-tile">
                             <x-landing-photo :src="$guru->foto ? route('publik.foto', ['guru', $guru->id]) : null" :label="'Foto ' . $namaGuru" icon="person" />
                             <div class="landing-tile-body">
@@ -284,24 +310,48 @@
                 </header>
                 <div class="landing-grid">
                     @forelse ($prestasiSekolah as $prestasi)
-                        @php($fotoPrestasi = $prestasi->foto ? route('publik.foto', ['prestasi', $prestasi->id]) : '')
+                        @php
+                            $fotoPrestasi = $prestasi->foto ? route('publik.foto', ['prestasi', $prestasi->id]) : '';
+                            $peraihLabel = trim((string) ($prestasi->peraih ?? ''));
+                            $ketPeraih = trim((string) ($prestasi->keterangan_peraih ?? ''));
+                            $peraihTampil = $peraihLabel !== ''
+                                ? ($ketPeraih !== '' ? "{$peraihLabel} ({$ketPeraih})" : $peraihLabel)
+                                : $ketPeraih;
+                            $detailParts = [];
+                            if ($peraihTampil !== '') {
+                                $detailParts[] = 'Peraih: ' . $peraihTampil;
+                            }
+                            if (filled($prestasi->tingkat)) {
+                                $detailParts[] = 'Tingkat: ' . $prestasi->tingkat;
+                            }
+                            if (filled($prestasi->deskripsi)) {
+                                $detailParts[] = trim((string) $prestasi->deskripsi);
+                            }
+                            $detailDeskripsi = implode("\n", $detailParts);
+                        @endphp
                         <article class="landing-card landing-tile">
                             <x-landing-photo :src="$fotoPrestasi ?: null" :label="'Foto ' . $prestasi->judul" icon="" />
                             <div class="landing-tile-body">
                                 <div class="landing-item-meta">
                                     <span>{{ $prestasi->kategori ?: 'Prestasi Siswa' }}</span>
+                                    @if (filled($prestasi->tingkat))
+                                        <span aria-hidden="true">•</span><span>{{ $prestasi->tingkat }}</span>
+                                    @endif
                                     @if ($prestasi->tanggal || $prestasi->tahun)
                                         <span
                                             aria-hidden="true">•</span><span>{{ $prestasi->tanggal?->locale('id')->translatedFormat('j F Y') ?? $prestasi->tahun }}</span>
                                     @endif
                                 </div>
                                 <h3>{{ $prestasi->judul }}</h3>
+                                @if ($peraihTampil !== '')
+                                    <div class="landing-item-meta">Peraih: {{ $peraihTampil }}</div>
+                                @endif
                                 @if ($prestasi->deskripsi)
                                     <p>{{ Str::limit($prestasi->deskripsi, 160) }}</p>
                                     <footer class="landing-tile-foot">
                                         <button class="landing-text-action" type="button" data-landing-detail
                                             data-title="{{ $prestasi->judul }}"
-                                            data-description="{{ $prestasi->deskripsi }}"
+                                            data-description="{{ $detailDeskripsi }}"
                                             data-image="{{ $fotoPrestasi }}">Baca Selengkapnya
                                             <x-landing-icon name="arrow" /></button>
                                     </footer>
@@ -371,7 +421,7 @@
                         </div>
                         <div>
                             <dt>Waktu Pelayanan Administrasi</dt>
-                            <dd>{{ $kontak->jam_layanan ?? 'Hubungi Tata Usaha untuk informasi jam pelayanan.' }}</dd>
+                            <dd>{{ $jamLayananTampil !== '' ? $jamLayananTampil : 'Hubungi Tata Usaha untuk informasi jam pelayanan.' }}</dd>
                         </div>
                     </dl>
                     <div class="landing-card landing-map">

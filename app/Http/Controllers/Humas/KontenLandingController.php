@@ -158,10 +158,12 @@ class KontenLandingController extends Controller
         $daftarPrestasi = PrestasiSekolah::query()
             ->with('foto')
             ->when($cari !== '', function ($q) use ($cari): void {
-                $q->where(function ($sub) use ($cari): void {
-                    $sub->where('judul', 'like', '%' . $cari . '%')
-                        ->orWhere('peraih', 'like', '%' . $cari . '%')
-                        ->orWhere('deskripsi', 'like', '%' . $cari . '%');
+                $pola = '%'.mb_strtolower($cari).'%';
+                $q->where(function ($sub) use ($pola): void {
+                    $sub->whereRaw("LOWER(COALESCE(judul, '')) LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(COALESCE(peraih, '')) LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(COALESCE(keterangan_peraih, '')) LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(COALESCE(deskripsi, '')) LIKE ?", [$pola]);
                 });
             })
             ->when($kategori !== '', fn($q) => $q->where('kategori', $kategori))
@@ -252,11 +254,12 @@ class KontenLandingController extends Controller
             ->with(['pegawai', 'foto'])
             ->when($jabatanFilter !== '', fn($q) => $q->where('jabatan_tampil', $jabatanFilter))
             ->when($cari !== '', function ($q) use ($cari): void {
-                $q->where(function ($sub) use ($cari): void {
-                    $sub->where('nama_tampil', 'like', '%' . $cari . '%')
-                        ->orWhere('jabatan_tampil', 'like', '%' . $cari . '%')
-                        ->orWhere('bio_singkat', 'like', '%' . $cari . '%')
-                        ->orWhereHas('pegawai', fn($p) => $p->where('nama_lengkap', 'like', '%' . $cari . '%'));
+                $pola = '%'.mb_strtolower($cari).'%';
+                $q->where(function ($sub) use ($pola): void {
+                    $sub->whereRaw("LOWER(COALESCE(nama_tampil, '')) LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(COALESCE(jabatan_tampil, '')) LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(COALESCE(bio_singkat, '')) LIKE ?", [$pola])
+                        ->orWhereHas('pegawai', fn ($p) => $p->whereRaw("LOWER(COALESCE(nama_lengkap, '')) LIKE ?", [$pola]));
                 });
             })
             ->when($aktifFilter !== '', function ($q) use ($aktifFilter): void {
@@ -593,13 +596,14 @@ class KontenLandingController extends Controller
         $query = ProgramUnggulan::query()
             ->with('foto')
             ->when($cari !== '', function ($q) use ($cari): void {
-                $q->where(function ($sub) use ($cari): void {
-                    $sub->where('nama', 'like', '%' . $cari . '%')
-                        ->orWhere('deskripsi', 'like', '%' . $cari . '%');
+                $pola = '%'.mb_strtolower($cari).'%';
+                $q->where(function ($sub) use ($pola): void {
+                    $sub->whereRaw("LOWER(COALESCE(nama, '')) LIKE ?", [$pola])
+                        ->orWhereRaw("LOWER(COALESCE(deskripsi, '')) LIKE ?", [$pola]);
                 });
             })
-            ->when($kelompok === 'unggulan', fn($q) => $q->where('nama', 'like', '%Unggulan%'))
-            ->when($kelompok === 'ekstrakurikuler', fn($q) => $q->where('nama', 'like', '%Ekstrakurikuler%'))
+            ->when($kelompok === 'unggulan', fn ($q) => $q->whereRaw("LOWER(COALESCE(nama, '')) LIKE ?", ['%unggulan%']))
+            ->when($kelompok === 'ekstrakurikuler', fn ($q) => $q->whereRaw("LOWER(COALESCE(nama, '')) LIKE ?", ['%ekstrakurikuler%']))
             ->when($status !== '', function ($q) use ($status): void {
                 if (in_array($status, ['terbit', '1', 'aktif', 'published'], true)) {
                     $q->where('aktif', true);
@@ -619,7 +623,7 @@ class KontenLandingController extends Controller
             'statistik' => [
                 'total' => ProgramUnggulan::query()->count(),
                 'draft' => ProgramUnggulan::query()->where('aktif', false)->count(),
-                'unggulan' => ProgramUnggulan::query()->where('nama', 'like', '%Unggulan%')->count(),
+                'unggulan' => ProgramUnggulan::query()->whereRaw("LOWER(COALESCE(nama, '')) LIKE ?", ['%unggulan%'])->count(),
             ],
         ]);
     }
@@ -1167,9 +1171,41 @@ class KontenLandingController extends Controller
 
         $daftarPengumuman = collect();
         if (Schema::hasTable('pengumuman')) {
-            $daftarPengumuman = DB::table('pengumuman')
+            $hariIniWib = now('Asia/Jakarta')->toDateString();
+            $peranHumasIds = Schema::hasTable('peran')
+                ? DB::table('peran')->where('kode', 'humas')->pluck('id')->all()
+                : [];
+
+            $pengumumanQuery = DB::table('pengumuman')
                 ->whereNull('dihapus_pada')
                 ->where('status', 'terbit')
+                ->where(function ($q) use ($hariIniWib): void {
+                    $q->whereNull('tanggal_terbit')
+                        ->orWhereDate('tanggal_terbit', '<=', $hariIniWib);
+                })
+                ->where(function ($q) use ($hariIniWib): void {
+                    $q->whereNull('tayang_selesai')
+                        ->orWhereDate('tayang_selesai', '>=', $hariIniWib);
+                });
+
+            if (Schema::hasTable('pengumuman_sasaran')) {
+                $pengumumanQuery->whereExists(function ($sub) use ($peranHumasIds): void {
+                    $sub->selectRaw('1')
+                        ->from('pengumuman_sasaran')
+                        ->whereColumn('pengumuman_sasaran.pengumuman_id', 'pengumuman.id')
+                        ->where(function ($target) use ($peranHumasIds): void {
+                            $target->where('pengumuman_sasaran.jenis_sasaran', 'publik');
+                            if ($peranHumasIds !== []) {
+                                $target->orWhere(function ($q) use ($peranHumasIds): void {
+                                    $q->where('pengumuman_sasaran.jenis_sasaran', 'peran')
+                                        ->whereIn('pengumuman_sasaran.peran_id', $peranHumasIds);
+                                });
+                            }
+                        });
+                });
+            }
+
+            $daftarPengumuman = $pengumumanQuery
                 ->orderByDesc('disematkan')
                 ->orderByDesc('tanggal_terbit')
                 ->orderByDesc('id')
@@ -1196,11 +1232,11 @@ class KontenLandingController extends Controller
         }
 
         $programUnggulan = Schema::hasTable('program_unggulan')
-            ? ProgramUnggulan::query()->with('foto')->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
+            ? ProgramUnggulan::query()->with('foto')->where('aktif', true)->orderBy('urutan')->orderBy('id')->get()
             : collect();
 
         $profilGuruPublik = Schema::hasTable('profil_guru_publik')
-            ? ProfilGuruPublik::query()->with(['pegawai', 'foto'])->where('aktif', true)->orderBy('urutan')->orderByDesc('id')->get()
+            ? ProfilGuruPublik::query()->with(['pegawai', 'foto'])->where('aktif', true)->orderBy('urutan')->orderBy('id')->get()
             : collect();
 
         $prestasiSekolah = Schema::hasTable('prestasi_sekolah')

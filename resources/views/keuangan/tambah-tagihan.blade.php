@@ -10,7 +10,7 @@
         $filterPembayaran = \Illuminate\Support\Arr::only((array) request('daftar', []), [
             'q', 'jenis_tagihan_id', 'tahun_ajaran_id', 'rombel_id', 'status', 'page',
         ]);
-        $periodeAwal = old('periode_bulan', now()->format('Y-m'));
+        $periodeAwal = old('periode_bulan', now('Asia/Jakarta')->format('Y-m'));
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $periodeAwal)) {
             $periodeAwal = substr((string) $periodeAwal, 0, 7);
         }
@@ -44,6 +44,7 @@
             </a>
         </header>
 
+        @include('keuangan.partials.flash-alert')
 
         @if ($errors->any())
             <div role="alert" class="rounded-lg border-l-4 border-rose-600 bg-rose-50 p-4 text-sm text-rose-900 shadow-sm">
@@ -64,7 +65,7 @@
                 <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                     <span>Tahun Ajaran</span>
                     <select name="tahun_ajaran_id" required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
                         <option value="">Pilih tahun ajaran</option>
                         @foreach ($daftarTahunAjaran as $ta)
                             <option value="{{ $ta->id }}" @selected((string) $taAktifId === (string) $ta->id)>
@@ -77,7 +78,7 @@
                 <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                     <span>Jenis Tagihan</span>
                     <select name="jenis_tagihan_id" required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
                         <option value="">Pilih jenis tagihan</option>
                         @foreach ($daftarJenisTagihan as $jenis)
                             <option value="{{ $jenis->id }}" data-bulanan="{{ $jenis->bulanan ? '1' : '0' }}"
@@ -95,7 +96,7 @@
                 <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                     <span>Target Rombel (Massal Satu Kelas)</span>
                     <select name="rombel_id"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
                         <option value="">— Pilih rombel jika buat massal —</option>
                         @foreach ($daftarRombel as $rombel)
                             <option value="{{ $rombel->id }}" data-tahun="{{ $rombel->tahun_ajaran_id }}"
@@ -109,7 +110,7 @@
                 <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                     <span>Target Siswa Tertentu (Opsional jika Rombel dipilih)</span>
                     <select name="siswa_ids[]"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
                         <option value="">— Pilih satu siswa —</option>
                         @foreach ($daftarSiswa as $siswa)
                             @php
@@ -129,33 +130,42 @@
                 <label data-monthly-period class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                     <span>Periode Bulan (Wajib untuk tagihan bulanan)</span>
                     <input name="periode_bulan" type="month" value="{{ $periodeAwal }}"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
                 </label>
 
-                                <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+                <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                     <span>Tanggal Jatuh Tempo</span>
                     <input name="jatuh_tempo" type="date" required
-                        value="{{ old('jatuh_tempo', now()->addDays(14)->format('Y-m-d')) }}"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
+                        value="{{ old('jatuh_tempo', now('Asia/Jakarta')->addDays(14)->format('Y-m-d')) }}"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900">
                 </label>
 
-                                <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+                @php
+                    $nominalLamaRaw = old('nominal');
+                    $nominalLamaAngka = is_numeric($nominalLamaRaw) ? (string) (int) round((float) $nominalLamaRaw) : preg_replace('/\D+/', '', (string) $nominalLamaRaw);
+                    $nominalLamaTampil = $nominalLamaAngka !== '' ? number_format((int) $nominalLamaAngka, 0, ',', '.') : '';
+                @endphp
+                <label class="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
                     <span>Nominal Tagihan (Rp)</span>
-                    <input name="nominal" type="number" min="1" step="0.01" required placeholder="Contoh: 250000"
-                        value="{{ old('nominal') }}"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20">
+                    <div class="keuangan-rupiah-group flex items-stretch overflow-hidden rounded-lg border border-slate-300 bg-white focus-within:border-[#206bc7] focus-within:ring-2 focus-within:ring-[#206bc7]/15">
+                        <span class="flex items-center border-r border-slate-200 bg-slate-50 px-3 text-sm font-semibold" style="color: #526a84;">Rp</span>
+                        <input id="keuangan-nominal-display" type="text" inputmode="numeric" autocomplete="off" required
+                            placeholder="Contoh: 250.000" value="{{ $nominalLamaTampil }}"
+                            aria-label="Nominal Tagihan dalam Rupiah"
+                            class="w-full border-0 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-0"
+                            style="border: 0 !important; box-shadow: none !important; border-radius: 0 !important;">
+                        <input type="hidden" id="keuangan-nominal-raw" name="nominal" value="{{ $nominalLamaAngka }}">
+                    </div>
                 </label>
 
 
             </div>
 
             <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3 border-t border-slate-100 pt-4">
-                <a href="{{ route('keuangan.tagihan.index') }}"
-                    class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition">
+                <a href="{{ route('keuangan.tagihan.index') }}" class="keuangan-button">
                     Batal
                 </a>
-                <button type="submit"
-                    class="action-button action-button--primary">
+                <button type="submit" class="keuangan-button keuangan-button-primary">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
                     Simpan Tagihan
                 </button>
@@ -214,6 +224,39 @@
                 });
                 perbaruiRombel();
                 perbaruiPeriode();
+
+                const nominalDisplay = document.getElementById('keuangan-nominal-display');
+                const nominalRaw = document.getElementById('keuangan-nominal-raw');
+                if (nominalDisplay && nominalRaw) {
+                    const formatRibuan = (digits) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+                    const sinkronNominal = () => {
+                        const sebelum = nominalDisplay.value;
+                        const kursor = nominalDisplay.selectionStart ?? sebelum.length;
+                        const digitSebelumKursor = sebelum.slice(0, kursor).replace(/\D/g, '').length;
+
+                        const angka = sebelum.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+                        const terformat = angka ? formatRibuan(angka) : '';
+
+                        nominalRaw.value = angka;
+                        nominalDisplay.value = terformat;
+                        nominalDisplay.setCustomValidity(angka && Number(angka) >= 1 ? '' : 'Nominal tagihan minimal Rp 1.');
+
+                        if (document.activeElement === nominalDisplay) {
+                            let pos = 0;
+                            let hitung = 0;
+                            while (pos < terformat.length && hitung < digitSebelumKursor) {
+                                if (/\d/.test(terformat[pos])) hitung++;
+                                pos++;
+                            }
+                            nominalDisplay.setSelectionRange(pos, pos);
+                        }
+                    };
+
+                    nominalDisplay.addEventListener('input', sinkronNominal);
+                    nominalDisplay.addEventListener('blur', sinkronNominal);
+                    if (nominalDisplay.value) sinkronNominal();
+                }
             })();
         </script>
     @endpush

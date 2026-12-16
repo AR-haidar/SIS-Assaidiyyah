@@ -13,6 +13,7 @@ import './portal-tables';
 import './announcement-filters';
 import './keuangan-live-search';
 import './keuangan-method-choice';
+import './keuangan-qris-validator';
 import './dashboard-nav';
 import './school-tabs';
 import './operator-live-search';
@@ -155,12 +156,20 @@ if (guruAttendanceSearch) {
 
 // Auto-dismiss banner notifikasi sukses (hilang halus setelah 5,5 detik, jeda saat di-hover)
 (() => {
-    const isScopedRole = document.body.matches('.operator-page, .kepala-sekolah-page, .guru-page, .wali-page');
+    const isScopedRole = document.body.matches('.operator-page, .kepala-sekolah-page, .guru-page, .wali-page, .keuangan-page, .humas-page, .siswa-student-page');
     if (!isScopedRole) return;
 
     const selector = [
         '.op-alert.is-success[role="status"]',
         '.ks-status-alert.is-success[role="status"]',
+        '.keuangan-status-alert.is-success[role="status"]',
+        '.siswa-status-alert.is-success[role="status"]',
+        '.dd-alert-status[role="status"]',
+        '.spp-alert-status[role="status"]',
+        '.tagihan-alert[role="status"]:not(.is-error)',
+        '.hm-alert-success[role="status"]',
+        '.hm-kontak-status[role="status"]',
+        '.hm-form-message[role="status"]',
         '.ds-alert--success[role="status"]',
         '.wali-alert--ok[role="status"]',
         '.operator-alert-box.status[role="status"]',

@@ -34,8 +34,8 @@
                 <path d="M8 2v4m8-4v4M3 10h18M8 14h3m-3 3h7" />
             </svg>Input Tagihan</a>
         <a href="{{ url('/keuangan/rekap-absensi-guru') }}"
-            class="sidebar-nav-item {{ request()->is('keuangan/rekap-absensi-guru') ? 'active' : '' }}"
-            @if (request()->is('keuangan/rekap-absensi-guru')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
+            class="sidebar-nav-item {{ request()->routeIs('keuangan.rekap_absensi_guru.*') || request()->is('keuangan/rekap-absensi-guru*') ? 'active' : '' }}"
+            @if (request()->routeIs('keuangan.rekap_absensi_guru.*') || request()->is('keuangan/rekap-absensi-guru*')) aria-current="page" @endif><svg xmlns="http://www.w3.org/2000/svg"
                 width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="17" rx="2" />

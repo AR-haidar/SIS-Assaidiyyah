@@ -21,6 +21,9 @@
         $jumlahDraft = $daftarAktivitas
             ->filter(fn($item) => strtolower((string) ($item->status ?? '')) === 'draft')
             ->count();
+        $namaSekolah = \Illuminate\Support\Facades\Schema::hasTable('sekolah')
+            ? (\App\Models\Sekolah::query()->value('nama') ?: 'MI Assaidiyyah')
+            : 'MI Assaidiyyah';
     @endphp
 
     <style>
@@ -32,31 +35,30 @@
         .hm-reset-dashboard {
             display: flex !important;
             flex-direction: column !important;
-            gap: 20px !important;
+            gap: 18px !important;
             width: 100% !important;
-            max-width: none !important;
-            padding: 4px 0 24px !important;
+            padding: 0 !important;
             font-family: inherit;
-            color: #0f172a;
+            color: #263b53;
         }
 
         .hm-reset-dashboard .hm-top-bar {
             display: flex !important;
             flex-wrap: wrap !important;
-            align-items: center !important;
+            align-items: flex-start !important;
             justify-content: space-between !important;
-            gap: 16px !important;
-            padding: 20px 24px !important;
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 16px !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+            gap: 14px 16px !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
         }
 
         .hm-reset-dashboard .hm-top-title-wrap {
             display: flex !important;
             flex-direction: column !important;
-            gap: 6px !important;
+            gap: 5px !important;
         }
 
         .hm-reset-dashboard .hm-role-tag {
@@ -64,29 +66,30 @@
             align-items: center !important;
             align-self: flex-start !important;
             gap: 6px !important;
-            padding: 4px 10px !important;
+            padding: 3px 10px !important;
             border-radius: 999px !important;
-            background: #eff6ff !important;
-            color: #1d4ed8 !important;
-            font-size: 11.5px !important;
-            font-weight: 700 !important;
+            background: #eaf2ff !important;
+            color: #206bc7 !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
             letter-spacing: 0.03em !important;
             text-transform: uppercase !important;
         }
 
         .hm-reset-dashboard .hm-top-bar h1 {
             margin: 0 !important;
-            font-size: 22px !important;
+            font-size: clamp(22px, 2.2vw, 26px) !important;
             font-weight: 700 !important;
-            line-height: 1.3 !important;
-            color: #0f172a !important;
+            line-height: 1.25 !important;
+            letter-spacing: -.35px !important;
+            color: #173b66 !important;
         }
 
         .hm-reset-dashboard .hm-top-bar p {
             margin: 0 !important;
-            font-size: 13.5px !important;
+            font-size: 13px !important;
             line-height: 1.5 !important;
-            color: #64748b !important;
+            color: #60758d !important;
         }
 
         .hm-reset-dashboard a.hm-live-btn {
@@ -94,11 +97,11 @@
             align-items: center !important;
             justify-content: center !important;
             gap: 8px !important;
-            min-height: 40px !important;
-            padding: 0 16px !important;
-            border-radius: 10px !important;
-            background: #2563eb !important;
-            border: 1px solid #1d4ed8 !important;
+            min-height: 38px !important;
+            padding: 0 15px !important;
+            border-radius: 8px !important;
+            background: #206bc7 !important;
+            border: 1px solid #206bc7 !important;
             color: #ffffff !important;
             font-size: 13px !important;
             font-weight: 600 !important;
@@ -107,7 +110,8 @@
         }
 
         .hm-reset-dashboard a.hm-live-btn:hover {
-            background: #1d4ed8 !important;
+            background: #1956a3 !important;
+            border-color: #1956a3 !important;
         }
 
         .hm-reset-dashboard a.hm-live-btn svg {
@@ -122,71 +126,43 @@
         }
 
         .hm-reset-dashboard .hm-notice-card {
-            padding: 14px;
-            border-radius: 8px;
-            background: #dceafa;
+            padding: 14px 18px;
+            border: 1px solid #c8dcf7;
+            border-radius: 10px;
+            background: #edf4fc;
         }
 
         .hm-reset-dashboard .hm-notice-card h2 {
-            margin: 0 0 2px;
-            color: #173f75;
+            margin: 0 0 3px;
+            color: #173b66;
             font-size: 14px;
             font-weight: 700;
-            line-height: 20px;
+            line-height: 1.4;
         }
 
         .hm-reset-dashboard .hm-notice-card p {
             margin: 0;
-            color: #566a84;
-            font-size: 14px;
-            line-height: 1.6;
+            color: #475c74;
+            font-size: 13px;
+            line-height: 1.55;
         }
 
         .hm-reset-dashboard .hm-stats-grid {
             display: grid !important;
             grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-            gap: 14px !important;
+            gap: 12px !important;
             width: 100% !important;
-        }
-
-        .hm-reset-dashboard .hm-stat-card {
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 6px !important;
-            padding: 16px 18px !important;
-            background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 14px !important;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
-        }
-
-        .hm-reset-dashboard .hm-stat-card span {
-            font-size: 12px !important;
-            font-weight: 600 !important;
-            color: #64748b !important;
-        }
-
-        .hm-reset-dashboard .hm-stat-card strong {
-            font-size: 24px !important;
-            font-weight: 700 !important;
-            line-height: 1.2 !important;
-            color: #0f172a !important;
-        }
-
-        .hm-reset-dashboard .hm-stat-card small {
-            font-size: 11.5px !important;
-            color: #64748b !important;
         }
 
         .hm-reset-dashboard .hm-panel {
             display: flex !important;
             flex-direction: column !important;
             gap: 16px !important;
-            padding: 20px 24px !important;
+            padding: 18px 20px !important;
             background: #ffffff !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 16px !important;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+            border: 1px solid #dce5ef !important;
+            border-radius: 10px !important;
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%) !important;
         }
 
         .hm-reset-dashboard .hm-panel-head {
@@ -196,7 +172,7 @@
             justify-content: space-between !important;
             gap: 12px !important;
             padding-bottom: 14px !important;
-            border-bottom: 1px solid #f1f5f9 !important;
+            border-bottom: 1px solid #e7edf4 !important;
         }
 
         .hm-reset-dashboard .hm-panel-head h2,
@@ -205,13 +181,13 @@
             margin: 0 !important;
             font-size: 16px !important;
             font-weight: 700 !important;
-            color: #0f172a !important;
+            color: #173b66 !important;
         }
 
         .hm-reset-dashboard .hm-panel-head p {
             margin: 3px 0 0 !important;
-            font-size: 12.5px !important;
-            color: #64748b !important;
+            font-size: 13px !important;
+            color: #60758d !important;
         }
 
         .hm-reset-dashboard .hm-search-form {
@@ -221,91 +197,33 @@
         }
 
         .hm-reset-dashboard .hm-search-form input[type="search"] {
-            min-width: 210px !important;
-            height: 36px !important;
+            min-width: 220px !important;
+            height: 38px !important;
             padding: 0 12px !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 9px !important;
-            background: #f8fafc !important;
+            border: 1px solid #cfdbe8 !important;
+            border-radius: 8px !important;
+            background: #fff !important;
             font-size: 13px !important;
-            color: #0f172a !important;
-        }
-
-        .hm-reset-dashboard .hm-search-form input[type="search"]:focus {
-            outline: none !important;
-            border-color: #2563eb !important;
-            background: #ffffff !important;
+            color: #263b53 !important;
         }
 
         .hm-reset-dashboard .hm-search-form button {
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
-            height: 36px !important;
-            padding: 0 12px !important;
-            border: 1px solid #cbd5e1 !important;
-            border-radius: 9px !important;
-            background: #ffffff !important;
-            color: #1e293b !important;
-            font-size: 12.5px !important;
+            height: 38px !important;
+            padding: 0 14px !important;
+            border-radius: 8px !important;
+            font-size: 13px !important;
             font-weight: 600 !important;
             cursor: pointer !important;
-        }
-
-        .hm-reset-dashboard .hm-search-form button:hover {
-            background: #f1f5f9 !important;
         }
 
         .hm-reset-dashboard .hm-table-wrap {
             width: 100% !important;
             overflow-x: auto !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 12px !important;
-        }
-
-        .hm-reset-dashboard table {
-            width: 100% !important;
-            border-collapse: collapse !important;
-            font-size: 13px !important;
-            text-align: left !important;
-        }
-
-        .hm-reset-dashboard thead th {
-            padding: 12px 14px !important;
-            background: #f8fafc !important;
-            border-bottom: 1px solid #e2e8f0 !important;
-            font-size: 11px !important;
-            font-weight: 700 !important;
-            letter-spacing: 0.04em !important;
-            text-transform: uppercase !important;
-            color: #475569 !important;
-            white-space: nowrap !important;
-        }
-
-        .hm-reset-dashboard tbody td {
-            padding: 13px 14px !important;
-            border-bottom: 1px solid #f1f5f9 !important;
-            color: #334155 !important;
-            vertical-align: middle !important;
-        }
-
-        .hm-reset-dashboard tbody tr:last-child td {
-            border-bottom: 0 !important;
-        }
-
-        .hm-reset-dashboard tbody tr:hover td {
-            background: #f8fafc !important;
-        }
-
-        .hm-reset-dashboard .hm-badge-draft {
-            display: inline-flex !important;
-            align-items: center !important;
-            padding: 3px 10px !important;
-            border-radius: 999px !important;
-            background: #fef3c7 !important;
-            color: #92400e !important;
-            font-size: 11.5px !important;
-            font-weight: 700 !important;
+            border: 1px solid #dce5ef !important;
+            border-radius: 10px !important;
         }
 
         .hm-reset-dashboard .hm-panel-foot {
@@ -314,9 +232,9 @@
             align-items: center !important;
             justify-content: space-between !important;
             gap: 10px !important;
-            padding-top: 4px !important;
+            padding-top: 2px !important;
             font-size: 12.5px !important;
-            color: #64748b !important;
+            color: #60758d !important;
         }
 
         .hm-reset-dashboard .hm-pager {
@@ -326,20 +244,20 @@
         }
 
         .hm-reset-dashboard .hm-pager button {
-            min-width: 30px !important;
-            height: 30px !important;
-            border: 1px solid #cbd5e1 !important;
+            min-width: 32px !important;
+            height: 32px !important;
+            border: 1px solid #cbd8e7 !important;
             border-radius: 7px !important;
             background: #ffffff !important;
-            color: #475569 !important;
+            color: #526a84 !important;
             font-size: 12.5px !important;
             font-weight: 600 !important;
             cursor: pointer !important;
         }
 
         .hm-reset-dashboard .hm-pager button.active {
-            background: #2563eb !important;
-            border-color: #1d4ed8 !important;
+            background: #206bc7 !important;
+            border-color: #206bc7 !important;
             color: #ffffff !important;
         }
 
@@ -359,23 +277,23 @@
             justify-content: space-between !important;
             gap: 10px !important;
             padding: 12px 16px !important;
-            border: 1px solid #e2e8f0 !important;
-            border-radius: 12px !important;
+            border: 1px solid #dce5ef !important;
+            border-radius: 10px !important;
             background: #f8fafc !important;
         }
 
         .hm-reset-dashboard .hm-ann-item strong {
             display: block !important;
             font-size: 13.5px !important;
-            font-weight: 700 !important;
-            color: #0f172a !important;
+            font-weight: 600 !important;
+            color: #173b66 !important;
         }
 
         .hm-reset-dashboard .hm-ann-item small {
             display: block !important;
             margin-top: 2px !important;
             font-size: 12px !important;
-            color: #64748b !important;
+            color: #60758d !important;
         }
 
         .hm-reset-dashboard .hm-empty-box {
@@ -386,15 +304,15 @@
             gap: 8px !important;
             padding: 32px 16px !important;
             text-align: center !important;
-            border: 1px dashed #cbd5e1 !important;
-            border-radius: 12px !important;
+            border: 1px dashed #cbd8e7 !important;
+            border-radius: 10px !important;
             background: #f8fafc !important;
         }
 
         .hm-reset-dashboard .hm-empty-box strong {
             font-size: 15px !important;
             font-weight: 700 !important;
-            color: #0f172a !important;
+            color: #173b66 !important;
         }
 
         .hm-reset-dashboard .hm-empty-box p {
@@ -402,7 +320,7 @@
             max-width: 480px !important;
             font-size: 13px !important;
             line-height: 1.5 !important;
-            color: #64748b !important;
+            color: #60758d !important;
         }
 
         .hm-reset-dashboard a.hm-cta-btn {
@@ -412,8 +330,8 @@
             margin-top: 6px !important;
             min-height: 38px !important;
             padding: 0 16px !important;
-            border-radius: 10px !important;
-            background: #2563eb !important;
+            border-radius: 8px !important;
+            background: #206bc7 !important;
             color: #ffffff !important;
             font-size: 13px !important;
             font-weight: 600 !important;
@@ -421,23 +339,19 @@
         }
 
         .hm-reset-dashboard a.hm-cta-btn:hover {
-            background: #1d4ed8 !important;
+            background: #1956a3 !important;
         }
 
         .hm-reset-dashboard a.hm-manage-link {
             font-size: 13px !important;
             font-weight: 600 !important;
-            color: #1d4ed8 !important;
+            color: #206bc7 !important;
             text-decoration: none !important;
         }
 
         .hm-reset-dashboard a.hm-manage-link:hover {
+            color: #173b66 !important;
             text-decoration: underline !important;
-        }
-
-        .humas-page .humas-main .hm-reset-dashboard .hm-activity-action {
-            --action-text: #586a83;
-            --action-hover: #eaf1f9;
         }
 
         @media (max-width: 960px) {
@@ -458,7 +372,7 @@
             <div class="hm-top-title-wrap">
                 <span class="hm-role-tag">CMS Humas &amp; Publikasi</span>
                 <h1>Dashboard Humas &amp; CMS Landing Page</h1>
-                <p>Pusat tata kelola konten, publikasi informasi, dan media publik MI Assa'iyyah Cipanas.</p>
+                <p>Pusat tata kelola konten, publikasi informasi, dan media publik {{ $namaSekolah }}.</p>
             </div>
             <a href="{{ route('humas.landing-preview') }}"
                 target="_blank" rel="noopener" class="hm-live-btn" aria-label="Lihat Landing Page Live">
@@ -478,24 +392,58 @@
 
         <section class="hm-stats-grid" aria-label="Ringkasan aktivitas konten">
             <article class="hm-stat-card">
-                <span>Total Riwayat Konten</span>
-                <strong>{{ $totalAktivitas }}</strong>
-                <small>Entri pembaruan terdeteksi</small>
+                <div class="hm-stat-meta">
+                    <span>Total Riwayat Konten</span>
+                    <strong>{{ $totalAktivitas }}</strong>
+                    <small>Entri pembaruan terdeteksi</small>
+                </div>
+                <span class="hm-stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                </span>
             </article>
             <article class="hm-stat-card">
-                <span>Status Published</span>
-                <strong>{{ $jumlahTerbit }}</strong>
-                <small>Tampil di halaman publik</small>
+                <div class="hm-stat-meta">
+                    <span>Status Published</span>
+                    <strong>{{ $jumlahTerbit }}</strong>
+                    <small>Tampil di halaman publik</small>
+                </div>
+                <span class="hm-stat-icon is-green" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                </span>
             </article>
             <article class="hm-stat-card">
-                <span>Status Draft</span>
-                <strong>{{ $jumlahDraft }}</strong>
-                <small>Belum dipublikasikan</small>
+                <div class="hm-stat-meta">
+                    <span>Status Draft</span>
+                    <strong>{{ $jumlahDraft }}</strong>
+                    <small>Belum dipublikasikan</small>
+                </div>
+                <span class="hm-stat-icon is-amber" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                </span>
             </article>
             <article class="hm-stat-card">
-                <span>Pengumuman Terbit</span>
-                <strong>{{ $daftarPengumuman->count() }}</strong>
-                <small>Warta resmi aktif</small>
+                <div class="hm-stat-meta">
+                    <span>Pengumuman Terbit</span>
+                    <strong>{{ $daftarPengumuman->count() }}</strong>
+                    <small>Warta resmi aktif</small>
+                </div>
+                <span class="hm-stat-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                </span>
             </article>
         </section>
 
@@ -614,7 +562,7 @@
                                 <strong>{{ \App\Support\IstilahTagihan::gunakanInfaq($pengumuman->judul) }}</strong>
                                 <small>
                                     {{ !empty($pengumuman->nomor_surat) ? 'No. ' . $pengumuman->nomor_surat . ' • ' : '' }}
-                                    {{ !empty($pengumuman->tanggal_terbit) ? \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->format('d/m/Y') : 'Terbit' }}
+                                    {{ !empty($pengumuman->tanggal_terbit) ? \Carbon\Carbon::parse($pengumuman->tanggal_terbit)->locale('id')->translatedFormat('d M Y') : 'Terbit' }}
                                 </small>
                             </div>
                             <span class="hm-badge-pub">Terbit</span>

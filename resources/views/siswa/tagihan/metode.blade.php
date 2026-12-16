@@ -23,6 +23,13 @@
 
 @section('content')
     <section class="tagihan-detail" aria-labelledby="judul-pembayaran">
+        <div class="siswa-page-back">
+            <a href="{{ $kembaliUrl }}" class="siswa-back-link" aria-label="Kembali ke Pemilihan Metode Pembayaran">
+                <x-landing-icon name="arrow-left" :size="15" />
+                <span>Kembali ke Pemilihan Metode Pembayaran</span>
+            </a>
+        </div>
+
         <header class="tagihan-heading">
             <div>
                 <h1 id="judul-pembayaran">{{ $judul }}</h1>
@@ -30,10 +37,11 @@
                     ? 'Selesaikan pembayaran tagihan melalui transfer bank dan unggah bukti transaksi Anda.'
                     : 'Pindai kode QRIS resmi sekolah dan unggah bukti transaksi untuk verifikasi tagihan.' }}</p>
             </div>
-            <a href="{{ $kembaliUrl }}" class="tagihan-button" aria-label="Kembali ke Pemilihan Metode Pembayaran">
-                <x-landing-icon name="arrow-left" :size="16" /> Kembali
-            </a>
         </header>
+
+        @if (session('status'))
+            <p class="tagihan-alert" role="status">{{ session('status') }}</p>
+        @endif
 
         <x-form-errors />
 

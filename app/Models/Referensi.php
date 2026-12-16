@@ -40,6 +40,28 @@ class Referensi extends Model
     }
 
     /**
+     * Pastikan referensi metode pembayaran QRIS tersedia dan aktif
+     * (menangani database lama yang di-seed sebelum kode 'qris' ditambahkan).
+     */
+    public static function pastikanMetodeQris(): self
+    {
+        $referensi = self::withTrashed()->firstOrNew([
+            'kelompok' => 'metode_pembayaran',
+            'kode' => 'qris',
+        ]);
+
+        if (! $referensi->exists || ! $referensi->aktif || $referensi->trashed()) {
+            $referensi->label = $referensi->label ?: 'QRIS';
+            $referensi->urutan = $referensi->urutan ?: 4;
+            $referensi->aktif = true;
+            $referensi->dihapus_pada = null;
+            $referensi->save();
+        }
+
+        return $referensi;
+    }
+
+    /**
      * @return Attribute<string, never>
      */
     protected function nama(): Attribute

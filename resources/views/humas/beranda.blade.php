@@ -17,14 +17,15 @@
         $bannerUkuran = 0;
         $bannerBerkasId = $kontenBeranda->banner_berkas_id ?? null;
         if (!empty($bannerBerkasId)) {
-            $berkasBanner = \App\Models\Berkas::query()->find($bannerBerkasId);
-            if ($berkasBanner && !empty($berkasBanner->path)) {
-                $cleanPath = ltrim((string) $berkasBanner->path, '/');
-                if (\Illuminate\Support\Facades\Storage::disk('public')->exists($cleanPath)) {
-                    $bannerUrl = asset('storage/' . $cleanPath);
-                    $bannerNama = $berkasBanner->nama_asli ?: basename($cleanPath);
-                    $bannerUkuran = (int) $berkasBanner->ukuran_byte;
-                }
+            $berkasBanner = ($kontenBeranda->banner ?? null) instanceof \App\Models\Berkas
+                ? $kontenBeranda->banner
+                : \App\Models\Berkas::query()->find($bannerBerkasId);
+            if ($berkasBanner instanceof \App\Models\Berkas && $berkasBanner->tersediaDiPenyimpanan()) {
+                $bannerUrl = !empty($kontenBeranda->id)
+                    ? route('publik.foto', ['beranda', $kontenBeranda->id])
+                    : asset('storage/' . ltrim((string) $berkasBanner->path, '/'));
+                $bannerNama = $berkasBanner->nama_asli ?: basename((string) $berkasBanner->path);
+                $bannerUkuran = (int) $berkasBanner->ukuran_byte;
             }
         }
 
@@ -32,16 +33,11 @@
     @endphp
 
     <style>
-        .humas-beranda-editor .siswa-main.humas-main {
-            background-color: #f5f7fc;
-        }
-
         .hm-beranda-page {
             --beranda-inset: clamp(16px, 2vw, 24px);
             display: grid;
-            gap: 22px;
+            gap: 20px;
             width: 100%;
-            max-width: 1440px;
             min-width: 0;
             margin-inline: auto;
             container-type: inline-size;
@@ -49,15 +45,13 @@
 
         .hm-beranda-page .hm-heading h1 {
             margin: 0;
-            font-size: 24px;
-            line-height: 1.3;
         }
 
         .hm-beranda-page .hm-heading p {
             max-width: 64ch;
-            margin: 4px 0 0;
-            color: #5b6f89;
-            font-size: 14px;
+            margin: 5px 0 0;
+            color: #60758d;
+            font-size: 13px;
             line-height: 1.5;
         }
 
@@ -66,11 +60,10 @@
             align-items: flex-start;
             justify-content: space-between;
             gap: 12px;
-            padding: 13px 16px;
-            border-radius: 12px;
-            font-size: 13.5px;
+            padding: 12px 15px;
+            border-radius: 9px;
+            font-size: 14px;
             line-height: 1.5;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }
 
         .hm-beranda-page .hm-alert-body {
@@ -94,21 +87,21 @@
         }
 
         .hm-beranda-page .hm-alert-success {
-            background: #f0fdf4;
-            border: 1px solid #86efac;
-            color: #14532d;
-            font-weight: 500;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            font-weight: 600;
         }
 
         .hm-beranda-page .hm-alert-success .hm-alert-icon {
-            background: #16a34a;
+            background: #059669;
             color: #ffffff;
         }
 
         .hm-beranda-page .hm-alert-error {
             background: #fef2f2;
-            border: 1px solid #fca5a5;
-            color: #7f1d1d;
+            border: 1px solid #fecaca;
+            color: #991b1b;
         }
 
         .hm-beranda-page .hm-alert-error .hm-alert-icon {
@@ -153,24 +146,23 @@
             display: grid;
             grid-template-columns: minmax(0, 1fr);
             align-items: start;
-            gap: 22px;
+            gap: 20px;
             width: 100%;
         }
 
-        @container (min-width: 620px)
-
-            {
+        @container (min-width: 620px) {
             .hm-beranda-page .hm-beranda-form {
                 grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
-                gap: 24px;
+                gap: 20px;
             }
         }
 
         .hm-beranda-page .hm-card {
             min-width: 0;
-            border: 1px solid #edf0f6;
+            border: 1px solid #dce5ef;
             border-radius: 10px;
             background: #fff;
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
         }
 
         .hm-beranda-page .hm-text-card {
@@ -178,20 +170,23 @@
         }
 
         .hm-beranda-page .hm-text-card-header {
-            padding: 12px var(--beranda-inset);
-            background: #f7f9fc;
+            padding: 14px var(--beranda-inset);
+            background: #f4f7fa;
+            border-bottom: 1px solid #dce5ef;
         }
 
         .hm-beranda-page h2 {
             margin: 0;
+            color: #173b66;
             font-size: 16px;
+            font-weight: 700;
             line-height: 1.4;
         }
 
         .hm-beranda-page .hm-fields {
             display: grid;
             gap: 16px;
-            padding: 16px var(--beranda-inset) var(--beranda-inset);
+            padding: 18px var(--beranda-inset) var(--beranda-inset);
         }
 
         .hm-beranda-page .hm-field {
@@ -201,8 +196,9 @@
         }
 
         .hm-beranda-page .hm-field-label {
-            color: #123c70;
+            color: #173b66;
             font-size: 13px;
+            font-weight: 600;
         }
 
         .hm-beranda-page .hm-required-star {
@@ -212,12 +208,12 @@
         .hm-beranda-page .hm-field :is(input, textarea) {
             width: 100%;
             padding: 10px 12px;
-            border: 1px solid transparent;
-            border-radius: 5px;
-            background: #f4f7fa;
-            color: #1e293b;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            background: #fff;
+            color: #263b53;
             font: inherit;
-            font-size: 14px;
+            font-size: 13.5px;
             line-height: 1.5;
         }
 
@@ -230,17 +226,13 @@
             min-height: 108px;
         }
 
-        .hm-beranda-page .hm-field :is(input, textarea):focus {
-            border-color: #7baee6;
-        }
-
         .hm-beranda-page .hm-field-meta {
             display: flex;
             flex-wrap: wrap;
             align-items: baseline;
             justify-content: space-between;
             gap: 4px 12px;
-            color: #5b6f89;
+            color: #60758d;
             font-size: 12px;
             line-height: 1.5;
         }
@@ -252,7 +244,7 @@
 
         .hm-beranda-page .hm-banner-card {
             display: grid;
-            gap: 10px;
+            gap: 12px;
             padding: var(--beranda-inset);
         }
 
@@ -267,7 +259,7 @@
         .hm-beranda-page .hm-banner-heading h2 {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
         .hm-beranda-page svg {
@@ -277,7 +269,7 @@
 
         .hm-beranda-page .hm-help {
             margin: 0;
-            color: #5b6f89;
+            color: #60758d;
             font-size: 12px;
             line-height: 1.5;
         }
@@ -288,8 +280,9 @@
             place-items: center;
             aspect-ratio: 16 / 9;
             overflow: hidden;
-            border-radius: 6px;
-            background: #eef3f9;
+            border: 1px solid #dce5ef;
+            border-radius: 8px;
+            background: #f4f7fa;
         }
 
         .hm-beranda-page .hm-image-stage img {
@@ -306,7 +299,7 @@
             align-content: center;
             gap: 4px;
             padding: 12px;
-            color: #123c70;
+            color: #173b66;
             text-align: center;
             font-size: 13px;
         }
@@ -338,11 +331,12 @@
         }
 
         .hm-beranda-page .hm-image-status {
-            padding: 2px 8px;
-            border-radius: 4px;
-            background: #1b5ca8;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #206bc7;
             color: #fff;
             font-size: 11px;
+            font-weight: 600;
         }
 
         .hm-beranda-page [hidden] {
@@ -356,13 +350,6 @@
 
         .hm-beranda-page .hm-image-actions>label {
             flex: 1 1 auto;
-            --action-text: #1b5ca8;
-        }
-
-        .hm-beranda-page .hm-btn-remove-img {
-            --action-text: #b91c1c;
-            --action-hover: #fff0f0;
-            --action-border: transparent;
         }
 
         .hm-beranda-page .hm-dropzone {
@@ -370,23 +357,25 @@
             justify-items: center;
             align-content: center;
             gap: 5px;
-            min-height: 158px;
+            min-height: 150px;
             padding: 18px;
-            border: 1px solid transparent;
-            border-radius: 6px;
-            background: #f4f7fa;
+            border: 1.5px dashed #cbd8e7;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #173b66;
             text-align: center;
             font-size: 13px;
             cursor: pointer;
+            transition: border-color .15s ease, background-color .15s ease;
         }
 
         .hm-beranda-page .hm-dropzone:is(:hover, .is-dragover) {
-            border-color: #93b9e6;
-            background: #edf5ff;
+            border-color: #206bc7;
+            background: #edf4fc;
         }
 
         .hm-beranda-page :is(.hm-dropzone, .hm-btn-change-img):focus-within {
-            outline: 2px solid #2168c6;
+            outline: 2px solid #206bc7;
             outline-offset: 2px;
         }
 
@@ -395,17 +384,18 @@
             place-items: center;
             width: 36px;
             height: 36px;
-            border-radius: 9px;
-            background: #e1edfb;
-            color: #1b5ca8;
+            border-radius: 8px;
+            background: #eaf2ff;
+            color: #206bc7;
         }
 
         .hm-beranda-page .hm-browse-label {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            color: #145eb8;
+            color: #206bc7;
             font-size: 12px;
+            font-weight: 600;
         }
 
         .hm-beranda-page .hm-form-footer {
@@ -414,20 +404,7 @@
             flex-wrap: wrap;
             justify-content: flex-end;
             gap: 8px;
-            margin-top: clamp(6px, 2vw, 32px);
-            padding-inline-end: var(--beranda-inset);
-        }
-
-        .hm-beranda-page .hm-btn-draft {
-            --action-text: #145eb8;
-        }
-
-        @container (max-width: 440px)
-
-            {
-            .hm-beranda-page .hm-form-footer {
-                padding-inline-end: 0;
-            }
+            margin-top: 4px;
         }
     </style>
 

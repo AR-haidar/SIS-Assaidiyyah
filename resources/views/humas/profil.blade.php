@@ -12,16 +12,11 @@
     @endphp
 
     <style>
-        .humas-profil-editor .siswa-main.humas-main {
-            background-color: #f5f7fc;
-        }
-
         .hm-profil-page {
             --profil-inset: clamp(16px, 2vw, 24px);
             display: grid;
-            gap: 24px;
+            gap: 20px;
             width: 100%;
-            max-width: 1440px;
             min-width: 0;
             margin-inline: auto;
             container-type: inline-size;
@@ -29,15 +24,13 @@
 
         .hm-profil-page .hm-heading h1 {
             margin: 0;
-            font-size: 24px;
-            line-height: 1.3;
         }
 
         .hm-profil-page .hm-heading p {
             max-width: 62ch;
-            margin: 4px 0 0;
-            color: #5b6f89;
-            font-size: 14px;
+            margin: 5px 0 0;
+            color: #60758d;
+            font-size: 13px;
             line-height: 1.5;
         }
 
@@ -45,13 +38,13 @@
             display: grid;
             grid-template-columns: minmax(0, 1fr);
             align-items: start;
-            gap: 22px;
+            gap: 20px;
         }
 
         @container (min-width: 650px) {
             .hm-profil-page .hm-profil-form {
                 grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr);
-                gap: 24px;
+                gap: 20px;
             }
         }
 
@@ -60,16 +53,17 @@
             min-width: 0;
             gap: 12px;
             padding: var(--profil-inset);
-            border: 1px solid #edf0f6;
+            border: 1px solid #dce5ef;
             border-radius: 10px;
             background-color: #fff;
+            box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
         }
 
         .hm-profil-page .hm-card-header,
         .hm-profil-page .hm-card-title-wrap {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
 
         .hm-profil-page .hm-card-header {
@@ -80,7 +74,9 @@
 
         .hm-profil-page .hm-card-title-wrap h2 {
             margin: 0;
+            color: #173b66;
             font-size: 16px;
+            font-weight: 700;
             line-height: 1.35;
         }
 
@@ -93,48 +89,45 @@
             display: grid;
             flex: none;
             place-items: center;
-            width: 32px;
-            height: 32px;
-            border-radius: 5px;
-            background-color: #e8f2ff;
-            color: #145eb8;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background-color: #eaf2ff;
+            color: #206bc7;
         }
 
         .hm-profil-page .hm-help,
         .hm-profil-page .hm-count-row,
         .hm-profil-page .hm-mission-status {
             margin: 0;
-            color: #5b6f89;
+            color: #60758d;
             font-size: 12px;
             line-height: 1.45;
         }
 
         .hm-profil-page .hm-vision-field {
             display: grid;
-            gap: 5px;
-            margin-top: 6px;
+            gap: 6px;
+            margin-top: 4px;
         }
 
         .hm-profil-page .hm-label {
-            color: #123c70;
+            color: #173b66;
             font-size: 13px;
+            font-weight: 600;
         }
 
         .hm-profil-page textarea {
             width: 100%;
             padding: 10px 12px;
-            border: 1px solid transparent;
-            border-radius: 5px;
-            background-color: #f4f7fa;
-            color: #1e293b;
+            border: 1px solid #cfdbe8;
+            border-radius: 8px;
+            background-color: #fff;
+            color: #263b53;
             font: inherit;
-            font-size: 14px;
+            font-size: 13.5px;
             line-height: 1.5;
             resize: vertical;
-        }
-
-        .hm-profil-page textarea:focus {
-            border-color: #7baee6;
         }
 
         .hm-profil-page #profileVision {
@@ -158,12 +151,13 @@
             display: flex;
             align-items: flex-start;
             gap: 8px;
-            margin-top: clamp(14px, 3vw, 44px);
-            padding: 10px;
-            border-radius: 5px;
-            background-color: #f4f7fa;
-            color: #435269;
-            font-size: 12px;
+            margin-top: clamp(12px, 2.5vw, 32px);
+            padding: 12px;
+            border: 1px solid #c8dcf7;
+            border-radius: 8px;
+            background-color: #edf4fc;
+            color: #475c74;
+            font-size: 12.5px;
             line-height: 1.5;
         }
 
@@ -173,12 +167,12 @@
         }
 
         .hm-profil-page :is(.hm-note-box svg, .hm-mission-status.is-saved) {
-            color: #145eb8;
+            color: #206bc7;
         }
 
         .hm-profil-page .hm-mission-list {
             display: grid;
-            gap: 7px;
+            gap: 8px;
             margin: 0;
             padding: 0;
             list-style: none;
@@ -191,8 +185,9 @@
             gap: 8px;
             min-width: 0;
             padding: 10px;
-            border-radius: 7px;
-            background-color: #f4f7fa;
+            border: 1px solid #dce5ef;
+            border-radius: 8px;
+            background-color: #f8fafc;
         }
 
         .hm-profil-page .hm-mission-item.is-dragging {
@@ -200,11 +195,11 @@
         }
 
         .hm-profil-page .hm-mission-item[data-drop-position="before"] {
-            box-shadow: 0 -2px 0 #2168c6;
+            box-shadow: 0 -2px 0 #206bc7;
         }
 
         .hm-profil-page .hm-mission-item[data-drop-position="after"] {
-            box-shadow: 0 2px 0 #2168c6;
+            box-shadow: 0 2px 0 #206bc7;
         }
 
         .hm-profil-page .hm-mission-num {
@@ -213,10 +208,11 @@
             min-width: 26px;
             height: 26px;
             padding-inline: 5px;
-            border-radius: 4px;
-            background-color: #deebfc;
-            color: #145eb8;
-            font-size: 13px;
+            border-radius: 6px;
+            background-color: #eaf2ff;
+            color: #206bc7;
+            font-size: 12.5px;
+            font-weight: 700;
         }
 
         .hm-profil-page .hm-mission-copy {
@@ -225,10 +221,10 @@
 
         .hm-profil-page .hm-mission-text {
             margin: 0 0 4px;
-            color: #243650;
+            color: #263b53;
             overflow-wrap: anywhere;
             white-space: pre-wrap;
-            font-size: 14px;
+            font-size: 13.5px;
             line-height: 1.5;
         }
 
@@ -236,7 +232,7 @@
             display: block;
             min-height: 66px;
             margin-bottom: 5px;
-            border-color: #c1d4eb;
+            border-color: #cfdbe8;
             background-color: #fff;
         }
 
@@ -253,8 +249,8 @@
             place-items: center;
             width: 24px;
             height: 28px;
-            border-radius: 5px;
-            color: #536b89;
+            border-radius: 6px;
+            color: #60758d;
             cursor: grab;
             touch-action: none;
             user-select: none;
@@ -267,7 +263,8 @@
 
         .hm-profil-page .hm-mission-order summary:hover,
         .hm-profil-page .hm-mission-order summary:focus-visible {
-            background-color: #e6effb;
+            background-color: #edf4fc;
+            color: #206bc7;
         }
 
         .hm-profil-page .hm-mission-order-menu {
@@ -277,10 +274,10 @@
             display: grid;
             width: max-content;
             padding: 4px;
-            border: 1px solid #dce6f3;
-            border-radius: 7px;
+            border: 1px solid #dce5ef;
+            border-radius: 8px;
             background: #fff;
-            box-shadow: 0 3px 9px rgb(23 63 117 / 12%);
+            box-shadow: 0 4px 12px rgb(15 23 42 / 10%);
         }
 
         .hm-profil-page .hm-mission-order-menu .action-button {
@@ -290,15 +287,35 @@
         .hm-profil-page .hm-mission-controls {
             display: flex;
             align-self: center;
-            gap: 2px;
+            gap: 4px;
         }
 
         .hm-profil-page .hm-mission-controls .action-button {
-            --action-text: #526b89;
-            --action-hover: #e5eef9;
             width: 34px;
             min-height: 34px;
             padding: 0;
+            border-radius: 7px;
+            border: 1px solid #c8dcf7;
+            background: #f4f9ff;
+            color: #206bc7;
+        }
+
+        .hm-profil-page .hm-mission-controls .action-button:hover {
+            border-color: #206bc7;
+            background: #206bc7;
+            color: #fff;
+        }
+
+        .hm-profil-page .hm-mission-controls [data-mission-remove] {
+            border-color: #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .hm-profil-page .hm-mission-controls [data-mission-remove]:hover {
+            border-color: #dc2626;
+            background: #dc2626;
+            color: #fff;
         }
 
         .hm-profil-page .hm-mission-controls svg {
@@ -307,8 +324,9 @@
         }
 
         .hm-profil-page .hm-mission-controls [aria-pressed="true"] {
-            --action-text: #145eb8;
-            --action-background: #e8f2ff;
+            border-color: #206bc7;
+            background: #206bc7;
+            color: #fff;
         }
 
         .hm-profil-page [data-mission-edit][aria-pressed="false"] [data-mission-done],
@@ -322,29 +340,24 @@
             flex-wrap: wrap;
             justify-content: flex-end;
             gap: 8px;
-            margin-top: clamp(8px, 2vw, 32px);
-            padding-inline-end: var(--profil-inset);
-        }
-
-        .hm-profil-page .hm-btn-draft {
-            --action-text: #145eb8;
-            --action-background: #e8f2ff;
-            --action-border: transparent;
+            margin-top: 4px;
         }
 
         .hm-profil-page .hm-form-message {
-            padding: 12px 16px;
-            border: 1px solid #bae5d4;
-            border-radius: 8px;
-            background-color: #effbf5;
-            color: #186349;
+            padding: 12px 15px;
+            border: 1px solid #a7f3d0;
+            border-radius: 9px;
+            background-color: #ecfdf5;
+            color: #065f46;
             font-size: 14px;
+            font-weight: 600;
         }
 
         .hm-profil-page .hm-form-message[role="alert"] {
-            border-color: #f4c3bd;
-            background-color: #fff3f2;
-            color: #8c2620;
+            border-color: #fecaca;
+            background-color: #fef2f2;
+            color: #991b1b;
+            font-weight: 500;
         }
 
         @container (max-width: 460px) {
@@ -366,10 +379,6 @@
             .hm-profil-page .hm-mission-controls .action-button {
                 width: 44px;
                 min-height: 44px;
-            }
-
-            .hm-profil-page .hm-actions-bar {
-                padding-inline-end: 0;
             }
         }
     </style>

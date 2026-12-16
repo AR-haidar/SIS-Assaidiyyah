@@ -28,14 +28,18 @@
     @endphp
 
     <section class="tagihan-detail" aria-labelledby="judul-tagihan">
+        <div class="siswa-page-back">
+            <a href="{{ $daftarUrl }}" class="siswa-back-link" aria-label="Kembali ke Daftar Tagihan">
+                <x-landing-icon name="arrow-left" :size="15" />
+                <span>Kembali ke Daftar Tagihan</span>
+            </a>
+        </div>
+
         <header class="tagihan-heading">
             <div>
                 <h1 id="judul-tagihan">{{ $bolehBayar ? 'Pembayaran Tagihan' : 'Detail Tagihan' }}</h1>
                 <p>{{ $keterangan }}</p>
             </div>
-            <a href="{{ $daftarUrl }}" class="tagihan-button" aria-label="Kembali ke Daftar Tagihan">
-                <x-landing-icon name="arrow-left" :size="16" /> Kembali
-            </a>
         </header>
 
         @if (session('status'))
@@ -108,7 +112,7 @@
                     </div>
                     <div>
                         <dt>Tanggal Verifikasi</dt>
-                        <dd>{{ $pembayaran->diverifikasi_pada?->locale('id')->translatedFormat('j F Y') ?? '–' }}</dd>
+                        <dd>{{ $pembayaran->diverifikasi_pada?->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j F Y H:i') ? $pembayaran->diverifikasi_pada->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j F Y H:i') . ' WIB' : '–' }}</dd>
                     </div>
                     @if ($status === 'ditolak' && $pembayaran->alasan_penolakan)
                         <div class="tagihan-field-wide">
@@ -117,6 +121,15 @@
                         </div>
                     @endif
                 </dl>
+
+                @if ($status === 'disetujui')
+                    <div class="tagihan-detail-proof" style="margin-top: 12px;">
+                        <a href="{{ route('siswa.tagihan.kwitansi', $tagihan) }}" target="_blank" rel="noopener"
+                            class="tagihan-button tagihan-button-primary">
+                            <x-landing-icon name="document" :size="16" /> Unduh Kwitansi Resmi (PDF)
+                        </a>
+                    </div>
+                @endif
 
                 @if ($bukti)
                     <div class="tagihan-detail-proof">
