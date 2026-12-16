@@ -723,3 +723,527 @@ body.keuangan-page .keuangan-main .keuangan-dashboard form.keuangan-filter-pills
     .keuangan-method-choice-card { min-height: 104px; }
     .keuangan-method-choice-actions .keuangan-button { padding-inline: 10px; }
 }
+
+/* Pengumuman Keuangan: gaya Operator dalam kerangka portal Keuangan. */
+.keuangan-page .keuangan-main .keuangan-announcement-page {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin-inline: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.keuangan-announcement-page .operator-dash {
+    min-width: 0;
+    gap: 18px;
+}
+
+.keuangan-announcement-page .op-page-heading {
+    align-items: center;
+    gap: 12px;
+}
+
+.keuangan-announcement-page .op-page-heading > div {
+    min-width: 0;
+}
+
+.keuangan-announcement-page .op-page-heading h1 {
+    margin: 0;
+    color: #173b66;
+    font-size: clamp(22px, 2vw, 26px);
+    line-height: 1.25;
+}
+
+.keuangan-announcement-page .op-page-heading p {
+    margin: 5px 0 0;
+    color: #60758d;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.keuangan-announcement-page .operator-primary-button {
+    min-height: 38px;
+    padding-inline: 14px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.keuangan-announcement-page .op-stats-grid {
+    gap: 12px;
+}
+
+.keuangan-announcement-page .op-stat-card {
+    min-height: 82px;
+    padding: 14px 16px;
+    border-color: #dce5ef;
+    border-radius: 9px;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+.keuangan-announcement-page .op-stat-meta span {
+    font-size: 10px;
+}
+
+.keuangan-announcement-page .op-stat-meta strong {
+    font-size: 23px;
+}
+
+.keuangan-announcement-page .op-ann-controls-card,
+.keuangan-announcement-page .operator-panel {
+    min-width: 0;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+.keuangan-announcement-page .op-ann-controls-card {
+    padding: 12px 14px;
+    gap: 12px;
+}
+
+.keuangan-announcement-page .op-filter-tabs {
+    gap: 6px;
+    padding-bottom: 10px;
+}
+
+.keuangan-announcement-page .op-filter-tab {
+    min-height: 34px;
+    padding-inline: 12px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+.keuangan-announcement-page .op-ann-filter-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(150px, .9fr) minmax(140px, .9fr);
+    gap: 9px;
+    align-items: center;
+}
+
+.keuangan-announcement-page .operator-input-group,
+.keuangan-announcement-page .op-ann-filter-grid > select {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    border: 1px solid #cfdbe8;
+    border-radius: 7px;
+    background: #fff;
+    color: #263b53;
+}
+
+.keuangan-announcement-page .operator-input-group {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 11px;
+}
+
+.keuangan-announcement-page .operator-input-group input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+}
+
+.keuangan-announcement-page .op-ann-filter-grid > select {
+    padding: 0 11px;
+    font: inherit;
+    font-size: 13px;
+}
+
+.keuangan-announcement-page .operator-input-group:focus-within,
+.keuangan-announcement-page .op-ann-filter-grid > select:focus {
+    border-color: #206bc7;
+    outline: 3px solid rgb(32 107 199 / 12%);
+}
+
+.keuangan-announcement-page #operator-pengumuman-results {
+    min-width: 0;
+}
+
+.keuangan-announcement-page .op-bulk-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    border: 1px solid #c8dcf7;
+    border-radius: 8px;
+    background: #f4f9ff;
+    color: #405875;
+}
+
+.keuangan-announcement-page .op-bulk-bar[hidden] {
+    display: none;
+}
+
+.keuangan-announcement-page .op-bulk-bar__actions,
+.keuangan-announcement-page .operator-table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.keuangan-announcement-page .operator-panel[aria-label="Daftar pengumuman"] {
+    padding: 0;
+    overflow: hidden;
+}
+
+.keuangan-announcement-page .operator-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+    scrollbar-width: thin;
+}
+
+.keuangan-announcement-page .operator-data-table {
+    width: 100%;
+    min-width: 980px;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+}
+
+.keuangan-announcement-page .operator-data-table thead {
+    background: #f4f7fa;
+}
+
+.keuangan-announcement-page .operator-data-table th {
+    height: 42px;
+    padding: 0 11px;
+    border-bottom: 1px solid #dce5ef;
+    color: #52657d;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .25px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.keuangan-announcement-page .operator-data-table td {
+    padding: 10px 11px;
+    border-bottom: 1px solid #e7edf4;
+    color: #405875;
+    font-size: 12px;
+    line-height: 1.45;
+    vertical-align: middle;
+}
+
+.keuangan-announcement-page .operator-data-table tbody tr:nth-child(even) td {
+    background: #fbfcfe;
+}
+
+.keuangan-announcement-page .operator-data-table tbody tr:hover td {
+    background: #f2f7ff;
+}
+
+.keuangan-announcement-page .operator-data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.keuangan-announcement-page .operator-data-table .op-check-col {
+    width: 38px;
+    text-align: center;
+}
+
+.keuangan-announcement-page .op-checkbox {
+    width: 16px;
+    height: 16px;
+    accent-color: #206bc7;
+    vertical-align: middle;
+}
+
+.keuangan-announcement-page .operator-data-table .is-center {
+    text-align: center;
+}
+
+.keuangan-announcement-page .operator-data-table .is-nowrap {
+    white-space: nowrap;
+}
+
+.keuangan-announcement-page .operator-data-table td strong {
+    color: #173b66;
+}
+
+.keuangan-announcement-page .op-badge {
+    font-size: 11px;
+}
+
+.keuangan-announcement-page .operator-table-btn,
+.keuangan-announcement-page .operator-secondary-button {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 10px;
+    border: 1px solid #c8dcf7;
+    border-radius: 7px;
+    background: #f4f9ff;
+    color: #206bc7;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.keuangan-announcement-page .operator-table-btn:hover,
+.keuangan-announcement-page .operator-secondary-button:hover {
+    border-color: #206bc7;
+    background: #206bc7;
+    color: #fff;
+}
+
+.keuangan-announcement-page .operator-table-btn--danger {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.keuangan-announcement-page .operator-table-btn--danger:hover {
+    border-color: #dc2626;
+    background: #dc2626;
+    color: #fff;
+}
+
+.keuangan-announcement-page .operator-empty-cell {
+    padding: 32px 16px;
+    text-align: center;
+}
+
+.keuangan-announcement-page .operator-empty-cell strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #173b66;
+    font-size: 14px;
+}
+
+.keuangan-announcement-page .operator-empty-cell p {
+    margin: 0 auto;
+    color: #60758d;
+    font-size: 12px;
+}
+
+.keuangan-announcement-page .op-table-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-top: 1px solid #e7edf4;
+    background: #f8fafc;
+    color: #60758d;
+    font-size: 12px;
+}
+
+.keuangan-announcement-page .op-ann-editor-form {
+    gap: 14px;
+}
+
+.keuangan-announcement-page .op-ann-editor-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(290px, .9fr);
+    gap: 14px;
+}
+
+.keuangan-announcement-page .op-ann-editor-card,
+.keuangan-announcement-page .op-ann-editor-side {
+    padding: 16px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
+}
+
+.keuangan-announcement-page .operator-panel-heading {
+    margin-bottom: 14px;
+}
+
+.keuangan-announcement-page .operator-panel-heading h2 {
+    font-size: 16px;
+}
+
+.keuangan-announcement-page .operator-panel-heading p {
+    font-size: 12px;
+}
+
+.keuangan-announcement-page .op-form-grid {
+    gap: 12px;
+}
+
+.keuangan-announcement-page .op-field {
+    gap: 5px;
+}
+
+.keuangan-announcement-page .op-field label,
+.keuangan-announcement-page .op-choice-fieldset legend {
+    color: #173b66;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.keuangan-announcement-page .op-field small,
+.keuangan-announcement-page .op-choice-card small {
+    color: #60758d;
+    font-size: 11px;
+}
+
+.keuangan-announcement-page .op-input,
+.keuangan-announcement-page .op-select,
+.keuangan-announcement-page .op-textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 39px;
+    padding: 8px 10px;
+    border: 1px solid #cfdbe8;
+    border-radius: 7px;
+    background: #fff;
+    color: #263b53;
+    font: inherit;
+    font-size: 13px;
+}
+
+.keuangan-announcement-page .op-textarea {
+    min-height: 150px;
+    line-height: 1.5;
+}
+
+.keuangan-announcement-page .op-input:focus,
+.keuangan-announcement-page .op-select:focus,
+.keuangan-announcement-page .op-textarea:focus {
+    border-color: #206bc7;
+    outline: 3px solid rgb(32 107 199 / 12%);
+}
+
+.keuangan-announcement-page .op-choice-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.keuangan-announcement-page .op-choice-card {
+    min-width: 0;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.keuangan-announcement-page .op-choice-card strong {
+    font-size: 12px;
+}
+
+.keuangan-announcement-page .op-choice-stack {
+    gap: 7px;
+}
+
+.keuangan-announcement-page .op-upload-dropzone {
+    gap: 6px;
+    padding: 18px 12px;
+    border-radius: 8px;
+}
+
+.keuangan-announcement-page .op-upload-dropzone strong {
+    font-size: 12px;
+}
+
+.keuangan-announcement-page .op-upload-dropzone small {
+    font-size: 11px;
+}
+
+.keuangan-announcement-page .op-ann-editor-footer {
+    padding-top: 12px;
+    border-top: 1px solid #e5ebf2;
+}
+
+.keuangan-announcement-page .op-ann-editor-footer .operator-primary-button,
+.keuangan-announcement-page .op-ann-editor-footer .operator-secondary-button {
+    min-height: 38px;
+    padding-inline: 13px;
+    border-radius: 7px;
+    font-size: 12px;
+}
+
+@media (max-width: 900px) {
+    .keuangan-announcement-page .op-ann-filter-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(140px, 1fr);
+    }
+
+    .keuangan-announcement-page .operator-input-group {
+        grid-column: 1 / -1;
+    }
+
+    .keuangan-announcement-page .op-ann-editor-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .keuangan-page .keuangan-main .keuangan-announcement-page {
+        gap: 14px;
+        max-width: none;
+        margin-inline: 0;
+    }
+
+    .keuangan-announcement-page .op-page-heading {
+        align-items: stretch;
+    }
+
+    .keuangan-announcement-page .op-page-heading .operator-primary-button {
+        width: 100%;
+    }
+
+    .keuangan-announcement-page .op-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .keuangan-announcement-page .op-stat-card {
+        min-height: 72px;
+        padding: 11px;
+    }
+
+    .keuangan-announcement-page .op-stat-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .keuangan-announcement-page .op-ann-filter-grid,
+    .keuangan-announcement-page .op-choice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .keuangan-announcement-page .op-ann-controls-card {
+        padding: 10px;
+    }
+
+    .keuangan-announcement-page .op-filter-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 9px;
+    }
+
+    .keuangan-announcement-page .op-filter-tab {
+        flex: 0 0 auto;
+    }
+
+    .keuangan-announcement-page .op-ann-editor-card,
+    .keuangan-announcement-page .op-ann-editor-side {
+        padding: 13px;
+    }
+
+    .keuangan-announcement-page .op-ann-editor-footer > * {
+        flex: 1 1 auto;
+    }
+}
