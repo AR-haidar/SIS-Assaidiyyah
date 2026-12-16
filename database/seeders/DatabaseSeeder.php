@@ -14,7 +14,7 @@ class DatabaseSeeder extends Seeder
             JenisTagihanSeeder::class,
         ]);
 
-        if (app()->environment('local')) {
+        if (app()->environment('local') || env('SEED_DEMO_DATA')) {
             $this->call([
                 AkademikKepegawaianSeeder::class,
                 ProfilSekolahSeeder::class,
@@ -23,6 +23,9 @@ class DatabaseSeeder extends Seeder
                 KeuanganSeeder::class,
                 PengumumanPerpustakaanSeeder::class,
                 LandingHumasSeeder::class,
+                AkunDemoSeeder::class,
+                PerpustakaanSeeder::class,
+                DataUjiKeuanganSeeder::class,
             ]);
         }
     }

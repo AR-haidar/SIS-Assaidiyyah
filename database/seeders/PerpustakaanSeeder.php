@@ -16,7 +16,7 @@ class PerpustakaanSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment('local', 'testing')) {
+        if (! app()->environment('local', 'testing') && ! env('SEED_DEMO_DATA')) {
             throw new RuntimeException(
                 'Seeder perpustakaan hanya untuk local/testing.'
             );

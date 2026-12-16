@@ -24,7 +24,7 @@ class DataUjiKeuanganSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment('local')) {
+        if (! app()->environment('local') && ! env('SEED_DEMO_DATA')) {
             $this->command->warn('Seeder ini hanya untuk lingkungan local.');
 
             return;
