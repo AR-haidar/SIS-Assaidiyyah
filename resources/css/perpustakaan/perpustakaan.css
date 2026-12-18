@@ -2369,4 +2369,198 @@ body.perpustakaan-page::-webkit-scrollbar,
     .perpustakaan-category-form-actions > * {
         flex: 1;
     }
+
+    /* ==========================================
+   FILTER KATEGORI PENGUMUMAN
+   ========================================== */
+
+.perpustakaan-news-search-form {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 18px;
+}
+
+.perpustakaan-news-search-form
+.perpustakaan-list-search {
+    max-width: 400px;
+}
+
+.perpustakaan-news-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.perpustakaan-news-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 7px 13px;
+    border: 1px solid #dce5ef;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+        background-color .2s ease,
+        border-color .2s ease,
+        color .2s ease;
+}
+
+.perpustakaan-news-tab:hover {
+    background: #eff6ff;
+    border-color: #93b8e0;
+    color: #216cc4;
+}
+
+.perpustakaan-news-tab.is-active {
+    background: #216cc4;
+    border-color: #216cc4;
+    color: #ffffff;
+}
+
+.perpustakaan-news-tab:focus-visible {
+    outline: 2px solid #216cc4;
+    outline-offset: 3px;
+}
+
+.perpustakaan-news-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #e9eff6;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.perpustakaan-news-tab.is-active
+.perpustakaan-news-tab-count {
+    background: rgba(255, 255, 255, .22);
+    color: #ffffff;
+}
+
+@media (max-width: 600px) {
+
+    .perpustakaan-news-tabs {
+        gap: 6px;
+    }
+
+    .perpustakaan-news-tab {
+        padding: 7px 10px;
+        font-size: 12px;
+    }
+
+    .perpustakaan-news-search-form
+    .perpustakaan-list-search {
+        max-width: none;
+    }
+}
+}
+
+/* ==========================================
+   FILTER KATEGORI PENGUMUMAN
+   ========================================== */
+
+.perpustakaan-news-search-form {
+    width: 100%;
+    max-width: none;
+    margin-bottom: 18px;
+}
+
+.perpustakaan-news-search-form
+.perpustakaan-list-search {
+    max-width: 400px;
+}
+
+.perpustakaan-news-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.perpustakaan-news-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 7px 13px;
+    border: 1px solid #dce5ef;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-decoration: none;
+    transition:
+        background-color .2s ease,
+        border-color .2s ease,
+        color .2s ease;
+}
+
+.perpustakaan-news-tab:hover {
+    background: #eff6ff;
+    border-color: #93b8e0;
+    color: #216cc4;
+}
+
+.perpustakaan-news-tab.is-active {
+    background: #216cc4;
+    border-color: #216cc4;
+    color: #ffffff;
+}
+
+.perpustakaan-news-tab:focus-visible {
+    outline: 2px solid #216cc4;
+    outline-offset: 3px;
+}
+
+.perpustakaan-news-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #e9eff6;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.perpustakaan-news-tab.is-active
+.perpustakaan-news-tab-count {
+    background: rgba(255, 255, 255, .22);
+    color: #ffffff;
+}
+
+@media (max-width: 600px) {
+
+    .perpustakaan-news-tabs {
+        gap: 6px;
+    }
+
+    .perpustakaan-news-tab {
+        padding: 7px 10px;
+        font-size: 12px;
+    }
+
+    .perpustakaan-news-search-form
+    .perpustakaan-list-search {
+        max-width: none;
+    }
 }

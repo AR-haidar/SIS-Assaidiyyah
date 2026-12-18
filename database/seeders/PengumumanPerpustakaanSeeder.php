@@ -37,20 +37,29 @@ class PengumumanPerpustakaanSeeder extends Seeder
             return;
         }
 
-        $katAkademikId = Referensi::query()
-            ->where('kelompok', 'kategori_pengumuman')
-            ->where('kode', 'akademik')
-            ->value('id');
+        // ==========================================
+        // REFERENSI KATEGORI PENGUMUMAN
+        // ==========================================
 
-        $katKesiswaanId = Referensi::query()
-            ->where('kelompok', 'kategori_pengumuman')
-            ->where('kode', 'kesiswaan')
-            ->value('id');
+        $kategori = Referensi::query()
+            ->kelompok('kategori_pengumuman')
+            ->pluck('id', 'kode');
 
-        $katUmumId = Referensi::query()
-            ->where('kelompok', 'kategori_pengumuman')
-            ->where('kode', 'umum')
-            ->value('id');
+        $katPengumumanId = $kategori->get('pengumuman');
+        $katSuratEdaranId = $kategori->get('surat_edaran');
+        $katBeritaId = $kategori->get('berita');
+        $katAgendaId = $kategori->get('agenda');
+
+        if (
+            ! $katPengumumanId ||
+            ! $katSuratEdaranId ||
+            ! $katBeritaId ||
+            ! $katAgendaId
+        ) {
+            throw new \RuntimeException(
+                'Referensi kategori pengumuman belum lengkap.'
+            );
+        }
 
         $rombel5AId = Rombel::query()
             ->where('nama', '5A')
@@ -81,7 +90,7 @@ class PengumumanPerpustakaanSeeder extends Seeder
                 '005/MI-ASS/XII/2026',
                 'Jadwal Penilaian Akhir Semester & Libur Semester Ganjil',
                 'Diberitahukan kepada seluruh wali murid dan warga madrasah bahwa pelaksanaan Penilaian Akhir Semester (PAS) Ganjil TA 2026/2027 dimulai pekan depan sesuai jadwal kelas.',
-                $katAkademikId,
+                $katAgendaId,
                 'terbit',
                 true,
                 'publik',
@@ -91,7 +100,7 @@ class PengumumanPerpustakaanSeeder extends Seeder
                 '006/MI-ASS/XII/2026',
                 'Pembiasaan Shalat Dhuha & Murajaah Pagi',
                 'Seluruh peserta didik diimbau hadir tepat waktu pukul 07.00 WIB untuk mengikuti pembiasaan shalat dhuha berjamaah dan murajaah hafalan.',
-                $katKesiswaanId,
+                $katPengumumanId,
                 'terbit',
                 false,
                 'publik',
@@ -101,7 +110,7 @@ class PengumumanPerpustakaanSeeder extends Seeder
                 '007/MI-ASS/XII/2026',
                 'Informasi Pembayaran SPP & Administrasi Semester Ganjil',
                 'Wali murid dapat memantau status tagihan dan mengunggah bukti pembayaran melalui portal akun siswa masing-masing.',
-                $katUmumId,
+                $katSuratEdaranId,
                 'terbit',
                 false,
                 'publik',
@@ -111,7 +120,7 @@ class PengumumanPerpustakaanSeeder extends Seeder
                 '008/MI-ASS/XII/2026',
                 'Rapat Koordinasi Wali Kelas 5A & Orang Tua Siswa',
                 'Draf undangan pertemuan silaturahmi serta evaluasi capaian belajar peserta didik kelas 5A.',
-                $katKesiswaanId,
+                $katAgendaId,
                 'draft',
                 false,
                 'rombel',
@@ -121,7 +130,7 @@ class PengumumanPerpustakaanSeeder extends Seeder
                 '002/MI-ASS/VIII/2026',
                 'Arsip Edaran Kegiatan Peringatan Hari Santri',
                 'Arsip dokumentasi edaran kegiatan lomba dan apel peringatan Hari Santri Nasional.',
-                $katUmumId,
+                $katSuratEdaranId,
                 'arsip',
                 false,
                 'publik',
@@ -139,6 +148,7 @@ class PengumumanPerpustakaanSeeder extends Seeder
             $jenisSasaran,
             $rombelId
         ]) {
+
             $p = Pengumuman::query()->updateOrCreate(
                 [
                     'nomor_surat' => $noSurat,
@@ -159,7 +169,10 @@ class PengumumanPerpustakaanSeeder extends Seeder
                 ]
             );
 
-            // Sasaran pengumuman
+            // ==========================================
+            // SASARAN PENGUMUMAN
+            // ==========================================
+
             if (Schema::hasTable('pengumuman_sasaran')) {
 
                 DB::table('pengumuman_sasaran')
@@ -169,32 +182,41 @@ class PengumumanPerpustakaanSeeder extends Seeder
                 DB::table('pengumuman_sasaran')->insert([
                     'pengumuman_id' => $p->id,
 
-                    'jenis_sasaran' =>
-                        ($jenisSasaran === 'rombel' && $rombelId !== null)
-                            ? 'rombel'
-                            : 'publik',
+                    'jenis_sasaran' => (
+                        $jenisSasaran === 'rombel'
+                        && $rombelId !== null
+                    )
+                        ? 'rombel'
+                        : 'publik',
 
                     'peran_id' => null,
 
-                    'rombel_id' =>
-                        ($jenisSasaran === 'rombel' && $rombelId !== null)
-                            ? $rombelId
-                            : null,
+                    'rombel_id' => (
+                        $jenisSasaran === 'rombel'
+                        && $rombelId !== null
+                    )
+                        ? $rombelId
+                        : null,
                 ]);
             }
 
-            // Lampiran pengumuman
+            // ==========================================
+            // LAMPIRAN PENGUMUMAN
+            // ==========================================
+
             if (
                 Schema::hasTable('pengumuman_lampiran')
                 && $status === 'terbit'
             ) {
-                DB::table('pengumuman_lampiran')->updateOrInsert(
-                    [
-                        'pengumuman_id' => $p->id,
-                        'berkas_id' => $berkasLampiran->id,
-                    ],
-                    []
-                );
+
+                DB::table('pengumuman_lampiran')
+                    ->updateOrInsert(
+                        [
+                            'pengumuman_id' => $p->id,
+                            'berkas_id' => $berkasLampiran->id,
+                        ],
+                        []
+                    );
             }
         }
 
@@ -228,7 +250,11 @@ class PengumumanPerpustakaanSeeder extends Seeder
                 ],
             ];
 
-            foreach ($pesans as [$pengirim, $kontak, $isiPesan]) {
+            foreach ($pesans as [
+                $pengirim,
+                $kontak,
+                $isiPesan
+            ]) {
 
                 PesanKontak::query()->firstOrCreate(
                     [
@@ -307,6 +333,7 @@ class PengumumanPerpustakaanSeeder extends Seeder
                 $objId,
                 $ringkasan
             ]) {
+
                 LogAktivitas::query()->firstOrCreate(
                     [
                         'modul' => $modul,

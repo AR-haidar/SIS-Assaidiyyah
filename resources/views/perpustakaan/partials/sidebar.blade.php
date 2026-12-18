@@ -36,6 +36,8 @@
             class="sidebar-nav-item {{ request()->routeIs('pustakawan.kategori-buku.*') ? 'active' : '' }}"
             @if (request()->routeIs('pustakawan.kategori-buku.*')) aria-current="page" @endif>
             <x-perpustakaan.icon name="category" size="18" />Kategori Buku</a>
+
+        <x-sidebar-profil peran="pustakawan" />
     </nav>
     <div class="sidebar-footer">
         <x-portal-sidebar-logout dialog="konfirmasi-keluar-pustakawan" />
