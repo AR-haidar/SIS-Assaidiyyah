@@ -84,10 +84,12 @@ class Buku extends Model
     {
         return static::query()
             ->untukKatalog()
+            ->with('sampul')
             ->whereNotNull('sampul_berkas_id')
             ->whereHas('sampul', fn (Builder $sampul) => $sampul->whereIn('mime', ['image/jpeg', 'image/png', 'image/webp']))
             ->latest(self::CREATED_AT)
             ->orderByDesc('id')
-            ->first();
+            ->get()
+            ->first(fn (self $buku) => (bool) $buku->sampul?->tersediaDiPenyimpanan());
     }
 }
