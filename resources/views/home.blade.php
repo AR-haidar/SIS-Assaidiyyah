@@ -25,6 +25,17 @@
             margin: 0;
         }
 
+        .landing-contact-layout .landing-map {
+            display: flex;
+            flex-direction: column;
+            min-height: 280px;
+        }
+
+        .landing-contact-layout .landing-map-frame {
+            flex: 1 1 auto;
+            min-height: 240px;
+        }
+
         .landing-contact-layout .landing-map-inner {
             min-height: 100%;
             display: flex;
@@ -153,6 +164,10 @@
         } elseif (!empty($alamat)) {
             $petaUrl = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamat);
         }
+
+        $petaEmbed = !empty($alamat)
+            ? 'https://www.google.com/maps?q=' . rawurlencode($alamat) . '&z=16&output=embed'
+            : null;
     @endphp
 
     <x-public-header :school-name="$namaSekolah" :portal="$portal" />
@@ -392,7 +407,7 @@
                             </div>
                         </div>
                         <x-landing-photo class="landing-library-preview" label="Pratinjau Katalog"
-                            caption="E-Book Pembelajaran MI" icon="document" />
+                            caption="E-Book Pembelajaran MI" icon="document" :src="$katalogSampulUrl ?? null" />
                     </div>
                 </div>
             </section>
@@ -425,7 +440,11 @@
                         </div>
                     </dl>
                     <div class="landing-card landing-map">
-                        @if ($petaUrl)
+                        @if ($petaEmbed)
+                            <iframe class="landing-map-frame" src="{{ $petaEmbed }}"
+                                title="Peta Lokasi {{ $namaSekolah }}" loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                        @elseif ($petaUrl)
                             <a class="landing-map-inner" href="{{ $petaUrl }}" target="_blank" rel="noopener">
                                 <x-landing-icon name="pin" />
                                 <span>Lihat Lokasi Madrasah di Peta</span>

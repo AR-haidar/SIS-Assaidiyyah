@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Berkas;
+use App\Models\Buku;
 use App\Models\MisiSekolah;
 use App\Models\PrestasiSekolah;
 use App\Models\ProfilGuruPublik;
@@ -13,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -72,6 +74,9 @@ class SekolahController extends Controller
                 ? PrestasiSekolah::query()->orderByDesc('id')->get()
                 : collect(),
             'portal' => Route::has('login') ? route('login') : url('/login'),
+            'katalogSampulUrl' => ($bukuPratinjau = Schema::hasTable('buku') ? Buku::untukPratinjau() : null)
+                ? route('publik.foto', ['buku', $bukuPratinjau->id])
+                : null,
         ]);
     }
 

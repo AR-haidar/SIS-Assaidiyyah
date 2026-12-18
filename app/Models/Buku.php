@@ -79,4 +79,15 @@ class Buku extends Model
         return $query->aktif()
             ->whereHas('naskah', fn (Builder $naskah) => $naskah->whereIn('mime', ['application/pdf', 'application/epub+zip']));
     }
+
+    public static function untukPratinjau(): ?self
+    {
+        return static::query()
+            ->untukKatalog()
+            ->whereNotNull('sampul_berkas_id')
+            ->whereHas('sampul', fn (Builder $sampul) => $sampul->whereIn('mime', ['image/jpeg', 'image/png', 'image/webp']))
+            ->latest(self::CREATED_AT)
+            ->orderByDesc('id')
+            ->first();
+    }
 }

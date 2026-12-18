@@ -396,6 +396,9 @@
 
         $namaSekolah = $sekolah?->nama ?: 'MI Assaidiyyah';
         $alamat = $sekolah?->alamat;
+        $petaEmbed = !empty($alamat)
+            ? 'https://www.google.com/maps?q=' . rawurlencode($alamat) . '&z=16&output=embed'
+            : null;
         $katalog = \Illuminate\Support\Facades\Route::has('publik.perpustakaan.index')
             ? route('publik.perpustakaan.index')
             : url('/perpustakaan');
@@ -717,7 +720,7 @@
                         </div>
                     </div>
                     <x-landing-photo class="landing-library-preview" label="Pratinjau Katalog"
-                        caption="E-Book Pembelajaran MI" icon="document" />
+                        caption="E-Book Pembelajaran MI" icon="document" :src="$katalogSampulUrl ?? null" />
                 </div>
             </div>
         </section>
@@ -751,10 +754,10 @@
                             </div>
                         </dl>
                         <div class="landing-card landing-map">
-                            @if ($alamat)
-                                <a class="landing-map-inner"
-                                    href="https://www.google.com/maps/search/?api=1&amp;query={{ rawurlencode($alamat) }}"><x-landing-icon
-                                        name="pin" /><span>Lihat Lokasi Madrasah di Peta</span></a>
+                            @if ($petaEmbed)
+                                <iframe class="landing-map-frame" src="{{ $petaEmbed }}"
+                                    title="Peta Lokasi {{ $namaSekolah }}" loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
                             @else
                                 <div class="landing-map-inner">
                                     <x-landing-icon name="pin" /><span>Peta Lokasi Madrasah</span><small>Lokasi

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Humas;
 
 use App\Http\Controllers\Controller;
 use App\Models\Berkas;
+use App\Models\Buku;
 use App\Models\KontakSekolah;
 use App\Models\KontenBeranda;
 use App\Models\MisiSekolah;
@@ -1260,6 +1261,9 @@ class KontenLandingController extends Controller
             'kontenBeranda' => $kontenBeranda,
             'kontak' => $kontak,
             'portal' => $portal,
+            'katalogSampulUrl' => ($bukuPratinjau = Schema::hasTable('buku') ? Buku::untukPratinjau() : null)
+                ? route('publik.foto', ['buku', $bukuPratinjau->id])
+                : null,
         ]);
     }
 }

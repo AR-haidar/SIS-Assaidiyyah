@@ -433,6 +433,10 @@
         } elseif (!empty($alamat)) {
             $petaUrl = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamat);
         }
+
+        $petaEmbed = !empty($alamat)
+            ? 'https://www.google.com/maps?q=' . rawurlencode($alamat) . '&z=16&output=embed'
+            : null;
     @endphp
 
     @if (session('status') || session('error') || $errors->any())
@@ -752,7 +756,7 @@
                         </div>
                     </div>
                     <x-landing-photo class="landing-library-preview" label="Pratinjau Katalog"
-                        caption="E-Book Pembelajaran MI" icon="document" />
+                        caption="E-Book Pembelajaran MI" icon="document" :src="$katalogSampulUrl ?? null" />
                 </div>
             </div>
         </section>
@@ -786,7 +790,11 @@
                             </div>
                         </dl>
                         <div class="landing-card landing-map">
-                            @if ($petaUrl)
+                            @if ($petaEmbed)
+                                <iframe class="landing-map-frame" src="{{ $petaEmbed }}"
+                                    title="Peta Lokasi {{ $namaSekolah }}" loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                            @elseif ($petaUrl)
                                 <a class="landing-map-inner" href="{{ $petaUrl }}" target="_blank"
                                     rel="noopener">
                                     <x-landing-icon name="pin" />

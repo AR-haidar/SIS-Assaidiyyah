@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
 use App\Models\Berkas;
+use App\Models\Buku;
 use App\Models\KontakSekolah;
 use App\Models\KontenBeranda;
 use App\Models\MisiSekolah;
@@ -73,6 +74,9 @@ class BerandaController extends Controller
             'prestasiSekolah' => $prestasiSekolah,
             'kontenBeranda' => $kontenBeranda,
             'kontak' => $kontak,
+            'katalogSampulUrl' => ($bukuPratinjau = Schema::hasTable('buku') ? Buku::untukPratinjau() : null)
+                ? route('publik.foto', ['buku', $bukuPratinjau->id])
+                : null,
         ]);
     }
 
@@ -84,6 +88,7 @@ class BerandaController extends Controller
             'program' => ProgramUnggulan::query()->where('aktif', true)->findOrFail($id)->foto,
             'guru' => ProfilGuruPublik::query()->where('aktif', true)->findOrFail($id)->foto,
             'prestasi' => PrestasiSekolah::query()->where('aktif', true)->findOrFail($id)->foto,
+            'buku' => Buku::query()->aktif()->findOrFail($id)->sampul,
             default => null,
         };
 
