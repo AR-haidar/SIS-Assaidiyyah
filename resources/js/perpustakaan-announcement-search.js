@@ -3,7 +3,6 @@ const panel = document.querySelector(
 );
 
 if (panel) {
-
     const form = panel.querySelector(
         '[data-announcement-filter-form]'
     );
@@ -20,7 +19,12 @@ if (panel) {
         '[data-announcement-summary]'
     );
 
+    const tabs = panel.querySelector(
+        '[data-announcement-tabs]'
+    );
+
     const input = form.elements.pengumuman_q;
+    const category = form.elements.pengumuman_kategori;
 
     const queryKeys = [
         'pengumuman_q',
@@ -31,7 +35,16 @@ if (panel) {
     let timer;
     let pending;
 
-    // Sinkronisasi pencarian pengumuman pada form katalog.
+    // Mengatur parameter URL.
+    function setParam(url, key, value) {
+        if (value !== null && value !== '') {
+            url.searchParams.set(key, value);
+        } else {
+            url.searchParams.delete(key);
+        }
+    }
+
+    // Sinkronisasi filter pengumuman dengan katalog.
     function syncCatalogForm(url) {
 
         const catalogForm = document.querySelector(
@@ -61,7 +74,7 @@ if (panel) {
         }
     }
 
-    // Live search pengumuman.
+    // Live search dan filter kategori.
     function search(delay = 300, page = null) {
 
         clearTimeout(timer);
@@ -71,7 +84,6 @@ if (panel) {
         pending = request;
 
         const url = new URL(window.location.href);
-
         url.hash = '';
 
         // Pertahankan pencarian katalog.
@@ -85,42 +97,35 @@ if (panel) {
 
             form.elements.q.value = keyword;
 
-            if (keyword) {
-                url.searchParams.set('q', keyword);
-            } else {
-                url.searchParams.delete('q');
-            }
+            setParam(url, 'q', keyword);
         }
 
-        // Bersihkan parameter pengumuman sebelumnya.
+        // Bersihkan parameter sebelumnya.
         for (const key of queryKeys) {
             url.searchParams.delete(key);
         }
 
-        // Kata kunci pengumuman.
-        const keyword = input.value.trim();
+        setParam(
+            url,
+            'pengumuman_q',
+            input.value.trim()
+        );
 
-        if (keyword) {
-            url.searchParams.set(
-                'pengumuman_q',
-                keyword
-            );
-        }
+        setParam(
+            url,
+            'pengumuman_kategori',
+            category.value
+        );
 
-        // Pagination.
-        if (page) {
-            url.searchParams.set(
-                'pengumuman_halaman',
-                page
-            );
-        }
+        setParam(
+            url,
+            'pengumuman_halaman',
+            page
+        );
 
         feedback.hidden = true;
 
-        results.setAttribute(
-            'aria-busy',
-            'true'
-        );
+        results.setAttribute('aria-busy', 'true');
 
         timer = setTimeout(async () => {
 
@@ -139,9 +144,7 @@ if (panel) {
                 });
 
                 if (!response.ok || response.redirected) {
-                    throw new Error(
-                        'Gagal memuat pengumuman'
-                    );
+                    throw new Error('Gagal memuat pengumuman');
                 }
 
                 const html = await response.text();
@@ -155,20 +158,34 @@ if (panel) {
                     '[data-pustakawan-announcement-results]'
                 );
 
+                const freshTabs = parsed.querySelector(
+                    '[data-announcement-tabs]'
+                );
+
                 const freshSummary = parsed.querySelector(
                     '[data-announcement-summary]'
                 );
 
-                if (!freshResults) {
+                if (!freshResults || !freshTabs) {
                     throw new Error(
                         'Hasil pengumuman tidak ditemukan'
                     );
                 }
 
-                // Perbarui card pengumuman.
-                results.innerHTML = freshResults.innerHTML;
+                const restoreFocus = tabs.contains(
+                    document.activeElement
+                );
 
-                // Perbarui ringkasan jumlah pengumuman.
+                // Perbarui daftar pengumuman dan tab.
+                results.innerHTML = freshResults.innerHTML;
+                tabs.innerHTML = freshTabs.innerHTML;
+
+                if (restoreFocus) {
+                    tabs.querySelector('.is-active')
+                        ?.focus({ preventScroll: true });
+                }
+
+                // Perbarui jumlah pengumuman.
                 if (freshSummary && summary) {
                     summary.textContent =
                         freshSummary.textContent;
@@ -180,17 +197,11 @@ if (panel) {
                 );
 
                 for (const key of queryKeys) {
-
-                    const value = url.searchParams.get(key);
-
-                    if (value !== null) {
-                        currentUrl.searchParams.set(
-                            key,
-                            value
-                        );
-                    } else {
-                        currentUrl.searchParams.delete(key);
-                    }
+                    setParam(
+                        currentUrl,
+                        key,
+                        url.searchParams.get(key)
+                    );
                 }
 
                 history.replaceState(
@@ -199,7 +210,6 @@ if (panel) {
                     currentUrl.toString()
                 );
 
-                // Sinkronisasi pencarian dengan katalog.
                 syncCatalogForm(currentUrl);
 
             } catch (error) {
@@ -214,7 +224,6 @@ if (panel) {
             } finally {
 
                 if (pending === request) {
-
                     results.setAttribute(
                         'aria-busy',
                         'false'
@@ -227,18 +236,37 @@ if (panel) {
 
     // Live search ketika mengetik.
     input.addEventListener('input', () => {
-
         search(300);
-
     });
 
     // Pencarian ketika menekan Enter.
     form.addEventListener('submit', event => {
+        event.preventDefault();
+        search(0);
+    });
+
+    // Filter kategori tanpa reload halaman.
+    tabs.addEventListener('click', event => {
+
+        const link = event.target.closest(
+            '[data-pustakawan-category]'
+        );
+
+        if (!link) return;
+
+        if (
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey
+        ) return;
 
         event.preventDefault();
 
-        search(0);
+        category.value =
+            link.dataset.pustakawanCategory ?? '';
 
+        search(0);
     });
 
     // Pagination tanpa reload halaman.
