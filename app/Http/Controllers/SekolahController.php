@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Berkas;
 use App\Models\Buku;
+use App\Models\KontakSekolah;
 use App\Models\MisiSekolah;
 use App\Models\PrestasiSekolah;
 use App\Models\ProfilGuruPublik;
@@ -76,6 +77,9 @@ class SekolahController extends Controller
             'portal' => Route::has('login') ? route('login') : url('/login'),
             'katalogSampulUrl' => ($bukuPratinjau = Schema::hasTable('buku') ? Buku::untukPratinjau() : null)
                 ? route('publik.foto', ['buku', $bukuPratinjau->id])
+                : null,
+            'petaUrl' => Schema::hasTable('kontak_sekolah')
+                ? KontakSekolah::query()->latest('id')->value('peta_url')
                 : null,
         ]);
     }

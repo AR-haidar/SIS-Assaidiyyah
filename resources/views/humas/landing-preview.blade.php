@@ -434,9 +434,7 @@
             $petaUrl = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamat);
         }
 
-        $petaEmbed = !empty($alamat)
-            ? 'https://www.google.com/maps?q=' . rawurlencode($alamat) . '&z=16&output=embed'
-            : null;
+        $petaEmbed = \App\Support\PetaEmbed::dari($kontak?->peta_url ?? null, $alamat);
     @endphp
 
     @if (session('status') || session('error') || $errors->any())

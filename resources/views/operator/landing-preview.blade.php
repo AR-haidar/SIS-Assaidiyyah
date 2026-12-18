@@ -396,9 +396,11 @@
 
         $namaSekolah = $sekolah?->nama ?: 'MI Assaidiyyah';
         $alamat = $sekolah?->alamat;
-        $petaEmbed = !empty($alamat)
-            ? 'https://www.google.com/maps?q=' . rawurlencode($alamat) . '&z=16&output=embed'
-            : null;
+        $petaRaw = trim((string) ($petaUrl ?? ''));
+        $petaTautan = $petaRaw !== ''
+            ? (preg_match('#^https?://#i', $petaRaw) ? $petaRaw : 'https://' . ltrim($petaRaw, '/'))
+            : (!empty($alamat) ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($alamat) : null);
+        $petaEmbed = \App\Support\PetaEmbed::dari($petaRaw !== '' ? $petaRaw : null, $alamat);
         $katalog = \Illuminate\Support\Facades\Route::has('publik.perpustakaan.index')
             ? route('publik.perpustakaan.index')
             : url('/perpustakaan');
@@ -758,6 +760,12 @@
                                 <iframe class="landing-map-frame" src="{{ $petaEmbed }}"
                                     title="Peta Lokasi {{ $namaSekolah }}" loading="lazy"
                                     referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                            @elseif ($petaTautan)
+                                <a class="landing-map-inner" href="{{ $petaTautan }}" target="_blank"
+                                    rel="noopener">
+                                    <x-landing-icon name="pin" />
+                                    <span>Lihat Lokasi Madrasah di Peta</span>
+                                </a>
                             @else
                                 <div class="landing-map-inner">
                                     <x-landing-icon name="pin" /><span>Peta Lokasi Madrasah</span><small>Lokasi
